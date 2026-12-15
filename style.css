@@ -1,27 +1,61 @@
-:root{--night:#0d0922;--ink:#f6eedd;--sub:#c9bfd8;--red:#e2402b;--gold:#ffcf5a;--card:#1a1336;--line:#3a2f5e}
+/* とうがらしGAMES 共通の見た目「夜店の灯」：藍墨の夜 × 朱の提灯 × 木の屋台。見出しは太いゴシック（Dela Gothic One）、本文は Kiwi Maru。
+   決まりは games/design/yomise-akari.md。紙（生成り）はお題の短冊だけに使い、メニューや一覧は濃い木の板にする */
+:root{color-scheme:dark;
+ --yoru:#0f1220;--yoru2:#1a1d33;--shu:#d9381e;--shu2:#a3240f;--kinari:#f1e4c6;--kinari2:#e3cfa3;--sumi:#1d1510;
+ --kin:#d9a83c;--ki:#6b4326;--ki2:#3a2314;--ink:#f6ecd6;--sub:#cdbf9f;--momo:#ffb48a;
+ --rule:rgba(241,228,198,.28);
+ --grain:repeating-linear-gradient(92deg,rgba(0,0,0,0) 0 7px,rgba(0,0,0,.13) 7px 8px,rgba(0,0,0,0) 8px 15px,rgba(255,220,170,.06) 15px 16px);
+ --board:var(--grain),radial-gradient(120% 60% at 50% 0%,rgba(255,150,70,.14),transparent 70%),linear-gradient(#4a2d18,#2e1b0e);
+ --fude:"Dela Gothic One",sans-serif;--kazu:"Zen Antique",serif;--maru:"Kiwi Maru",serif;
+ /* 前の名前（ページ内のスクリプトや個別の style が使う） */
+ --night:var(--yoru);--red:var(--shu);--gold:var(--kin);--line:var(--rule);--card:#2e1b0e}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--night);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",Meiryo,sans-serif;line-height:1.75}
-a{color:var(--gold)}
-.wrap{max-width:720px;margin:0 auto;padding:0 16px}
-.top{position:sticky;top:0;z-index:20;background:rgba(13,9,34,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
-.top .wrap{display:flex;align-items:center;justify-content:space-between;height:52px}
-.brand{display:flex;align-items:center;gap:8px;color:var(--ink);text-decoration:none;font-weight:800;letter-spacing:.04em}
-.brand svg{width:22px;height:22px}
-.top nav a{color:var(--sub);text-decoration:none;font-size:14px;margin-left:14px}
-main.doc{padding:24px 0 40px}
-main.doc h1{font-size:24px;line-height:1.4;margin:8px 0 16px}
-main.doc h2{font-size:18px;margin:28px 0 8px;padding-left:10px;border-left:4px solid var(--red)}
-main.doc h3{font-size:16px;margin:20px 0 6px}
-main.doc p,main.doc li{color:var(--ink);font-size:15px}
-main.doc table{border-collapse:collapse;width:100%;font-size:14px}
-main.doc th,main.doc td{border:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
-main.doc th{background:#231a45;white-space:nowrap}
-.note{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px;color:var(--sub)}
-.btn{display:inline-block;background:var(--red);color:#fff;text-decoration:none;font-weight:700;border:none;border-radius:999px;padding:10px 20px;font-size:15px;cursor:pointer}
-.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
-footer.foot{border-top:1px solid var(--line);padding:24px 0 40px;font-size:13px;color:var(--sub)}
-footer.foot nav{display:flex;flex-wrap:wrap;gap:6px 16px;margin-bottom:10px}
-footer.foot nav a{color:var(--sub)}
-.crumb{font-size:13px;color:var(--sub);margin-top:16px}
+body{margin:0;color:var(--ink);font:500 16px/1.9 var(--maru);
+ background:radial-gradient(90% 420px at 50% 0%,rgba(217,90,40,.22),transparent 70%),linear-gradient(var(--yoru2),var(--yoru) 520px) no-repeat,var(--yoru)}
+b,strong{font-weight:500;color:#fff4dc}
+a{color:var(--kinari);text-decoration-color:var(--shu);text-decoration-thickness:2px;text-underline-offset:4px}
+a:hover{color:#fff}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--momo);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.wrap{max-width:720px;margin:0 auto;padding:0 18px}
+
+/* 屋台の梁（上の帯） */
+.top{position:sticky;top:0;z-index:20;background:var(--grain),linear-gradient(#6f4527,#432817);box-shadow:0 1px 0 #1b0f08,0 6px 14px rgba(0,0,0,.45)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;height:54px}
+.brand{display:flex;align-items:center;gap:8px;color:var(--kinari);text-decoration:none;font:22px/1 var(--fude);letter-spacing:.06em;text-shadow:0 2px 0 rgba(0,0,0,.45)}
+.brand img{width:auto;height:24px;flex:none}
+.top nav{display:flex;gap:16px}
+.top nav a{color:var(--kinari);text-decoration:none;font-size:14px;opacity:.9}
+.top nav a:hover{opacity:1;text-decoration:underline;text-decoration-color:var(--shu)}
+
+/* 読みものページ */
+main.doc{padding:22px 0 48px}
+main.doc h1{font:30px/1.25 var(--fude);letter-spacing:.04em;margin:10px 0 18px;color:var(--kinari);text-shadow:0 2px 0 rgba(0,0,0,.45)}
+main.doc h2{font:22px/1.35 var(--fude);margin:34px 0 8px;color:var(--momo);letter-spacing:.03em}
+main.doc h3{font:19px/1.4 var(--fude);margin:22px 0 6px;color:var(--kinari)}
+main.doc p,main.doc li{font-size:15.5px}
+main.doc ul,main.doc ol{padding-left:1.3em}
+main.doc li{margin:4px 0}
+main.doc li::marker{color:var(--shu)}
+/* 表は値段板の書き方：枠で囲まず、点線の罫で区切る */
+main.doc table{border-collapse:collapse;width:100%;font-size:14.5px}
+main.doc th,main.doc td{padding:9px 6px;text-align:left;vertical-align:top;border-bottom:2px dotted var(--rule)}
+main.doc th{font-weight:500;color:var(--sub);white-space:nowrap;width:1%;padding-right:18px}
+/* 補足は小さな木の板 */
+.note{background:var(--board);border:3px solid var(--ki);box-shadow:0 0 0 1px #160c05,0 8px 18px rgba(0,0,0,.4);padding:12px 16px;font-size:14px;color:var(--kinari)}
+
+/* ボタン：朱塗りの札（角を落とす）と、生成りの線だけの札 */
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;background:var(--grain),linear-gradient(#e8492b,var(--shu) 55%,#b42a13);color:#fff4e2;text-decoration:none;font:18px/1.2 var(--fude);letter-spacing:.05em;border:0;padding:10px 22px;cursor:pointer;
+ clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 10px,100% calc(100% - 10px),calc(100% - 10px) 100%,10px 100%,0 calc(100% - 10px),0 10px);box-shadow:inset 0 -4px 0 rgba(0,0,0,.28),inset 0 2px 0 rgba(255,220,190,.35)}
+.btn:hover{color:#fff;filter:brightness(1.06)}
+.btn:active{transform:translateY(2px);filter:brightness(.92)}
+.btn.ghost{background:transparent;color:var(--kinari);clip-path:none;box-shadow:none;border:2px solid rgba(241,228,198,.7);border-radius:3px;font:500 15px/1.2 var(--maru);letter-spacing:0}
+.btn.ghost:hover{background:rgba(241,228,198,.1)}
+
+/* 足もと */
+footer.foot{margin-top:24px;border-top:6px solid transparent;border-image:linear-gradient(#6f4527,#3a2314) 1;padding:22px 0 44px;font-size:13px;color:var(--sub);background:rgba(0,0,0,.18)}
+footer.foot nav{display:flex;flex-wrap:wrap;gap:6px 18px;margin-bottom:10px}
+footer.foot nav a{color:var(--sub);text-decoration-color:rgba(217,56,30,.6)}
+.crumb{font-size:13px;color:var(--sub);margin-top:14px}
 .crumb a{color:var(--sub)}
