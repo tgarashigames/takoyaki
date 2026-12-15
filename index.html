@@ -127,7 +127,7 @@ details summary{cursor:pointer;color:var(--gold);font-size:14px;margin-top:6px}
  <h1 class="secttl" style="font-size:20px">とうがらしGAMESの夜祭り</h1>
  <div class="txt">
   <p>とうがらしGAMESは、スマホやパソコンのブラウザで、登録なし・無料で遊べるお祭りのミニゲームを集めたサイトです。このページそのものが夜祭りの通りになっていて、屋台のゲームで遊ぶほどお祭りがにぎやかになっていきます。</p>
-  <p>はじめは人もまばらで、灯っているのはたこ焼き屋台だけ。たこ焼きを焼いて売上を伸ばしたり、実績を集めたり、遊んだ時間が増えたりすると「にぎわい」がたまり、提灯がともり、のぼりが立ち、花火があがり、神輿や盆踊りのやぐらが出てきます。にぎわいが一定までたまると、閉まっていた屋台が開いて次のゲームに進めます。</p>
+  <p>屋台はいつでも全部の店で遊べます。ゲームで売上を伸ばしたり、実績を集めたり、遊んだ時間が増えたりすると「にぎわい」がたまり、提灯がともり、のぼりが立ち、花火があがり、神輿や盆踊りのやぐらが出てきます。</p>
  </div>
 
  <h2 class="secttl">屋台のゲーム</h2>
@@ -138,21 +138,21 @@ details summary{cursor:pointer;color:var(--gold);font-size:14px;margin-top:6px}
    <p>生地を流して具材を入れ、ちょうどええ焼き色で二回ひっくり返して舟に盛り、ソース・マヨネーズ・青のりで仕上げる関西弁の屋台アクション。火加減は自分で調整。コンボを続けるとフィーバー、金のたこ焼きや団体さんも来ます。オンラインのランキングつき。</p>
    <p><a href="takoyaki/" class="play">遊ぶ</a>　<a href="guide-takoyaki.html">遊び方と攻略を読む</a></p></div>
   </article>
-  <article class="game locked" data-id="kingyo">
+  <article class="game" data-id="kingyo">
    <div class="ic" style="background:#2f6fd0">金</div>
-   <div><h3>金魚すくい<span class="st lock">にぎわいLv3で開店</span></h3>
-   <p>「あかい金魚だけ」「くろ以外ぜんぶ」と次々に変わるお題に合う金魚だけを、ポイが破れる前にすくう京都弁の脳トレ屋台。字の色でだましにくるお題や、めったに来ないレア金魚も。にぎわいが「屋台ずらり」になると開きます。オンラインのランキングつき。</p>
-   <p class="playrow" hidden><a href="kingyo/" class="play">遊ぶ</a></p></div>
+   <div><h3>金魚すくい<span class="st open">営業中</span></h3>
+   <p>「あかい金魚だけ」「くろ以外ぜんぶ」と次々に変わるお題に合う金魚だけを、ポイが破れる前にすくう京都弁の脳トレ屋台。字の色でだましにくるお題や、めったに来ないレア金魚も。オンラインのランキングつき。</p>
+   <p class="playrow"><a href="kingyo/" class="play">遊ぶ</a></p></div>
   </article>
   <article class="game locked" data-id="shateki">
    <div class="ic" style="background:#2f8a5a">射</div>
-   <div><h3>射的<span class="st lock">にぎわいLv5で開店</span></h3>
-   <p>コルク銃で棚の景品を狙い撃ち。にぎわいが「神輿がくる」になると開く予定の屋台です。</p></div>
+   <div><h3>射的<span class="st soon">開店準備中</span></h3>
+   <p>コルク銃で棚の景品を狙い撃ち。いま開店の準備をしている屋台です。</p></div>
   </article>
   <article class="game locked" data-id="katanuki">
    <div class="ic" style="background:#9a6a2a">型</div>
-   <div><h3>型抜き<span class="st lock">にぎわいLv6で開店</span></h3>
-   <p>割らないように、慎重に型を抜く集中力勝負。にぎわいが「盆踊りの大祭り」になると開く予定の屋台です。</p></div>
+   <div><h3>型抜き<span class="st soon">開店準備中</span></h3>
+   <p>割らないように、慎重に型を抜く集中力勝負。いま開店の準備をしている屋台です。</p></div>
   </article>
  </div>
 
@@ -196,20 +196,20 @@ const LIVE_GAME='https://tgarashigames.github.io/takoyaki/';
 
 /* ---- 祭りの段階 ---- */
 const LV=[
- {need:0,  name:'ひっそり宵宮',   note:'まだ人もまばら。灯っとるのはたこ焼き屋台だけや。'},
+ {need:0,  name:'ひっそり宵宮',   note:'まだ人もまばら。屋台はどこでも遊べるで。'},
  {need:15, name:'提灯ともる',     note:'通りの提灯に灯がともった。'},
- {need:50, name:'屋台ずらり',     note:'のぼりが立って人が集まってきた。金魚すくいの屋台が開く。'},
+ {need:50, name:'屋台ずらり',     note:'のぼりが立って人が集まってきた。'},
  {need:120,name:'花火あがる',     note:'夜空に花火があがり始めた。'},
- {need:220,name:'神輿がくる',     note:'神輿が練り歩く。射的の屋台が開く。'},
- {need:360,name:'盆踊りの大祭り', note:'やぐらが立って盆踊りが始まった。型抜きの屋台が開く。'},
+ {need:220,name:'神輿がくる',     note:'神輿が練り歩く。'},
+ {need:360,name:'盆踊りの大祭り', note:'やぐらが立って盆踊りが始まった。'},
  {need:520,name:'伝説の夜祭り',   note:'金の提灯と金の花火。伝説の夜祭りや！'}];
 
 /* ---- 屋台（ゲーム） lv は LV の番号（0始まり） ---- */
 const GAMES=[
  {id:'takoyaki',name:'たこ焼き屋台',short:'たこ焼き',url:'takoyaki/',lv:0,col:'#e2402b',slot:'fl'},
- {id:'kingyo',  name:'金魚すくい',  short:'金魚すくい',url:'kingyo/',lv:2,col:'#2f6fd0',slot:'fr'},
- {id:'shateki', name:'射的',        short:'射的',url:'',lv:4,col:'#2f8a5a',slot:'bl'},
- {id:'katanuki',name:'型抜き',      short:'型抜き',url:'',lv:5,col:'#9a6a2a',slot:'br'}];
+ {id:'kingyo',  name:'金魚すくい',  short:'金魚すくい',url:'kingyo/',lv:0,col:'#2f6fd0',slot:'fr'},
+ {id:'shateki', name:'射的',        short:'射的',url:'',lv:0,col:'#2f8a5a',slot:'bl'},
+ {id:'katanuki',name:'型抜き',      short:'型抜き',url:'',lv:0,col:'#9a6a2a',slot:'br'}];
 if(PREVIEW){GAMES[0].url=LIVE_GAME;GAMES[1].url=LIVE_GAME+'kingyo/'}
 
 /* ---- 保存 ---- */
