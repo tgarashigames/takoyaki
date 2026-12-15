@@ -4,12 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>たこ焼き屋台</title>
-<meta name="claude:search" content="夜の屋台でたこ焼きを焼くアクションゲーム。生地を流して具材を入れ、もう一度生地を足し、ちょうどええ焼き色で二回ひっくり返して舟に盛り、ソース・マヨネーズ・青のりをかけて完成させる。火加減はフェーダーで自分で調整。フィーバー、神焼き、金のたこ焼き、団体客、具材の解禁、強化ショップ、実績、段位、デイリーお題、ウラ屋台がある関西弁のやり込みゲーム。初回は1個だけ一緒に焼く練習があり、途中で一時停止もできる。通常営業とウラ屋台にはオンラインのランキングがある。">
+<meta name="claude:search" content="夜の屋台でたこ焼きを焼くアクションゲーム。生地を流して具材を入れ、もう一度生地を足し、ちょうどええ焼き色で二回ひっくり返して舟に盛り、ソース・マヨネーズ・青のりをかけて完成させる。火加減はフェーダーで自分で調整。フィーバー、神焼き、金のたこ焼き、団体客、具材の解禁、難しくなるかわりに売上が増えるオプション、実績、段位がある関西弁のやり込みゲーム。初回は1個だけ一緒に焼く練習があり、途中で一時停止もできる。オンラインのランキングがある。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--night:#141a33;--night2:#1e2650;--red:#d7261e;--gold:#f5b52e;--ink:#fff6e6;--iron:#2a2a2e;--noren:#1d2f6f}
-body.ura{--night:#1c070b;--night2:#45121c;--noren:#3a0d14}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:radial-gradient(120% 70% at 50% 0%,var(--night2),var(--night) 60%);color:var(--ink);font:16px/1.5 "M PLUS Rounded 1c",system-ui,sans-serif;overflow-x:clip;min-height:100vh;user-select:none;-webkit-user-select:none}
 button{font:inherit;color:inherit}
@@ -92,7 +91,6 @@ body.fever .fbar{opacity:1}
 .plate{position:relative;z-index:1;margin-top:5px;background:linear-gradient(#3a3a40,var(--iron));border-radius:20px;padding:10px;box-shadow:0 10px 0 #111,inset 0 2px 0 rgba(255,255,255,.12);transition:box-shadow .3s}
 body.fever .plate{animation:glow .5s ease-in-out infinite alternate}
 @keyframes glow{from{box-shadow:0 10px 0 #111,0 0 20px 4px rgba(255,200,40,.5)}to{box-shadow:0 10px 0 #111,0 0 40px 12px rgba(255,220,80,.9)}}
-body.ura .plate{box-shadow:0 10px 0 #111,0 0 26px 4px rgba(220,30,40,.45)}
 .plate.shake{animation:shake .3s}
 @keyframes shake{25%{transform:translate(-5px,3px)}50%{transform:translate(5px,-3px)}75%{transform:translate(-3px,-2px)}}
 .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 auto;width:min(100%,max(210px,calc((100vh - 384px)*4/3 + 24px)));width:min(100%,max(210px,calc((100dvh - 384px)*4/3 + 24px)))}
@@ -200,6 +198,15 @@ body.ura .plate{box-shadow:0 10px 0 #111,0 0 26px 4px rgba(220,30,40,.45)}
 .off .ingdot{background-color:#444}
 .buy{flex:none;border:0;border-radius:20px;background:var(--gold);color:#3a2416;font-weight:800;padding:8px 12px;min-height:44px;cursor:pointer}
 .buy:disabled{background:#555;color:#bbb;cursor:default}
+.opts{margin-top:10px;text-align:left}.opts>p{margin:0 0 6px;font-weight:800;text-align:center}
+.optl{display:grid;gap:6px}
+.opt{display:block;width:100%;text-align:left;border:2px solid rgba(255,255,255,.25);background:rgba(255,255,255,.05);color:inherit;border-radius:12px;padding:8px 12px 8px 40px;min-height:44px;cursor:pointer;position:relative;font:inherit}
+.opt::before{content:"";position:absolute;left:12px;top:50%;width:18px;height:18px;margin-top:-9px;border-radius:5px;border:2px solid rgba(255,255,255,.6)}
+.opt.on{border-color:var(--gold);background:rgba(255,200,60,.14)}
+.opt.on::before{background:var(--gold);border-color:var(--gold);box-shadow:inset 0 0 0 3px #3a2416}
+.opt b{display:block;font-size:15px}.opt small{font-size:12px;opacity:.85}
+.opt:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.ophint{font-size:13px;opacity:.8;margin:10px 0 0}
 .new{color:var(--gold);font-weight:800}
 .olf{margin:12px 0 4px;background:rgba(255,255,255,.06);border-radius:14px;padding:10px}
 .olrow{display:flex;gap:8px}
@@ -249,13 +256,18 @@ const ING=[
  {id:'mentai',n:'明太子',col:'#ff7f8a',v:1.7,s:1.25,u:100000,w:2,d:'売値1.7倍。焼けるの早め'},
  {id:'kimchi',n:'キムチ',col:'#e2461b',v:2.1,s:1.35,u:220000,w:2,d:'売値2.1倍。かなり早い'},
  {id:'ebi',n:'エビ',col:'#ff9a5a',v:2.6,s:1.5,u:400000,w:1,d:'売値2.6倍。一瞬で焼ける'}];
-const SHOP=[
- {id:'fire',n:'鉄板を育てる',d:'ちょうどええ時間が長くなる',c:[8000,20000,45000]},
- {id:'time',n:'営業延長',d:'営業時間が5秒のびる',c:[10000,25000,50000]},
- {id:'sign',n:'名物看板',d:'フィーバーに要るコンボが2減る',c:[15000,40000]}];
-const OLD_HOLES=[3000,9000];/* 廃止した「穴を増やす」の値段（払い戻し用） */
-const RANKS=[[0,'見習いバイト'],[800,'一人前'],[1800,'屋台の兄ちゃん'],[3000,'看板職人'],[4500,'粉もん職人'],[6500,'道頓堀の名人'],[9000,'浪速の鉄人'],[12000,'大阪の至宝'],[16000,'たこ焼きの神'],[22000,'宇宙のタコ神']];
-const URA_NEED=8;
+/* オプション：買うと、営業の前に自由につけ外しできる。つけると難しくなるが、そのぶん得もある */
+const OPTS=[
+ {id:'hot',n:'強火の鉄板',bad:'焼けるのが1.3倍速',good:'売上+20%',c:8000},
+ {id:'batter',n:'せっかちな生地',bad:'生地が2秒で煙、3.5秒で黒焦げ',good:'売上+15%',c:15000},
+ {id:'eye',n:'職人の目',bad:'ちょうどええ時間が短い',good:'売上+25%',c:25000},
+ {id:'strict',n:'焦げ厳禁',bad:'焦がしたら−500円',good:'金のたこ焼きが3倍出る',c:40000},
+ {id:'fever',n:'大フィーバー',bad:'フィーバーに15コンボ要る',good:'フィーバー中は売上3倍',c:60000}];
+/* 廃止した強化の値段（払い戻し用。いちばん安かった時の値段で返す） */
+const OLD_UP={holes:[3000,9000],fire:[2000,5000,10000],time:[2500,6000,12000],sign:[4000,10000]};
+const optOn=()=>OPTS.filter(o=>S.own[o.id]&&S.opt[o.id]);
+function optMul(){let m=1;for(const o of optOn()){if(o.id==='hot')m*=1.2;if(o.id==='batter')m*=1.15;if(o.id==='eye')m*=1.25}return m}
+const RANKS=[[0,'見習いバイト'],[10000,'一人前'],[25000,'屋台の兄ちゃん'],[40000,'看板職人'],[60000,'粉もん職人'],[90000,'道頓堀の名人'],[120000,'浪速の鉄人'],[160000,'大阪の至宝'],[220000,'たこ焼きの神'],[300000,'宇宙のタコ神']];/* 段位は累計売上で決まる */
 const ACH=[
  ['first','常連の屋台','10回営業する'],
  ['s5000','繁盛店','1回で15,000円売る'],
@@ -269,15 +281,8 @@ const ACH=[
  ['fever3','お祭り騒ぎ','1回でフィーバー5回'],
  ['total100k','50万円プレイヤー','累計売上50万円'],
  ['allIng','具材マスター','全部の具材を解禁'],
- ['daily','今日のお題','デイリーお題を5日達成'],
- ['ura','深夜の覇者','ウラ屋台で40,000円売る']];
-const DAILY=[
- {n:'火力MAXデー',d:'焼けるのが1.5倍速、売上も1.5倍',m:{speedMul:1.5,scoreMul:1.5},goal:6000},
- {n:'金の日',d:'金のたこ焼きがぎょうさん出る',m:{goldRate:.25},goal:9000},
- {n:'団体デー',d:'お客さんが全員団体さん',m:{dantaiRate:1},goal:6000},
- {n:'焦げ厳禁',d:'焦がしたら−500円',m:{burnPen:500},goal:5000},
- {n:'早じまい',d:'40秒営業、5コンボでフィーバー',m:{len:40,feverNeed:5},goal:4500},
- {n:'具だくさん',d:'まだ解禁してない具材も出る',m:{allIng:true},goal:7000}];
+ ['daily','腕だめし','オプションを3つつけて15,000円売る'],
+ ['ura','職人の意地','オプションを全部つけて30,000円売る']];
 const lines={
  hi:['へい、らっしゃい！','8個入りひとつちょうだい！','カリッと焼いてや〜','ソース多めで頼むわ','腹ぺこやねん、はよ！'],
  big:['団体さんや！24個たのむで！','部活帰りやねん、24個！','会社のみんなの分、24個ちょうだい！'],
@@ -293,16 +298,16 @@ const hairs=['#2b1a10','#6b3b16','#999','#c9302c','#e7c14a','#333'];
 const yen=n=>n.toLocaleString('ja-JP');
 
 /* ---------- セーブ ---------- */
-const DEF={best:0,total:0,coins:0,plays:0,playSec:0,dd:0,up:{holes:0,fire:0,time:0,sign:0},ach:{},cooked:{},daily:'',mute:false,tut:false};
+const DEF={best:0,total:0,coins:0,plays:0,playSec:0,dd:0,up:{holes:0,fire:0,time:0,sign:0},own:{},opt:{},ach:{},cooked:{},daily:'',mute:false,tut:false};
 let S=JSON.parse(JSON.stringify(DEF));
-try{const r=JSON.parse(localStorage.getItem('tako-save')||'null');if(r)S={...S,...r,up:{...S.up,...r.up},ach:{...r.ach},cooked:{...r.cooked}};
+try{const r=JSON.parse(localStorage.getItem('tako-save')||'null');if(r)S={...S,...r,up:{...S.up,...r.up},own:{...r.own},opt:{...r.opt},ach:{...r.ach},cooked:{...r.cooked}};
  const ob=+localStorage.getItem('tako-best')||0;if(ob>S.best)S.best=ob}catch(e){}
 let refundNote='';
-if(S.up.holes>0){const back=OLD_HOLES.slice(0,S.up.holes).reduce((a,b)=>a+b,0);S.coins+=back;S.up.holes=0;refundNote=`「穴を増やす」はなくなったので、${back.toLocaleString('ja-JP')}円を返したで`;try{localStorage.setItem('tako-save',JSON.stringify(S))}catch(e){}}
+{let back=0;for(const k in OLD_UP){const lv=Math.min(S.up[k]||0,OLD_UP[k].length);back+=OLD_UP[k].slice(0,lv).reduce((a,b)=>a+b,0);S.up[k]=0}
+ if(back>0){S.coins+=back;refundNote=`前の強化の分、${back.toLocaleString("ja-JP")}円を返したで`;try{localStorage.setItem('tako-save',JSON.stringify(S))}catch(e){}}}
 const persist=()=>{try{localStorage.setItem('tako-save',JSON.stringify(S));localStorage.setItem('tako-best',S.best)}catch(e){}};
 const rankIdx=s=>{let k=0;RANKS.forEach((r,i)=>{if(s>=r[0])k=i});return k};
 const today=()=>{const d=new Date();return`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`};
-const dailyMod=()=>{let h=0;for(const ch of today())h=(h*31+ch.charCodeAt(0))>>>0;return DAILY[h%DAILY.length]};
 const unlocked=()=>ING.filter(g=>S.total>=g.u);
 
 /* ---------- 火加減 ---------- */
@@ -356,7 +361,7 @@ function ach(id){if(S.ach[id])return false;S.ach[id]=Date.now();persist();const 
 /* ---------- ゲーム ---------- */
 /* 穴の状態: 0空 1生地 2具材 3生地足し(焼き1) 4半返し(焼き2) 5丸(焼き3) 9焦げ
  生地を流してから（1・2のあいだ）は見えないタイマー pt が進む。BW で縁が焼けて煙、BB で黒焦げ */
-const BW=3,BB=5;
+let BW=3,BB=5;
 const CLS={1:'p1',2:'p2',3:'a',4:'h',5:'b',9:'x'};
 const TOP=['ソースをかける','マヨをかける','青のりをかける'];
 const REST=.55;/* 返した後はこの焼き加減から再スタート（2面目・3面目は早めに色づく） */
@@ -368,7 +373,7 @@ function newGuest(){
 function say(t){const rest=cust?cust.need-cust.got:8;$('talk').innerHTML='';$('talk').append(t);
  if(cust&&cust.big&&rest>0){const s=document.createElement('small');s.textContent=`団体さん：あと${rest}個`;$('talk').append(s)}}
 const mult=()=>1+Math.min(combo,20)*.1;
-function gain(base){const g=Math.round(base*mult()*(fever>0?2:1)*cfg.scoreMul);score+=g;$('score').textContent=yen(score);return g}
+function gain(base){const g=Math.round(base*mult()*(fever>0?cfg.feverMul:1)*cfg.scoreMul);score+=g;$('score').textContent=yen(score);return g}
 function setCombo(c){combo=c;$('combo').textContent=c;$('combo').classList.toggle('hi',c>=10);
  if(c>ST.maxCombo)ST.maxCombo=c;if(c>=40)ach('combo20');if(c>=80)ach('combo50')}
 function drawBoat(){
@@ -536,13 +541,19 @@ function buildGrid(N){
 function start(m){
  if(m!=='tut'&&!S.tut){pend=m;m='tut'}
  mode=m;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
- const U=S.up;
- cfg={len:60+5*U.time,speedMul:1,scoreMul:1,goldRate:.05,dantaiRate:.15,burnPen:50,feverNeed:10-2*U.sign,allIng:false};
- if(m==='daily')Object.assign(cfg,dailyMod().m);
- if(m==='ura')Object.assign(cfg,{speedMul:1.6,scoreMul:2,burnPen:200,dantaiRate:.3,goldRate:.08});
+ cfg={len:60,speedMul:1,scoreMul:1,feverMul:2,goldRate:.05,dantaiRate:.15,burnPen:50,feverNeed:10,allIng:false};
+ OK2=1.5;BURN=1.9;BW=3;BB=5;
+ const on=m==='tut'?[]:optOn();
+ for(const o of on){
+  if(o.id==='hot')cfg.speedMul*=1.3;
+  if(o.id==='batter'){BW=2;BB=3.5}
+  if(o.id==='eye'){OK2=1.38;BURN=1.72}
+  if(o.id==='strict'){cfg.burnPen=500;cfg.goldRate=.15}
+  if(o.id==='fever'){cfg.feverNeed=15;cfg.feverMul=3}}
+ cfg.scoreMul=m==='tut'?1:optMul();cfg.optN=on.length;
  if(m==='tut')Object.assign(cfg,{goldRate:0,dantaiRate:0});
- OK2=1.5+.1*U.fire;BURN=1.9+.1*U.fire;CENTER=(OK1+OK2)/2;
- document.body.classList.toggle('ura',m==='ura');document.body.classList.remove('fever');
+ CENTER=(OK1+OK2)/2;
+ document.body.classList.remove('fever');
  const N=12;buildGrid(N);
  H=Array.from({length:N},(_,i)=>({st:0,c:0,pt:0,sp:1,flipT:-1e9,ing:null,gold:false,tipEl:els[i].querySelector('.tip'),tipShown:null}));
  score=0;left=cfg.len;gt=0;boat=0;boatGold=[];topStep=0;fullAt=0;sending=false;fever=0;chain=0;lastHit=-9;tutStep='';paused=false;
@@ -559,34 +570,33 @@ function start(m){
 
 function end(){
  run=false;paused=false;bgmStop();fever=0;$('pz').hidden=true;document.body.classList.remove('fever');
- const prevTotal=S.total,prevRank=rankIdx(S.best),nb=score>S.best;
+ const prevTotal=S.total,prevRank=rankIdx(S.total),nb=score>S.best;
  S.total+=score;S.coins+=score;if(nb)S.best=score;
  if(mode!=='tut')S.plays=(S.plays||0)+1;S.playSec=(S.playSec||0)+Math.round(gt);
  const news=[];
  ING.forEach(g=>{if(g.u>prevTotal&&g.u<=S.total)news.push(`新しい具材「${g.n}」解禁！`)});
- if(prevRank<URA_NEED&&rankIdx(S.best)>=URA_NEED)news.push('ウラ屋台が解禁された…！');
- let dailyNote='';
- if(mode==='daily'){const dm=dailyMod();if(score>=dm.goal){if(S.daily!==today()){S.daily=today();S.dd=(S.dd||0)+1;S.coins+=3000;dailyNote=`お題達成！ボーナス3,000円ゲット！（${S.dd}日目）`}else dailyNote='お題達成！（ボーナスは今日受け取り済み）';if((S.dd||0)>=5)ach('daily')}else dailyNote=`お題の目標 ${yen(dm.goal)}円 に届かず…`}
+ if(rankIdx(S.total)>prevRank)news.push(`段位が「${RANKS[rankIdx(S.total)][1]}」に上がった！`);
  if((S.plays||0)>=10)ach('first');if(score>=15000)ach('s5000');if(score>=30000)ach('s10000');
  if(ST.burnt===0&&ST.early===0&&ST.served>=6)ach('nomiss');
  if(S.total>=500000)ach('total100k');if(unlocked().length===ING.length)ach('allIng');
- if(mode==='ura'&&score>=40000)ach('ura');
+ if(mode==='normal'&&cfg.optN>=3&&score>=15000)ach('daily');
+ if(mode==='normal'&&cfg.optN===OPTS.length&&score>=30000)ach('ura');
  adBonus=mode==='tut'?0:Math.max(0,score);adDone=adBonus<=0;adBusy=false;
  persist();
- const r=RANKS[rankIdx(score)][1],nx=RANKS[rankIdx(score)+1];
+ const r=RANKS[rankIdx(S.total)][1],nx=RANKS[rankIdx(S.total)+1];
  const nextIng=ING.find(g=>g.u>S.total);
  if(news.length||nb)confetti(nb?90:40);
  card.innerHTML=`<h1>閉店ガラガラ〜</h1><div class="big">${yen(score)}円</div>
- <p class="rank">段位：${r}</p>${nx?`<p>次の段位「${nx[1]}」まであと${yen(nx[0]-score)}円</p>`:'<p>もう極めとるがな！</p>'}
+ <p class="rank">段位：${r}</p>${nx?`<p>次の段位「${nx[1]}」まで累計あと${yen(nx[0]-S.total)}円</p>`:'<p>もう極めとるがな！</p>'}
  <p class="new">${nb?'自己ベスト更新や！':''}</p>
  <div class="stats"><div><small>最大コンボ</small><b>${ST.maxCombo}</b></div><div><small>神焼き</small><b>${ST.kami}</b></div><div><small>舟</small><b>${ST.served}</b></div>
  <div><small>フィーバー</small><b>${ST.fevers}</b></div><div><small>金のたこ焼き</small><b>${ST.golds}</b></div><div><small>焦げ</small><b>${ST.burnt}</b></div></div>
- ${dailyNote?`<p class="new">${dailyNote}</p>`:''}${news.map(n=>`<p class="new">${n}</p>`).join('')}
+ ${cfg.optN?`<p>オプション${cfg.optN}個（売上×${cfg.scoreMul.toFixed(2)}）</p>`:''}${news.map(n=>`<p class="new">${n}</p>`).join('')}
  <p><span id="coinln">所持金 ${yen(S.coins)}円</span>${nextIng?`／次の具材まで累計あと${yen(nextIng.u-S.total)}円`:''}</p>
  ${adBtn()}
  ${autoBox(score,mode)}
  <button class="go" data-act="play" data-m="${mode}">もう一回焼く</button>
- <div class="nav"><button class="sm" data-act="home">メニュー</button><button class="sm" data-act="shop">強化ショップ</button><button class="sm" data-act="board" data-m="${mode==='ura'?'ura':'normal'}">ランキング</button></div>`;
+ <div class="nav"><button class="sm" data-act="home">メニュー</button><button class="sm" data-act="shop">オプション</button><button class="sm" data-act="board" data-m="normal">ランキング</button></div>`;
  $('ov').hidden=false;card.scrollTop=0;card.querySelector('[data-act="play"]').focus();
  if(getName()&&!badName(getName()))autoPost(score,mode);
 }
@@ -644,7 +654,7 @@ async function watchAd(b){
 /* ---------- オンライン順位表（Firebase Firestore） ---------- */
 const FBC={apiKey:"AIzaSyDhXs5Cp8OtUlFDW64TVEruo1ig5EHnMiY",authDomain:"takoyaki-56a5a.firebaseapp.com",projectId:"takoyaki-56a5a",storageBucket:"takoyaki-56a5a.firebasestorage.app",messagingSenderId:"1033468068585",appId:"1:1033468068585:web:aae9da4c1bd4da23716678"};
 const FB_SDK='https://www.gstatic.com/firebasejs/13.5.1/';
-const BOARD={normal:'scores_normal',ura:'scores_ura'},TOPN=20,MAXSC=500000;
+const BOARD={normal:'scores_normal'},TOPN=20,MAXSC=500000;
 let fbP=null,sentId=null,sentBoard=null,boardTab='normal';
 function fb(){
  if(!fbP){
@@ -738,7 +748,7 @@ async function sendScore(btn){
 async function board(m){
  boardTab=m;
  card.innerHTML=`<h1>ランキング</h1>
- <div class="nav tabs">${Object.keys(BOARD).map(k=>`<button class="sm${k===m?' on':''}" data-act="board" data-m="${k}" aria-pressed="${k===m}">${k==='ura'?'ウラ屋台':'通常営業'}</button>`).join('')}</div>
+ <div class="nav tabs"${Object.keys(BOARD).length<2?' hidden':''}>${Object.keys(BOARD).map(k=>`<button class="sm${k===m?' on':''}" data-act="board" data-m="${k}" aria-pressed="${k===m}">${k==='ura'?'ウラ屋台':'通常営業'}</button>`).join('')}</div>
  <p class="olmsg" id="olst">読み込み中…</p><ol class="olb" id="olb"></ol>
  <div class="nav"><button class="sm" data-act="home">メニュー</button></div>`;
  $('ov').hidden=false;card.scrollTop=0;
@@ -758,39 +768,43 @@ card.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='nmin'){e.
  if(e.key==='Enter'&&e.target.id==='olname'){e.preventDefault();const b=card.querySelector('[data-act="send"]');if(b&&!b.disabled)sendScore(b)}});
 
 /* ---------- メニュー ---------- */
+function optRow(){
+ const own=OPTS.filter(o=>S.own[o.id]);
+ if(!own.length)return`<p class="ophint">「オプション」を買うと、難しくなるかわりに得をする営業ができるで</p>`;
+ const n=optOn().length,m=optMul();
+ return`<div class="opts"><p>オプション：${n?`${n}個つけて売上×${m.toFixed(2)}`:'なし'}</p><div class="optl">${own.map(o=>`<button class="opt${S.opt[o.id]?' on':''}" data-act="opt" data-id="${o.id}" aria-pressed="${!!S.opt[o.id]}"><b>${o.n}</b><small>${o.bad}／${o.good}</small></button>`).join('')}</div></div>`}
 function home(){
- document.body.classList.remove('ura');
- const bi=rankIdx(S.best),dm=dailyMod(),uraOk=bi>=URA_NEED,done=S.daily===today();
+ const bi=rankIdx(S.total);
  card.innerHTML=`<h1>たこ焼き屋台</h1>
- <p>最高 ${yen(S.best)}円（${RANKS[bi][1]}）</p>
+ <p>段位：${RANKS[bi][1]}／最高 ${yen(S.best)}円</p>
  <p class="who">名前：<b>${getName()?esc(getName()):'まだ決めてへん'}</b><button data-act="name">${getName()?'変える':'決める'}</button></p>
  <div class="stats"><div><small>所持金</small><b>${yen(S.coins)}</b></div><div><small>累計売上</small><b>${yen(S.total)}</b></div><div><small>実績</small><b>${Object.keys(S.ach).length}/${ACH.length}</b></div></div>
- <button class="go" data-act="play" data-m="normal">通常営業<small>${60+5*S.up.time}秒でどんだけ売れるか勝負や</small></button>
- <button class="go alt" data-act="play" data-m="daily">今日のお題：${dm.n}<small>${dm.d}／目標${yen(dm.goal)}円${done?'（達成済み）':'（達成で+3,000円）'}</small></button>
- <button class="go dark" data-act="play" data-m="ura" ${uraOk?'':'disabled'}>ウラ屋台<small>${uraOk?'焼けるの1.6倍・売上2倍・焦げ−200の深夜営業':`段位「${RANKS[URA_NEED][1]}」で解禁`}</small></button>
- <div class="nav"><button class="sm" data-act="shop">強化ショップ</button><button class="sm" data-act="dex">図鑑・実績</button><button class="sm" data-act="board" data-m="normal">ランキング</button></div>
+ ${optRow()}
+ <button class="go" data-act="play" data-m="normal">営業開始<small>60秒でどんだけ売れるか勝負や</small></button>
+ <div class="nav"><button class="sm" data-act="shop">オプション</button><button class="sm" data-act="dex">図鑑・実績</button><button class="sm" data-act="board" data-m="normal">ランキング</button></div>
  <div class="nav"><button class="sm" data-act="tut">遊び方を練習する</button><button class="sm" data-act="fest">お祭りにもどる</button></div>`;
  $('ov').hidden=false;card.scrollTop=0;
 }
 function shop(){
- card.innerHTML=`<h1>強化ショップ</h1><p>所持金 <b>${yen(S.coins)}円</b></p><div class="list">${SHOP.map(it=>{
-  const lv=S.up[it.id],max=lv>=it.c.length,cost=it.c[lv];
-  return`<div><span><b>${it.n}　Lv${lv}/${it.c.length}</b>${it.d}</span><button class="buy" data-act="buy" data-id="${it.id}" ${max||S.coins<cost?'disabled':''}>${max?'MAX':yen(cost)+'円'}</button></div>`}).join('')}</div>
+ card.innerHTML=`<h1>オプション</h1><p>つけると難しくなるけど、そのぶん得もある。買うと営業の前に自由につけ外しできるで。</p><p>所持金 <b>${yen(S.coins)}円</b></p><div class="list">${OPTS.map(o=>{
+  const has=!!S.own[o.id];
+  return`<div><span><b>${o.n}</b>難：${o.bad}<br>得：${o.good}</span><button class="buy" data-act="buy" data-id="${o.id}" ${has||S.coins<o.c?'disabled':''}>${has?'持ってる':yen(o.c)+'円'}</button></div>`}).join('')}</div>
  <div class="nav"><button class="sm" data-act="home">もどる</button></div>`;
 }
 function dex(){
  card.innerHTML=`<h1>図鑑・実績</h1><h2>具材</h2><div class="list">${ING.map(g=>{const ok=S.total>=g.u;
   return`<div class="${ok?'':'off'}"><i class="dot ingdot" style="background-image:${ok?IMG[g.id].replace(/"/g,'&quot;'):'none'}"></i><span><b>${ok?g.n:'？？？'}</b>${ok?`${g.d}／焼いた数 ${S.cooked[g.id]||0}`:`累計売上${yen(g.u)}円で解禁`}</span></div>`}).join('')}</div>
  <h2>実績 ${Object.keys(S.ach).length}/${ACH.length}</h2><div class="list">${ACH.map(a=>`<div class="${S.ach[a[0]]?'':'off'}"><i class="dot" style="background:${S.ach[a[0]]?'var(--gold)':'#444'}"></i><span><b>${a[1]}</b>${a[2]}</span></div>`).join('')}</div>
- <h2>段位</h2><div class="list">${RANKS.map((r,i)=>`<div class="${S.best>=r[0]?'':'off'}"><span><b>${r[1]}</b>${yen(r[0])}円〜${i===URA_NEED?'（ウラ屋台解禁）':''}</span></div>`).join('')}</div>
+ <h2>段位（累計売上）</h2><div class="list">${RANKS.map((r,i)=>`<div class="${S.total>=r[0]?'':'off'}"><span><b>${r[1]}</b>累計${yen(r[0])}円〜</span></div>`).join('')}</div>
  <div class="nav"><button class="sm" data-act="home">もどる</button></div>`;
  card.scrollTop=0;
 }
 card.addEventListener('click',e=>{
  const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act;
  if(a==='play'){const m=b.dataset.m;if(BOARD[m]&&!getName())nameCard(m);else start(m)}else if(a==='name')nameCard(null);else if(a==='setname')setName();else if(a==='ad2x')watchAd(b);else if(a==='repost')autoPost(+b.dataset.sc,b.dataset.m);else if(a==='home')home();else if(a==='resume')resume();else if(a==='send')sendScore(b);else if(a==='board')board(b.dataset.m);else if(a==='quit')quit();else if(a==='tut'){pend='normal';start('tut')}else if(a==='shop')shop();else if(a==='dex')dex();else if(a==='fest')location.href='../';
- else if(a==='buy'){const it=SHOP.find(x=>x.id===b.dataset.id),lv=S.up[it.id],cost=it.c[lv];
-  if(cost!=null&&S.coins>=cost){S.coins-=cost;S.up[it.id]++;persist();tone(1046,.15,'triangle',.06);toast(`${it.n} Lv${S.up[it.id]}！`);shop()}}
+ else if(a==='buy'){const o=OPTS.find(x=>x.id===b.dataset.id);
+  if(o&&!S.own[o.id]&&S.coins>=o.c){S.coins-=o.c;S.own[o.id]=true;S.opt[o.id]=true;persist();tone(1046,.15,'triangle',.06);toast(`「${o.n}」を買うたで！メニューでつけ外しできる`);shop()}}
+ else if(a==='opt'){const id=b.dataset.id;if(S.own[id]){S.opt[id]=!S.opt[id];persist();tone(S.opt[id]?880:440,.08,'triangle',.05);home()}}
 });
 cfg={feverNeed:10};combo=0;topStep=0;boat=0;boatGold=[];
 buildGrid(12);setFire(50);drawBoat();
