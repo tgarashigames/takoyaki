@@ -144,10 +144,11 @@ details summary{cursor:pointer;color:var(--gold);font-size:14px;margin-top:6px}
    <p>「あかい金魚だけ」「くろ以外ぜんぶ」と次々に変わるお題に合う金魚だけを、ポイが破れる前にすくう京都弁の脳トレ屋台。字の色でだましにくるお題や、めったに来ないレア金魚も。オンラインのランキングつき。</p>
    <p class="playrow"><a href="kingyo/" class="play">遊ぶ</a></p></div>
   </article>
-  <article class="game locked" data-id="shateki">
+  <article class="game" data-id="shateki">
    <div class="ic" style="background:#2f8a5a">射</div>
-   <div><h3>射的<span class="st soon">開店準備中</span></h3>
-   <p>コルク銃で棚の景品を狙い撃ち。いま開店の準備をしている屋台です。</p></div>
+   <div><h3>射的<span class="st open">営業中</span></h3>
+   <p>ぐるぐる回る3段の棚で、景品の上のランプが光った順番を覚えて、同じ順にコルクで撃ち落とす博多弁の記憶の脳トレ屋台。ときどき「逆から撃たんね！」も。めったに通らん大当たりの景品や、難しくなるかわりに得するオプション、オンラインのランキングつき。</p>
+   <p class="playrow"><a href="shateki/" class="play">遊ぶ</a></p></div>
   </article>
   <article class="game locked" data-id="katanuki">
    <div class="ic" style="background:#9a6a2a">型</div>
@@ -208,7 +209,7 @@ const LV=[
 const GAMES=[
  {id:'takoyaki',name:'たこ焼き屋台',short:'たこ焼き',url:'takoyaki/',lv:0,col:'#e2402b',slot:'fl'},
  {id:'kingyo',  name:'金魚すくい',  short:'金魚すくい',url:'kingyo/',lv:0,col:'#2f6fd0',slot:'fr'},
- {id:'shateki', name:'射的',        short:'射的',url:'',lv:0,col:'#2f8a5a',slot:'bl'},
+ {id:'shateki', name:'射的',        short:'射的',url:'shateki/',lv:0,col:'#2f8a5a',slot:'bl'},
  {id:'katanuki',name:'型抜き',      short:'型抜き',url:'',lv:0,col:'#9a6a2a',slot:'br'}];
 if(PREVIEW){GAMES[0].url=LIVE_GAME;GAMES[1].url=LIVE_GAME+'kingyo/'}
 
