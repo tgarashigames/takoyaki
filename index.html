@@ -49,6 +49,13 @@
 @keyframes swing{0%{transform:rotate(0)}20%{transform:rotate(22deg)}45%{transform:rotate(-14deg)}70%{transform:rotate(7deg)}100%{transform:rotate(0)}}
 .star{animation:tw 3s ease-in-out infinite}
 @keyframes tw{0%,100%{opacity:.9}50%{opacity:.25}}
+.sk .sp{transform-box:fill-box;transform-origin:50% 50%;transition:transform .28s ease-out,opacity .28s;opacity:.7}
+.sk .halo{opacity:0;transition:opacity .28s}
+.sk.on .sp{transform:scale(2.2);opacity:1}
+.sk.on .halo{opacity:.85}
+.secret.off2{display:none}
+.secret.pop{animation:pop 1s ease-out}
+@keyframes pop{0%{opacity:0;transform:translateY(12px)}100%{opacity:1;transform:none}}
 .bob{transform-box:fill-box;transform-origin:50% 100%;animation:bob 1.4s ease-in-out infinite}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.5px)}}
 .steam{transform-box:fill-box;transform-origin:center;animation:steam 2.4s ease-out infinite;opacity:0}
@@ -314,6 +321,17 @@ pic('fest-bg.webp',{x:0,y:-6,width:360,height:640,preserveAspectRatio:'xMidYMid 
 /* 地平線の明かり（段階で強くなる） */
 const horizon=el('ellipse',{cx:180,cy:300,rx:240,ry:80,fill:'url(#glowH)',opacity:0});
 
+/* ひみつ：星の瞬き。7つの星は、2本目の提灯の列（いつも出ている列）の提灯の真上にある。
+   ときどき4つの星が順番に強く瞬く。その順に真下の提灯をタップして灯すと、ひみつの屋台が開く。順番は日ごとに変わる */
+const STAR_Y=[64,46,36,28,36,96,62];
+const keyStars=STAR_Y.map((y,i)=>{const x=360*(i+.5)/7;
+ const g=el('g',{class:'sk',transform:`translate(${x.toFixed(1)} ${y})`,'pointer-events':'none'});
+ el('circle',{r:9,fill:'url(#soft)',class:'halo'},g);
+ const sp=el('g',{class:'sp'},g);
+ const core=el('path',{d:'M0 -3.4 L.8 -.8 L3.4 0 L.8 .8 L0 3.4 L-.8 .8 L-3.4 0 L-.8 -.8Z',fill:'#fff6d8',class:'star'},sp);
+ core.style.animationDelay=(-Math.random()*3).toFixed(2)+'s';core.style.animationDuration=(2.6+Math.random()*2).toFixed(2)+'s';
+ return g});
+
 /* 神社と鳥居（おみくじ）：絵は背景に入っている。ここはタップの場所と目印だけ */
 const shrine=el('g',{role:'button',tabindex:0,'aria-label':'鳥居：おみくじを引く',style:'cursor:pointer'});
 el('rect',{x:128,y:196,width:104,height:104,fill:'transparent'},shrine);
@@ -338,7 +356,7 @@ function lanternString(y0,sag,n,minShow,minLit,goldLv){
   pic('lan-off.webp',{x:-8,y:1,width:16,height:21,class:'l-off'},sw);
   pic('lan-red.webp',{x:-8,y:1,width:16,height:21,class:'l-red'},sw);
   pic('lan-gold.webp',{x:-8,y:1,width:16,height:21,class:'l-gold'},sw);
-  lanterns.push({g:L,minLit:(i===1&&minLit===1)?0:minLit,goldLv});
+  lanterns.push({g:L,minLit:(i===1&&minLit===1)?0:minLit,goldLv,key:lanterns.length>=9&&lanterns.length<16});
   L.addEventListener('click',e=>{e.stopPropagation();tapLantern(L)});
  }
 }
@@ -392,7 +410,7 @@ const yagura=gate(el('g',{}),5);
 })();
 const dancers=[],danceG=gate(el('g',{}),5);
 for(let i=0;i<10;i++){const p=el('g',{},danceG);const b=el('g',{class:'bob'},p);b.style.animationDelay=(-rnd()*1.4).toFixed(2)+'s';
- pic('dancer-'+(i%3)+'.webp',{x:-5.5,y:-25,width:11,height:25},b);dancers.push(p)}
+ pic('dancer-'+(i%3)+'.webp',{x:-10,y:-45,width:20,height:45},b);dancers.push(p)}
 
 /* 人（後ろ姿の絵） */
 const PPL=[['person-0.webp',40/120],['person-1.webp',41/120],['person-2.webp',60/120],['person-3.webp',40/120]];
@@ -400,7 +418,7 @@ let pplN=0;
 function person(parent,x,y,s){
  const g=el('g',{transform:`translate(${x} ${y})`},parent);
  const b=el('g',{class:'bob'},g);b.style.animationDelay=(-rnd()*1.4).toFixed(2)+'s';
- const [f,r]=PPL[pplN++%PPL.length],h=34*s,w=h*r;
+ const [f,r]=PPL[pplN++%PPL.length],h=62*s,w=h*r;   /* 背の高さは、やぐらや道の幅に合わせた大きさ */
  pic(f,{x:(-w/2).toFixed(1),y:(-h).toFixed(1),width:w.toFixed(1),height:h.toFixed(1)},b);
  return g;
 }
@@ -421,7 +439,7 @@ const mkInner=el('g',{},mikoshi);
 (function(){const g=mkInner;
  el('ellipse',{cx:0,cy:-14,rx:60,ry:40,fill:'url(#soft)',opacity:.5},g);
  pic('mikoshi.webp',{x:-44,y:-52,width:88,height:60},g);
- [-27,-9,9,27].forEach(x=>person(g,x,30,.78));
+ [-27,-9,9,27].forEach(x=>person(g,x,30,.5));
 })();
 
 /* =========================================================
@@ -464,7 +482,7 @@ function tick(t){
   launch(40+Math.random()*280,40+Math.random()*120,true,goldFw&&Math.random()<.5)}
  if(sparkleOn&&Math.random()<.25)P.push({sp:1,x:Math.random()*360,y:620,vx:0,vy:-.3,life:1,dec:.004,col:'#ffd76a',sz:1.1,tw:1,ph:Math.random()*6});
  // 神輿
- if(curLv>=4){mkT+=1;const period=1500,u=(mkT%period)/period;const x=-70+u*500;mkInner.setAttribute('transform',`translate(${x.toFixed(1)} ${588+Math.sin(mkT/8)*1.2})`)}
+ if(curLv>=4){mkT+=1;const period=1500,u=(mkT%period)/period;const x=-130+u*620;mkInner.setAttribute('transform',`translate(${x.toFixed(1)} ${560+Math.sin(mkT/8)*1.2}) scale(1.85)`)}
  // 盆踊り
  if(curLv>=5){danceT+=.006;dancers.forEach((d,i)=>{const a=danceT+i/dancers.length*Math.PI*2,x=180+Math.cos(a)*62,y=414+Math.sin(a)*9;d.setAttribute('transform',`translate(${x.toFixed(1)} ${y.toFixed(1)})`);d.style.opacity=Math.sin(a)<-.2?.7:1})}
 }
@@ -498,6 +516,7 @@ function svgPoint(e){const r=svg.getBoundingClientRect();return{x:(e.clientX-r.l
 svg.addEventListener('click',e=>{const p=svgPoint(e);used();
  if(p.y<255){const big=curLv>=3;launch(p.x,Math.max(30,p.y),big,curLv>=6&&Math.random()<.4)}});
 function tapLantern(L){used();L.classList.remove('hit');void L.getBBox();L.classList.add('hit');sfx('chime');
+ if(KEY_LANS().includes(L)){secretTap(L);return}
  if(!L.classList.contains('lit')){L.classList.add('lit');setTimeout(()=>applyLantern(),2500)}}
 function tapStall(gm){used();
  if(curLv<gm.lv){toast(`${gm.name}は「${LV[gm.lv].name}」（にぎわいLv${gm.lv+1}）で開店します`);sfx('taiko');return}
@@ -508,6 +527,43 @@ if(PREVIEW)document.querySelectorAll('a[href="takoyaki/"]').forEach(a=>{a.href=L
 shrine.addEventListener('click',e=>{e.stopPropagation();used();omikuji()});
 shrine.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();omikuji()}});
 document.getElementById('omiBtn').onclick=()=>omikuji();
+
+/* ひみつの屋台：星の瞬きと提灯
+   2本目の列の7つの提灯は最初は全部消えている。タップで灯り、もう一回タップで消える。
+   星は7つ全部が日ごとの順番で瞬く。その順に7つ全部灯すと、道の上にひみつの屋台が現れる。
+   7つ灯したのに順番が違ったら、全部ふっと消える。見つけた屋台はその端末では次から最初から出ている */
+const SECRET_URL='';   /* ひみつのゲームができたら、ここにアドレスを入れる */
+const KEY_LANS=()=>lanterns.filter(o=>o.key).map(o=>o.g);
+let keyLit=[];   /* 灯した順 */
+function dayPattern(){let h=2166136261;for(const c of 'hoshi'+today()){h^=c.charCodeAt(0);h=Math.imul(h,16777619)>>>0}
+ const a=[0,1,2,3,4,5,6];for(let i=6;i>0;i--){h=Math.imul(h^(h>>>13),1597334677)>>>0;const j=h%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+let showing=false;
+function flashStar(i,ms){const g=keyStars[i];g.classList.add('on');setTimeout(()=>g.classList.remove('on'),ms)}
+function playPattern(){if(document.hidden||showing||!modal.hidden)return;showing=true;
+ const P=dayPattern();P.forEach((k,j)=>setTimeout(()=>flashStar(k,560),j*900));setTimeout(()=>showing=false,P.length*900)}
+setTimeout(playPattern,3000);setInterval(playPattern,14000);
+function secretTap(L){const ks=KEY_LANS(),i=ks.indexOf(L);
+ if(keyLit.includes(L))keyLit=keyLit.filter(x=>x!==L);else{keyLit.push(L);flashStar(i,300)}
+ applyLantern();
+ if(keyLit.length===7){const P=dayPattern();
+  if(keyLit.every((x,j)=>ks.indexOf(x)===P[j]))secretOpen();
+  else setTimeout(()=>{keyLit=[];applyLantern();if(F.snd)tone(220,.4,'sine',.04)},700)}}
+/* ひみつの屋台（道の上、やぐらより手前） */
+const secretG=el('g',{role:'button',tabindex:0,'aria-label':'ひみつの屋台','class':'secret off2',style:'cursor:pointer'});
+/* 月のある右側、手前の道ばたに現れる */
+el('ellipse',{cx:272,cy:548,rx:70,ry:22,fill:'url(#soft)',opacity:.7},secretG);
+pic('secret-cart.webp',{x:216,y:444,width:112,height:112},secretG);
+secretG.addEventListener('click',e=>{e.stopPropagation();secretVisit()});
+secretG.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();secretVisit()}});
+function showSecret(anim){secretG.classList.remove('off2');if(anim){secretG.classList.remove('pop');void secretG.getBBox();secretG.classList.add('pop')}}
+if(F.secret)showSecret(false);
+function secretVisit(){if(SECRET_URL){go(SECRET_URL);return}
+ openModal(`<h2>ひみつの屋台</h2><p>星の順番を見つけた人だけが来られる屋台。</p><p class="small">ただいま開店の準備中。もうちょい待っとって！</p><p><button class="btn" data-close>閉じる</button></p>`)}
+function secretOpen(){
+ keyStars.forEach((g,j)=>setTimeout(()=>flashStar(j,1100),j*90));
+ if(F.snd)[523,659,784,1047,1319].forEach((f,j)=>tone(f,.5,'triangle',.05,j*.11));
+ const first=!F.secret;F.secret=F.secret||today();saveF();
+ setTimeout(()=>{showSecret(true);toast(first?'ひみつの屋台が現れた！':'ひみつの屋台が光った！')},900)}
 
 /* toast & modal */
 const toastEl=document.getElementById('toast');let tt=0;
@@ -545,7 +601,7 @@ function omikuji(){
    段階の反映
    ========================================================= */
 let curLv=-1;
-function applyLantern(){lanterns.forEach(o=>{o.g.classList.toggle('lit',curLv>=o.minLit);o.g.classList.toggle('gold',curLv>=o.goldLv)})}
+function applyLantern(){lanterns.forEach(o=>{o.g.classList.toggle('lit',o.key?keyLit.includes(o.g):curLv>=o.minLit);o.g.classList.toggle('gold',curLv>=o.goldLv)})}
 function applyLevel(lv){
  curLv=lv;
  gated.forEach(([e,m])=>e.classList.toggle('off',lv<m));
