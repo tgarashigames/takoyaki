@@ -1,0 +1,85 @@
+# Firestore のルールを Firebase に反映する。
+# firebase/firestore.rules を変えて main に push すると、この仕事が動いて
+# プロジェクト takoyaki-56a5a のルールが置き換わる（コンソールで「公開」を押すのと同じ）。
+# Actions タブの「Run workflow」から手で動かすこともできる。
+#
+# 使う鍵：GitHub の Secrets にある FIREBASE_RULES_KEY（サービスアカウントの JSON 鍵）。
+# そのサービスアカウントには「Firebase Rules 管理者」(roles/firebaserules.admin) だけを付ける。
+# データベースの中身には触らない。
+
+name: Firestoreのルールを反映
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - firebase/firestore.rules
+      - .github/workflows/firestore-rules.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: firestore-rules
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      PROJECT_ID: takoyaki-56a5a
+      RULES_FILE: firebase/firestore.rules
+      API: https://firebaserules.googleapis.com/v1
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 鍵があるか確かめる
+        env:
+          KEY: ${{ secrets.FIREBASE_RULES_KEY }}
+        run: |
+          if [ -z "$KEY" ]; then
+            echo "::error::GitHub の Secrets に FIREBASE_RULES_KEY がありません。Settings → Secrets and variables → Actions で入れてください。"
+            exit 1
+          fi
+
+      - uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.FIREBASE_RULES_KEY }}
+
+      - uses: google-github-actions/setup-gcloud@v2
+
+      - name: ルールを反映する
+        run: |
+          set -euo pipefail
+          TOKEN="$(gcloud auth print-access-token)"
+          call() {  # call METHOD URL [BODY]  成功なら返事を標準出力へ
+            local out code args=()
+            out="$(mktemp)"
+            [ $# -ge 3 ] && args=(--data-binary "$3")
+            code=$(curl -sS -o "$out" -w '%{http_code}' -X "$1" "$2" \
+              -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' "${args[@]}")
+            if [ "$code" -ge 300 ]; then
+              cat "$out" >&2; echo >&2
+              echo "::error::$1 $2 が HTTP $code で失敗しました" >&2
+              return 1
+            fi
+            cat "$out"
+          }
+
+          # 1. ルールの中身を新しいルールセットとして登録（文法の誤りがあればここで止まる）
+          BODY=$(jq -n --rawfile c "$RULES_FILE" '{source:{files:[{name:"firestore.rules",content:$c}]}}')
+          RULESET=$(call POST "$API/projects/$PROJECT_ID/rulesets" "$BODY" | jq -r .name)
+          echo "ルールセット: $RULESET"
+
+          # 2. Firestore（(default) データベース）が使うルールセットを切り替える
+          REL="projects/$PROJECT_ID/releases/cloud.firestore"
+          BODY=$(jq -n --arg n "$REL" --arg r "$RULESET" '{release:{name:$n,rulesetName:$r}}')
+          call PATCH "$API/$REL" "$BODY" > /dev/null
+
+          # 3. 読み戻して、反映されたのが今のファイルと同じか確かめる
+          NOW=$(call GET "$API/$REL" | jq -r .rulesetName)
+          [ "$NOW" = "$RULESET" ] || { echo "::error::切り替わっていません（いま: $NOW）"; exit 1; }
+          call GET "$API/$RULESET" | jq -j '.source.files[0].content' > /tmp/live.rules
+          diff <(cat "$RULES_FILE") /tmp/live.rules
+          echo "反映できました: $RULESET"

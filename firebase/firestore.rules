@@ -1,0 +1,22 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 順位表：scores_normal（たこ焼き通常営業）、scores_ura（たこ焼きウラ屋台）、kingyo_normal（金魚すくい）
+    match /{board}/{entry} {
+      allow get: if board in ['scores_normal', 'scores_ura', 'kingyo_normal'];
+      allow list: if board in ['scores_normal', 'scores_ura', 'kingyo_normal']
+                  && request.query.limit <= 50;
+      allow create: if board in ['scores_normal', 'scores_ura', 'kingyo_normal']
+                    && request.resource.data.keys().hasOnly(['name', 'score', 'at'])
+                    && request.resource.data.keys().hasAll(['name', 'score', 'at'])
+                    && request.resource.data.name is string
+                    && request.resource.data.name.size() >= 1
+                    && request.resource.data.name.size() <= 10
+                    && request.resource.data.score is int
+                    && request.resource.data.score > 0
+                    && request.resource.data.score <= 500000
+                    && request.resource.data.at == request.time;
+      allow update, delete: if false;
+    }
+  }
+}
