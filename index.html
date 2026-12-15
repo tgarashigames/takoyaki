@@ -213,18 +213,25 @@ h1.secttl{font-size:27px}
    <li><b>屋台で遊ぶ：</b>たこ焼き・金魚すくい・射的・スマートボールの屋台の「あそぶ」をタップするとゲームが始まります。遊んだ記録は、このお祭りのにぎわいになります。</li>
    <li><b>おみくじ：</b>奥の鳥居をタップすると、1日1回おみくじが引けます。おみくじを引いた日の数も、にぎわいに入ります。</li>
    <li><b>花火：</b>夜空をタップすると花火があがります。にぎわいが「花火あがる」まで育つと、大きな花火が勝手にあがり始めます。</li>
-   <li><b>提灯：</b>提灯をタップすると灯ったり揺れたりします。夜空の星と提灯には、ちょっとしたひみつがあるようです。</li>
+   <li><b>提灯：</b>提灯をタップすると灯ったり揺れたりします。</li>
   </ul>
   <p>にぎわいは7段階です。ひっそり宵宮（Lv1）、提灯ともる（Lv2）、屋台ずらり（Lv3）、花火あがる（Lv4）、神輿がくる（Lv5）、盆踊りの大祭り（Lv6）、伝説の夜祭り（Lv7）と進みます。</p>
   <p class="small">遊んだ記録は、お使いの端末のブラウザの中だけに保存されます。別の端末やブラウザでは、お祭りは最初からになります。くわしくは<a href="privacy.html">プライバシーポリシー</a>をご覧ください。</p>
  </div>
 
  <h2 class="secttl">お知らせ</h2>
- <ul class="news">
-  <li>2026年12月16日　お祭りの夜空に、星と提灯のひみつを用意しました。</li>
-  <li>2026年12月16日　スマートボールと射的の屋台を開店しました。</li>
-  <li>2026年12月15日　金魚すくいの屋台を開店しました。</li>
- </ul>
+ <ul class="news" id="news"></ul>
+ <script>
+ /* お知らせは更新履歴（updates.html）から新しい3件を自動で出す */
+ (function(){const ul=document.getElementById('news');
+  fetch('updates.html',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{
+   const d=new DOMParser().parseFromString(t,'text/html'),items=[];
+   d.querySelectorAll('main h2').forEach(h=>{let u=h.nextElementSibling;
+    while(u&&u.tagName!=='UL'&&u.tagName!=='H2')u=u.nextElementSibling;
+    if(u&&u.tagName==='UL')u.querySelectorAll(':scope>li').forEach(li=>items.push([h.textContent.trim(),li.textContent.trim()]))});
+   items.slice(0,3).forEach(([day,txt])=>{const li=document.createElement('li');li.textContent=day+'　'+txt;ul.appendChild(li)});
+   if(!items.length)ul.hidden=true}).catch(()=>{ul.hidden=true})})();
+ </script>
  <p class="small"><a href="guide.html">遊び方を読む</a>　<a href="updates.html">更新履歴をすべて見る</a></p>
 </main>
 
@@ -641,9 +648,17 @@ function refresh(celebrate){
   const from=F.seenLv;F.seenLv=lv;saveF();
   const opened=GAMES.filter(g=>g.lv>from&&g.lv<=lv);
   setTimeout(()=>{for(let i=0;i<4;i++)setTimeout(()=>launch(50+Math.random()*260,50+Math.random()*100,true,lv>=6),i*300);sfx('fan');
+   if(lv===LV.length-1){showThanks();return}
    openModal(`<h2>お祭りがにぎやかになった！</h2><div class="big" style="font-size:30px">Lv${lv+1}<br>${LV[lv].name}</div><p>${LV[lv].note}</p>${opened.map(g=>`<p><b>${g.name}</b>の屋台が開いた！${g.url?'':'（開店準備中）'}</p>`).join('')}<p><button class="btn" data-close>見にいく</button></p>`)},500);
  } else if(lv<F.seenLv){F.seenLv=lv;saveF()}
+ /* 前から最高の段階にいる人にも、お礼とひみつのことを一度だけ伝える */
+ else if(lv===LV.length-1&&!F.thanks&&celebrate!==false){F.thanks=today();saveF();setTimeout(showThanks,500)}
  return c;
+}
+/* にぎわいが最高になったときのお礼。夜空のひみつはここでだけ知らせる */
+function showThanks(){
+ F.thanks=F.thanks||today();saveF();
+ openModal(`<h2>ここまで遊んでくれて、ありがとう！</h2><div class="big" style="font-size:30px">Lv${LV.length}<br>${LV[LV.length-1].name}</div><p>お祭りは、いちばんにぎやかな夜になりました。ここまで遊んでくれて、ほんまにありがとう。</p><p>……そういえば、この夜空にはひみつがあるようです。</p><p><button class="btn" data-close>夜空を見にいく</button></p>`);
 }
 
 /* =========================================================
