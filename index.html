@@ -141,7 +141,8 @@ details summary{cursor:pointer;color:var(--gold);font-size:14px;margin-top:6px}
   <article class="game locked" data-id="kingyo">
    <div class="ic" style="background:#2f6fd0">金</div>
    <div><h3>金魚すくい<span class="st lock">にぎわいLv3で開店</span></h3>
-   <p>ポイが破れる前に、すばしっこい金魚を何匹すくえるか。にぎわいが「屋台ずらり」になると開く予定の屋台です。</p></div>
+   <p>「あかい金魚だけ」「くろ以外ぜんぶ」と次々に変わるお題に合う金魚だけを、ポイが破れる前にすくう京都弁の脳トレ屋台。字の色でだましにくるお題や、めったに来ないレア金魚も。にぎわいが「屋台ずらり」になると開きます。オンラインのランキングつき。</p>
+   <p class="playrow" hidden><a href="kingyo/" class="play">遊ぶ</a></p></div>
   </article>
   <article class="game locked" data-id="shateki">
    <div class="ic" style="background:#2f8a5a">射</div>
@@ -206,10 +207,10 @@ const LV=[
 /* ---- 屋台（ゲーム） lv は LV の番号（0始まり） ---- */
 const GAMES=[
  {id:'takoyaki',name:'たこ焼き屋台',short:'たこ焼き',url:'takoyaki/',lv:0,col:'#e2402b',slot:'fl'},
- {id:'kingyo',  name:'金魚すくい',  short:'金魚すくい',url:'',lv:2,col:'#2f6fd0',slot:'fr'},
+ {id:'kingyo',  name:'金魚すくい',  short:'金魚すくい',url:'kingyo/',lv:2,col:'#2f6fd0',slot:'fr'},
  {id:'shateki', name:'射的',        short:'射的',url:'',lv:4,col:'#2f8a5a',slot:'bl'},
  {id:'katanuki',name:'型抜き',      short:'型抜き',url:'',lv:5,col:'#9a6a2a',slot:'br'}];
-if(PREVIEW)GAMES[0].url=LIVE_GAME;
+if(PREVIEW){GAMES[0].url=LIVE_GAME;GAMES[1].url=LIVE_GAME+'kingyo/'}
 
 /* ---- 保存 ---- */
 const mem={};
@@ -227,15 +228,19 @@ function readData(){
  if(PREVIEW&&DEMO)return {...DEMO,days:Math.max(DEMO.days,F.days.length)};
  const s=jget('tako-save',{})||{};
  const best=Math.max(+s.best||0,+ls.get('tako-best')||0);
- return {best,total:+s.total||0,plays:+s.plays||0,playSec:+s.playSec||0,ach:Object.keys(s.ach||{}).length,days:F.days.length};
+ const k=jget('kingyo-save',{})||{};
+ return {best,total:+s.total||0,plays:(+s.plays||0)+(+k.plays||0),playSec:(+s.playSec||0)+(+k.playSec||0),ach:Object.keys(s.ach||{}).length,
+  kbest:+k.best||0,kach:Object.keys(k.ach||{}).length,days:F.days.length};
 }
 /* ---- にぎわいの内訳 ---- */
 const PARTS=[
  {name:'たこ焼きの最高売上',how:'500円ごとに1',cap:40,f:d=>Math.floor(d.best/500),now:d=>yen(d.best)+'円'},
  {name:'たこ焼きの累計売上',how:'5,000円ごとに1',cap:60,f:d=>Math.floor(d.total/5000),now:d=>yen(d.total)+'円'},
- {name:'営業した回数',how:'1回につき3',cap:150,f:d=>d.plays*3,now:d=>d.plays+'回'},
+ {name:'遊んだ回数',how:'1回につき3',cap:150,f:d=>d.plays*3,now:d=>d.plays+'回'},
  {name:'遊んだ時間',how:'1分につき1',cap:180,f:d=>Math.floor(d.playSec/60),now:d=>Math.floor(d.playSec/60)+'分'},
  {name:'たこ焼きの実績',how:'1つにつき8',cap:112,f:d=>d.ach*8,now:d=>d.ach+'個'},
+ {name:'金魚すくいの最高点',how:'250点ごとに1',cap:40,f:d=>Math.floor((d.kbest||0)/250),now:d=>yen(d.kbest||0)+'点'},
+ {name:'金魚すくいの実績',how:'1つにつき5',cap:85,f:d=>(d.kach||0)*5,now:d=>(d.kach||0)+'個'},
  {name:'おみくじを引いた日',how:'1日につき2',cap:60,f:d=>d.days*2,now:d=>d.days+'日'}];
 function calc(){
  const d=readData();
@@ -554,7 +559,7 @@ function applyLevel(lv){
   p.ctr.textContent=ready?'営業中・タップで遊ぶ':'';
   gm.g.setAttribute('aria-label',ready?`${gm.name}：タップで遊ぶ`:isOpen?`${gm.name}：開店準備中`:`${gm.name}：にぎわいLv${gm.lv+1}で開店`);
   const card=document.querySelector(`.game[data-id="${gm.id}"]`);if(card&&gm.id!=='takoyaki'){const st=card.querySelector('.st');
-   st.className='st '+(ready?'open':isOpen?'soon':'lock');st.textContent=ready?'営業中':isOpen?'開店準備中':`にぎわいLv${gm.lv+1}で開店`;card.classList.toggle('locked',!ready)}});
+   st.className='st '+(ready?'open':isOpen?'soon':'lock');st.textContent=ready?'営業中':isOpen?'開店準備中':`にぎわいLv${gm.lv+1}で開店`;card.classList.toggle('locked',!ready);const pr=card.querySelector('.playrow');if(pr)pr.hidden=!ready}});
  omiMark.style.display=(F.omi&&F.omi.date===today())?'none':'';
 }
 function refresh(celebrate){
