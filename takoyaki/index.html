@@ -153,7 +153,7 @@ body.fever .plate{animation:glow .5s ease-in-out infinite alternate}
 </style>
 <div class="burner" id="burner"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 <div class="heat"><small>弱</small><input type="range" id="fire" min="0" max="100" value="50" aria-label="火加減"><small>強</small><label id="fireL">中火</label></div>
-<p class="help">空いた穴をタップで生地 → 穴の上に出た具材をタップで入れる → お玉が出たらタップで生地を足して焼き始め。生地を流してほっとくと縁が焼けて煙が出て、そのうち黒焦げや。縁が緑に光ったらタップでひっくり返す（2回）→ もう一回緑でタップして舟へ。舟がいっぱいになったら舟をタップしてソース・マヨ・青のりで出来上がり！緑のど真ん中で押すと「神焼き」。金色に光るのは大当たりや！</p>
+<p class="help">空いた穴をタップで生地 → 穴の上に出た具材をタップで入れる → お玉が出たらタップで生地を足して焼き始め。生地を流してほっとくと縁が焼けて煙が出て、そのうち黒焦げや。縁が緑に光ったらタップでひっくり返す（2回）→ もう一回緑でタップして舟へ。舟がいっぱいになったら舟をタップしてソース・マヨ・青のりで出来上がり！緑のど真ん中で押すと「神焼き」。金色に光るのは大当たりや！フィーバー中は仕上げが自動になるで。</p>
 <div class="tools"><button class="sm" id="snd">音：ON</button></div>
 </div>
 <button class="skip" id="skip" hidden>練習をとばす</button>
@@ -365,7 +365,7 @@ let BW=3,BB=5;
 const CLS={1:'p1',2:'p2',3:'a',4:'h',5:'b',9:'x'};
 const TOP=['ソースをかける','マヨをかける','青のりをかける'];
 const REST=.55;/* 返した後はこの焼き加減から再スタート（2面目・3面目は早めに色づく） */
-let H=[],els=[],cfg,mode,run=false,paused=false,last=0,gt=0,score,combo,left,boat,boatGold,topStep,fullAt=0,sending=false,cust,fever,chain,lastHit,ST,OK1=1,OK2,BURN,CENTER,tutStep='',pend='normal';
+let H=[],els=[],cfg,mode,run=false,paused=false,last=0,gt=0,score,combo,left,boat,boatGold,topStep,fullAt=0,sending=false,cust,fever,chain,lastHit,ST,OK1=1,OK2,BURN,CENTER,tutStep='',pend='normal',autoT=0;
 function newGuest(){
  const big=Math.random()<cfg.dantaiRate;cust={need:big?24:8,got:0,big};
  $('guest').style.setProperty('--face',`url(img/guest${1+(Math.random()*4|0)}.png)`);$('guest').classList.toggle('big',big);
@@ -382,7 +382,7 @@ function drawBoat(){
  boatEl.classList.toggle('s1',topStep>=1);boatEl.classList.toggle('s2',topStep>=2);boatEl.classList.toggle('s3',topStep>=3);
  const full=boat>=8&&topStep<3;
  boatBtn.classList.toggle('ready',full);
- $('btip').textContent=full?`舟をタップで${TOP[topStep]}！`:'';
+ $('btip').textContent=full?(fever>0&&mode!=='tut'?'フィーバー中は自動で仕上げや！':`舟をタップで${TOP[topStep]}！`):'';
 }
 function nope(){boatBtn.classList.remove('nope');void boatBtn.offsetWidth;boatBtn.classList.add('nope')}
 function startFever(){fever=10;ST.fevers++;document.body.classList.add('fever');pop(null,'フィーバー！！','#ffe066',0,true);fanfare();if(ST.fevers>=5)ach('fever3')}
@@ -460,6 +460,8 @@ function frame(t){
  const speed=.3*(1+(cfg.len-left)/cfg.len*.7)*cfg.speedMul*fireMul();
  $('time').textContent=tut?'練習':Math.max(0,Math.ceil(left));$('time').classList.toggle('low',!tut&&left<10);
  if(fever>0){fever-=dt;if(fever<=0){fever=0;document.body.classList.remove('fever')}}
+ /* フィーバー中は仕上げ（ソース・マヨ・青のり）を自動で */
+ if(fever>0&&!tut&&boat>=8&&!sending&&topStep<3){autoT-=dt;if(autoT<=0){autoT=.22;topTap()}}else autoT=.15;
  $('fbar').style.width=(fever>0?fever/10*100:Math.min(100,(combo%cfg.feverNeed)/cfg.feverNeed*100))+'%';
  H.forEach((h,i)=>{
   const e=els[i],cook=h.st>=3&&h.st<=5;
