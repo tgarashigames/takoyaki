@@ -55,6 +55,9 @@
 .sk.on .halo{opacity:.85}
 .secret.off2{display:none}
 .secret.pop{animation:pop 1s ease-out}
+.secret .fl{transform-box:fill-box;animation:skyfloat 6s ease-in-out infinite}
+@keyframes skyfloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@media (prefers-reduced-motion:reduce){.secret .fl{animation:none}}
 @keyframes pop{0%{opacity:0;transform:translateY(12px)}100%{opacity:1;transform:none}}
 .bob{transform-box:fill-box;transform-origin:50% 100%;animation:bob 1.4s ease-in-out infinite}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.5px)}}
@@ -313,7 +316,7 @@ let rnd=(s=>()=>(s=(s*16807)%2147483647)/2147483647)(20261215);
 const defs=el('defs',{});
 defs.innerHTML=`
 <radialGradient id="glowH" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ff9a3c" stop-opacity=".9"/><stop offset="1" stop-color="#ff9a3c" stop-opacity="0"/></radialGradient>
-<radialGradient id="soft" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffb04a" stop-opacity=".8"/><stop offset="1" stop-color="#ffb04a" stop-opacity="0"/></radialGradient>`;
+<radialGradient id="soft" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffb04a" stop-opacity=".8"/><stop offset="1" stop-color="#ffb04a" stop-opacity="0"/></radialGradient><radialGradient id="moonsoft" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#cfd8ff" stop-opacity=".55"/><stop offset="1" stop-color="#cfd8ff" stop-opacity="0"/></radialGradient>`;
 function pic(name,a,parent){return el('image',Object.assign({href:'img/'+name,preserveAspectRatio:'xMidYMid meet'},a),parent)}
 
 /* 背景の一枚絵（夜の参道と鳥居） */
@@ -550,9 +553,10 @@ function secretTap(L){const ks=KEY_LANS(),i=ks.indexOf(L);
   else setTimeout(()=>{keyLit=[];applyLantern();if(F.snd)tone(220,.4,'sine',.04)},700)}}
 /* ひみつの屋台（道の上、やぐらより手前） */
 const secretG=el('g',{role:'button',tabindex:0,'aria-label':'ひみつの屋台','class':'secret off2',style:'cursor:pointer'});
-/* 月のある右側、手前の道ばたに現れる */
-el('ellipse',{cx:272,cy:548,rx:70,ry:22,fill:'url(#soft)',opacity:.7},secretG);
-pic('secret-cart.webp',{x:216,y:444,width:112,height:112},secretG);
+/* 月のそばの夜空に、雲に乗って浮かぶ */
+const secretFl=el('g',{class:'fl'},secretG);
+el('circle',{cx:226,cy:84,r:46,fill:'url(#moonsoft)'},secretFl);
+pic('sky-cart.webp',{x:192,y:44,width:66,height:73},secretFl);
 secretG.addEventListener('click',e=>{e.stopPropagation();secretVisit()});
 secretG.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();secretVisit()}});
 function showSecret(anim){secretG.classList.remove('off2');if(anim){secretG.classList.remove('pop');void secretG.getBBox();secretG.classList.add('pop')}}
