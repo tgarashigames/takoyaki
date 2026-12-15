@@ -30,7 +30,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var
 .top nav a:hover{opacity:1;text-decoration:underline;text-decoration-color:var(--shu)}
 
 /* 読みものページ */
-main.doc{padding:22px 0 48px}
+main.doc{padding:22px 18px 48px}
 main.doc h1{font:30px/1.25 var(--fude);letter-spacing:.04em;margin:10px 0 18px;color:var(--kinari);text-shadow:0 2px 0 rgba(0,0,0,.45)}
 main.doc h2{font:22px/1.35 var(--fude);margin:34px 0 8px;color:var(--momo);letter-spacing:.03em}
 main.doc h3{font:19px/1.4 var(--fude);margin:22px 0 6px;color:var(--kinari)}
