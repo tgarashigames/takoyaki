@@ -31,6 +31,7 @@
 .hint.gone{opacity:0}
 .off{opacity:0;pointer-events:none}
 .gated{transition:opacity 1.2s}
+.bgl{transition:opacity 1.4s ease}
 .lan{cursor:pointer}
 .lan .sw{transform-box:fill-box;transform-origin:50% 0;animation:sway 3.6s ease-in-out infinite}
 .lan.hit .sw{animation:swing 1.2s ease-out}
@@ -327,8 +328,15 @@ defs.innerHTML=`
 <radialGradient id="soft" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffb04a" stop-opacity=".8"/><stop offset="1" stop-color="#ffb04a" stop-opacity="0"/></radialGradient><radialGradient id="moonsoft" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#cfd8ff" stop-opacity=".55"/><stop offset="1" stop-color="#cfd8ff" stop-opacity="0"/></radialGradient>`;
 function pic(name,a,parent){return el('image',Object.assign({href:'img/'+name,preserveAspectRatio:'xMidYMid meet'},a),parent)}
 
-/* 背景の一枚絵（夜の参道と鳥居） */
-pic('fest-bg.webp',{x:0,y:-6,width:360,height:640,preserveAspectRatio:'xMidYMid slice'});
+/* 背景の一枚絵（夜の参道と鳥居）。にぎわいの段階ごとに、人や神輿ややぐらが描き込まれた絵に切り替える。
+   屋台・神社・月・星の位置はどの絵も同じなので、看板やタップの場所はそのまま合う */
+const BG=['fest-bg.webp','bg-lv2.webp','bg-lv3.webp','bg-lv4.webp','bg-lv5.webp','bg-lv6.webp','bg-lv7.webp'];
+const bgImgs=BG.map((f,i)=>{const e=el('image',{x:0,y:-6,width:360,height:640,preserveAspectRatio:'xMidYMid slice',class:'bgl'});
+ if(i===0)e.setAttribute('href','img/'+f);else e.style.opacity=0;return e});
+/* 1枚目はいつも下に敷いておき、その上に今の段階の絵を重ねる（読み込み中も暗くならない） */
+function showBg(lv){const i=Math.max(0,Math.min(BG.length-1,lv)),e=bgImgs[i];
+ const go=()=>bgImgs.forEach((b,k)=>{if(k)b.style.opacity=k===i?1:0});
+ if(!e.getAttribute('href')){const im=new Image();im.onload=im.onerror=()=>{e.setAttribute('href','img/'+BG[i]);requestAnimationFrame(go)};im.src='img/'+BG[i]}else go()}
 /* 地平線の明かり（段階で強くなる） */
 const horizon=el('ellipse',{cx:180,cy:300,rx:240,ry:80,fill:'url(#glowH)',opacity:0});
 
@@ -413,45 +421,7 @@ function stall(game){
  const ctr=lbl('',{x:cx,y:ty,'font-size':1,opacity:0},g);
  game.parts={glow,tagOpen:T1.img,tagShut:T2.img,tagT,big:!!S.big,ctr};
 }
-/* やぐらと盆踊り（Lv6） */
-const yagura=gate(el('g',{}),5);
-(function(){const g=el('g',{transform:'translate(180 418)'},yagura);
- el('ellipse',{cx:0,cy:-40,rx:80,ry:60,fill:'url(#soft)',opacity:.6},g);
- pic('yagura.webp',{x:-38,y:-112,width:76,height:113},g);
-})();
-const dancers=[],danceG=gate(el('g',{}),5);
-for(let i=0;i<10;i++){const p=el('g',{},danceG);const b=el('g',{class:'bob'},p);b.style.animationDelay=(-rnd()*1.4).toFixed(2)+'s';
- pic('dancer-'+(i%3)+'.webp',{x:-10,y:-45,width:20,height:45},b);dancers.push(p)}
-
-/* 人（後ろ姿の絵） */
-const PPL=[['person-0.webp',40/120],['person-1.webp',41/120],['person-2.webp',60/120],['person-3.webp',40/120]];
-let pplN=0;
-function person(parent,x,y,s){
- const g=el('g',{transform:`translate(${x} ${y})`},parent);
- const b=el('g',{class:'bob'},g);b.style.animationDelay=(-rnd()*1.4).toFixed(2)+'s';
- const [f,r]=PPL[pplN++%PPL.length],h=62*s,w=h*r;   /* 背の高さは、やぐらや道の幅に合わせた大きさ */
- pic(f,{x:(-w/2).toFixed(1),y:(-h).toFixed(1),width:w.toFixed(1),height:h.toFixed(1)},b);
- return g;
-}
-/* 人だかり（段階で増える） */
-const crowd=[[160,420,2],[205,452,2],[150,500,2],[214,540,2],[182,470,3],[132,560,3],[236,590,3],[170,600,3],[196,398,3],[142,450,4],[225,505,4],[160,540,4],[205,575,5],[125,600,5],[188,430,5],[238,470,6],[146,600,6]];
-crowd.sort((a,b)=>a[1]-b[1]).forEach(([x,y,m])=>{const g=gate(el('g',{}),m);person(g,x,y,.55+(y-380)/400)});
-
-/* のぼり（Lv3） */
-[[118,'nobori-0.webp'],[230,'nobori-1.webp']].forEach(([x,f])=>{const g=gate(el('g',{}),2);
- const fl=el('g',{class:'flag'},g);pic(f,{x:x,y:384,width:25,height:96},fl);
- lbl('まつり',{x:x+13.5,y:400,'font-size':11,fill:'#fff4e2','writing-mode':'tb','letter-spacing':4},fl)});
-
 GAMES.forEach(stall);
-
-/* 神輿（Lv5） */
-const mikoshi=gate(el('g',{}),4);
-const mkInner=el('g',{},mikoshi);
-(function(){const g=mkInner;
- el('ellipse',{cx:0,cy:-14,rx:60,ry:40,fill:'url(#soft)',opacity:.5},g);
- pic('mikoshi.webp',{x:-44,y:-52,width:88,height:60},g);
- [-27,-9,9,27].forEach(x=>person(g,x,30,.5));
-})();
 
 /* =========================================================
    花火・きらきら（canvas）
@@ -470,7 +440,7 @@ function burst(r){
  if(r.big)P.push({ring:1,x:r.tx,y:r.ty,life:1,col:c[0],rad:0,max:r.gold?70:52});
  sfx(r.big?'boom':'pop');
 }
-let sparkleOn=false,autoFw=false,goldFw=false,nextAuto=0,mkT=0,danceT=0;
+let sparkleOn=false,autoFw=false,goldFw=false,nextAuto=0;
 function tick(t){
  requestAnimationFrame(tick);
  const k=W/360;
@@ -492,10 +462,6 @@ function tick(t){
  if(autoFw&&t>nextAuto&&!document.hidden){nextAuto=t+(goldFw?1600:2600)+Math.random()*2200;
   launch(40+Math.random()*280,40+Math.random()*120,true,goldFw&&Math.random()<.5)}
  if(sparkleOn&&Math.random()<.25)P.push({sp:1,x:Math.random()*360,y:620,vx:0,vy:-.3,life:1,dec:.004,col:'#ffd76a',sz:1.1,tw:1,ph:Math.random()*6});
- // 神輿
- if(curLv>=4){mkT+=1;const period=1500,u=(mkT%period)/period;const x=-130+u*620;mkInner.setAttribute('transform',`translate(${x.toFixed(1)} ${560+Math.sin(mkT/8)*1.2}) scale(1.85)`)}
- // 盆踊り
- if(curLv>=5){danceT+=.006;dancers.forEach((d,i)=>{const a=danceT+i/dancers.length*Math.PI*2,x=180+Math.cos(a)*62,y=414+Math.sin(a)*9;d.setAttribute('transform',`translate(${x.toFixed(1)} ${y.toFixed(1)})`);d.style.opacity=Math.sin(a)<-.2?.7:1})}
 }
 
 /* =========================================================
@@ -616,6 +582,7 @@ let curLv=-1;
 function applyLantern(){lanterns.forEach(o=>{o.g.classList.toggle('lit',o.key?keyLit.includes(o.g):curLv>=o.minLit);o.g.classList.toggle('gold',curLv>=o.goldLv)})}
 function applyLevel(lv){
  curLv=lv;
+ showBg(lv);
  gated.forEach(([e,m])=>e.classList.toggle('off',lv<m));
  applyLantern();
  horizon.setAttribute('opacity',[0,.12,.25,.35,.45,.6,.75][lv]);
