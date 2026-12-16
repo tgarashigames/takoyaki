@@ -13,10 +13,11 @@ window.TG_GAMES = [
    {title:'射的', url:'shateki/', color:'#2f8a5a'},
    {title:'スマートボール', url:'smartball/', color:'#2f5f8a'}]},
 
- /* ここから下は作っているところ。本番に出すときに live:true と added を入れる */
- {id:'dogeza', title:'土下座メテオ', url:'dogeza/', live:false, mark:'土', color:'#e0a21b',
+ {id:'dogeza', title:'土下座メテオ', url:'dogeza/', live:true, added:'2026-12-16', mark:'土', color:'#e0a21b',
   hook:'長押しで会社員を空へ打ち上げ、土下座の姿勢で隕石のように落とす。連打で謝りながら地面を掘り抜く。',
   tags:['長押し','連打']},
+
+ /* ここから下は作っているところ。本番に出すときに live:true と added を入れる */
  {id:'kaigihe', title:'会議中の屁', url:'kaigihe/', live:false, mark:'屁', color:'#7a5bc4',
   hook:'物音にまぎれて、こっそり放つ。溜めすぎると自爆。会議の最後に上司がマッチを擦る。',
   tags:['長押し','チキンレース']},
