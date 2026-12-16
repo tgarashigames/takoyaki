@@ -881,7 +881,7 @@ card.addEventListener('click',e=>{
  else if(a==='home')home();else if(a==='resume')resume();else if(a==='send')sendScore(b);
  else if(a==='board')board();else if(a==='quit')quit();else if(a==='shop')shop();else if(a==='dex')dex();
  else if(a==='snd'){S.mute=!S.mute;persist();home()}
- else if(a==='fest')location.href='../';
+ else if(a==='fest')location.href='../matsuri/';
  else if(a==='buy'){const o=OPTS.find(x=>x.id===b.dataset.id);
   if(o&&!S.own[o.id]&&S.coins>=o.c){S.coins-=o.c;S.own[o.id]=true;S.opt[o.id]=true;persist();tone(1046,.15,'triangle',.06);toast(`「${o.n}」を買いましたえ。メニューでつけ外しできます`);shop()}}
  else if(a==='opt'){const id=b.dataset.id;if(S.own[id]){S.opt[id]=!S.opt[id];persist();tone(S.opt[id]?880:440,.08,'triangle',.05);home()}}
