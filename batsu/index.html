@@ -307,6 +307,7 @@ function dodge(a,x){
 }
 function tap(px,py){
   audio();G.lastX=px;G.lastY=py;
+  if(G.st==='op'){opEnd();return}
   if(G.st==='title'){reset();rec.start();go('play');spawnAd({type:'still',x:cx,y:H*.55});G.spawn=1.3;tone(660,.1,'square',.2,990);return}
   if(G.st==='end'){if(G.q>1.1){tone(520,.08,'square',.15,800);go('title')}return}
   if(G.st!=='play'&&G.st!=='boss')return;
@@ -434,6 +435,7 @@ function step(dt){
     if(G.spawn<0){G.spawn=iv*rnd(.8,1.2);if(alive().length<14)spawnAd();if(G.lv>=9&&!B&&random()<(G.lv>=12?.3:.15))spawnAd()}
     if(G.bury>=100){go('bury');tone(60,1,'sawtooth',.4,30);for(let i=0;i<10;i++)setTimeout(()=>{if(G.st==='bury'){const a=spawnAd({small:1});a.xs=[]}},i*70)}
   }
+  if(G.st==='op')opStep();
   if(G.st==='merge'){const k=clamp(G.q/.9);for(const m of G.mergeFrom){m.a.x=mix(m.x,cx,k*k);m.a.y=mix(m.y,H*.5,k*k);m.a.rot+=dt*8*k}G.shake=max(G.shake,k*12);if(G.q>.9)bossIn()}
   if(B&&(G.st==='boss'||G.st==='bossdown')){B.t+=dt;B.hit=max(0,B.hit-dt*4);B.sayT=max(0,(B.sayT||0)-dt);
     for(const x of B.xs){if(x.dead){x.dead-=dt;if(x.dead<=0){x.dead=0;x.p+=rnd(100,400)}continue}x.p+=x.sp*dt;[x.lx,x.ly]=rim(x.hw,x.hh,x.p)}
@@ -548,7 +550,7 @@ function draw(){
     at(wx-14,wy+40+b,()=>{P([0,-26,-14,0,-6,0,-6,24,6,24,6,0,14,0],PAP,3)},1,-.5);T('ここを押せ！',clamp(wx-40,70,W-70),wy+88,20,YEL,{out:RED})}}
   c.restore();
   fx();
-  if(st!=='end')hud();else result();
+  if(st==='op')opDraw();else if(st!=='end')hud();else result();
 }
 function fx(){
   for(const p of parts){c.save();c.translate(p.x,p.y);c.rotate(p.r);if(p.star)burst(0,0,p.z*.25,p.z*.6,5,p.f,0,2);else{c.fillStyle=p.f;c.fillRect(-p.z/2,-p.z/2,p.z,p.z*.7);c.lineWidth=2;c.strokeStyle=INK;c.strokeRect(-p.z/2,-p.z/2,p.z,p.z*.7)}c.restore()}
@@ -599,6 +601,24 @@ function result(){
   if(G.q>1.1)at(cx,H*.83,()=>T('タップでもう一回',0,0,27,'#fff',{s:RED,w:10}),1+abs(sin(G.t*5))*.05);
 }
 
+/* ---------- オープニング（その日はじめて来た時だけ。?op でもう一度） ---------- */
+const OP=[[.7,'still',.5,.62],[1.1,'run',.27,.36],[1.4,'beg',.72,.3],[1.65,'split',.3,.75],[1.85,'still',.7,.8],[2.0,'conf',.5,.45],[2.12,'run',.2,.56],[2.24,'still',.8,.55],[2.34,'beg',.4,.25],[2.44,'run',.62,.7],[2.52,'still',.3,.9],[2.6,'split',.75,.2]];
+function opWant(){try{if(/[?&]op\b/.test(location.search))return true;const d=new Date().toDateString();if(localStorage.getItem('batsu-op')===d)return false;localStorage.setItem('batsu-op',d);return true}catch(e){return true}}
+function opStep(){const q=G.q;
+  while(G.opi<OP.length&&q>=OP[G.opi][0]){const[,ty,fx,fy]=OP[G.opi++];const a=spawnAd({type:ty,x:clamp(W*fx,110,W-110),y:clamp(H*fy,190,H-100)});if(G.opi===2){a.xs[0].say='閉じさせないよ〜';a.xs[0].sayT=1.5}}
+  if(q>=2.9&&!G.opT){G.opT=1;G.flash=1;G.shake=26;noise(.8,.7,1500,60);tone(110,.6,'sawtooth',.3,40);spray(cx,H*.4,50,[YEL,RED,PAP,PINK],900,15)}
+  if(q>=3.35&&G.opT===1){G.opT=2;G.shake=22;tone(200,.3,'square',.25,80);buzz(40)}
+  if(q>=4.5&&G.opT===2){G.opT=3;for(const a of ads){a.d=.001;spray(a.x,a.y,6,[a.p.hd,YEL,PAP],600,11)}noise(.4,.4,5000,800);tone(500,.25,'square',.15,1400)}
+  if(q>=5.1)opEnd()}
+function opEnd(){ads=[];G.opT=0;go('title')}
+function opDraw(){const q=G.q;
+  if(q<2.8){c.globalAlpha=clamp(q/.4)*clamp((2.8-q)/.2);at(cx,H-58,()=>{R(-160,-22,320,44,'rgba(28,16,32,.85)',0,22);T(q<1.3?'記事を読もうとしたら…':'…ニセ広告が出てきた',0,0,18,PAP,{w:0,mw:300})});c.globalAlpha=1}
+  if(q>=2.9){const k1=clamp((q-2.9)/.18),k2=clamp((q-3.35)/.18);
+    const m=clamp((q-4.5)/.55),e=m*m*(3-2*m);
+    c.globalAlpha=.55*clamp((q-2.9)/.2)*(1-e);c.fillStyle=INK;c.fillRect(0,0,W,H);c.globalAlpha=1;
+    at(cx,mix(H*.42,H*.16,e),()=>{if(k1>0)at(0,mix(-40,-30,e),()=>T('閉じろ！',0,0,mix(66,62,e),YEL,{out:PAP,rot:-.05,mw:mix(320,300,e)}),mix(2.6,1,back(k1)),0,k1);if(k2>0)at(4,mix(36,34,e),()=>T('ニセ広告',0,0,mix(62,58,e),RED,{out:PAP,rot:-.05,mw:mix(330,320,e)}),mix(2.6,1,back(k2)),0,k2)})}
+  if(q>.3)T('タップでスキップ',W-14,H-16,12,PAP,{a:'right',w:3})}
+
 /* ---------- 入力 ---------- */
 cv.addEventListener('pointerdown',e=>{e.preventDefault();if(e.button)return;G.pid=e.pointerId;tap(e.clientX/sc,e.clientY/sc)});
 cv.addEventListener('pointermove',e=>{if(G.hold&&G.hold.id===e.pointerId&&hypot(e.clientX/sc-G.hold.sx,e.clientY/sc-G.hold.sy)>55)release();
@@ -608,12 +628,13 @@ addEventListener('pointerup',e=>{audio();if(G.hold&&G.hold.id===e.pointerId)rele
 addEventListener('pointercancel',e=>{if(G.hold&&G.hold.id===e.pointerId)release()});
 addEventListener('contextmenu',e=>e.preventDefault());
 cv.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
-addEventListener('keydown',e=>{if((e.code==='Space'||e.code==='Enter')&&!(e.target instanceof HTMLButtonElement)&&(G.st==='title'||G.st==='end')){e.preventDefault();if(!e.repeat)tap(cx,H*.9)}});
+addEventListener('keydown',e=>{if((e.code==='Space'||e.code==='Enter')&&!(e.target instanceof HTMLButtonElement)&&(G.st==='title'||G.st==='end'||G.st==='op')){e.preventDefault();if(!e.repeat)tap(cx,H*.9)}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)ac&&ac.suspend();else ac&&ac.resume().catch(()=>{})});
 snd.onclick=()=>{on=!on;audio();if(out)out.gain.value=on?.55:0;snd.textContent=on?'音 あり':'音 なし';snd.setAttribute('aria-pressed',on);snd.blur()};
 cp.onclick=async()=>{const r=await rec.share(G.txt);cp.textContent={shared:'シェアした！',copied:'コピーした！',cancel:'結果をシェア',fail:'できなかった'}[r];cp.blur()};
 rk.onclick=()=>{rk.blur();TG.ui.ranking(rec)};
 
+if(opWant()){G.st='op';G.q=0;G.opi=0;G.opT=0}
 /*TEST*/
 try{document.fonts.load('40px "Dela Gothic One"',[...new Set(document.scripts[document.scripts.length-1].textContent)].join('')).catch(()=>{})}catch(e){}
 let last=performance.now();
