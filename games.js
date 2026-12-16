@@ -17,13 +17,14 @@ window.TG_GAMES = [
   hook:'長押しで会社員を空へ打ち上げ、土下座の姿勢で隕石のように落とす。連打で謝りながら地面を掘り抜く。',
   tags:['長押し','連打']},
 
+ {id:'batsu', title:'閉じろ！ニセ広告', url:'batsu/', live:true, added:'2026-12-16', mark:'×', color:'#3a86c8',
+  hook:'×で広告を閉じつづける。広告そのものを押すと増えて、画面が埋まったら終わり。',
+  tags:['タップ','反射']},
+
  /* ここから下は作っているところ。本番に出すときに live:true と added を入れる */
  {id:'kaigihe', title:'会議中の屁', url:'kaigihe/', live:false, mark:'屁', color:'#7a5bc4',
   hook:'物音にまぎれて、こっそり放つ。溜めすぎると自爆。会議の最後に上司がマッチを擦る。',
   tags:['長押し','チキンレース']},
- {id:'batsu', title:'閉じろ！ニセ広告', url:'batsu/', live:false, mark:'×', color:'#3a86c8',
-  hook:'×で広告を閉じつづける。広告そのものを押すと増えて、画面が埋まったら終わり。',
-  tags:['タップ','反射']},
  {id:'zenbu', title:'ぜんぶ大当たり', url:'zenbu/', live:false, mark:'当', color:'#d4398a',
   hook:'回すたびに大当たりで、画面がどんどん壊れていく。1000回に1回のハズレが、いちばんの当たり。',
   tags:['タップ','連打']},
