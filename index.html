@@ -159,11 +159,12 @@ body.burn{animation:burnShake .5s linear 2}
 </head>
 <body>
 <script>
-/* 来訪時のオープニング。初めて来た時だけ出す（tg-op に印を残す）。URL に ?op を付けると何度でも見られる。
+/* 来訪時のオープニング。1日1回、その日に初めて来た時だけ出す（tg-op にその日の日付を残す）。URL に ?op を付けると何度でも見られる。
    試し版（tg-preview）では毎回出す。動きを減らす設定の人、印がある人には出さない */
 (function(){
 const PREVIEW=!!document.querySelector('meta[name="tg-preview"]');
-let seen=false;try{seen=!!localStorage.getItem('tg-op')}catch(e){}
+const dt=new Date(),today=dt.getFullYear()+'-'+(dt.getMonth()+1)+'-'+dt.getDate();
+let seen=false;try{seen=localStorage.getItem('tg-op')===today}catch(e){}
 const force=/[?&]op\b/.test(location.search);
 const still=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 const PEP=window.TG_PEP='<svg class="pep" viewBox="0 0 120 300" aria-hidden="true"><path d="M34 74C14 84 14 120 20 158 27 204 40 244 18 290 64 276 92 226 99 162 104 116 101 82 84 70 69 61 48 66 34 74Z" fill="#e62e1e" stroke="#1b1411" stroke-width="7" stroke-linejoin="round"/><path d="M40 100C34 130 38 170 46 200" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="9" stroke-linecap="round"/><path d="M30 78C40 56 78 52 90 72 76 66 50 66 30 78Z" fill="#5fae43" stroke="#1b1411" stroke-width="6" stroke-linejoin="round"/><path d="M62 62C60 40 70 22 88 12" fill="none" stroke="#1b1411" stroke-width="14" stroke-linecap="round"/><path d="M62 62C60 40 70 22 88 12" fill="none" stroke="#5fae43" stroke-width="7" stroke-linecap="round"/></svg>';
@@ -178,7 +179,7 @@ function play(){
  /* 赤の燃えひろがりは唐辛子の落ちた所から */
  const pin=()=>{const r=d.querySelector('.pep').getBoundingClientRect();d.style.setProperty('--cx',(r.left+r.width/2)+'px');d.style.setProperty('--cy',(r.top+r.height/2)+'px')};
  let done=false,timer;
- const end=()=>{if(done)return;done=true;clearTimeout(timer);try{localStorage.setItem('tg-op','1')}catch(e){}
+ const end=()=>{if(done)return;done=true;clearTimeout(timer);try{localStorage.setItem('tg-op',today)}catch(e){}
   d.classList.add('out');html.style.overflow=ov;removeEventListener('keydown',key);
   const h=document.querySelector('.hero h1');if(h){h.classList.remove('pop');void h.offsetWidth;h.classList.add('pop')}
   setTimeout(()=>d.remove(),600)};
