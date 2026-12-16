@@ -19,7 +19,8 @@
 :root{--aka:#e62e1e;--aka2:#c41f12;--kuro:#1b1411;--shiro:#fff;--ki:#ffd23a;--sansho:#5fae43;--usu:#6b5a52;
  --fude:"Dela Gothic One",sans-serif;--hon:"Zen Kaku Gothic New",sans-serif;--line:3px solid var(--kuro);--kage:5px 5px 0 var(--kuro)}
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%;overflow-x:hidden}
+body{overflow-x:hidden}
 body{margin:0;color:var(--kuro);font:500 15px/1.75 var(--hon);background:var(--aka);
  background-image:radial-gradient(rgba(120,10,0,.22) 1.4px,transparent 1.6px);background-size:18px 18px}
 a{color:inherit}
@@ -38,8 +39,8 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--ki);outline-offset:
 /* 屋号：紙面いっぱいの黒い太字 */
 .hero{padding:26px 0 30px;position:relative}
 .hero .wrap{position:relative}
-.hero h1{margin:0;font:clamp(56px,19vw,128px)/.92 var(--fude);letter-spacing:-.01em;color:var(--kuro)}
-.hero h1 span{display:block}
+.hero h1{margin:0;font:clamp(46px,15.6vw,118px)/.95 var(--fude);letter-spacing:-.01em;color:var(--kuro)}
+.hero h1 span{display:block;white-space:nowrap}
 .hero h1 .en{color:var(--shiro);-webkit-text-stroke:3px var(--kuro);paint-order:stroke fill;text-shadow:5px 5px 0 var(--kuro)}
 .hero .pepper{position:absolute;right:20px;top:-4px;height:clamp(84px,24vw,150px);width:auto;transform:rotate(18deg);filter:drop-shadow(4px 4px 0 var(--kuro))}
 .hero p{margin:16px 0 0;font-size:16px;font-weight:700;color:var(--shiro)}
@@ -52,7 +53,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--ki);outline-offset:
 @keyframes run{to{transform:translateX(-50%)}}
 @media (prefers-reduced-motion:reduce){.tape div{animation:none}}
 
-main{padding:30px 0 10px}
+main{padding:40px 0 10px}
 .hd{display:flex;align-items:baseline;gap:10px;margin:34px 0 14px}
 .hd h2{margin:0;font:26px/1.2 var(--fude);color:var(--shiro);-webkit-text-stroke:1.5px var(--kuro);paint-order:stroke fill;text-shadow:3px 3px 0 var(--kuro)}
 .hd small{color:var(--shiro);font-size:13px;font-weight:700}
