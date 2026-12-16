@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>ぜんぶ大当たり</title>
-<meta name="claude:search" content="ぜんぶ大当たりは指1本で遊べる日本語のバカゲー。毎回かならず大当たりするスロットをタップで回して止め、連打で脳汁をしぼり出す。当たるたびに画面がひび割れ、燃え、文字化けし、30回目で崩壊する。ネコ、停電、隕石、時間停止など10種類の演出がときどき起きる。ハズレは10回遊んで1回くらいで、引くと無音の白い画面に「普通の日」とだけ出る。それがいちばんの当たり。">
+<meta name="claude:search" content="ぜんぶ大当たりは指1本で遊べる日本語のバカゲー。毎回かならず大当たりするスロットをタップで回して止め、連打で脳汁をしぼり出す。当たるたびに画面がひび割れ、燃え、文字化けし、15回目で崩壊する。ネコ、停電、隕石、時間停止など10種類の演出がときどき起きる。ハズレは10回遊んで1回くらいで、引くと無音の白い画面に「普通の日」とだけ出る。それがいちばんの当たり。">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&display=swap">
 <style>
@@ -43,7 +43,9 @@ const PLAIN='"Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif';
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const TAU=Math.PI*2,{sin,cos,min,max,abs,floor,ceil,random,log10,PI}=Math;
 const clamp=(v,a=0,b=1)=>max(a,min(b,v)),mix=(a,b,t)=>a+(b-a)*t,rnd=(a,b)=>a+random()*(b-a),pick=a=>a[floor(random()*a.length)];
-const N=30,HZ=10; // 1回の遊び＝30回まわす。ハズレは10回遊んで1回くらい
+const N=15,HZ=10,M=30; // 1回の遊び＝15回まわす。ハズレは10回遊んで1回くらい
+/* 壊れ方や当たりの名前は30段階で作ってある。15回でも最後まで壊れるように、まわした回数を段階に直して使う */
+const STG=n=>Math.round(Math.min(Math.max(n,0),N-1)*(M-1)/(N-1));
 
 /* ---------- 画面 ---------- */
 let W=400,H=700,S=1,cx=200,DPR=1;
@@ -196,7 +198,7 @@ function bake(s,salt=0){const L=lvl();if(L<17||calm)return s;const p=min(.55,(L-
 /* ---------- 状態 ---------- */
 const G={st:'title',t:0,q:0,n:0,x:-Infinity,xb:-Infinity,dx:-Infinity,run:false,shake:0,flash:0,inv:0,stopN:0,qd:0,pump:0,tilt:1,tap:0,last:0};
 let reels=[],parts=[],pops=[],cracks=[],webs=[],fallen=[],forceFutsu=false,forceEv=null;
-const lvl=()=>G.st==='end'?N:G.run?min(N-1,G.n)+(G.st==='win'||G.st==='boom'?clamp(G.q/1.2):0):0;
+const lvl=()=>G.st==='end'?M:G.run?(min(N-1,G.n)+(G.st==='win'||G.st==='boom'?clamp(G.q/1.2):0))*(M-1)/(N-1):0;
 const RC=i=>i<7?3:i<13?4:i<19?5:i<25?7:9;
 function go(s){G.st=s;G.q=0}
 function makeReels(n){reels=[];for(let j=0;j<n;j++){const strip=[];for(let k=0;k<16;k++)strip.push(pick(SYM));reels.push({strip,pos:rnd(0,16),v:1.2,st:'idle',from:0,to:0,t:0,b:0,sym:null})}}
@@ -214,7 +216,7 @@ function startRun(){
   makeReels(3);spin();
 }
 function spin(){
-  const i=G.n;if(reels.length!==RC(i)){makeReels(RC(i));if(i)pop(`リールが${reels.length}本に増えた！`,cx,H*.52+212,24,YEL,{out:RED,d:1.4,vy:-10,k:'R'})}
+  const i=G.n;if(reels.length!==RC(STG(i))){makeReels(RC(STG(i)));if(i)pop(`リールが${reels.length}本に増えた！`,cx,H*.52+212,24,YEL,{out:RED,d:1.4,vy:-10,k:'R'})}
   reels.forEach((r,j)=>{r.st='spin';r.v=0;r.b=0;r.sym=null;r.del=j*.035});
   G.stopN=0;G.qd=0;G.pump=0;G.auto=false;G.last=0;G.xb=G.x;
   G.haz=forceFutsu||i===G.hazAt;forceFutsu=false;
@@ -224,7 +226,7 @@ function spin(){
 }
 function stopNext(auto){
   const r=reels[G.stopN];if(!r||r.st!=='spin')return;if(G.ev==='rev'&&G.q<.9)return;
-  r.st='stop';r.from=r.pos;r.to=floor(r.pos)+2;r.t=0;r.sym=G.haz?DULL[G.stopN%3]:WSYM(G.n);r.strip[idx(r,r.to)]=r.sym;
+  r.st='stop';r.from=r.pos;r.to=floor(r.pos)+2;r.t=0;r.sym=G.haz?DULL[G.stopN%3]:WSYM(STG(G.n));r.strip[idx(r,r.to)]=r.sym;
   G.stopN++;G.last=G.q;G.auto=G.auto||auto;
   const p=G.stopN/reels.length;tone(300+p*500,.09,'square',.18,140+p*200);noise(.07,.3,1800,200);G.shake=max(G.shake,3+p*4);buzz(12);
   if(G.stopN===reels.length-1&&!G.haz)tone(500,.5,'sawtooth',.08,1500);
@@ -238,12 +240,12 @@ function settle(){
   win(0);
 }
 function win(bonus){
-  const i=G.n,tpr=G.T/reels.length;G.mult=G.ev==='cat'?2.3:G.auto?.6:clamp(2.5-tpr*4,.6,2.3);
+  const i=STG(G.n),pi=G.n?STG(G.n-1):-1,tpr=G.T/reels.length;G.mult=G.ev==='cat'?2.3:G.auto?.6:clamp(2.5-tpr*4,.6,2.3);
   G.gain=1+i*1.3+log10(G.mult)+bonus;G.x=ladd(G.xb,G.gain);go('win');
-  G.flash=1;G.shake=14+i*.9;G.inv=i>=19?1:0;buzz([30,30,80]);fanfare(i,i===N-1);
+  G.flash=1;G.shake=14+i*.9;G.inv=i>=19?1:0;buzz([30,30,80]);fanfare(i,G.n===N-1);
   spray(cx,H*.45,40+i*3,[RED,YEL,TEAL,PINK,PAP,'#8df0ff'],700+i*14,14);
-  if(i>=3)crack(i<20?1:2);if(i===21||i===26)web();
-  if(i>=15&&fallen.length<7)fallen.push({k:pick([0,1,2,3,4,5,6].filter(k=>!fallen.some(f=>f.k===k))),t:G.t,d:random()<.5?-1:1});
+  if(i>=3)crack(i<20?2:3);[21,26].forEach(w=>{if(pi<w&&i>=w)web()});
+  for(let f=0;f<2;f++)if(i>=15&&fallen.length<7)fallen.push({k:pick([0,1,2,3,4,5,6].filter(k=>!fallen.some(f=>f.k===k))),t:G.t+f*.25,d:random()<.5?-1:1});
   pop(`早とめ ×${G.mult.toFixed(1)}`,cx-80,H*.86,22,G.mult>=2?YEL:PAP,{vy:-30,d:1.1,rot:-.06,out:G.mult>=2?RED:0,k:'M'});
   say.textContent=`${G.n+1}回目、${NAME[i]}。脳汁${fmt(G.x)}。`;
 }
@@ -298,7 +300,7 @@ function step(dt){
   if(st==='futsu0'&&G.q>.4){go('futsu');finishRun()}
   if(st==='fake'&&G.q>1.05){silence(false);evWin();pop('…なわけない！！！',cx,H*.4,36,YEL,{out:RED,d:1.5,vy:-8,rot:-.05})}
   if(st==='ev')evStep(dt);
-  if(st==='win'){const L=G.n;if(L>=8&&random()<dt*6)spray(cx+rnd(-150,150),H*.52-180,3,[PINK,INK,YEL],380,10);
+  if(st==='win'){const L=STG(G.n);if(L>=8&&random()<dt*6)spray(cx+rnd(-150,150),H*.52-180,3,[PINK,INK,YEL],380,10);
     if(L>=19&&!calm&&random()<dt*2.5)G.inv=1;
     if(G.q>(G.n===N-1?2.2:1.7)+(G.ev&&EV[G.ev].ph==='win'?.6:0)){G.n++;if(G.n>=N){go('boom');tone(80,2.4,'sawtooth',.35,20);noise(2.4,.6,6000,60)}else go('ready')}}
   if(st==='boom'){G.shake=max(G.shake,30*(1-G.q/2.6));if(random()<dt*20)spray(cx+rnd(-170,170),H*.52+rnd(-180,180),6,[PINK,INK,YEL,RED,TEAL],900,16);
@@ -476,7 +478,7 @@ const EVK=Object.keys(EV),RAR={1:['',6],2:['レア',2.4],3:['激レア',.5]};
 const seenN=()=>EVK.filter(k=>X.ev&&X.ev[k]).length;
 function pickEv(i){
   if(G.haz||i>=N-1)return null;if(forceEv){const k=forceEv;forceEv=null;return k}if(i<1)return null;
-  if(!(random()<(G.runEv.length?.16:i>=2?.6:.2)))return null;
+  if(!(random()<(G.runEv.length?.28:i>=2?.6:.2)))return null;
   let pool=EVK.filter(k=>!G.runEv.includes(k));if(!pool.length)pool=EVK;
   let s=pool.reduce((a,k)=>a+RAR[EV[k].r][1],0)*random();for(const k of pool){s-=RAR[EV[k].r][1];if(s<=0)return k}return pool[0];
 }
@@ -527,7 +529,7 @@ function evDraw(my){
     else{c.globalAlpha=clamp(1.35-q)*2;glow(cx,my-120,300,'#ffd94a',1);c.globalAlpha=1}
     if(q<1)T('！？',cx,H*.2,40,'#fff',{out:RED})}
   if(st==='win'&&k==='jumbo'&&q<1.6){const e=backOut(clamp(q/.3)),a=clamp((1.6-q)*3);
-    at(cx,my-10,()=>{glow(0,0,60,'#ffd94a',.8);SD[WSYM(G.n)]()},5.2*e*(1+sin(G.t*18)*.03),sin(G.t*6)*.08,a)}
+    at(cx,my-10,()=>{glow(0,0,60,'#ffd94a',.8);SD[WSYM(STG(G.n))]()},5.2*e*(1+sin(G.t*18)*.03),sin(G.t*6)*.08,a)}
   if(st==='win'&&k==='clone'){for(let i=0;i<16;i++){const t=q-hash(i)*.5;if(t<0)continue;const x=hash(i+11)*W,y=min(H*.95,-60+t*t*1400+hash(i+3)*60);
       at(x,y,()=>gouun('smug'),.32,sin(G.t*10+i)*.15);if(y>=H*.95&&i%3===0)T('おめでとう',x,y-80,12,INK,{w:0,mw:90})}}
   if(st==='win'&&k==='rainbow'){c.save();c.globalCompositeOperation='lighter';
@@ -569,7 +571,7 @@ function draw(){
     for(const r of r0){const p=[];w.arms.forEach(([a,k],i)=>{const rr=r*k*(1+hash(i+r)*.2);p.push(w.x+cos(a)*rr,w.y+sin(a)*rr)});Ln([...p,p[0],p[1]],1.6,'#fff')}c.globalAlpha=1;C(w.x,w.y,6,'#fff',0)}
   if(st==='boom'){const k=clamp((G.q-1.2)/1.2);if(k>0){c.globalAlpha=k;c.fillStyle='#fff';c.fillRect(0,0,W,H);c.globalAlpha=1}}
   glitch(L);
-  if(G.n>=26)banner(my);
+  if(STG(G.n)>=26)banner(my);
   if(st==='boom')T('画面がもたない！！',cx,H*.2+40,40,YEL,{out:RED,rot:-.08+sin(G.t*30)*.03});
   if(st==='end')result();
   if(st==='title')title(my);
@@ -590,7 +592,7 @@ function hud(L,my){
   T(bake('脳汁'),cx-60,H*.075,22,PAP,{a:'left'});
   T(fmt(G.dx),cx,H*.135,G.dx>18?28:34,st==='win'?GOLDT(G.dx>18?28:34):PAP,{out:st==='win'?RED:0,mw:W-60});
   T(bake(`${min(N,G.n+1)}/${N}`,2),W-14,24,20,PAP,{a:'right'});
-  if(G.n<26)banner(my);
+  if(STG(G.n)<26)banner(my);
   // 下の指示
   const b=1+abs(sin(G.t*5))*.06,y=H*.92;
   if(st==='ready')at(cx,y,()=>T(bake('タップでまわす',1),0,0,32,'#fff',{s:RED,w:10}),b);
@@ -603,7 +605,7 @@ const RBW=()=>gr('rbw',()=>lg(-120,0,120,0,['#ff3b5c','#ff9a1f','#ffe14a','#3fcf
 function banner(my){if(G.st!=='win')return;
   if(G.ev){const e=EV[G.ev],k=clamp(G.q/.12),z=42,rr=RAR[e.r][0];
     at(cx,my-206,()=>T(e.n+'！',0,0,z,e.r===3?RBW():e.r===2?'#fff':GOLDT(z),{out:e.r===3?'#fff':e.r===2?PINK:RED,s:INK,rot:-.05+sin(G.t*12)*.015,mw:W-16}),mix(2.2,1,k)*(1+sin(G.t*12)*.03));
-    at(cx+122,my-160,()=>{R(-50,-17,100,34,e.r===3?'#7a3aff':e.r===2?PINK:'#fffdf6',3,8);T((rr?rr+' ':'')+'×'+e.m,0,1,rr?16:20,e.r>1?'#fff':RED,{w:0,mw:90})},mix(2,1,clamp((G.q-.15)/.12)),.14,clamp((G.q-.15)*8));return}const i=min(N-1,G.n),k=clamp(G.q/.12),z=40+min(i,20)*1.2;
+    at(cx+122,my-160,()=>{R(-50,-17,100,34,e.r===3?'#7a3aff':e.r===2?PINK:'#fffdf6',3,8);T((rr?rr+' ':'')+'×'+e.m,0,1,rr?16:20,e.r>1?'#fff':RED,{w:0,mw:90})},mix(2,1,clamp((G.q-.15)/.12)),.14,clamp((G.q-.15)*8));return}const i=STG(G.n),k=clamp(G.q/.12),z=40+min(i,20)*1.2;
   at(cx,my-206,()=>T(i>=26?NAME[i]:bake(NAME[i],i),0,0,z,i>=15?'#fff':GOLDT(z),{out:i>=15?PINK:RED,s:INK,rot:-.05+sin(G.t*(8+i))*.02*min(1,i/8),mw:W-16}),mix(2.2,1,k)*(1+sin(G.t*12)*.03))}
 /* 演出ずかん：見た演出は色つきの丸、まだのものは「？」 */
 function zukan(y,sc=1){const n=seenN(),w=364,h=52;at(cx,y,()=>{
