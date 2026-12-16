@@ -395,5 +395,5 @@ if(window.PointerEvent)pep.addEventListener('pointerdown',tap);else pep.addEvent
 addEventListener('resize',()=>{if(cv&&state==='idle'&&!fall.length&&avg()===0)setup()});
 }}
 </script>
-<script>{const q=/[?&]rain=(\d+)(?:,(\d+))?/.exec(location.search);if(q){let n=+q[1];const pp=document.querySelector('.hero .pepper');setTimeout(function t(){if(n-->0){pp.click();setTimeout(t,+(q[2]||150))}},300)}}</script></body>
+<script>{const q=/[?&]rain=(\d+)(?:,(\d+))?/.exec(location.search);if(q){let n=+q[1];const pp=document.querySelector('.hero .pepper');setTimeout(function t(){if(n-->0){pp.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true}));setTimeout(t,+(q[2]||150))}},300)}}</script></body>
 </html>
