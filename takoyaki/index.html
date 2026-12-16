@@ -785,8 +785,7 @@ function home(){
  ${optRow()}
  <button class="go" data-act="play" data-m="normal">営業開始<small>60秒でどんだけ売れるか勝負や</small></button>
  <div class="nav"><button class="sm" data-act="shop">オプション</button><button class="sm" data-act="dex">図鑑・実績</button><button class="sm" data-act="board" data-m="normal">ランキング</button></div>
- <div class="nav"><button class="sm" data-act="tut">遊び方を練習する</button><button class="sm" data-act="fest">お祭りにもどる</button></div>
- <div class="nav"><button class="sm" data-act="tg">とうがらしGAMESへ戻る</button></div>`;
+ <div class="nav"><button class="sm" data-act="tut">遊び方を練習する</button><button class="sm" data-act="fest">お祭りにもどる</button></div>`;
  $('ov').hidden=false;card.scrollTop=0;
 }
 function shop(){
@@ -806,7 +805,6 @@ function dex(){
 card.addEventListener('click',e=>{
  const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act;
  if(a==='play'){const m=b.dataset.m;if(BOARD[m]&&!getName())nameCard(m);else start(m)}else if(a==='name')nameCard(null);else if(a==='setname')setName();else if(a==='ad2x')watchAd(b);else if(a==='repost')autoPost(+b.dataset.sc,b.dataset.m);else if(a==='home')home();else if(a==='resume')resume();else if(a==='send')sendScore(b);else if(a==='board')board(b.dataset.m);else if(a==='quit')quit();else if(a==='tut'){pend='normal';start('tut')}else if(a==='shop')shop();else if(a==='dex')dex();else if(a==='fest')location.href='../matsuri/';
- else if(a==='tg')location.href='../';
  else if(a==='buy'){const o=OPTS.find(x=>x.id===b.dataset.id);
   if(o&&!S.own[o.id]&&S.coins>=o.c){S.coins-=o.c;S.own[o.id]=true;S.opt[o.id]=true;persist();tone(1046,.15,'triangle',.06);toast(`「${o.n}」を買うたで！メニューでつけ外しできる`);shop()}}
  else if(a==='opt'){const id=b.dataset.id;if(S.own[id]){S.opt[id]=!S.opt[id];persist();tone(S.opt[id]?880:440,.08,'triangle',.05);home()}}

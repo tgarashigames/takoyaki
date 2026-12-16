@@ -377,8 +377,7 @@ function end(){
  <p class="rank">${rankName(score)}</p>${nb&&score>0?'<p class="new">自分の最高記録！</p>':''}
  <div class="stats"><div><small>むすべた星座</small><b>${ST.clears}こ</b></div><div><small>いちばん長い星座</small><b>${ST.maxN?ST.maxN+'本':'—'}</b></div><div><small>最高の連続</small><b>${ST.maxStreak}回</b></div><div><small>自分の最高記録</small><b>${num(S.best)}点</b></div></div>
  <button class="go" data-act="start">もう一回</button>
- <div class="nav"><button class="sm" data-act="home">メニュー</button><a class="sm" href="../matsuri/">お祭りにもどる</a></div>
- <div class="nav"><a class="sm" href="../">とうがらしGAMESへ戻る</a></div>`;
+ <div class="nav"><button class="sm" data-act="home">メニュー</button><a class="sm" href="../matsuri/">お祭りにもどる</a></div>`;
  $('ov').hidden=false;card.scrollTop=0;
 }
 const howSvg=(lines,trans)=>`<svg viewBox="0 0 64 64" aria-hidden="true">${[14,32,50].map(y=>[14,32,50].map(x=>`<circle cx="${x}" cy="${y}" r="2.6" fill="#fff6d8"/>`).join('')).join('')}${lines.map(([a,b,c,d])=>`<path d="M${a} ${b}L${c} ${d}" stroke="${trans?'#dfe8ff':'#f3d98a'}" stroke-width="3" stroke-linecap="round"/>`).join('')}</svg>`;
@@ -394,8 +393,7 @@ function home(){
  <p class="tiny">時間は${LEN}秒。まちがえると${PENALTY}秒へるよ。${FEVER_EVERY}回続けて当てると流れ星タイムで点数2倍。</p>
  ${S.best?`<p>自分の最高記録 <b style="font:20px var(--kazu)">${num(S.best)}</b>点（${rankName(S.best)}）</p>`:''}
  <button class="go" data-act="start">夜空をひらく</button>
- <div class="nav"><button class="sm" data-act="snd">${S.mute?'音：オフ':'音：オン'}</button><a class="sm" href="../matsuri/">お祭りにもどる</a></div>
- <div class="nav"><a class="sm" href="../">とうがらしGAMESへ戻る</a></div>`;
+ <div class="nav"><button class="sm" data-act="snd">${S.mute?'音：オフ':'音：オン'}</button><a class="sm" href="../matsuri/">お祭りにもどる</a></div>`;
  $('ov').hidden=false;card.scrollTop=0;
 }
 function pause(){if(!run)return;paused=true;

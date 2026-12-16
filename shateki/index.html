@@ -870,8 +870,7 @@ function home(){
  ${optRow()}
  <button class="go" data-act="play">撃つ！<small>${LEN}秒、光った順に景品を撃ち落とす</small></button>
  <div class="nav"><button class="sm" data-act="shop">オプション</button><button class="sm" data-act="dex">図鑑・実績</button><button class="sm" data-act="how">遊び方</button></div>
- <div class="nav"><button class="sm" data-act="board">ランキング</button><button class="sm" data-act="snd">音：${S.mute?'OFF':'ON'}</button><button class="sm" data-act="fest">お祭りへ</button></div>
- <div class="nav"><button class="sm" data-act="tg">とうがらしGAMESへ戻る</button></div>`;
+ <div class="nav"><button class="sm" data-act="board">ランキング</button><button class="sm" data-act="snd">音：${S.mute?'OFF':'ON'}</button><button class="sm" data-act="fest">お祭りへ</button></div>`;
  $('ov').hidden=false;card.scrollTop=0;
 }
 function dex(){
@@ -903,7 +902,6 @@ card.addEventListener('click',e=>{
   if(o&&!S.own[o.id]&&S.coins>=o.c){S.coins-=o.c;S.own[o.id]=true;S.opt[o.id]=true;persist();tone(1046,.15,'triangle',.06);toast(`「${o.n}」ば買うたよ！`);shop()}}
  else if(a==='opt'){const id=b.dataset.id;if(S.own[id]){S.opt[id]=!S.opt[id];persist();tone(S.opt[id]?880:440,.08,'triangle',.05);home()}}
  else if(a==='fest')location.href='../matsuri/';
- else if(a==='tg')location.href='../';
 });
 
 /* ---------- 起動 ---------- */
