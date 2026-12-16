@@ -21,13 +21,14 @@ window.TG_GAMES = [
   hook:'×で広告を閉じつづける。広告そのものを押すと増えて、画面が埋まったら終わり。',
   tags:['タップ','反射']},
 
+ {id:'zenbu', title:'ぜんぶ大当たり', url:'zenbu/', live:true, added:'2026-12-17', mark:'当', color:'#d4398a',
+  hook:'回すたびに大当たりで、画面がどんどん壊れていく。10回遊んで1回くらいのハズレが、いちばんの当たり。',
+  tags:['タップ','連打']},
+
  /* ここから下は作っているところ。本番に出すときに live:true と added を入れる */
  {id:'kaigihe', title:'会議中の屁', url:'kaigihe/', live:false, mark:'屁', color:'#7a5bc4',
   hook:'物音にまぎれて、こっそり放つ。溜めすぎると自爆。会議の最後に上司がマッチを擦る。',
   tags:['長押し','チキンレース']},
- {id:'zenbu', title:'ぜんぶ大当たり', url:'zenbu/', live:false, mark:'当', color:'#d4398a',
-  hook:'回すたびに大当たりで、画面がどんどん壊れていく。1000回に1回のハズレが、いちばんの当たり。',
-  tags:['タップ','連打']},
  {id:'mottotabena', title:'ばあちゃんの「もっと食べな」', url:'mottotabena/', live:false, mark:'米', color:'#5f9a3c',
   hook:'連打で茶碗に米を盛る。米は雲をつきぬけて月まで届く。',
   tags:['連打']}
