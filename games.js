@@ -1,0 +1,32 @@
+/* とうがらしGAMES のゲーム登録簿。トップページ（index.html）はこの一覧からゲームを並べる。
+   新しいゲームを本番に出すときは、ここに1つ足して live:true にする。live:false は試し版のトップでだけ「準備中」として出る。
+   置き場所は https://tgarashigames.com/<id>/ （記録部品 lib/tg-record.js の既定と同じ）。
+   kind:'collection' はゲーム集。items にその中のゲームを並べる。ひみつのゲームは載せない。
+   added は本番に出した日。ミニゲームは新しい順に並ぶ。 */
+window.TG_GAMES = [
+ {id:'matsuri', kind:'collection', title:'祭りばやし', url:'matsuri/', live:true, added:'2026-12-15',
+  thumb:'img/thumb-matsuri.webp',
+  hook:'遊ぶほどにぎやかになる夜祭りのミニゲーム集。屋台で遊ぶと提灯がともり、花火があがり、神輿がやってきます。',
+  items:[
+   {title:'たこ焼き屋台', url:'takoyaki/', color:'#d9381e'},
+   {title:'金魚すくい', url:'kingyo/', color:'#2f6fd0'},
+   {title:'射的', url:'shateki/', color:'#2f8a5a'},
+   {title:'スマートボール', url:'smartball/', color:'#2f5f8a'}]},
+
+ /* ここから下は作っているところ。本番に出すときに live:true と added を入れる */
+ {id:'dogeza', title:'土下座メテオ', url:'dogeza/', live:false, mark:'土', color:'#e0a21b',
+  hook:'長押しで会社員を空へ打ち上げ、土下座の姿勢で隕石のように落とす。連打で謝りながら地面を掘り抜く。',
+  tags:['長押し','連打']},
+ {id:'kaigihe', title:'会議中の屁', url:'kaigihe/', live:false, mark:'屁', color:'#7a5bc4',
+  hook:'物音にまぎれて、こっそり放つ。溜めすぎると自爆。会議の最後に上司がマッチを擦る。',
+  tags:['長押し','チキンレース']},
+ {id:'batsu', title:'閉じろ！ニセ広告', url:'batsu/', live:false, mark:'×', color:'#3a86c8',
+  hook:'×で広告を閉じつづける。広告そのものを押すと増えて、画面が埋まったら終わり。',
+  tags:['タップ','反射']},
+ {id:'zenbu', title:'ぜんぶ大当たり', url:'zenbu/', live:false, mark:'当', color:'#d4398a',
+  hook:'回すたびに大当たりで、画面がどんどん壊れていく。1000回に1回のハズレが、いちばんの当たり。',
+  tags:['タップ','連打']},
+ {id:'mottotabena', title:'ばあちゃんの「もっと食べな」', url:'mottotabena/', live:false, mark:'米', color:'#5f9a3c',
+  hook:'連打で茶碗に米を盛る。米は雲をつきぬけて月まで届く。',
+  tags:['連打']}
+];
