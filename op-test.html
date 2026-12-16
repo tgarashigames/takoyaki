@@ -158,7 +158,7 @@ body.burn{animation:burnShake .5s linear 2}
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1055178121712040" crossorigin="anonymous"></script>
 </head>
 <body>
-<script>addEventListener("error",e=>{const d=document.createElement("pre");d.style.cssText="position:fixed;top:0;left:0;z-index:9999;background:#fff;font-size:12px";d.textContent="ERR "+e.message+" @"+e.lineno;document.documentElement.appendChild(d)});setInterval(()=>{document.title="t"+(performance.now()/1000|0)},500)</script>
+<script>addEventListener("error",e=>{const d=document.createElement("pre");d.style.cssText="position:fixed;top:0;left:0;z-index:9999;background:#fff;font-size:12px";d.textContent="ERR "+e.message+" @"+e.lineno;document.documentElement.appendChild(d)});setInterval(()=>{document.title="t"+(performance.now()/1000|0)+" "+(window.__r?__r().join(","):"-")},500)</script>
 <script>if(/[?&]raf=1/.test(location.search)){window.requestAnimationFrame=f=>setTimeout(()=>f(performance.now()),16)}</script>
 <script>
 /* 来訪時のオープニング。初めて来た時だけ出す（tg-op に印を残す）。URL に ?op を付けると何度でも見られる。
@@ -330,7 +330,7 @@ function land(p){
  for(let i=a;i<=b;i++){const d=(i*CELL-p.x)/(p.r*1.6),v=t+p.r*1.2*Math.sqrt(Math.max(0,1-d*d));if(v>hm[i])hm[i]=v}
  for(let k=0;k<2;k++)for(let i=1;i<cols;i++){const d=hm[i-1]-hm[i];if(Math.abs(d)>14){const m=(Math.abs(d)-14)/2*Math.sign(d);hm[i-1]-=m;hm[i]+=m}}
 }
-function avg(){let s=0;for(let i=0;i<cols;i++)s+=hm[i];return s/cols}
+window.__r=()=>[state,fall.length,Math.round(avg()),H,raf,Math.round(fall[0]?fall[0].y:0)];function avg(){let s=0;for(let i=0;i<cols;i++)s+=hm[i];return s/cols}
 function ignite(){
  state='fire';st=0;fall=[];
  if(!still){document.body.classList.remove('burn');void document.body.offsetWidth;document.body.classList.add('burn')}
