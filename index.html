@@ -147,10 +147,10 @@ footer a{color:var(--shiro);text-decoration-color:var(--aka)}
 @keyframes opPop{0%{transform:translateY(14px) scale(.96)}100%{transform:none}}
 
 /* タイトルの唐辛子：押すと上から唐辛子が降る。押し続けると画面が埋まり、炎に包まれて元に戻る */
-.hero .pepper{cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.hero .pepper{cursor:pointer;touch-action:manipulation;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 .hero .pepper.wig{animation:pepWig .28s ease-out}
 @keyframes pepWig{0%{transform:rotate(18deg) scale(1)}35%{transform:rotate(4deg) scale(1.16)}70%{transform:rotate(26deg) scale(.95)}100%{transform:rotate(18deg)}}
-#rain{position:fixed;inset:0;width:100%;height:100%;z-index:900;pointer-events:none}
+#rain{position:fixed;left:0;top:0;width:100%;height:100%;z-index:900;pointer-events:none}
 body.burn{animation:burnShake .5s linear 2}
 @keyframes burnShake{0%,100%{transform:none}25%{transform:translate(-6px,4px)}50%{transform:translate(5px,-5px)}75%{transform:translate(-3px,-3px)}}
 @media (prefers-reduced-motion:reduce){body.burn{animation:none}.hero .pepper.wig{animation:none}}
@@ -306,11 +306,18 @@ if(pep&&window.HTMLCanvasElement){
 let cv,cx,pile,pc,W,H,R,cols,hm,fall=[],parts=[],state='idle',st=0,last=0,combo=0,lastTap=0,raf=0,drop=0,dropV=0;
 const CELL=6,still=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* 唐辛子の絵（オープニングと同じ）を1枚の画像にしておく */
-const spr=new Image();spr.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent((window.TG_PEP||'').replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="120" height="300" '));
+/* 唐辛子の絵（オープニングと同じ形）を、画像を読みこまずに canvas に直接描いておく（iPhone でも確実に出るように） */
+const spr=document.createElement('canvas');spr.width=120;spr.height=300;
+{const g=spr.getContext('2d'),P=d=>new Path2D(d);g.lineJoin=g.lineCap='round';
+ const body=P('M34 74C14 84 14 120 20 158 27 204 40 244 18 290 64 276 92 226 99 162 104 116 101 82 84 70 69 61 48 66 34 74Z');
+ g.fillStyle='#e62e1e';g.fill(body);g.strokeStyle='#1b1411';g.lineWidth=7;g.stroke(body);
+ g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=9;g.stroke(P('M40 100C34 130 38 170 46 200'));
+ const cap=P('M30 78C40 56 78 52 90 72 76 66 50 66 30 78Z');g.fillStyle='#5fae43';g.fill(cap);g.strokeStyle='#1b1411';g.lineWidth=6;g.stroke(cap);
+ const stem=P('M62 62C60 40 70 22 88 12');g.lineWidth=14;g.stroke(stem);g.strokeStyle='#5fae43';g.lineWidth=7;g.stroke(stem)}
 function setup(){
  if(!cv){cv=document.createElement('canvas');cv.id='rain';cv.setAttribute('aria-hidden','true');document.body.appendChild(cv);cx=cv.getContext('2d');
   pile=document.createElement('canvas');pc=pile.getContext('2d')}
- W=innerWidth;H=innerHeight;R=Math.min(devicePixelRatio||1,2);
+ W=innerWidth;H=Math.min(innerHeight,Math.max(screen.height||0,screen.width||0)||innerHeight);/* ページ全体の高さに伸びる枠の中でも、画面1枚ぶんに積もらせる */R=Math.min(devicePixelRatio||1,2);cv.style.height=H+'px';
  for(const c of [cv,pile]){c.width=W*R;c.height=H*R}
  cx.setTransform(R,0,0,R,0,0);pc.setTransform(R,0,0,R,0,0);
  cols=Math.ceil(W/CELL)+1;hm=new Float32Array(cols);fall=[];parts=[];state='idle';drop=0;dropV=0;
@@ -372,16 +379,18 @@ function frame(now){
  if(state==='idle'&&!fall.length&&avg()===0){raf=0;cx.clearRect(0,0,W,H);return}
  raf=requestAnimationFrame(frame);
 }
-pep.addEventListener('click',e=>{
+pep.setAttribute('draggable','false');
+const tap=e=>{
  e.preventDefault();
- if(!cv)setup();else if(state==='idle'&&!fall.length&&avg()===0&&(W!==innerWidth||H!==innerHeight))setup();
+ if(!cv)setup();
  pep.classList.remove('wig');void pep.offsetWidth;pep.classList.add('wig');
  if(state==='fire')return;
  const now=performance.now();combo=now-lastTap<1600?combo+1:0;lastTap=now;drop=0;dropV=0;
  const base=Math.max(5,W/90);spawn(Math.round(Math.min(base*3,base*(1+combo*.35))));
  if(!raf){last=0;raf=requestAnimationFrame(frame)}
-});
-addEventListener('resize',()=>{if(cv&&state==='idle'&&(Math.abs(W-innerWidth)>40||Math.abs(H-innerHeight)>120)){setup()}});
+};
+if(window.PointerEvent)pep.addEventListener('pointerdown',tap);else pep.addEventListener('click',tap);
+addEventListener('resize',()=>{if(cv&&state==='idle'&&!fall.length&&avg()===0)setup()});
 }}
 </script>
 </body>
