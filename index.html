@@ -320,8 +320,8 @@ document.getElementById('minis').innerHTML=minis.map(g=>{
  </li>`}).join('');
 document.getElementById('minisEmpty').hidden=minis.length>0;
 
-/* 流れる帯：遊べるゲームの名前を2回くり返して切れ目なく流す */
-const names=[];list.forEach(g=>{if(g.kind==='collection')(g.items||[]).forEach(it=>names.push(it.title));else names.push(g.title)});
+/* 流れる帯：遊べるゲームの名前を2回くり返して切れ目なく流す（ゲーム集は中のゲームを出さず、ゲーム集の名前1つにまとめる） */
+const names=list.map(g=>g.title);
 const one=names.map(n=>esc(n)).join('<b>●</b>')+'<b>●</b>';
 const half=one+one+one;document.getElementById('tape').innerHTML=half+half;
 
