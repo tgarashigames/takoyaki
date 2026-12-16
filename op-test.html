@@ -391,9 +391,13 @@ const tap=e=>{
  const base=Math.max(5,W/90);spawn(Math.round(Math.min(base*3,base*(1+combo*.35))));
  if(!raf){last=0;raf=requestAnimationFrame(frame)}
 };
-if(window.PointerEvent)pep.addEventListener('pointerdown',tap);else pep.addEventListener('click',tap);
+/* 唐辛子は細いので、まわりも押せるように当たりを広げる（左右は唐辛子の幅の1.4倍か40pxの大きいほう、上下は30px） */
+const hero=pep.closest('.hero')||pep;
+const near=e=>{const r=pep.getBoundingClientRect(),px=Math.max(40,r.width*1.4),py=30;return e.clientX>=r.left-px&&e.clientX<=r.right+px&&e.clientY>=r.top-py&&e.clientY<=r.bottom+py};
+const hit=e=>{if(e.target.closest&&e.target.closest('a,button'))return;if(e.target===pep||near(e))tap(e)};
+if(window.PointerEvent)hero.addEventListener('pointerdown',hit);else hero.addEventListener('click',hit);
 addEventListener('resize',()=>{if(cv&&state==='idle'&&!fall.length&&avg()===0)setup()});
 }}
 </script>
-<script>{const q=/[?&]rain=(\d+)(?:,(\d+))?/.exec(location.search);if(q){let n=+q[1];const pp=document.querySelector('.hero .pepper');setTimeout(function t(){if(n-->0){pp.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true}));setTimeout(t,+(q[2]||150))}},300)}}</script></body>
+<script>{const q=/[?&]rain=(\d+)(?:,(\d+))?/.exec(location.search);if(q){let n=+q[1];const pp=document.querySelector('.hero .pepper');setTimeout(function t(){if(n-->0){(()=>{const r=pp.getBoundingClientRect(),x=r.left-30,y=r.top+r.height/2,el=document.elementFromPoint(x,y)||pp.parentNode;document.title+=' @'+(el.tagName);el.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,clientX:x,clientY:y}))})();setTimeout(t,+(q[2]||150))}},300)}}</script></body>
 </html>
