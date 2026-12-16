@@ -322,10 +322,10 @@ function spawn(n){
    ra:(Math.random()<.5?-1:1)*(1.1+Math.random()*.9)})}
 }
 function land(p){
- const t=topAt(p.x,p.r*.6),y=H-t-p.r*.8;
+ const t=topAt(p.x,p.r*.3),y=H-t-p.r*.5;
  pc.save();pc.translate(p.x,y);pc.rotate(p.ra);pc.drawImage(spr,-p.w/2,-p.h/2,p.w,p.h);pc.restore();
  const a=Math.max(0,(p.x-p.r*1.6)/CELL|0),b=Math.min(cols-1,(p.x+p.r*1.6)/CELL|0);
- for(let i=a;i<=b;i++){const d=(i*CELL-p.x)/(p.r*1.6),v=t+p.r*1.2*Math.sqrt(Math.max(0,1-d*d));if(v>hm[i])hm[i]=v}
+ for(let i=a;i<=b;i++){const d=(i*CELL-p.x)/(p.r*1.6),v=t+p.r*.65*Math.sqrt(Math.max(0,1-d*d));if(v>hm[i])hm[i]=v}
  for(let k=0;k<2;k++)for(let i=1;i<cols;i++){const d=hm[i-1]-hm[i];if(Math.abs(d)>14){const m=(Math.abs(d)-14)/2*Math.sign(d);hm[i-1]-=m;hm[i]+=m}}
 }
 function avg(){let s=0;for(let i=0;i<cols;i++)s+=hm[i];return s/cols}
@@ -342,7 +342,7 @@ function frame(now){
   if(now-lastTap>6000&&avg()>0){dropV+=1400*dt;drop+=dropV*dt;if(drop>H){pc.clearRect(0,0,W,H);hm.fill(0);drop=0;dropV=0}}
   cx.drawImage(pile,0,drop,W,H);
   for(let i=fall.length-1;i>=0;i--){const p=fall[i];p.vy+=1500*dt;p.y+=p.vy*dt;p.a+=p.va*dt;
-   if(p.y+p.r*.8>=H-topAt(p.x,p.r*.6)&&drop===0){land(p);fall.splice(i,1);continue}
+   if(p.y+p.r*.5>=H-topAt(p.x,p.r*.3)&&drop===0){land(p);fall.splice(i,1);continue}
    if(p.y-p.h>H){fall.splice(i,1);continue}
    cx.save();cx.translate(p.x,p.y);cx.rotate(p.a);cx.drawImage(spr,-p.w/2,-p.h/2,p.w,p.h);cx.restore()}
   if(avg()>H*.78)ignite();
@@ -378,7 +378,7 @@ pep.addEventListener('click',e=>{
  pep.classList.remove('wig');void pep.offsetWidth;pep.classList.add('wig');
  if(state==='fire')return;
  const now=performance.now();combo=now-lastTap<1600?combo+1:0;lastTap=now;drop=0;dropV=0;
- const base=Math.max(5,W/70);spawn(Math.round(Math.min(base*3,base*(1+combo*.35))));
+ const base=Math.max(5,W/90);spawn(Math.round(Math.min(base*3,base*(1+combo*.35))));
  if(!raf){last=0;raf=requestAnimationFrame(frame)}
 });
 addEventListener('resize',()=>{if(cv&&state==='idle'&&(Math.abs(W-innerWidth)>40||Math.abs(H-innerHeight)>120)){setup()}});
