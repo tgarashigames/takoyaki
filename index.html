@@ -8,107 +8,142 @@
 <meta property="og:title" content="とうがらしGAMES">
 <meta property="og:description" content="ブラウザですぐ遊べる、ちょっと辛口のミニゲーム。">
 <meta property="og:type" content="website">
-<meta name="theme-color" content="#6f4527">
+<meta name="theme-color" content="#e62e1e">
 <link rel="icon" href="img/logo.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Kiwi+Maru:wght@500&family=Dela+Gothic+One&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap" rel="stylesheet">
 <style>
-/* とうがらしGAMES の入り口。梁（上の帯）から朱の暖簾が下がり、その奥に品書きのようにゲームが並ぶ。
-   目立たせるのは暖簾の屋号だけ。下は木の板と点線の罫で静かに並べる */
-.noren{position:relative;margin:0 0 6px;padding:0 10px;
- background:linear-gradient(#2b190d,transparent 22px)}
-.noren .cloth{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;max-width:720px;margin:0 auto}
-.noren .cloth span{display:block;height:168px;
- background:repeating-linear-gradient(90deg,rgba(0,0,0,0) 0 3px,rgba(0,0,0,.05) 3px 4px),linear-gradient(#c8301a,#a8220f 70%,#951c0c);
- box-shadow:inset 0 -10px 0 rgba(0,0,0,.18),0 10px 18px rgba(0,0,0,.35);
- border-radius:0 0 3px 3px;transform-origin:top center;animation:sway 6s ease-in-out infinite}
-.noren .cloth span:nth-child(2){animation-delay:-2s}
-.noren .cloth span:nth-child(3){animation-delay:-4s}
-@keyframes sway{0%,100%{transform:skewX(0)}50%{transform:skewX(-1.2deg)}}
-.noren .ink{position:absolute;left:0;right:0;top:0;height:168px;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;padding:0 18px}
-.noren h1{margin:0;display:flex;align-items:center;gap:12px;color:#fff6ea;font:clamp(24px,7.4vw,52px)/1 var(--fude);letter-spacing:.03em;white-space:nowrap;text-shadow:0 3px 0 rgba(80,10,0,.55)}
-.noren h1 img{height:clamp(36px,10vw,62px);width:auto;filter:drop-shadow(0 3px 0 rgba(80,10,0,.5))}
-.noren p{margin:12px 0 0;color:#ffe2cc;font-size:15px;letter-spacing:.08em}
+/* とうがらしGAMES の入り口。祭りばやしの夜と木とは切り離した、唐辛子の袋のような真っ赤な紙と黒い太線のポップな見た目。
+   赤（唐辛子）・黒（焦げ）・白（紙）・黄（からし）・緑（山椒）の5色だけ。目立たせるのは巨大な屋号と、流れる帯の1か所だけ */
+:root{--aka:#e62e1e;--aka2:#c41f12;--kuro:#1b1411;--shiro:#fff;--ki:#ffd23a;--sansho:#5fae43;--usu:#6b5a52;
+ --fude:"Dela Gothic One",sans-serif;--hon:"Zen Kaku Gothic New",sans-serif;--line:3px solid var(--kuro);--kage:5px 5px 0 var(--kuro)}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;color:var(--kuro);font:500 15px/1.75 var(--hon);background:var(--aka);
+ background-image:radial-gradient(rgba(120,10,0,.22) 1.4px,transparent 1.6px);background-size:18px 18px}
+a{color:inherit}
+a:focus-visible,button:focus-visible{outline:3px solid var(--ki);outline-offset:3px}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
 
-main.wrap{padding-bottom:20px}
-.hd{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:30px 0 10px}
-.hd h2{margin:0;font:22px/1.3 var(--fude);color:var(--kinari);letter-spacing:.04em}
-.hd small{color:var(--sub);font-size:13px}
+/* 上の帯 */
+.bar{background:var(--kuro);color:var(--shiro)}
+.bar .wrap{display:flex;align-items:center;justify-content:space-between;height:48px}
+.bar .logo{display:flex;align-items:center;gap:7px;color:var(--shiro);text-decoration:none;font:17px/1 var(--fude);letter-spacing:.03em}
+.bar .logo img{height:22px;width:auto}
+.bar nav{display:flex;gap:16px;font-size:14px;font-weight:700}
+.bar nav a{color:var(--shiro);text-decoration:none}
+.bar nav a:hover{color:var(--ki)}
 
-/* ゲーム集：絵を大きく見せる一枚板 */
-.coll{background:var(--board);border:3px solid var(--ki);box-shadow:0 0 0 1px #160c05,0 10px 22px rgba(0,0,0,.45);margin:0 0 8px}
-.coll .pic{display:block;aspect-ratio:720/446;background:#14101a center/cover no-repeat;border-bottom:3px solid var(--ki)}
+/* 屋号：紙面いっぱいの黒い太字 */
+.hero{padding:26px 0 30px;position:relative}
+.hero .wrap{position:relative}
+.hero h1{margin:0;font:clamp(56px,19vw,128px)/.92 var(--fude);letter-spacing:-.01em;color:var(--kuro)}
+.hero h1 span{display:block}
+.hero h1 .en{color:var(--shiro);-webkit-text-stroke:3px var(--kuro);paint-order:stroke fill;text-shadow:5px 5px 0 var(--kuro)}
+.hero .pepper{position:absolute;right:20px;top:-4px;height:clamp(84px,24vw,150px);width:auto;transform:rotate(18deg);filter:drop-shadow(4px 4px 0 var(--kuro))}
+.hero p{margin:16px 0 0;font-size:16px;font-weight:700;color:var(--shiro)}
+.hero .badge{display:inline-block;margin-top:14px;padding:6px 14px;background:var(--ki);border:var(--line);border-radius:999px;font-weight:700;font-size:14px;box-shadow:3px 3px 0 var(--kuro);transform:rotate(-2deg)}
+
+/* 流れる帯：遊べるゲームの名前が右から左へ */
+.tape{background:var(--kuro);color:var(--ki);overflow:hidden;white-space:nowrap;transform:rotate(-1.5deg);margin:0 -10px;box-shadow:0 5px 0 rgba(0,0,0,.18)}
+.tape div{display:inline-block;padding:10px 0;font:18px/1 var(--fude);letter-spacing:.04em;animation:run 40s linear infinite}
+.tape b{font-weight:400;color:var(--shiro);margin:0 .7em}
+@keyframes run{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.tape div{animation:none}}
+
+main{padding:30px 0 10px}
+.hd{display:flex;align-items:baseline;gap:10px;margin:34px 0 14px}
+.hd h2{margin:0;font:26px/1.2 var(--fude);color:var(--shiro);-webkit-text-stroke:1.5px var(--kuro);paint-order:stroke fill;text-shadow:3px 3px 0 var(--kuro)}
+.hd small{color:var(--shiro);font-size:13px;font-weight:700}
+
+/* ゲーム集：写真入りの大きな一枚 */
+.coll{background:var(--shiro);border:var(--line);border-radius:14px;box-shadow:var(--kage);overflow:hidden}
+.coll .pic{display:block;aspect-ratio:720/400;background:#222 center/cover no-repeat;border-bottom:var(--line)}
 .coll .body{padding:14px 16px 16px}
-.coll h3{margin:0 0 4px;font:28px/1.25 var(--fude);color:#fff4dc;letter-spacing:.05em}
-.coll .hook{margin:0 0 12px;font-size:15px;color:var(--kinari)}
+.coll .kind{display:inline-block;font-size:12px;font-weight:700;background:var(--kuro);color:var(--ki);padding:2px 9px;border-radius:999px}
+.coll h3{margin:6px 0 2px;font:30px/1.2 var(--fude)}
+.coll .hook{margin:0 0 12px}
 .coll ul{list-style:none;margin:0 0 14px;padding:0;display:flex;flex-wrap:wrap;gap:8px}
-.coll li a{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:6px 12px;border:2px solid rgba(241,228,198,.45);border-radius:3px;color:var(--kinari);text-decoration:none;font-size:14.5px;background:rgba(0,0,0,.18)}
-.coll li a:hover{border-color:var(--kinari);color:#fff}
-.coll li i{width:10px;height:10px;border-radius:50%;flex:none}
-.coll .btn{width:100%}
+.coll li a{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:4px 12px;border:2px solid var(--kuro);border-radius:999px;text-decoration:none;font-weight:700;font-size:14px;background:var(--shiro)}
+.coll li a:hover{background:var(--ki)}
+.coll li i{width:10px;height:10px;border-radius:50%;flex:none;border:1.5px solid var(--kuro)}
+.go{display:flex;align-items:center;justify-content:center;min-height:50px;border:var(--line);border-radius:999px;background:var(--kuro);color:var(--ki);text-decoration:none;font:19px/1 var(--fude);letter-spacing:.04em;box-shadow:3px 3px 0 var(--aka2)}
+.go:hover{background:#000;color:var(--shiro)}
+.go:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--aka2)}
 
-/* ミニゲーム：品書きのように一行ずつ */
-.menu{list-style:none;margin:0;padding:0;border-top:2px dotted var(--rule)}
-.menu>li{display:grid;grid-template-columns:58px 1fr;gap:4px 14px;padding:14px 2px;border-bottom:2px dotted var(--rule)}
-.menu .mk{grid-row:span 2;width:58px;height:58px;display:grid;place-items:center;color:#fff;font:28px/1 var(--fude);border-radius:3px;box-shadow:inset 0 -5px 0 rgba(0,0,0,.25)}
-.menu h3{margin:0;font:19px/1.35 var(--fude);color:#fff4dc;letter-spacing:.03em}
-.menu h3 a{color:inherit;text-decoration:none}
-.menu p{margin:0;font-size:14.5px;line-height:1.75;color:var(--kinari)}
-.menu .meta{grid-column:2;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:6px}
-.menu .tag{font-size:12.5px;color:var(--sub);border:1px solid var(--rule);border-radius:3px;padding:1px 7px}
-.menu .new{font-size:12.5px;color:#fff;background:#3f8f3a;border-radius:3px;padding:1px 7px}
-.menu .wait{font-size:12.5px;color:var(--yoru);background:var(--kinari2);border-radius:3px;padding:1px 7px}
-.menu .play{margin-left:auto;display:inline-flex;align-items:center;min-height:40px;padding:4px 16px;color:#fff4e2;text-decoration:none;font:16px/1 var(--fude);letter-spacing:.05em;background:linear-gradient(#e8492b,var(--shu) 55%,#b42a13);border-radius:3px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.28)}
-.menu li.soon{opacity:.72}
-.empty{color:var(--sub);font-size:14.5px;margin:6px 0 0}
+/* ミニゲーム：お菓子の袋のような札を2列に */
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px 14px;margin:0;padding:0;list-style:none}
+@media (min-width:640px){.grid{grid-template-columns:repeat(3,1fr)}}
+.card{display:flex;flex-direction:column;background:var(--shiro);border:var(--line);border-radius:12px;box-shadow:var(--kage);overflow:hidden}
+.card .mk{display:grid;place-items:center;aspect-ratio:1/.72;border-bottom:var(--line);color:var(--shiro);font:clamp(44px,14vw,64px)/1 var(--fude);-webkit-text-stroke:2px var(--kuro);paint-order:stroke fill;text-shadow:4px 4px 0 var(--kuro);position:relative;text-decoration:none}
+.card .flag{position:absolute;left:8px;top:8px;font:700 11.5px/1 var(--hon);-webkit-text-stroke:0;text-shadow:none;padding:4px 8px;border:2px solid var(--kuro);border-radius:999px}
+.card .flag.new{background:var(--sansho);color:var(--shiro)}
+.card .flag.wait{background:var(--ki);color:var(--kuro)}
+.card .tx{padding:9px 11px 12px;display:flex;flex-direction:column;flex:1}
+.card h3{margin:0 0 4px;font:16px/1.35 var(--fude)}
+.card h3 a{text-decoration:none}
+.card p{margin:0 0 8px;font-size:13px;line-height:1.6;color:var(--usu);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.card .tags{display:flex;flex-wrap:wrap;gap:4px;margin:auto 0 0}
+.card .tags span{font-size:11.5px;font-weight:700;border:1.5px solid var(--kuro);border-radius:999px;padding:0 7px}
+.card .play{margin-top:10px;min-height:40px;font-size:16px}
+.card.soon .mk{filter:saturate(.55)}
+.empty{background:var(--shiro);border:var(--line);border-radius:12px;box-shadow:var(--kage);padding:14px 16px;margin:0;font-weight:700}
 
-.news{list-style:none;margin:0;padding:0;border-top:2px dotted var(--rule)}
-.news li{padding:9px 2px;border-bottom:2px dotted var(--rule);font-size:14.5px;color:var(--kinari)}
-.news time{display:block;color:var(--sub);font-size:12.5px}
-.txt p{font-size:15px;margin:0 0 10px}
-.small{font-size:13px;color:var(--sub)}
-.pvnote{margin:14px 0 0;padding:8px 12px;font-size:13px;color:var(--yoru);background:var(--kinari2);border-radius:3px}
+/* お知らせ・説明：白い紙を1枚 */
+.paper{background:var(--shiro);border:var(--line);border-radius:12px;box-shadow:var(--kage);padding:6px 16px}
+.news{list-style:none;margin:0;padding:0}
+.news li{padding:10px 0;border-bottom:2px dashed #e4d6cf;font-size:14px}
+.news li:last-child{border-bottom:0}
+.news time{display:block;font-size:12px;font-weight:700;color:var(--aka2)}
+.paper p{margin:10px 0}
+.paper .small{font-size:13px;color:var(--usu)}
+.paper a{text-decoration-color:var(--aka);text-decoration-thickness:2px;text-underline-offset:3px}
+.pvnote{margin:0 0 6px;padding:8px 12px;font-size:13px;font-weight:700;background:var(--ki);border:var(--line);border-radius:10px}
+
+footer{margin-top:40px;background:var(--kuro);color:#d8cbc4;font-size:13px;padding:22px 0 40px}
+footer nav{display:flex;flex-wrap:wrap;gap:6px 18px;margin-bottom:10px}
+footer a{color:var(--shiro);text-decoration-color:var(--aka)}
 </style>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1055178121712040" crossorigin="anonymous"></script>
 </head>
 <body>
-<header class="top"><div class="wrap">
- <a class="brand" href="./"><img src="img/logo.webp" alt="" width="14" height="22">とうがらしGAMES</a>
+<header class="bar"><div class="wrap">
+ <a class="logo" href="./"><img src="img/logo.webp" alt="" width="8" height="22">とうがらしGAMES</a>
  <nav><a href="matsuri/" data-pv>祭りばやし</a><a href="updates.html">更新</a></nav>
 </div></header>
 
-<div class="noren" aria-hidden="false">
- <div class="cloth" aria-hidden="true"><span></span><span></span><span></span></div>
- <div class="ink">
-  <h1><img src="img/logo.webp" alt="" width="23" height="66">とうがらしGAMES</h1>
-  <p>ブラウザですぐ遊べる、ちょっと辛口のミニゲーム</p>
- </div>
-</div>
+<section class="hero"><div class="wrap">
+ <img class="pepper" src="img/logo.webp" alt="" width="23" height="66">
+ <h1><span>とうがらし</span><span class="en">GAMES</span></h1>
+ <p>ブラウザで今すぐ遊べる、ちょっと辛口のミニゲーム。</p>
+ <span class="badge">ぜんぶ無料・登録なし</span>
+</div></section>
+
+<div class="tape" aria-hidden="true"><div id="tape"></div></div>
 
 <main class="wrap">
  <div id="pv"></div>
 
- <div class="hd"><h2>ゲーム集</h2><small>いくつものゲームが入ったセット</small></div>
+ <div class="hd"><h2>ゲーム集</h2><small>いくつも入ったセット</small></div>
  <div id="colls"></div>
 
- <div class="hd"><h2>ミニゲーム</h2><small>1回1分くらいで遊べる</small></div>
- <ul class="menu" id="minis"></ul>
+ <div class="hd"><h2>ミニゲーム</h2><small>1回1分くらい</small></div>
+ <ul class="grid" id="minis"></ul>
  <p class="empty" id="minisEmpty" hidden>新しいミニゲームを準備しています。</p>
 
  <div class="hd"><h2>お知らせ</h2><small><a href="updates.html">更新履歴</a></small></div>
- <ul class="news" id="news"></ul>
+ <div class="paper"><ul class="news" id="news"></ul></div>
 
- <div class="hd"><h2>とうがらしGAMESについて</h2></div>
- <div class="txt">
+ <div class="hd"><h2>このサイトについて</h2></div>
+ <div class="paper">
   <p>とうがらしGAMESは、スマホやパソコンのブラウザで、アプリのインストールや会員登録をせずにすぐ遊べるミニゲームを作って公開している個人のゲームサイトです。</p>
   <p>お祭りのミニゲーム集「祭りばやし」では、たこ焼き屋台・金魚すくい・射的・スマートボールの4つの屋台で遊べます。屋台で遊ぶほど夜祭りがにぎやかになっていきます。</p>
   <p class="small">遊んだ記録は、お使いの端末のブラウザの中に保存されます。くわしくは<a href="privacy.html">プライバシーポリシー</a>をご覧ください。</p>
  </div>
 </main>
 
-<footer class="foot"><div class="wrap">
+<footer><div class="wrap">
  <nav><a href="about.html">運営者情報</a><a href="privacy.html">プライバシーポリシー</a><a href="contact.html">お問い合わせ</a><a href="guide.html">祭りばやしの遊び方</a><a href="updates.html">更新履歴</a></nav>
  <div>&copy; 2026 とうがらしGAMES</div>
 </div></footer>
@@ -118,12 +153,12 @@ main.wrap{padding-bottom:20px}
 /* ゲームの一覧は games.js から並べる。試し版（tg-preview）では準備中のゲームも見本として出す */
 (function(){
 const PREVIEW=!!document.querySelector('meta[name="tg-preview"]');
-const LIVE='https://tgarashigames.com/takoyaki/';
+const LIVE='https://tgarashigames.com/';
 const list=(window.TG_GAMES||[]).filter(g=>g.live||PREVIEW);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-/* 試し版では、同じ試し版の中のページは index.html を付け、本番の屋台は本番を新しいタブで開く */
+/* 試し版では、同じ試し版の中のページは index.html を付け、本番のゲームは本番を新しいタブで開く */
 const inner=u=>PREVIEW?u+'index.html':u;
-const stall=u=>PREVIEW?LIVE.replace('takoyaki/',u):u;
+const outer=u=>PREVIEW?LIVE+u:u;
 const ext=PREVIEW?' target="_blank" rel="noopener"':'';
 if(PREVIEW){document.querySelectorAll('a[data-pv]').forEach(a=>a.href=inner(a.getAttribute('href')));
  document.getElementById('pv').innerHTML='<p class="pvnote">試し版です。「準備中」のゲームは、本番に出すまでトップには出ません。</p>'}
@@ -133,10 +168,11 @@ document.getElementById('colls').innerHTML=colls.map(g=>`
  <article class="coll">
   <a class="pic" href="${esc(inner(g.url))}" style="background-image:url('${esc(g.thumb)}')" aria-label="${esc(g.title)}へ"></a>
   <div class="body">
+   <span class="kind">ゲーム集・${(g.items||[]).length}本</span>
    <h3>${esc(g.title)}</h3>
    <p class="hook">${esc(g.hook)}</p>
-   <ul>${(g.items||[]).map(it=>`<li><a href="${esc(stall(it.url))}"${ext}><i style="background:${esc(it.color)}"></i>${esc(it.title)}</a></li>`).join('')}</ul>
-   <a class="btn" href="${esc(inner(g.url))}">${esc(g.title)}へ行く</a>
+   <ul>${(g.items||[]).map(it=>`<li><a href="${esc(outer(it.url))}"${ext}><i style="background:${esc(it.color)}"></i>${esc(it.title)}</a></li>`).join('')}</ul>
+   <a class="go" href="${esc(inner(g.url))}">${esc(g.title)}であそぶ</a>
   </div>
  </article>`).join('');
 
@@ -145,17 +181,25 @@ const isNew=d=>d&&(today-new Date(d+'T00:00:00+09:00'))<14*864e5;
 const minis=list.filter(g=>g.kind!=='collection')
  .sort((a,b)=>(b.live-a.live)||String(b.added||'').localeCompare(String(a.added||'')));
 document.getElementById('minis').innerHTML=minis.map(g=>{
- const href=g.live?(PREVIEW?LIVE.replace('takoyaki/',g.url):g.url):'';
- const tags=(g.tags||[]).map(t=>`<span class="tag">${esc(t)}</span>`).join('');
- const badge=!g.live?'<span class="wait">準備中</span>':isNew(g.added)?'<span class="new">新作</span>':'';
- const title=href?`<a href="${esc(href)}"${ext}>${esc(g.title)}</a>`:esc(g.title);
- return `<li${g.live?'':' class="soon"'}>
-  <div class="mk" style="background:${esc(g.color||'#d9381e')}" aria-hidden="true">${esc(g.mark||g.title[0])}</div>
-  <h3>${title}</h3>
-  <p>${esc(g.hook)}</p>
-  <div class="meta">${badge}${tags}${href?`<a class="play" href="${esc(href)}"${ext}>遊ぶ</a>`:''}</div>
+ const href=g.live?outer(g.url):'';
+ const flag=!g.live?'<span class="flag wait">準備中</span>':isNew(g.added)?'<span class="flag new">新作</span>':'';
+ const mk=`${flag}${esc(g.mark||g.title[0])}`;
+ const bg=`style="background:${esc(g.color||'#e62e1e')}"`;
+ return `<li class="card${g.live?'':' soon'}">
+  ${href?`<a class="mk" href="${esc(href)}"${ext} ${bg} aria-hidden="true" tabindex="-1">${mk}</a>`:`<div class="mk" ${bg} aria-hidden="true">${mk}</div>`}
+  <div class="tx">
+   <h3>${href?`<a href="${esc(href)}"${ext}>${esc(g.title)}</a>`:esc(g.title)}</h3>
+   <p>${esc(g.hook)}</p>
+   <div class="tags">${(g.tags||[]).map(t=>`<span>${esc(t)}</span>`).join('')}</div>
+   ${href?`<a class="go play" href="${esc(href)}"${ext}>あそぶ</a>`:''}
+  </div>
  </li>`}).join('');
 document.getElementById('minisEmpty').hidden=minis.length>0;
+
+/* 流れる帯：遊べるゲームの名前を2回くり返して切れ目なく流す */
+const names=[];list.forEach(g=>{if(g.kind==='collection')(g.items||[]).forEach(it=>names.push(it.title));else names.push(g.title)});
+const one=names.map(n=>esc(n)).join('<b>●</b>')+'<b>●</b>';
+const half=one+one+one;document.getElementById('tape').innerHTML=half+half;
 
 /* お知らせは更新履歴（updates.html）から新しい5件を自動で出す */
 const ul=document.getElementById('news');
@@ -165,7 +209,7 @@ fetch('updates.html',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.text
   while(u&&u.tagName!=='UL'&&u.tagName!=='H2')u=u.nextElementSibling;
   if(u&&u.tagName==='UL')u.querySelectorAll(':scope>li').forEach(li=>items.push([h.textContent.trim(),li.textContent.trim()]))});
  items.slice(0,5).forEach(([day,txt])=>{const li=document.createElement('li');const tm=document.createElement('time');tm.textContent=day;li.append(tm,txt);ul.appendChild(li)});
- if(!items.length)ul.hidden=true}).catch(()=>{ul.hidden=true});
+ if(!items.length)ul.closest('.paper').hidden=true}).catch(()=>{ul.closest('.paper').hidden=true});
 })();
 </script>
 </body>
