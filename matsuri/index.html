@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <base href="../">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>祭りばやし｜遊ぶほどにぎやかになる夜祭りのミニゲーム集｜とうがらしGAMES</title>
-<meta name="description" content="祭りばやしは、とうがらしGAMESのお祭りのミニゲーム集です。たこ焼き・金魚すくい・射的・スマートボールの屋台で遊ぶほど、夜祭りがにぎやかになります。ブラウザで無料で遊べます。">
-<meta property="og:title" content="祭りばやし｜とうがらしGAMES">
+<title>祭囃子｜遊ぶほどにぎやかになる夜祭りのミニゲーム集｜とうがらしGAMES</title>
+<meta name="description" content="祭囃子は、とうがらしGAMESのお祭りのミニゲーム集です。たこ焼き・金魚すくい・射的・スマートボールの屋台で遊ぶほど、夜祭りがにぎやかになります。ブラウザで無料で遊べます。">
+<meta property="og:title" content="祭囃子｜とうがらしGAMES">
 <meta property="og:description" content="遊ぶほどにぎやかになる夜祭りのミニゲーム集。まずはたこ焼き屋台から。">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#0f1220">
@@ -145,13 +145,14 @@ h1.secttl{font-size:27px}
 .demo .v{text-align:right;font-family:var(--kazu)}
 .demo .row button{background:transparent;color:var(--kinari);border:2px solid rgba(241,228,198,.6);border-radius:3px;padding:4px 10px;font:500 13px var(--maru)}
 @media (prefers-reduced-motion:reduce){.lan .sw,.bob,.star,.steam,.flag,.pulse{animation:none}}
+.top .back{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-size:13px;padding:6px 10px;border:1px solid rgba(244,232,208,.45);border-radius:999px}.top .back img{height:14px;width:auto}
 </style>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1055178121712040" crossorigin="anonymous"></script>
 </head>
 <body>
 <header class="top"><div class="wrap">
- <a class="brand" href="./"><img src="img/logo.webp" alt="" width="14" height="22">とうがらしGAMES</a>
- <nav><a href="./">ゲーム一覧</a><a href="guide.html">遊び方</a></nav>
+ <a class="brand" href="matsuri/">祭囃子</a>
+ <nav><a class="back" href="./"><img src="img/logo.webp" alt="" width="9" height="14">とうがらしGAMESへ戻る</a></nav>
 </div></header>
 
 <div class="stage" id="stage">
@@ -175,9 +176,9 @@ h1.secttl{font-size:27px}
 
  <div id="demoSlot"></div>
 
- <h1 class="secttl" style="font-size:20px">祭りばやし</h1>
+ <h1 class="secttl" style="font-size:20px">祭囃子</h1>
  <div class="txt">
-  <p>祭りばやしは、<a href="./">とうがらしGAMES</a>のお祭りのミニゲーム集です。スマホやパソコンのブラウザで、登録なし・無料で遊べます。このページそのものが夜祭りの通りになっていて、屋台のゲームで遊ぶほどお祭りがにぎやかになっていきます。</p>
+  <p>祭囃子は、<a href="./">とうがらしGAMES</a>のお祭りのミニゲーム集です。スマホやパソコンのブラウザで、登録なし・無料で遊べます。このページそのものが夜祭りの通りになっていて、屋台のゲームで遊ぶほどお祭りがにぎやかになっていきます。</p>
   <p>屋台はいつでも全部の店で遊べます。ゲームで売上を伸ばしたり、実績を集めたり、遊んだ時間が増えたりすると「にぎわい」がたまり、提灯がともり、のぼりが立ち、花火があがり、神輿や盆踊りのやぐらが出てきます。</p>
  </div>
 
@@ -248,7 +249,7 @@ h1.secttl{font-size:27px}
 <script>
 'use strict';
 /* =========================================================
-   祭りばやし（とうがらしGAMES のお祭りミニゲーム集）
+   祭囃子（とうがらしGAMES のお祭りミニゲーム集）
    ・にぎわい（祭りの段階）は各ゲームが localStorage に残す記録から計算する
    ・ゲームを増やすときは GAMES と PARTS に足す
    ========================================================= */
