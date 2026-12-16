@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="tg-preview" content="1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>とうがらしGAMES｜ブラウザですぐ遊べるミニゲーム</title>
+<meta name="description" content="とうがらしGAMESは、スマホやパソコンのブラウザで、登録なし・無料ですぐ遊べるミニゲームのサイトです。遊ぶほど夜祭りがにぎやかになるお祭りのミニゲーム集「祭りばやし」などを公開しています。">
+<meta property="og:title" content="とうがらしGAMES">
+<meta property="og:description" content="ブラウザですぐ遊べる、ちょっと辛口のミニゲーム。">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#6f4527">
+<link rel="icon" href="img/logo.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kiwi+Maru:wght@500&family=Dela+Gothic+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+/* とうがらしGAMES の入り口。梁（上の帯）から朱の暖簾が下がり、その奥に品書きのようにゲームが並ぶ。
+   目立たせるのは暖簾の屋号だけ。下は木の板と点線の罫で静かに並べる */
+.noren{position:relative;margin:0 0 6px;padding:0 10px;
+ background:linear-gradient(#2b190d,transparent 22px)}
+.noren .cloth{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;max-width:720px;margin:0 auto}
+.noren .cloth span{display:block;height:168px;
+ background:repeating-linear-gradient(90deg,rgba(0,0,0,0) 0 3px,rgba(0,0,0,.05) 3px 4px),linear-gradient(#c8301a,#a8220f 70%,#951c0c);
+ box-shadow:inset 0 -10px 0 rgba(0,0,0,.18),0 10px 18px rgba(0,0,0,.35);
+ border-radius:0 0 3px 3px;transform-origin:top center;animation:sway 6s ease-in-out infinite}
+.noren .cloth span:nth-child(2){animation-delay:-2s}
+.noren .cloth span:nth-child(3){animation-delay:-4s}
+@keyframes sway{0%,100%{transform:skewX(0)}50%{transform:skewX(-1.2deg)}}
+.noren .ink{position:absolute;left:0;right:0;top:0;height:168px;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;padding:0 18px}
+.noren h1{margin:0;display:flex;align-items:center;gap:12px;color:#fff6ea;font:clamp(24px,7.4vw,52px)/1 var(--fude);letter-spacing:.03em;white-space:nowrap;text-shadow:0 3px 0 rgba(80,10,0,.55)}
+.noren h1 img{height:clamp(36px,10vw,62px);width:auto;filter:drop-shadow(0 3px 0 rgba(80,10,0,.5))}
+.noren p{margin:12px 0 0;color:#ffe2cc;font-size:15px;letter-spacing:.08em}
+
+main.wrap{padding-bottom:20px}
+.hd{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:30px 0 10px}
+.hd h2{margin:0;font:22px/1.3 var(--fude);color:var(--kinari);letter-spacing:.04em}
+.hd small{color:var(--sub);font-size:13px}
+
+/* ゲーム集：絵を大きく見せる一枚板 */
+.coll{background:var(--board);border:3px solid var(--ki);box-shadow:0 0 0 1px #160c05,0 10px 22px rgba(0,0,0,.45);margin:0 0 8px}
+.coll .pic{display:block;aspect-ratio:720/446;background:#14101a center/cover no-repeat;border-bottom:3px solid var(--ki)}
+.coll .body{padding:14px 16px 16px}
+.coll h3{margin:0 0 4px;font:28px/1.25 var(--fude);color:#fff4dc;letter-spacing:.05em}
+.coll .hook{margin:0 0 12px;font-size:15px;color:var(--kinari)}
+.coll ul{list-style:none;margin:0 0 14px;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.coll li a{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:6px 12px;border:2px solid rgba(241,228,198,.45);border-radius:3px;color:var(--kinari);text-decoration:none;font-size:14.5px;background:rgba(0,0,0,.18)}
+.coll li a:hover{border-color:var(--kinari);color:#fff}
+.coll li i{width:10px;height:10px;border-radius:50%;flex:none}
+.coll .btn{width:100%}
+
+/* ミニゲーム：品書きのように一行ずつ */
+.menu{list-style:none;margin:0;padding:0;border-top:2px dotted var(--rule)}
+.menu>li{display:grid;grid-template-columns:58px 1fr;gap:4px 14px;padding:14px 2px;border-bottom:2px dotted var(--rule)}
+.menu .mk{grid-row:span 2;width:58px;height:58px;display:grid;place-items:center;color:#fff;font:28px/1 var(--fude);border-radius:3px;box-shadow:inset 0 -5px 0 rgba(0,0,0,.25)}
+.menu h3{margin:0;font:19px/1.35 var(--fude);color:#fff4dc;letter-spacing:.03em}
+.menu h3 a{color:inherit;text-decoration:none}
+.menu p{margin:0;font-size:14.5px;line-height:1.75;color:var(--kinari)}
+.menu .meta{grid-column:2;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:6px}
+.menu .tag{font-size:12.5px;color:var(--sub);border:1px solid var(--rule);border-radius:3px;padding:1px 7px}
+.menu .new{font-size:12.5px;color:#fff;background:#3f8f3a;border-radius:3px;padding:1px 7px}
+.menu .wait{font-size:12.5px;color:var(--yoru);background:var(--kinari2);border-radius:3px;padding:1px 7px}
+.menu .play{margin-left:auto;display:inline-flex;align-items:center;min-height:40px;padding:4px 16px;color:#fff4e2;text-decoration:none;font:16px/1 var(--fude);letter-spacing:.05em;background:linear-gradient(#e8492b,var(--shu) 55%,#b42a13);border-radius:3px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.28)}
+.menu li.soon{opacity:.72}
+.empty{color:var(--sub);font-size:14.5px;margin:6px 0 0}
+
+.news{list-style:none;margin:0;padding:0;border-top:2px dotted var(--rule)}
+.news li{padding:9px 2px;border-bottom:2px dotted var(--rule);font-size:14.5px;color:var(--kinari)}
+.news time{display:block;color:var(--sub);font-size:12.5px}
+.txt p{font-size:15px;margin:0 0 10px}
+.small{font-size:13px;color:var(--sub)}
+.pvnote{margin:14px 0 0;padding:8px 12px;font-size:13px;color:var(--yoru);background:var(--kinari2);border-radius:3px}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1055178121712040" crossorigin="anonymous"></script>
+</head>
+<body>
+<header class="top"><div class="wrap">
+ <a class="brand" href="./"><img src="img/logo.webp" alt="" width="14" height="22">とうがらしGAMES</a>
+ <nav><a href="matsuri/" data-pv>祭りばやし</a><a href="updates.html">更新</a></nav>
+</div></header>
+
+<div class="noren" aria-hidden="false">
+ <div class="cloth" aria-hidden="true"><span></span><span></span><span></span></div>
+ <div class="ink">
+  <h1><img src="img/logo.webp" alt="" width="23" height="66">とうがらしGAMES</h1>
+  <p>ブラウザですぐ遊べる、ちょっと辛口のミニゲーム</p>
+ </div>
+</div>
+
+<main class="wrap">
+ <div id="pv"></div>
+
+ <div class="hd"><h2>ゲーム集</h2><small>いくつものゲームが入ったセット</small></div>
+ <div id="colls"></div>
+
+ <div class="hd"><h2>ミニゲーム</h2><small>1回1分くらいで遊べる</small></div>
+ <ul class="menu" id="minis"></ul>
+ <p class="empty" id="minisEmpty" hidden>新しいミニゲームを準備しています。</p>
+
+ <div class="hd"><h2>お知らせ</h2><small><a href="updates.html">更新履歴</a></small></div>
+ <ul class="news" id="news"></ul>
+
+ <div class="hd"><h2>とうがらしGAMESについて</h2></div>
+ <div class="txt">
+  <p>とうがらしGAMESは、スマホやパソコンのブラウザで、アプリのインストールや会員登録をせずにすぐ遊べるミニゲームを作って公開している個人のゲームサイトです。</p>
+  <p>お祭りのミニゲーム集「祭りばやし」では、たこ焼き屋台・金魚すくい・射的・スマートボールの4つの屋台で遊べます。屋台で遊ぶほど夜祭りがにぎやかになっていきます。</p>
+  <p class="small">遊んだ記録は、お使いの端末のブラウザの中に保存されます。くわしくは<a href="privacy.html">プライバシーポリシー</a>をご覧ください。</p>
+ </div>
+</main>
+
+<footer class="foot"><div class="wrap">
+ <nav><a href="about.html">運営者情報</a><a href="privacy.html">プライバシーポリシー</a><a href="contact.html">お問い合わせ</a><a href="guide.html">祭りばやしの遊び方</a><a href="updates.html">更新履歴</a></nav>
+ <div>&copy; 2026 とうがらしGAMES</div>
+</div></footer>
+
+<script src="games.js"></script>
+<script>
+/* ゲームの一覧は games.js から並べる。試し版（tg-preview）では準備中のゲームも見本として出す */
+(function(){
+const PREVIEW=!!document.querySelector('meta[name="tg-preview"]');
+const LIVE='https://tgarashigames.github.io/takoyaki/';
+const list=(window.TG_GAMES||[]).filter(g=>g.live||PREVIEW);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/* 試し版では、同じ試し版の中のページは index.html を付け、本番の屋台は本番を新しいタブで開く */
+const inner=u=>PREVIEW?u+'index.html':u;
+const stall=u=>PREVIEW?LIVE.replace('takoyaki/',u):u;
+const ext=PREVIEW?' target="_blank" rel="noopener"':'';
+if(PREVIEW){document.querySelectorAll('a[data-pv]').forEach(a=>a.href=inner(a.getAttribute('href')));
+ document.getElementById('pv').innerHTML='<p class="pvnote">試し版です。「準備中」のゲームは、本番に出すまでトップには出ません。</p>'}
+
+const colls=list.filter(g=>g.kind==='collection');
+document.getElementById('colls').innerHTML=colls.map(g=>`
+ <article class="coll">
+  <a class="pic" href="${esc(inner(g.url))}" style="background-image:url('${esc(g.thumb)}')" aria-label="${esc(g.title)}へ"></a>
+  <div class="body">
+   <h3>${esc(g.title)}</h3>
+   <p class="hook">${esc(g.hook)}</p>
+   <ul>${(g.items||[]).map(it=>`<li><a href="${esc(stall(it.url))}"${ext}><i style="background:${esc(it.color)}"></i>${esc(it.title)}</a></li>`).join('')}</ul>
+   <a class="btn" href="${esc(inner(g.url))}">${esc(g.title)}へ行く</a>
+  </div>
+ </article>`).join('');
+
+const today=new Date();
+const isNew=d=>d&&(today-new Date(d+'T00:00:00+09:00'))<14*864e5;
+const minis=list.filter(g=>g.kind!=='collection')
+ .sort((a,b)=>(b.live-a.live)||String(b.added||'').localeCompare(String(a.added||'')));
+document.getElementById('minis').innerHTML=minis.map(g=>{
+ const href=g.live?(PREVIEW?LIVE.replace('takoyaki/',g.url):g.url):'';
+ const tags=(g.tags||[]).map(t=>`<span class="tag">${esc(t)}</span>`).join('');
+ const badge=!g.live?'<span class="wait">準備中</span>':isNew(g.added)?'<span class="new">新作</span>':'';
+ const title=href?`<a href="${esc(href)}"${ext}>${esc(g.title)}</a>`:esc(g.title);
+ return `<li${g.live?'':' class="soon"'}>
+  <div class="mk" style="background:${esc(g.color||'#d9381e')}" aria-hidden="true">${esc(g.mark||g.title[0])}</div>
+  <h3>${title}</h3>
+  <p>${esc(g.hook)}</p>
+  <div class="meta">${badge}${tags}${href?`<a class="play" href="${esc(href)}"${ext}>遊ぶ</a>`:''}</div>
+ </li>`}).join('');
+document.getElementById('minisEmpty').hidden=minis.length>0;
+
+/* お知らせは更新履歴（updates.html）から新しい5件を自動で出す */
+const ul=document.getElementById('news');
+fetch('updates.html',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{
+ const d=new DOMParser().parseFromString(t,'text/html'),items=[];
+ d.querySelectorAll('main h2').forEach(h=>{let u=h.nextElementSibling;
+  while(u&&u.tagName!=='UL'&&u.tagName!=='H2')u=u.nextElementSibling;
+  if(u&&u.tagName==='UL')u.querySelectorAll(':scope>li').forEach(li=>items.push([h.textContent.trim(),li.textContent.trim()]))});
+ items.slice(0,5).forEach(([day,txt])=>{const li=document.createElement('li');const tm=document.createElement('time');tm.textContent=day;li.append(tm,txt);ul.appendChild(li)});
+ if(!items.length)ul.hidden=true}).catch(()=>{ul.hidden=true});
+})();
+</script>
+</body>
+</html>
