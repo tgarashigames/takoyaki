@@ -309,7 +309,7 @@ let cv,cx,pile,pc,W,H,R,cols,hm,fall=[],parts=[],state='idle',st=0,last=0,combo=
 const CELL=6,still=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* 唐辛子の絵（オープニングと同じ）を1枚の画像にしておく */
 const spr=new Image();spr.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent((window.TG_PEP||'').replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="120" height="300" '));
-function setup(){
+let NS=0,NL=0;function setup(){NS++;
  if(!cv){cv=document.createElement('canvas');cv.id='rain';cv.setAttribute('aria-hidden','true');document.body.appendChild(cv);cx=cv.getContext('2d');
   pile=document.createElement('canvas');pc=pile.getContext('2d')}
  W=innerWidth;H=innerHeight;R=Math.min(devicePixelRatio||1,2);
@@ -323,14 +323,14 @@ function spawn(n){
   fall.push({x:10+Math.random()*(W-20),y:-h-Math.random()*H*.5,vy:60+Math.random()*160,h,w,r:w*.82,a:Math.random()*6.28,va:(Math.random()-.5)*9,
    ra:(Math.random()<.5?-1:1)*(1.1+Math.random()*.9)})}
 }
-function land(p){
+function land(p){NL++;
  const t=topAt(p.x,p.r*.6),y=H-t-p.r*.8;
  pc.save();pc.translate(p.x,y);pc.rotate(p.ra);pc.drawImage(spr,-p.w/2,-p.h/2,p.w,p.h);pc.restore();
  const a=Math.max(0,(p.x-p.r*1.6)/CELL|0),b=Math.min(cols-1,(p.x+p.r*1.6)/CELL|0);
  for(let i=a;i<=b;i++){const d=(i*CELL-p.x)/(p.r*1.6),v=t+p.r*1.2*Math.sqrt(Math.max(0,1-d*d));if(v>hm[i])hm[i]=v}
  for(let k=0;k<2;k++)for(let i=1;i<cols;i++){const d=hm[i-1]-hm[i];if(Math.abs(d)>14){const m=(Math.abs(d)-14)/2*Math.sign(d);hm[i-1]-=m;hm[i]+=m}}
 }
-window.__r=()=>[state,fall.length,Math.round(avg()),H,raf,Math.round(fall[0]?fall[0].y:0)];function avg(){let s=0;for(let i=0;i<cols;i++)s+=hm[i];return s/cols}
+window.__r=()=>['S'+NS,'L'+NL,innerWidth+'x'+innerHeight,state,fall.length,Math.round(avg()),H,raf,Math.round(fall[0]?fall[0].y:0)];function avg(){let s=0;for(let i=0;i<cols;i++)s+=hm[i];return s/cols}
 function ignite(){
  state='fire';st=0;fall=[];
  if(!still){document.body.classList.remove('burn');void document.body.offsetWidth;document.body.classList.add('burn')}
