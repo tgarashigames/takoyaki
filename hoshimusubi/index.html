@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<title>星むすび｜ひみつの屋台</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="夜空に浮かぶひみつの屋台。一瞬光った星座の形を覚えて、回したり鏡や池に映したりした形で星をむすぶ脳トレゲーム。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kiwi+Maru:wght@500&family=Dela+Gothic+One&family=Zen+Antique&display=swap" rel="stylesheet">
+<style>
+/* 夜空の屋台：藍の夜空 × 月の金 × 生成りの和紙 × 木の屋台。見出しは Dela Gothic One、本文は Kiwi Maru、数字は Zen Antique */
+:root{color-scheme:dark;
+ --yoru:#0b1022;--yoru2:#18204a;--tsuki:#f3d98a;--kin:#e7bf5a;--kinari:#f1e4c6;--sumi:#1d1510;--shu:#d9381e;--shu2:#a3240f;--ink:#f6ecd6;--ai:#9fc0ff;
+ --washi:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .25 0 0 0 0 .12 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+ --grain:repeating-linear-gradient(92deg,rgba(0,0,0,0) 0 7px,rgba(0,0,0,.13) 7px 8px,rgba(0,0,0,0) 8px 15px,rgba(255,220,170,.06) 15px 16px);
+ --fude:"Dela Gothic One",sans-serif;--kazu:"Zen Antique",serif;--maru:"Kiwi Maru",serif}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;color:var(--ink);font:500 16px/1.5 var(--maru);overflow:hidden;user-select:none;-webkit-user-select:none;overscroll-behavior:none;
+ background:radial-gradient(90% 40% at 70% 0%,rgba(243,217,138,.16),transparent 70%),radial-gradient(140% 80% at 50% 10%,var(--yoru2),var(--yoru) 62%),var(--yoru)}
+b,strong{font-weight:500}
+button{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.stall{max-width:520px;margin:0 auto;height:100vh;height:100dvh;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 10px calc(8px + env(safe-area-inset-bottom));position:relative}
+
+/* 屋台の梁と看板 */
+.yatai{flex:none;position:relative;height:62px}
+.beam{position:absolute;left:-10px;right:-10px;top:0;height:12px;background:var(--grain),linear-gradient(#7a4c2b,#4a2c18);box-shadow:0 4px 8px rgba(0,0,0,.5)}
+.kanban{position:absolute;left:50%;top:3px;transform:translateX(-50%) rotate(-1.2deg);width:136px;height:62px;padding-top:13px;background:url(img/kanban.webp) center/100% 100% no-repeat;color:var(--sumi);font:23px/1.15 var(--fude);letter-spacing:.14em;text-indent:.14em;text-align:center;filter:drop-shadow(0 4px 6px rgba(0,0,0,.55))}
+.cart{position:absolute;left:4px;top:4px;width:50px;height:55px;background:url(img/sky-cart.webp) center/contain no-repeat;filter:drop-shadow(0 0 10px rgba(207,216,255,.45));animation:float 5s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-3px)}}
+.pz{position:absolute;top:calc(18px + env(safe-area-inset-top));right:8px;z-index:3;width:40px;height:40px;border-radius:4px;border:2px solid #2a1a0e;background:var(--grain),linear-gradient(#6f4527,#432817);cursor:pointer;display:grid;place-items:center;padding:0;box-shadow:0 3px 0 rgba(0,0,0,.45)}
+.pz[hidden]{display:none}
+.pz::before{content:"";width:12px;height:14px;border-left:4px solid var(--kinari);border-right:4px solid var(--kinari)}
+.pz:focus-visible{outline:3px solid var(--kin);outline-offset:2px}
+
+/* 木札の点数板 */
+.hud{flex:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:4px 0 6px}
+.hud div{padding:4px 6px 2px;text-align:center;background:var(--grain),linear-gradient(#7d5130,#55331c);border:1px solid #2c1a0e;clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%,0 10px);box-shadow:inset 0 2px 0 rgba(255,220,170,.18),inset 0 -3px 0 rgba(0,0,0,.3)}
+.hud small{display:block;font-size:11px;line-height:1.3;color:#f3d9a8;opacity:.9;letter-spacing:.08em}
+.hud b{display:block;font:24px/1.1 var(--kazu);color:var(--kinari);text-shadow:0 2px 0 rgba(0,0,0,.45)}
+#time.low{color:#ff8a6a}
+#combo.hi{color:#ffd56a}
+
+/* お題の短冊 */
+.odai{flex:none;position:relative;display:flex;align-items:center;gap:9px;height:50px;margin-bottom:6px;padding:0 12px 0 8px;background:var(--washi),linear-gradient(#f7ecd3,var(--kinari));color:var(--sumi);box-shadow:0 3px 0 #9d7f4c,0 8px 16px rgba(0,0,0,.35);overflow:hidden;border-radius:2px}
+.odai::before{content:"";position:absolute;inset:3px;border:1px solid rgba(60,35,15,.25);pointer-events:none}
+.odai .os{flex:none;font:13px/1 var(--fude);background:#2b3a7a;color:#fff3e0;padding:6px 7px 5px;white-space:nowrap;border-radius:3px;transform:rotate(-3deg);box-shadow:inset 0 0 0 2px rgba(255,240,220,.35)}
+.odai.tw .os{background:var(--shu)}
+.odai .ot{flex:1;font-size:15px;line-height:1.25;overflow:hidden}
+.odai .ot b{font:20px/1 var(--fude);margin-right:1px}
+.odai .oi{flex:none;width:38px;height:38px}
+.odai .oq{flex:none;font:20px var(--kazu);color:#2b3a7a}
+.odai .oq.over{color:var(--shu)}
+.odai .obar{position:absolute;left:0;bottom:0;height:4px;width:100%;background:linear-gradient(90deg,#2b3a7a,#5a78d8);transition:width .1s linear}
+.odai.flash{animation:pop .3s}
+@keyframes pop{from{transform:scale(.94)}}
+
+/* 夜空（キャンバス） */
+.sky{flex:1;min-height:260px;position:relative;overflow:hidden;touch-action:none;border:7px solid transparent;border-image:linear-gradient(#7a4c2b,#3c2414) 1;box-shadow:0 0 0 2px #1b0f08,0 10px 24px rgba(0,0,0,.55);background:#0a0f24 url(img/sky.webp) center bottom/cover no-repeat}
+.sky canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+body.fever .sky{box-shadow:0 0 0 2px #1b0f08,0 0 30px 8px rgba(160,190,255,.5)}
+.pops{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.pop{position:absolute;transform:translate(-50%,-50%);font:21px var(--fude);white-space:nowrap;-webkit-text-stroke:5px rgba(10,12,30,.9);paint-order:stroke fill;text-shadow:0 3px 6px rgba(0,0,0,.6);animation:up 1.1s forwards;z-index:3}
+.pop.big{font-size:30px;animation-duration:1.5s}
+@keyframes up{to{transform:translate(-50%,-150%);opacity:0}}
+
+.under{flex:none;display:flex;gap:8px;margin-top:8px}
+.under button{flex:1;min-height:46px;border:2px solid rgba(241,228,198,.55);background:rgba(10,14,34,.6);color:var(--kinari);border-radius:3px;cursor:pointer;font-size:15px}
+.under button:active{background:rgba(241,228,198,.12)}
+.under button:disabled{opacity:.4;cursor:default}
+.under button:focus-visible{outline:3px solid var(--kin)}
+.tipl{flex:none;height:24px;margin-top:4px;text-align:center;font-size:14px;line-height:24px;color:#cfdcff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 0 12px rgba(120,150,255,.5)}
+
+/* 木札のカード（メニュー・結果） */
+.ov{position:fixed;inset:0;background:radial-gradient(80% 60% at 50% 35%,rgba(20,26,60,.55),rgba(4,6,14,.88));display:grid;place-items:center;padding:16px;z-index:9;backdrop-filter:blur(2px)}
+.ov[hidden]{display:none}
+.card{position:relative;background:var(--grain),radial-gradient(120% 60% at 50% 0%,rgba(243,217,138,.14),transparent 70%),linear-gradient(#4a2d18,#2e1b0e);color:var(--kinari);padding:24px 20px 20px;max-width:400px;width:100%;max-height:calc(100dvh - 32px);overflow:auto;text-align:center;border:2px solid #1b0f07;box-shadow:inset 0 0 0 4px rgba(255,220,170,.08),0 18px 40px rgba(0,0,0,.6);border-radius:3px}
+.card h1{font:clamp(32px,10vw,46px)/1.1 var(--fude);margin:0 0 8px;letter-spacing:.06em;text-shadow:0 2px 0 rgba(0,0,0,.5)}
+.card h2{font:21px var(--fude);margin:18px 0 6px;color:var(--tsuki);text-align:left}
+.card p{margin:6px 0}
+.lead{font-size:15px}
+.go{display:block;width:100%;margin-top:14px;border:0;color:#fff4e2;background:var(--grain),linear-gradient(#3e58b8,#2b3a7a 55%,#1e2a5e);font:26px/1.2 var(--fude);letter-spacing:.06em;padding:12px 20px;cursor:pointer;border-radius:3px;box-shadow:inset 0 -4px 0 rgba(0,0,0,.3),0 4px 0 #0c1230}
+.go:active{transform:translateY(2px)}
+.go:focus-visible{outline:3px solid var(--tsuki);outline-offset:3px}
+.big{font:58px/1.1 var(--kazu);color:var(--tsuki);text-shadow:0 0 24px rgba(243,217,138,.45),0 3px 0 rgba(0,0,0,.5)}
+.rank{font:22px var(--fude)}
+.stats{display:grid;grid-template-columns:minmax(0,1fr);max-width:280px;margin:12px auto;text-align:left}
+.stats div{display:flex;align-items:baseline;gap:6px;padding:3px 0}
+.stats div::after{content:"";order:1;flex:1;border-bottom:2px dotted rgba(241,228,198,.35);transform:translateY(-4px)}
+.stats small{font-size:14px;opacity:.88;white-space:nowrap}
+.stats b{order:2;font:20px var(--kazu);white-space:nowrap}
+.nav{display:flex;gap:8px;margin-top:10px}
+.sm{flex:1;border:2px solid rgba(241,228,198,.7);background:transparent;color:var(--kinari);padding:8px 4px;min-height:44px;cursor:pointer;border-radius:3px;font-size:15px;white-space:nowrap;text-decoration:none;display:grid;place-items:center}
+.sm:active{background:rgba(241,228,198,.12)}
+.sm:focus-visible{outline:3px solid var(--tsuki)}
+.how{display:grid;gap:8px;text-align:left;margin:8px 0}
+.how div{display:flex;gap:10px;align-items:center;font-size:14px;line-height:1.45}
+.how svg{flex:none;width:64px;height:64px;background:#0d1330;border-radius:4px;box-shadow:0 0 0 2px #160c05}
+.how b{display:block;font:16px var(--fude);color:var(--tsuki)}
+.new{color:var(--tsuki)}
+.tiny{font-size:13px;opacity:.75}
+#toast{position:fixed;left:50%;top:14px;transform:translate(-50%,-220%);background:var(--washi),#2b3a7a;color:#fff4e2;font:17px var(--fude);padding:10px 20px;z-index:20;transition:transform .3s;border-radius:3px;white-space:nowrap}
+#toast.on{transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div class="stall">
+<button class="pz" id="pz" aria-label="一時停止" hidden></button>
+<div class="yatai" aria-hidden="true"><div class="beam"></div><div class="cart"></div><div class="kanban">星むすび</div></div>
+<div class="hud"><div><small>点数</small><b id="score">0</b></div><div><small>残り</small><b id="time">60</b></div><div><small>連続</small><b id="combo">0</b></div></div>
+<div class="odai" id="odai"><span class="os" id="odaiS">お題</span><span class="ot" id="odaiT">光った星座を覚えてね</span><svg class="oi" id="odaiI" viewBox="0 0 40 40" aria-hidden="true"></svg><span class="oq" id="odaiQ"></span><i class="obar" id="odaiBar"></i></div>
+<div class="sky" id="sky" aria-label="夜空。星から星へ指でなぞって線をむすぶ"><canvas id="cv"></canvas><div class="pops" id="pops"></div></div>
+<div class="under"><button id="undo" disabled>ひとつ戻す</button><button id="clr" disabled>線をぜんぶ消す</button></div>
+<div class="tipl" id="tipl"></div>
+</div>
+<div class="ov" id="ov"><div class="card" id="card"></div></div>
+<div id="toast" role="status"></div>
+
+<script>
+{
+'use strict';
+const $=id=>document.getElementById(id);
+const cv=$('cv'),skyEl=$('sky'),card=$('card');
+let ctx=null;try{ctx=cv.getContext('2d')}catch(e){}
+const pick=a=>a[Math.random()*a.length|0];
+const rand=(a,b)=>a+Math.random()*(b-a);
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+const num=n=>Math.round(n).toLocaleString('ja-JP');
+
+/* ---------- ことば（月うさぎの店番） ---------- */
+const NAMES=['たこ焼き座','金魚座','うちわ座','提灯座','風車座','下駄座','綿あめ座','お面座','ヨーヨー座','りんご飴座','鳥居座','神輿座','花火座','射的座','かき氷座','太鼓座','やぐら座','おみくじ座','とうがらし座','月うさぎ座'];
+const LINES={
+ good:['きれいにむすべたね！','ぴったり！','おみごと！','星がよろこんでる！'],
+ wrong:['あれれ、ちがう形だよ','おしい！','星が首をかしげてる…'],
+ late:['時間切れ…','星が雲にかくれちゃった']};
+const RANKS=[[0,'星を見上げる人'],[800,'星むすび見習い'],[2000,'夏の大三角の友'],[3500,'北斗七星の案内人'],[5500,'天の川の渡し守'],[8000,'星座つくりの名人'],[11000,'月うさぎの相棒']];
+const rankName=s=>{let k=0;RANKS.forEach((r,i)=>{if(s>=r[0])k=i});return RANKS[k][1]};
+
+/* お題（形の変え方） */
+const OPS={
+ same:{s:'そのまま',t:'<b>見えた形</b>のまま むすんでね',mul:1,  f:(x,y,g)=>[x,y]},
+ lr:  {s:'鏡',     t:'<b>鏡に映した</b>形で（左右が逆）',mul:1.3,f:(x,y,g)=>[g-1-x,y]},
+ ud:  {s:'池',     t:'<b>池に映った</b>形で（上下が逆）',mul:1.3,f:(x,y,g)=>[x,g-1-y]},
+ r180:{s:'さかさ', t:'<b>さかさま</b>に（ぐるっと半回転）',mul:1.5,f:(x,y,g)=>[g-1-x,g-1-y]},
+ r90: {s:'右に回す',t:'<b>右に90度</b>まわした形で',mul:1.8,f:(x,y,g)=>[g-1-y,x]}};
+const ICON={
+ same:'<circle cx="20" cy="20" r="13" fill="none" stroke="#2b3a7a" stroke-width="3"/><circle cx="20" cy="20" r="4" fill="#2b3a7a"/>',
+ lr:'<path d="M20 4v32" stroke="#2b3a7a" stroke-width="2.5" stroke-dasharray="3 3"/><path d="M15 12 6 20l9 8M25 12l9 8-9 8" fill="none" stroke="#d9381e" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>',
+ ud:'<path d="M4 20h32" stroke="#2b3a7a" stroke-width="2.5" stroke-dasharray="3 3"/><path d="M12 15 20 6l8 9M12 25l8 9 8-9" fill="none" stroke="#d9381e" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>',
+ r180:'<path d="M20 7a13 13 0 1 1-13 13" fill="none" stroke="#d9381e" stroke-width="3.5" stroke-linecap="round"/><path d="M2 15l5 6 6-5" fill="none" stroke="#d9381e" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>',
+ r90:'<path d="M9 22A12 12 0 0 1 31 14" fill="none" stroke="#d9381e" stroke-width="3.5" stroke-linecap="round"/><path d="M33 6l-1 9-9-1" fill="none" stroke="#d9381e" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>'};
+
+/* ---------- セーブ ---------- */
+const DEF={best:0,plays:0,clears:0,bestLen:0,mute:false,v:1};
+let S={...DEF};
+try{const r=JSON.parse(localStorage.getItem('hoshi-save')||'null');if(r&&r.v===1)S={...S,...r}}catch(e){}
+const persist=()=>{try{localStorage.setItem('hoshi-save',JSON.stringify(S))}catch(e){}};
+
+/* ---------- 音（タップしてから鳴らす） ---------- */
+let ac=null;
+function audio(){if(S.mute)return null;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){ac=null}return ac}
+function tone(f,d=.3,type='sine',v=.05,at=0){const a=audio();if(!a)return;try{const t=a.currentTime+at,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.05)}catch(e){}}
+const PENTA=[0,2,4,7,9,12,14,16,19,21,24];
+const sStar=i=>{tone(784*2**(PENTA[i%PENTA.length]/12),.5,'sine',.045);tone(784*2**(PENTA[i%PENTA.length]/12)*2,.25,'sine',.012)};
+const sShow=()=>{[0,4,7].forEach((s,k)=>tone(523*2**(s/12),.6,'triangle',.03,k*.06))};
+const sGood=()=>{[0,4,7,12,16].forEach((s,k)=>tone(659*2**(s/12),.5,'triangle',.045,k*.07))};
+const sBad=()=>{tone(220,.35,'sine',.06);tone(208,.4,'sine',.04,.12)};
+
+/* ---------- 画面 ---------- */
+let W=340,H=420,DPR=1;
+function resize(){const r=skyEl.getBoundingClientRect();W=Math.max(200,r.width||340);H=Math.max(220,r.height||420);DPR=Math.min(2,window.devicePixelRatio||1);
+ cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);if(ctx)ctx.setTransform(DPR,0,0,DPR,0,0);layout()}
+window.addEventListener('resize',resize);
+
+/* ---------- 星の並び ---------- */
+let G=3,stars=[],SP=80,R0=14;   /* G×G の星。SP=星の間隔 */
+function layout(){
+ const size=Math.min(W*.9,H*.82),ox=(W-size)/2,oy=(H-size)/2-H*.03;
+ SP=G>1?size/(G-1+.9):size;R0=clamp(SP*.4,16,40);
+ const m=SP*.45;stars=[];
+ for(let y=0;y<G;y++)for(let x=0;x<G;x++)stars.push({x,y,px:ox+m+x*SP,py:oy+m+y*SP,glow:0,ph:Math.random()*7});
+}
+const sid=(x,y)=>y*G+x;
+const ekey=(a,b)=>a<b?a+'-'+b:b+'-'+a;
+const adj=(a,b)=>{const A=stars[a],B=stars[b];return Math.max(Math.abs(A.x-B.x),Math.abs(A.y-B.y))===1};
+/* 斜めの線どうしがマスの中で交差しないように */
+function crossKey(a,b){const A=stars[a],B=stars[b];if(A.x===B.x||A.y===B.y)return null;
+ const x0=Math.min(A.x,B.x),y0=Math.min(A.y,B.y);
+ const d1=ekey(sid(x0,y0),sid(x0+1,y0+1)),d2=ekey(sid(x0+1,y0),sid(x0,y0+1));return ekey(a,b)===d1?d2:d1}
+
+/* ---------- 星座をつくる（隣どうしの星をつなぐ一筆書き。ときどき枝分かれ） ---------- */
+function makeShape(n){
+ for(let tries=0;tries<200;tries++){
+  const E=new Set(),nodes=[];let cur=(Math.random()*G*G)|0;nodes.push(cur);
+  let guard=0;
+  while(E.size<n&&guard++<80){
+   if(E.size>0&&Math.random()<.18)cur=pick(nodes);
+   const A=stars[cur],nb=[];
+   for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const x=A.x+dx,y=A.y+dy;if(x<0||y<0||x>=G||y>=G)continue;
+    const b=sid(x,y),k=ekey(cur,b);if(E.has(k))continue;const ck=crossKey(cur,b);if(ck&&E.has(ck))continue;
+    nb.push(b);if(!nodes.includes(b))nb.push(b)}   /* まだ使っていない星を少し選びやすく */
+   if(!nb.length){cur=pick(nodes);continue}
+   const b=pick(nb);E.add(ekey(cur,b));if(!nodes.includes(b))nodes.push(b);cur=b;
+  }
+  if(E.size===n&&nodes.length>=Math.min(n,4))return E;
+ }
+ return null;
+}
+function transform(E,op){const f=OPS[op].f,o=new Set();
+ E.forEach(k=>{const [a,b]=k.split('-').map(Number),A=stars[a],B=stars[b],[ax,ay]=f(A.x,A.y,G),[bx,by]=f(B.x,B.y,G);o.add(ekey(sid(ax,ay),sid(bx,by)))});return o}
+const sameSet=(a,b)=>a.size===b.size&&[...a].every(k=>b.has(k));
+
+/* ---------- 状態 ---------- */
+const LEN=60,PENALTY=3,FEVER_EVERY=4,FEVER_LEN=10;
+let run=false,paused=false,left=LEN,score=0,streak=0,fever=0,q=0,last=0,tAll=0;
+let ST={clears:0,wrong:0,maxN:0,maxStreak:0,ops:{}};
+let Q=null;     /* {shape,answer,op,n,phase:'show'|'ans'|'judge'|'gap',t,showT,ansT,name,ok} */
+let mine=new Set(),hist=[],drag=null,pops=[],sparks=[],shoots=[];
+
+function plan(){
+ /* 進み具合で、星の数・線の数・お題が変わる */
+ let g,n,ops;
+ if(q<2){g=3;n=3;ops=['same']}
+ else if(q<4){g=4;n=4;ops=['same','lr']}
+ else if(q<6){g=4;n=q<5?4:5;ops=['lr','ud','same']}
+ else if(q<9){g=4;n=5;ops=['ud','lr','r180','r90']}
+ else if(q<13){g=5;n=q<11?5:6;ops=['r90','r180','lr','ud']}
+ else{g=5;n=Math.min(9,6+((q-13)/3|0));ops=['r90','r90','r180','lr','ud']}
+ return{g,n,op:pick(ops)};
+}
+function newQ(){
+ const p=plan();
+ if(p.g!==G){G=p.g;layout()}
+ let shape=null,answer=null;
+ for(let k=0;k<40;k++){shape=makeShape(p.n);if(!shape)continue;answer=transform(shape,p.op);if(p.op==='same'||!sameSet(shape,answer))break}
+ const showT=clamp((1.1+.32*p.n)*(q>=9?.85:1),1.3,3.6);
+ const ansT=5+1.3*p.n+(p.op==='r90'?2.5:p.op==='same'?0:1.2);
+ Q={shape,answer,op:p.op,n:p.n,phase:'show',t:-.25,showT,ansT,name:pick(NAMES)};
+ mine=new Set();hist=[];drag=null;btns();sShow();setOdai();
+}
+function setOdai(){
+ const el=$('odai'),s=Q;
+ if(!s){$('odaiT').textContent='';$('odaiQ').textContent='';$('odaiI').innerHTML='';return}
+ el.classList.toggle('tw',s.phase==='ans'&&s.op!=='same');
+ if(s.phase==='show'){$('odaiS').textContent='よく見て';$('odaiT').innerHTML=`<b>${s.n}本</b>の星座を覚えてね`;$('odaiI').innerHTML='';$('odaiQ').textContent=''}
+ else if(s.phase==='ans'){$('odaiS').textContent=OPS[s.op].s;$('odaiT').innerHTML=OPS[s.op].t;$('odaiI').innerHTML=ICON[s.op];setQ()}
+ el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');
+}
+function setQ(){if(!Q)return;const e=$('odaiQ');e.textContent=mine.size+'/'+Q.n;e.classList.toggle('over',mine.size>Q.n)}
+function btns(){const on=run&&!paused&&Q&&Q.phase==='ans';$('undo').disabled=!(on&&hist.length);$('clr').disabled=!(on&&mine.size)}
+
+/* ---------- なぞる ---------- */
+function starAt(x,y,r){let best=-1,bd=r*r;stars.forEach((s,i)=>{const d=(s.px-x)**2+(s.py-y)**2;if(d<bd){bd=d;best=i}});return best}
+function ptr(e){const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]}
+function canDraw(){return run&&!paused&&Q&&Q.phase==='ans'}
+function link(a,b){
+ /* 離れた星へ一気に動いたときは、まっすぐ並んだ間の星を順につなぐ */
+ const A=stars[a],B=stars[b],dx=B.x-A.x,dy=B.y-A.y,st=Math.max(Math.abs(dx),Math.abs(dy));
+ if(!(dx===0||dy===0||Math.abs(dx)===Math.abs(dy)))return false;
+ const sx=Math.sign(dx),sy=Math.sign(dy);let cur=a;
+ for(let i=1;i<=st;i++){const nx=sid(A.x+sx*i,A.y+sy*i);toggle(cur,nx);cur=nx}
+ return true;
+}
+function toggle(a,b){const k=ekey(a,b);
+ if(mine.has(k)){mine.delete(k);hist.push(['-',k]);tone(330,.15,'sine',.03)}
+ else{const ck=crossKey(a,b);if(ck&&mine.has(ck)){mine.delete(ck);hist.push(['-',ck])}
+  mine.add(k);hist.push(['+',k]);sStar(mine.size);stars[b].glow=1}
+ setQ();btns()}
+cv.addEventListener('pointerdown',e=>{if(!canDraw())return;e.preventDefault();const [x,y]=ptr(e),i=starAt(x,y,R0*1.25);
+ if(i<0)return;try{cv.setPointerCapture(e.pointerId)}catch(_){}drag={from:i,x,y,moved:false};stars[i].glow=1;tone(1046,.08,'sine',.02)});
+cv.addEventListener('pointermove',e=>{if(!drag||!canDraw())return;const [x,y]=ptr(e);drag.x=x;drag.y=y;
+ const i=starAt(x,y,R0);if(i<0||i===drag.from)return;
+ if(link(drag.from,i)){drag.from=i;drag.moved=true}});
+function up(){if(!drag)return;drag=null;if(Q&&Q.phase==='ans'&&mine.size===Q.n)judge()}
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+$('undo').onclick=()=>{if(!canDraw())return;const h=hist.pop();if(!h)return;if(h[0]==='+')mine.delete(h[1]);else mine.add(h[1]);setQ();btns();if(mine.size===Q.n)judge()};
+$('clr').onclick=()=>{if(!canDraw())return;mine.forEach(k=>hist.push(['-',k]));mine=new Set();setQ();btns()};
+
+/* ---------- 判定 ---------- */
+function judge(){
+ const s=Q;if(s.phase!=='ans')return;
+ s.phase='judge';s.t=0;s.ok=sameSet(mine,s.answer);btns();
+ const cx=W/2,cy=H*.16;
+ if(s.ok){
+  streak++;q++;ST.clears++;S.clears++;ST.maxN=Math.max(ST.maxN,s.n);S.bestLen=Math.max(S.bestLen,s.n);ST.maxStreak=Math.max(ST.maxStreak,streak);ST.ops[s.op]=(ST.ops[s.op]||0)+1;
+  const left2=Math.max(0,s.ansT-s.tAns),mul=(1+.1*Math.min(streak,10))*(fever>0?2:1);
+  const g=Math.round((50*s.n*OPS[s.op].mul+left2*12)*mul);score+=g;$('score').textContent=num(score);
+  popAt(cx,cy,s.name+'！','#f3d98a',true);popAt(cx,cy+34,'+'+num(g),'#fff6e6');sGood();
+  s.answer.forEach(k=>{const [a,b]=k.split('-').map(Number);for(let j=0;j<6;j++)spark((stars[a].px+stars[b].px)/2,(stars[a].py+stars[b].py)/2,'#f3d98a')});
+  if(streak%FEVER_EVERY===0)startFever();
+  $('tipl').textContent=pick(LINES.good);
+ }else{
+  streak=0;ST.wrong++;left=Math.max(0,left-PENALTY);popAt(cx,cy,s.late?pick(LINES.late):pick(LINES.wrong),'#ffb0a0',true);popAt(cx,cy+34,'-'+PENALTY+'秒','#ffb0a0');sBad();
+  $('tipl').textContent='金色の線が正解の形だよ';
+ }
+ setStreak();
+}
+function setStreak(){const c=$('combo');c.textContent=streak;c.classList.toggle('hi',streak>=3)}
+function startFever(){fever=FEVER_LEN;document.body.classList.add('fever');popAt(W/2,H*.5,'流れ星タイム！ 点数2倍','#cfe0ff',true);toast('流れ星タイム！');
+ for(let i=0;i<5;i++)setTimeout(()=>shoots.push({x:rand(W*.3,W*1.1),y:rand(-20,H*.3),t:0}),i*300)}
+
+/* ---------- 演出 ---------- */
+function popAt(x,y,t,col,big){const d=document.createElement('div');d.className='pop'+(big?' big':'');d.style.left=x+'px';d.style.top=y+'px';d.style.color=col;d.textContent=t;$('pops').append(d);setTimeout(()=>d.remove(),1600)}
+function spark(x,y,col){const a=Math.random()*7,v=rand(30,110);sparks.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:1,col})}
+let tt=0;function toast(s){const t=$('toast');t.textContent=s;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1800)}
+
+function line(a,b,col,w,glow,dash){const A=stars[a],B=stars[b];ctx.save();ctx.strokeStyle=col;ctx.lineWidth=w;ctx.lineCap='round';ctx.shadowColor=col;ctx.shadowBlur=glow;if(dash)ctx.setLineDash(dash);
+ ctx.beginPath();ctx.moveTo(A.px,A.py);ctx.lineTo(B.px,B.py);ctx.stroke();ctx.restore()}
+function eachEdge(E,f){E.forEach(k=>{const [a,b]=k.split('-').map(Number);f(a,b)})}
+function draw(){
+ if(!ctx)return;ctx.clearRect(0,0,W,H);
+ /* 流れ星 */
+ shoots.forEach(s=>{const x=s.x-s.t*420,y=s.y+s.t*200;const g=ctx.createLinearGradient(x,y,x+90,y-43);g.addColorStop(0,'rgba(255,255,255,.95)');g.addColorStop(1,'rgba(160,190,255,0)');
+  ctx.strokeStyle=g;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+90,y-43);ctx.stroke()});
+ const s=Q;
+ /* 星座の線 */
+ if(s){
+  if(s.phase==='show'){const a=clamp(s.t<0?0:s.t<.25?s.t/.25:s.t>s.showT-.3?(s.showT-s.t)/.3:1,0,1);
+   if(a>0){ctx.globalAlpha=a;eachEdge(s.shape,(p,r)=>line(p,r,'#f3d98a',4.5,18));ctx.globalAlpha=1}}
+  if(s.phase==='judge'||s.phase==='gap'){
+   if(s.ok)eachEdge(s.answer,(p,r)=>line(p,r,'#f3d98a',5,22));
+   else{eachEdge(mine,(p,r)=>{if(!s.answer.has(ekey(p,r)))line(p,r,'rgba(255,120,100,.75)',4,8)});eachEdge(s.answer,(p,r)=>line(p,r,'#f3d98a',4,16,[8,7]))}
+  }
+  if(s.phase==='ans')eachEdge(mine,(p,r)=>line(p,r,'#dfe8ff',4,14));
+ }
+ if(drag){const A=stars[drag.from];ctx.save();ctx.strokeStyle='rgba(223,232,255,.45)';ctx.lineWidth=2.5;ctx.setLineDash([5,6]);ctx.beginPath();ctx.moveTo(A.px,A.py);ctx.lineTo(drag.x,drag.y);ctx.stroke();ctx.restore()}
+ /* 星 */
+ const used=new Set();if(s&&s.phase==='show')eachEdge(s.shape,(a,b)=>{used.add(a);used.add(b)});
+ if(s&&s.phase==='ans')eachEdge(mine,(a,b)=>{used.add(a);used.add(b)});
+ stars.forEach((st,i)=>{const tw=.75+.25*Math.sin(tAll*2.2+st.ph),on=used.has(i)?1:0,g=Math.max(st.glow,on*.8);
+  const r=3.2+2.2*g,halo=R0*(.55+.5*g);
+  const rg=ctx.createRadialGradient(st.px,st.py,0,st.px,st.py,halo);rg.addColorStop(0,`rgba(255,246,216,${(.35+.4*g)*tw})`);rg.addColorStop(1,'rgba(255,246,216,0)');
+  ctx.fillStyle=rg;ctx.beginPath();ctx.arc(st.px,st.py,halo,0,7);ctx.fill();
+  ctx.fillStyle=g>.3?'#fffbe8':`rgba(255,246,216,${.85*tw})`;ctx.beginPath();
+  for(let k=0;k<8;k++){const ang=k*Math.PI/4,rr=k%2?r*.42:r*1.5;ctx.lineTo(st.px+Math.cos(ang-Math.PI/2)*rr,st.py+Math.sin(ang-Math.PI/2)*rr)}ctx.closePath();ctx.fill()});
+ /* きらきら */
+ sparks.forEach(p=>{ctx.globalAlpha=Math.max(0,p.life);ctx.fillStyle=p.col;ctx.beginPath();ctx.arc(p.x,p.y,1.8,0,7);ctx.fill()});ctx.globalAlpha=1;
+}
+
+/* ---------- 進行 ---------- */
+function tick(now){
+ const dt=Math.min(.05,(now-last)/1000||0);last=now;tAll+=dt;
+ stars.forEach(s=>{s.glow=Math.max(0,s.glow-dt*2.2)});
+ sparks.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=40*dt;p.life-=dt*1.3});sparks=sparks.filter(p=>p.life>0);
+ shoots.forEach(s=>s.t+=dt);shoots=shoots.filter(s=>s.t<1.4);
+ if(run&&!paused){
+  left-=dt;
+  if(fever>0){fever-=dt;if(fever<=0){fever=0;document.body.classList.remove('fever')}else if(Math.random()<dt*1.2)shoots.push({x:rand(W*.3,W*1.1),y:rand(-20,H*.3),t:0})}
+  const s=Q;
+  if(s){s.t+=dt;
+   if(s.phase==='show'){$('odaiBar').style.width=clamp(1-s.t/s.showT,0,1)*100+'%';if(s.t>=s.showT){s.phase='ans';s.t=0;s.tAns=0;setOdai();btns();tone(1319,.1,'triangle',.04)}}
+   else if(s.phase==='ans'){s.tAns=s.t;$('odaiBar').style.width=clamp(1-s.t/s.ansT,0,1)*100+'%';if(s.t>=s.ansT){s.late=true;judge()}}
+   else if(s.phase==='judge'){$('odaiBar').style.width='0%';if(s.t>=(s.ok?1.1:1.9)){if(left>0)newQ();else s.phase='gap'}}
+  }
+  const tl=Math.max(0,Math.ceil(left));$('time').textContent=tl;$('time').classList.toggle('low',left<10);
+  if(left<=0&&(!Q||Q.phase!=='judge'))end();
+ }
+ draw();requestAnimationFrame(tick);
+}
+
+/* ---------- 画面の流れ ---------- */
+function start(){
+ audio();S.plays++;persist();
+ run=true;paused=false;left=LEN;score=0;streak=0;fever=0;q=0;ST={clears:0,wrong:0,maxN:0,maxStreak:0,ops:{}};
+ document.body.classList.remove('fever');$('score').textContent='0';setStreak();$('tipl').textContent='星から星へ、指でなぞってむすんでね';
+ $('ov').hidden=true;$('pz').hidden=false;G=0;newQ();
+}
+function end(){
+ run=false;Q=null;mine=new Set();btns();$('pz').hidden=true;document.body.classList.remove('fever');setOdai();$('odaiBar').style.width='0%';
+ const nb=score>S.best;if(nb)S.best=score;persist();
+ if(score>0)[0,4,7,12].forEach((s,k)=>tone(523*2**(s/12),.6,'triangle',.04,k*.1));
+ card.innerHTML=`<h1>夜があけた</h1><div class="big">${num(score)}<small style="font-size:24px">点</small></div>
+ <p class="rank">${rankName(score)}</p>${nb&&score>0?'<p class="new">自分の最高記録！</p>':''}
+ <div class="stats"><div><small>むすべた星座</small><b>${ST.clears}こ</b></div><div><small>いちばん長い星座</small><b>${ST.maxN?ST.maxN+'本':'—'}</b></div><div><small>最高の連続</small><b>${ST.maxStreak}回</b></div><div><small>自分の最高記録</small><b>${num(S.best)}点</b></div></div>
+ <button class="go" data-act="start">もう一回</button>
+ <div class="nav"><button class="sm" data-act="home">メニュー</button><a class="sm" href="../">お祭りにもどる</a></div>`;
+ $('ov').hidden=false;card.scrollTop=0;
+}
+const howSvg=(lines,trans)=>`<svg viewBox="0 0 64 64" aria-hidden="true">${[14,32,50].map(y=>[14,32,50].map(x=>`<circle cx="${x}" cy="${y}" r="2.6" fill="#fff6d8"/>`).join('')).join('')}${lines.map(([a,b,c,d])=>`<path d="M${a} ${b}L${c} ${d}" stroke="${trans?'#dfe8ff':'#f3d98a'}" stroke-width="3" stroke-linecap="round"/>`).join('')}</svg>`;
+function home(){
+ run=false;$('pz').hidden=true;
+ card.innerHTML=`<h1>星むすび</h1>
+ <p class="lead">ひみつの屋台へようこそ。ここは月うさぎの星座屋さん。一瞬だけ光る星座を覚えて、夜空の星をむすびなおしてね。</p>
+ <div class="how">
+  <div>${howSvg([[14,50,32,32],[32,32,50,32],[50,32,50,14]])}<span><b>1. 光った形を覚える</b>星座は少しのあいだだけ光って消えるよ。</span></div>
+  <div>${howSvg([[50,50,32,32],[32,32,14,32],[14,32,14,14]],1)}<span><b>2. お題どおりにむすぶ</b>「そのまま」「鏡」「池」「さかさま」「右に回す」。頭の中で形を動かしてね。</span></div>
+  <div>${howSvg([[14,14,32,14],[32,14,32,32]],1)}<span><b>3. 指でなぞる</b>星から星へなぞると線がつながるよ。同じ線をもう一度なぞると消えるよ。</span></div>
+ </div>
+ <p class="tiny">時間は${LEN}秒。まちがえると${PENALTY}秒へるよ。${FEVER_EVERY}回続けて当てると流れ星タイムで点数2倍。</p>
+ ${S.best?`<p>自分の最高記録 <b style="font:20px var(--kazu)">${num(S.best)}</b>点（${rankName(S.best)}）</p>`:''}
+ <button class="go" data-act="start">夜空をひらく</button>
+ <div class="nav"><button class="sm" data-act="snd">${S.mute?'音：オフ':'音：オン'}</button><a class="sm" href="../">お祭りにもどる</a></div>`;
+ $('ov').hidden=false;card.scrollTop=0;
+}
+function pause(){if(!run)return;paused=true;
+ card.innerHTML=`<h1>ひと休み</h1><p>時計は止まっているよ。</p><button class="go" data-act="resume">つづける</button><div class="nav"><button class="sm" data-act="quit">やめる</button><button class="sm" data-act="snd">${S.mute?'音：オフ':'音：オン'}</button></div>`;
+ $('ov').hidden=false}
+$('pz').onclick=pause;
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&run&&!paused)pause()});
+card.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+ if(a==='start')start();else if(a==='home')home();
+ else if(a==='resume'){paused=false;$('ov').hidden=true;btns()}
+ else if(a==='quit'){run=false;Q=null;mine=new Set();setOdai();home()}
+ else if(a==='snd'){S.mute=!S.mute;persist();b.textContent=S.mute?'音：オフ':'音：オン';if(!S.mute)tone(1046,.2,'sine',.04)}});
+
+resize();home();requestAnimationFrame(t=>{last=t;tick(t)});
+}
+</script>
+</body>
+</html>

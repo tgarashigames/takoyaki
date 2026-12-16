@@ -509,7 +509,7 @@ document.getElementById('omiBtn').onclick=()=>omikuji();
    2本目の列の7つの提灯は最初は全部消えている。タップで灯り、もう一回タップで消える。
    星は7つ全部が日ごとの順番で瞬く。その順に7つ全部灯すと、道の上にひみつの屋台が現れる。
    7つ灯したのに順番が違ったら、全部ふっと消える。見つけた屋台はその端末では次から最初から出ている */
-const SECRET_URL='';   /* ひみつのゲームができたら、ここにアドレスを入れる */
+const SECRET_URL=PREVIEW?'hoshimusubi/index.html':'hoshimusubi/';   /* ひみつの屋台のゲーム「星むすび」 */
 const KEY_LANS=()=>lanterns.filter(o=>o.key).map(o=>o.g);
 let keyLit=[];   /* 灯した順 */
 function dayPattern(){let h=2166136261;for(const c of 'hoshi'+today()){h^=c.charCodeAt(0);h=Math.imul(h,16777619)>>>0}
@@ -535,8 +535,9 @@ secretG.addEventListener('click',e=>{e.stopPropagation();secretVisit()});
 secretG.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();secretVisit()}});
 function showSecret(anim){secretG.classList.remove('off2');if(anim){secretG.classList.remove('pop');void secretG.getBBox();secretG.classList.add('pop')}}
 if(F.secret)showSecret(false);
-function secretVisit(){if(SECRET_URL){go(SECRET_URL);return}
- openModal(`<h2>ひみつの屋台</h2><p>星の順番を見つけた人だけが来られる、夜空に浮かぶ屋台。見つけたあんたは、このお祭りの通やね！</p><p class="small">星の順番は日ごとに変わるで、また明日も探しに来てちょ。</p><p><button class="btn" data-close>閉じる</button></p>`)}
+function secretVisit(){
+ openModal(`<h2>ひみつの屋台</h2><p>星の順番を見つけた人だけが来られる、夜空に浮かぶ月うさぎの星座屋さん。一瞬光る星座を覚えて、夜空の星をむすびなおす遊びです。</p><p><button class="btn" id="secretGo">星むすびで遊ぶ</button></p><p><button class="btn ghost" data-close>閉じる</button></p>`);
+ const b=document.getElementById('secretGo');if(b)b.onclick=()=>{closeModal();go(SECRET_URL)}}
 function secretOpen(){
  keyStars.forEach((g,j)=>setTimeout(()=>flashStar(j,1100),j*90));
  if(F.snd)[523,659,784,1047,1319].forEach((f,j)=>tone(f,.5,'triangle',.05,j*.11));
