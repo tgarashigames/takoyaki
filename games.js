@@ -27,6 +27,10 @@ window.TG_GAMES = [
   hook:'回すたびに大当たりで、画面がどんどん壊れていく。10回遊んで1回くらいのハズレが、いちばんの当たり。',
   tags:['タップ','連打']},
 
+ {id:'jinja', title:'神社からの脱出', url:'jinja/', live:true, added:'2026-12-17', mark:'社', color:'#c8321e', icon:'img/icon-jinja.webp',
+  hook:'祭りばやしの夜、誰もいない神社に閉じ込められた。立体の境内を歩いて屋台の景品を集め、伏線をたどって木戸を開ける。',
+  tags:['謎解き','3D']},
+
  /* ここから下は作っているところ。本番に出すときに live:true と added を入れる */
  {id:'kaigihe', title:'会議中の屁', url:'kaigihe/', live:false, mark:'屁', color:'#7a5bc4',
   hook:'物音にまぎれて、こっそり放つ。溜めすぎると自爆。会議の最後に上司がマッチを擦る。',
