@@ -337,7 +337,7 @@ function ignite(){
 }
 function flame(n,yb){for(let i=0;i<n&&parts.length<260;i++)parts.push({x:Math.random()*W,y:yb+Math.random()*40,r:24+Math.random()*50,vy:-(260+Math.random()*420),vx:(Math.random()-.5)*60,life:0,max:.7+Math.random()*.6})}
 function frame(now){
- const dt=Math.min(.05,(now-(last||now))/1000);last=now;
+ let dt=Math.min(.05,(now-(last||now))/1000);{const m=/[?&]fz=([\d.]+)/.exec(location.search);if(m&&state==='fire'&&st>=+m[1])dt=0}last=now;
  cx.clearRect(0,0,W,H);
  if(state==='idle'){
   /* 1.6秒押さないと連打は途切れる。6秒押さないと山が抜け落ちる */
