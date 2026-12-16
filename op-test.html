@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>とうがらしGAMES｜ブラウザですぐ遊べるミニゲーム</title>
+<meta name="description" content="とうがらしGAMESは、スマホやパソコンのブラウザで、登録なし・無料ですぐ遊べるミニゲームのサイトです。遊ぶほど夜祭りがにぎやかになるお祭りのミニゲーム集「祭りばやし」などを公開しています。">
+<meta property="og:title" content="とうがらしGAMES">
+<meta property="og:description" content="ブラウザですぐ遊べる、ちょっと辛口のミニゲーム。">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#e62e1e">
+<link rel="icon" href="img/logo.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* とうがらしGAMES の入り口。祭りばやしの夜と木とは切り離した、唐辛子の袋のような真っ赤な紙と黒い太線のポップな見た目。
+   赤（唐辛子）・黒（焦げ）・白（紙）・黄（からし）・緑（山椒）の5色だけ。目立たせるのは巨大な屋号と、流れる帯の1か所だけ */
+:root{--aka:#e62e1e;--aka2:#c41f12;--kuro:#1b1411;--shiro:#fff;--ki:#ffd23a;--sansho:#5fae43;--usu:#6b5a52;
+ --fude:"Dela Gothic One",sans-serif;--hon:"Zen Kaku Gothic New",sans-serif;--line:3px solid var(--kuro);--kage:5px 5px 0 var(--kuro)}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;overflow-x:hidden}
+body{overflow-x:hidden}
+body{margin:0;color:var(--kuro);font:500 15px/1.75 var(--hon);background:var(--aka);
+ background-image:radial-gradient(rgba(120,10,0,.22) 1.4px,transparent 1.6px);background-size:18px 18px}
+a{color:inherit}
+a:focus-visible,button:focus-visible{outline:3px solid var(--ki);outline-offset:3px}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+
+/* 上の帯 */
+.bar{background:var(--kuro);color:var(--shiro)}
+.bar .wrap{display:flex;align-items:center;justify-content:space-between;height:48px}
+.bar .logo{display:flex;align-items:center;gap:7px;color:var(--shiro);text-decoration:none;font:17px/1 var(--fude);letter-spacing:.03em}
+.bar .logo img{height:22px;width:auto}
+.bar nav{display:flex;gap:16px;font-size:14px;font-weight:700}
+.bar nav a{color:var(--shiro);text-decoration:none}
+.bar nav a:hover{color:var(--ki)}
+
+/* 屋号：紙面いっぱいの黒い太字 */
+.hero{padding:26px 0 30px;position:relative}
+.hero .wrap{position:relative}
+.hero h1{margin:0;font:clamp(46px,15.6vw,118px)/.95 var(--fude);letter-spacing:-.01em;color:var(--kuro)}
+.hero h1 span{display:block;white-space:nowrap}
+.hero h1 .en{color:var(--shiro);-webkit-text-stroke:3px var(--kuro);paint-order:stroke fill;text-shadow:5px 5px 0 var(--kuro)}
+.hero .pepper{position:absolute;right:20px;top:-4px;height:clamp(84px,24vw,150px);width:auto;transform:rotate(18deg);filter:drop-shadow(4px 4px 0 var(--kuro))}
+.hero p{margin:16px 0 0;font-size:16px;font-weight:700;color:var(--shiro)}
+.hero .badge{display:inline-block;margin-top:14px;padding:6px 14px;background:var(--ki);border:var(--line);border-radius:999px;font-weight:700;font-size:14px;box-shadow:3px 3px 0 var(--kuro);transform:rotate(-2deg)}
+
+/* 流れる帯：遊べるゲームの名前が右から左へ */
+.tape{background:var(--kuro);color:var(--ki);overflow:hidden;white-space:nowrap;transform:rotate(-1.5deg);margin:0 -10px;box-shadow:0 5px 0 rgba(0,0,0,.18)}
+.tape div{display:inline-block;padding:10px 0;font:18px/1 var(--fude);letter-spacing:.04em;animation:run 40s linear infinite}
+.tape b{font-weight:400;color:var(--shiro);margin:0 .7em}
+@keyframes run{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.tape div{animation:none}}
+
+main{padding:40px 0 10px}
+.hd{display:flex;align-items:baseline;gap:10px;margin:34px 0 14px}
+.hd h2{margin:0;font:26px/1.2 var(--fude);color:var(--shiro);-webkit-text-stroke:1.5px var(--kuro);paint-order:stroke fill;text-shadow:3px 3px 0 var(--kuro)}
+.hd small{color:var(--shiro);font-size:13px;font-weight:700}
+
+/* ゲーム集：写真入りの大きな一枚 */
+.coll{background:var(--shiro);border:var(--line);border-radius:14px;box-shadow:var(--kage);overflow:hidden}
+.coll .pic{display:block;aspect-ratio:720/400;background:#222 center/cover no-repeat;border-bottom:var(--line)}
+.coll .body{padding:14px 16px 16px}
+.coll .kind{display:inline-block;font-size:12px;font-weight:700;background:var(--kuro);color:var(--ki);padding:2px 9px;border-radius:999px}
+.coll h3{margin:6px 0 2px;font:30px/1.2 var(--fude)}
+.coll .hook{margin:0 0 12px}
+.coll ul{list-style:none;margin:0 0 14px;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.coll li a{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:4px 12px;border:2px solid var(--kuro);border-radius:999px;text-decoration:none;font-weight:700;font-size:14px;background:var(--shiro)}
+.coll li a:hover{background:var(--ki)}
+.coll li i{width:10px;height:10px;border-radius:50%;flex:none;border:1.5px solid var(--kuro)}
+.go{display:flex;align-items:center;justify-content:center;min-height:50px;border:var(--line);border-radius:999px;background:var(--kuro);color:var(--ki);text-decoration:none;font:19px/1 var(--fude);letter-spacing:.04em;box-shadow:3px 3px 0 var(--aka2)}
+.go:hover{background:#000;color:var(--shiro)}
+.go:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--aka2)}
+
+/* ミニゲーム：お菓子の袋のような札を2列に */
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px 14px;margin:0;padding:0;list-style:none}
+@media (min-width:640px){.grid{grid-template-columns:repeat(3,1fr)}}
+.card{display:flex;flex-direction:column;background:var(--shiro);border:var(--line);border-radius:12px;box-shadow:var(--kage);overflow:hidden}
+.card .mk{display:grid;place-items:center;aspect-ratio:1/.72;border-bottom:var(--line);color:var(--shiro);font:clamp(44px,14vw,64px)/1 var(--fude);-webkit-text-stroke:2px var(--kuro);paint-order:stroke fill;text-shadow:4px 4px 0 var(--kuro);position:relative;text-decoration:none}
+.card .flag{position:absolute;left:8px;top:8px;font:700 11.5px/1 var(--hon);-webkit-text-stroke:0;text-shadow:none;padding:4px 8px;border:2px solid var(--kuro);border-radius:999px}
+.card .flag.new{background:var(--sansho);color:var(--shiro)}
+.card .flag.wait{background:var(--ki);color:var(--kuro)}
+.card .tx{padding:9px 11px 12px;display:flex;flex-direction:column;flex:1}
+.card h3{margin:0 0 4px;font:16px/1.35 var(--fude)}
+.card h3 a{text-decoration:none}
+.card p{margin:0 0 8px;font-size:13px;line-height:1.6;color:var(--usu);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.card .tags{display:flex;flex-wrap:wrap;gap:4px;margin:auto 0 0}
+.card .tags span{font-size:11.5px;font-weight:700;border:1.5px solid var(--kuro);border-radius:999px;padding:0 7px}
+.card .play{margin-top:10px;min-height:40px;font-size:16px}
+.card.soon .mk{filter:saturate(.55)}
+.empty{background:var(--shiro);border:var(--line);border-radius:12px;box-shadow:var(--kage);padding:14px 16px;margin:0;font-weight:700}
+
+/* お知らせ・説明：白い紙を1枚 */
+.paper{background:var(--shiro);border:var(--line);border-radius:12px;box-shadow:var(--kage);padding:6px 16px}
+.news{list-style:none;margin:0;padding:0}
+.news li{padding:10px 0;border-bottom:2px dashed #e4d6cf;font-size:14px}
+.news li:last-child{border-bottom:0}
+.news time{display:block;font-size:12px;font-weight:700;color:var(--aka2)}
+.paper p{margin:10px 0}
+.paper .small{font-size:13px;color:var(--usu)}
+.paper a{text-decoration-color:var(--aka);text-decoration-thickness:2px;text-underline-offset:3px}
+.pvnote{margin:0 0 6px;padding:8px 12px;font-size:13px;font-weight:700;background:var(--ki);border:var(--line);border-radius:10px}
+
+footer{margin-top:40px;background:var(--kuro);color:#d8cbc4;font-size:13px;padding:22px 0 40px}
+footer nav{display:flex;flex-wrap:wrap;gap:6px 18px;margin-bottom:10px}
+footer a{color:var(--shiro);text-decoration-color:var(--aka)}
+
+/* 来訪時のオープニング：唐辛子が落ちてきて、赤が燃えひろがり、屋号が判を押すように出る（約3秒）。
+   初めて来た時だけ。どこを押してもスキップ。動きを減らす設定の人には出さない */
+#op{position:fixed;inset:0;z-index:1000;background:var(--kuro);overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent;
+ transition:transform .5s cubic-bezier(.75,0,.25,1)}
+#op.out{transform:translateY(-104%)}
+#op::after{content:"";position:absolute;left:0;right:0;bottom:-14px;height:16px;background:repeating-linear-gradient(90deg,var(--ki) 0 22px,var(--kuro) 22px 44px)}
+#op .red{position:absolute;inset:0;background:var(--aka);background-image:radial-gradient(rgba(120,10,0,.22) 1.4px,transparent 1.6px);background-size:18px 18px;
+ clip-path:circle(0 at var(--cx,50%) var(--cy,40%))}
+#op .stage{position:absolute;inset:0;display:grid;place-items:center;padding:0 16px}
+#op .ttl{position:relative;font:clamp(46px,15.6vw,118px)/.95 var(--fude);letter-spacing:-.01em;color:var(--kuro);margin-top:-6vh}
+#op .ttl span{display:block;white-space:nowrap}
+#op .t1 i{display:inline-block;font-style:normal;opacity:0}
+#op .t2{color:var(--shiro);-webkit-text-stroke:3px var(--kuro);paint-order:stroke fill;text-shadow:5px 5px 0 var(--kuro);opacity:0;transform-origin:30% 60%}
+#op .pep{position:absolute;right:-.5em;top:-.6em;width:.46em;height:auto;opacity:0;filter:drop-shadow(4px 4px 0 var(--kuro))}
+#op .sp{position:absolute;left:28%;top:72%;width:0;height:0}
+#op .sp b{position:absolute;left:-5px;top:-5px;width:10px;height:10px;background:var(--ki);border:2px solid var(--kuro);opacity:0;
+ transform:rotate(var(--a)) translateX(0)}
+#op .sp b:nth-child(3n){background:var(--shiro)}
+#op .badge{position:absolute;right:2%;bottom:-1.25em;font:700 clamp(14px,3.6vw,22px)/1 var(--hon);letter-spacing:0;padding:.45em 1em;background:var(--ki);border:var(--line);border-radius:999px;box-shadow:3px 3px 0 var(--kuro);opacity:0}
+#op .skip{position:absolute;right:14px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:2;font:700 13px/1 var(--hon);color:var(--shiro);background:rgba(0,0,0,.35);border:2px solid var(--shiro);border-radius:999px;padding:9px 14px;cursor:pointer}
+
+#op.run .pep{animation:opPep .6s cubic-bezier(.2,.7,.3,1) both}
+#op.run .red{animation:opBurst .5s .55s cubic-bezier(.6,0,.4,1) both}
+#op.run .t1 i{animation:opStamp .26s calc(.85s + var(--i)*.07s) cubic-bezier(.3,1.5,.6,1) both}
+#op.run .t2{animation:opSlam .24s 1.3s cubic-bezier(.5,0,.8,1) both}
+#op.run .stage{animation:opShake .32s 1.54s linear both}
+#op.run .sp b{animation:opSpark .6s 1.54s cubic-bezier(.1,.8,.3,1) both}
+#op.run .badge{animation:opBadge .34s 1.85s cubic-bezier(.3,1.6,.6,1) both}
+@keyframes opPep{0%{opacity:1;transform:translateY(-110vh) rotate(-220deg)}72%{opacity:1;transform:translateY(0) rotate(18deg) scale(1)}84%{transform:translateY(0) rotate(18deg) scale(1.18,.82)}100%{opacity:1;transform:rotate(18deg)}}
+@keyframes opBurst{to{clip-path:circle(160vmax at var(--cx,50%) var(--cy,40%))}}
+@keyframes opStamp{0%{opacity:0;transform:scale(2.6) rotate(-10deg)}60%{opacity:1;transform:scale(.88)}100%{opacity:1;transform:none}}
+@keyframes opSlam{0%{opacity:0;transform:scale(4) rotate(-6deg)}100%{opacity:1;transform:none}}
+@keyframes opShake{0%,100%{transform:none}20%{transform:translate(-7px,5px)}40%{transform:translate(6px,-4px)}60%{transform:translate(-4px,-3px)}80%{transform:translate(3px,2px)}}
+@keyframes opSpark{0%{opacity:1;transform:rotate(var(--a)) translateX(0) scale(1)}100%{opacity:0;transform:rotate(var(--a)) translateX(var(--d)) scale(.4)}}
+@keyframes opBadge{0%{opacity:0;transform:scale(0) rotate(-20deg)}100%{opacity:1;transform:rotate(-4deg)}}
+/* 幕が上がったあと、ページの屋号も一度だけ弾む */
+.hero h1.pop span{animation:opPop .45s cubic-bezier(.3,1.6,.6,1) both}
+.hero h1.pop .en{animation-delay:.08s}
+@keyframes opPop{0%{transform:translateY(14px) scale(.96)}100%{transform:none}}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1055178121712040" crossorigin="anonymous"></script>
+</head>
+<body>
+<script>
+/* 来訪時のオープニング。初めて来た時だけ出す（tg-op に印を残す）。URL に ?op を付けると何度でも見られる。
+   試し版（tg-preview）では毎回出す。動きを減らす設定の人、印がある人には出さない */
+(function(){
+const PREVIEW=!!document.querySelector('meta[name="tg-preview"]');
+let seen=false;try{seen=!!localStorage.getItem('tg-op')}catch(e){}
+const force=/[?&]op\b/.test(location.search);
+const still=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+const PEP='<svg class="pep" viewBox="0 0 120 300" aria-hidden="true"><path d="M34 74C14 84 14 120 20 158 27 204 40 244 18 290 64 276 92 226 99 162 104 116 101 82 84 70 69 61 48 66 34 74Z" fill="#e62e1e" stroke="#1b1411" stroke-width="7" stroke-linejoin="round"/><path d="M40 100C34 130 38 170 46 200" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="9" stroke-linecap="round"/><path d="M30 78C40 56 78 52 90 72 76 66 50 66 30 78Z" fill="#5fae43" stroke="#1b1411" stroke-width="6" stroke-linejoin="round"/><path d="M62 62C60 40 70 22 88 12" fill="none" stroke="#1b1411" stroke-width="14" stroke-linecap="round"/><path d="M62 62C60 40 70 22 88 12" fill="none" stroke="#5fae43" stroke-width="7" stroke-linecap="round"/></svg>';
+function play(){
+ if(document.getElementById('op'))return;
+ const d=document.createElement('div');d.id='op';
+ const t1=[...'とうがらし'].map((c,i)=>`<i style="--i:${i}">${c}</i>`).join('');
+ let sp='';for(let i=0;i<14;i++)sp+=`<b style="--a:${i*360/14+Math.random()*14|0}deg;--d:${70+Math.random()*90|0}px"></b>`;
+ d.innerHTML=`<div class="red"></div><div class="stage" aria-hidden="true"><div class="ttl"><span class="t1">${t1}</span><span class="t2">GAMES</span>${PEP}<div class="sp">${sp}</div><span class="badge">ぜんぶ無料・登録なし</span></div></div><button class="skip" type="button">スキップ ▶</button>`;
+ document.body.prepend(d);
+ const html=document.documentElement,ov=html.style.overflow;html.style.overflow='hidden';
+ /* 赤の燃えひろがりは唐辛子の落ちた所から */
+ const pin=()=>{const r=d.querySelector('.pep').getBoundingClientRect();d.style.setProperty('--cx',(r.left+r.width/2)+'px');d.style.setProperty('--cy',(r.top+r.height/2)+'px')};
+ let done=false,timer;
+ const end=()=>{if(done)return;done=true;clearTimeout(timer);try{localStorage.setItem('tg-op','1')}catch(e){}
+  d.classList.add('out');html.style.overflow=ov;removeEventListener('keydown',key);
+  const h=document.querySelector('.hero h1');if(h){h.classList.remove('pop');void h.offsetWidth;h.classList.add('pop')}
+  setTimeout(()=>d.remove(),600)};
+ const key=e=>{if(e.key==='Escape'||e.key==='Enter'||e.key===' ')end()};
+ d.addEventListener('click',end);addEventListener('keydown',key);
+ /* 屋号の字が読み込めるまで少し待つ（最大0.45秒） */
+ const go=()=>{if(d.classList.contains('run'))return;pin();d.classList.add('run');timer=setTimeout(end,2650);const q=/[?&]t=(\d+)/.exec(location.search);if(q){clearTimeout(timer);requestAnimationFrame(()=>document.getAnimations().forEach(a=>{a.pause();a.currentTime=+q[1]}))}};
+ if(document.fonts&&document.fonts.load){Promise.race([document.fonts.load('40px "Dela Gothic One"','とうがらしGAMES'),new Promise(r=>setTimeout(r,450))]).then(go,go)}else go();
+}
+window.tgOpening=play;
+if(!still&&(PREVIEW||force||!seen))play();
+})();
+</script>
+<header class="bar"><div class="wrap">
+ <a class="logo" href="./"><img src="img/logo.webp" alt="" width="8" height="22">とうがらしGAMES</a>
+ <nav><a href="matsuri/" data-pv>祭りばやし</a><a href="updates.html">更新</a></nav>
+</div></header>
+
+<section class="hero"><div class="wrap">
+ <img class="pepper" src="img/logo.webp" alt="" width="23" height="66">
+ <h1><span>とうがらし</span><span class="en">GAMES</span></h1>
+ <p>ブラウザで今すぐ遊べる、ちょっと辛口のミニゲーム。</p>
+ <span class="badge">ぜんぶ無料・登録なし</span>
+</div></section>
+
+<div class="tape" aria-hidden="true"><div id="tape"></div></div>
+
+<main class="wrap">
+ <div id="pv"></div>
+
+ <div class="hd"><h2>ゲーム集</h2><small>いくつも入ったセット</small></div>
+ <div id="colls"></div>
+
+ <div class="hd"><h2>ミニゲーム</h2><small>1回1分くらい</small></div>
+ <ul class="grid" id="minis"></ul>
+ <p class="empty" id="minisEmpty" hidden>新しいミニゲームを準備しています。</p>
+
+ <div class="hd"><h2>お知らせ</h2><small><a href="updates.html">更新履歴</a></small></div>
+ <div class="paper"><ul class="news" id="news"></ul></div>
+
+ <div class="hd"><h2>このサイトについて</h2></div>
+ <div class="paper">
+  <p>とうがらしGAMESは、スマホやパソコンのブラウザで、アプリのインストールや会員登録をせずにすぐ遊べるミニゲームを作って公開している個人のゲームサイトです。</p>
+  <p>お祭りのミニゲーム集「祭りばやし」では、たこ焼き屋台・金魚すくい・射的・スマートボールの4つの屋台で遊べます。屋台で遊ぶほど夜祭りがにぎやかになっていきます。</p>
+  <p class="small">遊んだ記録は、お使いの端末のブラウザの中に保存されます。くわしくは<a href="privacy.html">プライバシーポリシー</a>をご覧ください。</p>
+ </div>
+</main>
+
+<footer><div class="wrap">
+ <nav><a href="about.html">運営者情報</a><a href="privacy.html">プライバシーポリシー</a><a href="contact.html">お問い合わせ</a><a href="guide.html">祭りばやしの遊び方</a><a href="updates.html">更新履歴</a></nav>
+ <div>&copy; 2026 とうがらしGAMES</div>
+</div></footer>
+
+<script src="games.js"></script>
+<script>
+/* ゲームの一覧は games.js から並べる。試し版（tg-preview）では準備中のゲームも見本として出す */
+(function(){
+const PREVIEW=!!document.querySelector('meta[name="tg-preview"]');
+const LIVE='https://tgarashigames.com/';
+const list=(window.TG_GAMES||[]).filter(g=>g.live||PREVIEW);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/* 試し版では、同じ試し版の中のページは index.html を付け、本番のゲームは本番を新しいタブで開く */
+const inner=u=>PREVIEW?u+'index.html':u;
+const outer=u=>PREVIEW?LIVE+u:u;
+const ext=PREVIEW?' target="_blank" rel="noopener"':'';
+if(PREVIEW){document.querySelectorAll('a[data-pv]').forEach(a=>a.href=inner(a.getAttribute('href')));
+ document.getElementById('pv').innerHTML='<p class="pvnote">試し版です。「準備中」のゲームは、本番に出すまでトップには出ません。</p>'}
+
+const colls=list.filter(g=>g.kind==='collection');
+document.getElementById('colls').innerHTML=colls.map(g=>`
+ <article class="coll">
+  <a class="pic" href="${esc(inner(g.url))}" style="background-image:url('${esc(g.thumb)}')" aria-label="${esc(g.title)}へ"></a>
+  <div class="body">
+   <span class="kind">ゲーム集・${(g.items||[]).length}本</span>
+   <h3>${esc(g.title)}</h3>
+   <p class="hook">${esc(g.hook)}</p>
+   <ul>${(g.items||[]).map(it=>`<li><a href="${esc(outer(it.url))}"${ext}><i style="background:${esc(it.color)}"></i>${esc(it.title)}</a></li>`).join('')}</ul>
+   <a class="go" href="${esc(inner(g.url))}">${esc(g.title)}であそぶ</a>
+  </div>
+ </article>`).join('');
+
+const today=new Date();
+const isNew=d=>d&&(today-new Date(d+'T00:00:00+09:00'))<14*864e5;
+const minis=list.filter(g=>g.kind!=='collection')
+ .sort((a,b)=>(b.live-a.live)||String(b.added||'').localeCompare(String(a.added||'')));
+document.getElementById('minis').innerHTML=minis.map(g=>{
+ const href=g.live?outer(g.url):'';
+ const flag=!g.live?'<span class="flag wait">準備中</span>':isNew(g.added)?'<span class="flag new">新作</span>':'';
+ const mk=`${flag}${esc(g.mark||g.title[0])}`;
+ const bg=`style="background:${esc(g.color||'#e62e1e')}"`;
+ return `<li class="card${g.live?'':' soon'}">
+  ${href?`<a class="mk" href="${esc(href)}"${ext} ${bg} aria-hidden="true" tabindex="-1">${mk}</a>`:`<div class="mk" ${bg} aria-hidden="true">${mk}</div>`}
+  <div class="tx">
+   <h3>${href?`<a href="${esc(href)}"${ext}>${esc(g.title)}</a>`:esc(g.title)}</h3>
+   <p>${esc(g.hook)}</p>
+   <div class="tags">${(g.tags||[]).map(t=>`<span>${esc(t)}</span>`).join('')}</div>
+   ${href?`<a class="go play" href="${esc(href)}"${ext}>あそぶ</a>`:''}
+  </div>
+ </li>`}).join('');
+document.getElementById('minisEmpty').hidden=minis.length>0;
+
+/* 流れる帯：遊べるゲームの名前を2回くり返して切れ目なく流す */
+const names=[];list.forEach(g=>{if(g.kind==='collection')(g.items||[]).forEach(it=>names.push(it.title));else names.push(g.title)});
+const one=names.map(n=>esc(n)).join('<b>●</b>')+'<b>●</b>';
+const half=one+one+one;document.getElementById('tape').innerHTML=half+half;
+
+/* お知らせは更新履歴（updates.html）から新しい5件を自動で出す */
+const ul=document.getElementById('news');
+fetch('updates.html',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{
+ const d=new DOMParser().parseFromString(t,'text/html'),items=[];
+ d.querySelectorAll('main h2').forEach(h=>{let u=h.nextElementSibling;
+  while(u&&u.tagName!=='UL'&&u.tagName!=='H2')u=u.nextElementSibling;
+  if(u&&u.tagName==='UL')u.querySelectorAll(':scope>li').forEach(li=>items.push([h.textContent.trim(),li.textContent.trim()]))});
+ items.slice(0,5).forEach(([day,txt])=>{const li=document.createElement('li');const tm=document.createElement('time');tm.textContent=day;li.append(tm,txt);ul.appendChild(li)});
+ if(!items.length)ul.closest('.paper').hidden=true}).catch(()=>{ul.closest('.paper').hidden=true});
+})();
+</script>
+</body>
+</html>
