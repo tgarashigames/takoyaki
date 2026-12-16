@@ -121,7 +121,7 @@ footer a{color:var(--shiro);text-decoration-color:var(--aka)}
 #op .t2{color:var(--shiro);-webkit-text-stroke:3px var(--kuro);paint-order:stroke fill;text-shadow:5px 5px 0 var(--kuro);opacity:0;transform-origin:30% 60%}
 #op .pep{position:absolute;right:-.52em;top:-.64em;width:.5em;height:auto;opacity:0;filter:drop-shadow(4px 4px 0 var(--kuro))}
 #op .sp{position:absolute;left:28%;top:72%;width:0;height:0}
-#op .sp b{position:absolute;left:-5px;top:-5px;width:10px;height:10px;background:var(--ki);border:2px solid var(--kuro);opacity:0;
+#op .sp b{position:absolute;left:-8px;top:-6px;width:16px;height:12px;border-radius:3px;background:var(--ki);border:2px solid var(--kuro);opacity:0;
  transform:rotate(var(--a)) translateX(0)}
 #op .sp b:nth-child(3n){background:var(--shiro)}
 #op .badge{position:absolute;left:0;right:0;margin:auto;width:max-content;top:calc(100% + 26px);font:700 clamp(14px,3.6vw,22px)/1 var(--hon);letter-spacing:0;padding:.45em 1em;background:var(--ki);border:var(--line);border-radius:999px;box-shadow:3px 3px 0 var(--kuro);opacity:0}
@@ -162,7 +162,7 @@ function play(){
  if(document.getElementById('op'))return;
  const d=document.createElement('div');d.id='op';
  const t1=[...'とうがらし'].map((c,i)=>`<i style="--i:${i}">${c}</i>`).join('');
- let sp='';for(let i=0;i<14;i++)sp+=`<b style="--a:${i*360/14+Math.random()*14|0}deg;--d:${70+Math.random()*90|0}px"></b>`;
+ let sp='';for(let i=0;i<14;i++)sp+=`<b style="--a:${i*360/14+Math.random()*14|0}deg;--d:${110+Math.random()*120|0}px"></b>`;
  d.innerHTML=`<div class="red"></div><div class="stage" aria-hidden="true"><div class="ttl"><span class="t1">${t1}</span><span class="t2">GAMES</span>${PEP}<div class="sp">${sp}</div><span class="badge">ぜんぶ無料・登録なし</span></div></div><button class="skip" type="button">スキップ ▶</button>`;
  document.body.prepend(d);
  const html=document.documentElement,ov=html.style.overflow;html.style.overflow='hidden';
