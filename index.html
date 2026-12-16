@@ -9,6 +9,7 @@
 <meta property="og:description" content="ブラウザですぐ遊べる、ちょっと辛口のミニゲーム。">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#e62e1e">
+<meta name="tg-preview" content="1">
 <link rel="icon" href="img/logo.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -154,6 +155,29 @@ footer a{color:var(--shiro);text-decoration-color:var(--aka)}
 body.burn{animation:burnShake .5s linear 2}
 @keyframes burnShake{0%,100%{transform:none}25%{transform:translate(-6px,4px)}50%{transform:translate(5px,-5px)}75%{transform:translate(-3px,-3px)}}
 @media (prefers-reduced-motion:reduce){body.burn{animation:none}.hero .pepper.wig{animation:none}}
+/* シェア・フォロー：作者のXへ飛ぶボタンと、遊んだ人が自分で広めるボタン。外の読み込みはしない（絵は文字と同じ線の svg） */
+.bar .xfollow{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 12px;border:2px solid var(--shiro);border-radius:999px;color:var(--shiro);text-decoration:none;font:700 13px/1 var(--hon)}
+.bar .xfollow svg{width:14px;height:14px}
+.bar .xfollow:hover{background:var(--shiro);color:var(--kuro)}
+.share{padding:14px 16px 16px}
+.share .lead{margin:0 0 12px;font-weight:700}
+.sbtns{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.sb{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 10px;border:var(--line);border-radius:999px;background:var(--shiro);color:var(--kuro);
+ font:700 15px/1.2 var(--hon);text-decoration:none;box-shadow:3px 3px 0 var(--kuro);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.sb svg{width:18px;height:18px;flex:none}
+.sb:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--kuro)}
+.sb.x{background:var(--kuro);color:var(--shiro)}
+.sb.line{background:#06c755;color:var(--shiro)}
+.sb.copy.done{background:var(--ki)}
+.sb[hidden]{display:none}
+.author{display:flex;align-items:center;gap:12px;margin-top:16px;padding-top:14px;border-top:2px dashed #e4d6cf}
+.author .ic{flex:none;display:grid;place-items:center;width:52px;height:52px;border:var(--line);border-radius:50%;background:var(--aka)}
+.author .ic img{height:34px;width:auto;transform:rotate(18deg)}
+.author .who{flex:1;min-width:0;line-height:1.4}
+.author .who b{display:block;font:16px/1.3 var(--fude)}
+.author .who span{font-size:13px;color:var(--usu)}
+.author .sb{flex:none;padding:0 16px;min-height:44px;font-size:14px}
+@media (max-width:380px){.sb{font-size:14px;gap:6px}.author .sb{padding:0 12px}}
 </style>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1055178121712040" crossorigin="anonymous"></script>
 </head>
@@ -195,6 +219,7 @@ if(!still&&(PREVIEW||force||!seen))play();
 </script>
 <header class="bar"><div class="wrap">
  <a class="logo" href="./"><img src="img/logo.webp" alt="" width="8" height="22">とうがらしGAMES</a>
+ <a class="xfollow" href="https://x.com/tgarashigames" target="_blank" rel="noopener" aria-label="作者のX（@tgarashigames）を開く"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.9 2H22l-6.8 7.8L23 22h-6.3l-4.9-6.4L6.2 22H3.1l7.3-8.3L1 2h6.4l4.4 5.9L18.9 2Zm-1.1 18.1h1.7L6.3 3.8H4.5l13.3 16.3Z"/></svg>フォロー</a>
 </div></header>
 
 <section class="hero"><div class="wrap">
@@ -216,6 +241,22 @@ if(!still&&(PREVIEW||force||!seen))play();
  <ul class="grid" id="minis"></ul>
  <p class="empty" id="minisEmpty" hidden>新しいミニゲームを準備しています。</p>
 
+ <div class="hd"><h2>シェア</h2><small>おもしろかったら教えてね</small></div>
+ <div class="paper share">
+  <p class="lead">とうがらしGAMESを友だちに教える</p>
+  <div class="sbtns">
+   <a class="sb x" id="shX" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.9 2H22l-6.8 7.8L23 22h-6.3l-4.9-6.4L6.2 22H3.1l7.3-8.3L1 2h6.4l4.4 5.9L18.9 2Zm-1.1 18.1h1.7L6.3 3.8H4.5l13.3 16.3Z"/></svg>Xでポスト</a>
+   <a class="sb line" id="shLine" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.5C6.2 2.5 1.5 6.3 1.5 11c0 4.2 3.7 7.7 8.8 8.4.3.1.8.2.9.5.1.3.1.7 0 1l-.1.9c0 .3-.2 1 .9.5s5.9-3.5 8-6c1.5-1.6 2.2-3.3 2.2-5.3C22.5 6.3 17.8 2.5 12 2.5Z"/></svg>LINEで送る</a>
+   <button class="sb copy" id="shCopy" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M10 14a4.5 4.5 0 0 0 6.4 0l3.2-3.2a4.5 4.5 0 0 0-6.4-6.4L12 5.6M14 10a4.5 4.5 0 0 0-6.4 0l-3.2 3.2a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2"/></svg><span>リンクをコピー</span></button>
+   <button class="sb more" id="shMore" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>ほかのアプリ</button>
+  </div>
+  <div class="author">
+   <span class="ic"><img src="img/logo.webp" alt="" width="12" height="34"></span>
+   <div class="who"><b>作っている人</b><span>新作のお知らせはXで</span></div>
+   <a class="sb x" href="https://x.com/tgarashigames" target="_blank" rel="noopener" aria-label="作者のX（@tgarashigames）を開く"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.9 2H22l-6.8 7.8L23 22h-6.3l-4.9-6.4L6.2 22H3.1l7.3-8.3L1 2h6.4l4.4 5.9L18.9 2Zm-1.1 18.1h1.7L6.3 3.8H4.5l13.3 16.3Z"/></svg>@tgarashigames</a>
+  </div>
+ </div>
+
  <div class="hd"><h2>お知らせ</h2><small><a href="updates.html">更新履歴</a></small></div>
  <div class="paper"><ul class="news" id="news"></ul></div>
 
@@ -228,7 +269,7 @@ if(!still&&(PREVIEW||force||!seen))play();
 </main>
 
 <footer><div class="wrap">
- <nav><a href="about.html">運営者情報</a><a href="privacy.html">プライバシーポリシー</a><a href="contact.html">お問い合わせ</a><a href="guide.html">遊び方</a><a href="updates.html">更新履歴</a></nav>
+ <nav><a href="about.html">運営者情報</a><a href="privacy.html">プライバシーポリシー</a><a href="contact.html">お問い合わせ</a><a href="guide.html">遊び方</a><a href="updates.html">更新履歴</a><a href="https://x.com/tgarashigames" target="_blank" rel="noopener">X（@tgarashigames）</a></nav>
  <div>&copy; 2026 とうがらしGAMES</div>
 </div></footer>
 
@@ -294,6 +335,22 @@ fetch('updates.html',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.text
   if(u&&u.tagName==='UL')u.querySelectorAll(':scope>li').forEach(li=>items.push([h.textContent.trim(),li.textContent.trim()]))});
  items.slice(0,5).forEach(([day,txt])=>{const li=document.createElement('li');const tm=document.createElement('time');tm.textContent=day;li.append(tm,txt);ul.appendChild(li)});
  if(!items.length)ul.closest('.paper').hidden=true}).catch(()=>{ul.closest('.paper').hidden=true});
+})();
+</script>
+<script>
+/* シェアのボタン。どこで開いても本番の住所を広める。スマホで使えるときは「ほかのアプリ」（端末の共有）も出す */
+(function(){
+const URL_='https://tgarashigames.com/',TEXT='ブラウザですぐ遊べる、ちょっと辛口のミニゲーム｜とうがらしGAMES';
+const q=encodeURIComponent;
+document.getElementById('shX').href='https://x.com/intent/tweet?text='+q(TEXT)+'&url='+q(URL_)+'&via=tgarashigames';
+document.getElementById('shLine').href='https://social-plugins.line.me/lineit/share?url='+q(URL_)+'&text='+q(TEXT);
+const cp=document.getElementById('shCopy'),lab=cp.querySelector('span');let t;
+const done=ok=>{lab.textContent=ok?'コピーしました':'コピーできませんでした';cp.classList.toggle('done',ok);clearTimeout(t);t=setTimeout(()=>{lab.textContent='リンクをコピー';cp.classList.remove('done')},2000)};
+const old=()=>{const a=document.createElement('textarea');a.value=URL_;a.setAttribute('readonly','');a.style.cssText='position:fixed;opacity:0;top:0';document.body.appendChild(a);a.select();
+ let ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();done(ok)};
+cp.addEventListener('click',()=>{if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(URL_).then(()=>done(true),old);else old()});
+const more=document.getElementById('shMore');
+if(navigator.share){more.hidden=false;more.addEventListener('click',()=>{navigator.share({title:'とうがらしGAMES',text:TEXT,url:URL_}).catch(()=>{})})}
 })();
 </script>
 <script>
