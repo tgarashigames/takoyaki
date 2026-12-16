@@ -699,7 +699,7 @@ const Ads=(()=>{
  return{pick,show:()=>{const a=pick();return a?Promise.resolve().then(()=>a.show()).then(v=>v===true,()=>false):Promise.resolve(false)}};
 })();
 let adBonus=0,adDone=true,adBusy=false;
-function adBtn(){if(adBonus<=0)return'';return`<button class="go ad" data-act="ad2x">広告を見て所持金2倍<small>所持金に+${yen(adBonus)}（ランキングは元の点数のまま）</small></button>`}
+function adBtn(){if(adBonus<=0||(Ads.pick()||{}).name==='demo')return'';return`<button class="go ad" data-act="ad2x">広告を見て所持金2倍<small>所持金に+${yen(adBonus)}（ランキングは元の点数のまま）</small></button>`}
 async function watchAd(b){
  if(adDone||adBusy)return;adBusy=true;b.disabled=true;
  try{ac&&ac.suspend&&ac.suspend()}catch(e){}

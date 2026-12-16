@@ -637,7 +637,7 @@ const Ads=(()=>{
 })();
 let adBonus=0,adDone=true,adBusy=false;
 function adBtn(){
- if(adBonus<=0)return'';
+ if(adBonus<=0||(Ads.pick()||{}).name==='demo')return'';
  return`<button class="go ad" data-act="ad2x" id="ad2x">広告を見て売上2倍<small>所持金に+${yen(adBonus)}円（ランキングは元の点数のまま）</small></button>`;
 }
 async function watchAd(b){

@@ -536,7 +536,7 @@ secretG.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preven
 function showSecret(anim){secretG.classList.remove('off2');if(anim){secretG.classList.remove('pop');void secretG.getBBox();secretG.classList.add('pop')}}
 if(F.secret)showSecret(false);
 function secretVisit(){if(SECRET_URL){go(SECRET_URL);return}
- openModal(`<h2>ひみつの屋台</h2><p>星の順番を見つけた人だけが来られる屋台。</p><p class="small">ただいま開店の準備中。もうちょい待っとって！</p><p><button class="btn" data-close>閉じる</button></p>`)}
+ openModal(`<h2>ひみつの屋台</h2><p>星の順番を見つけた人だけが来られる、夜空に浮かぶ屋台。見つけたあんたは、このお祭りの通やね！</p><p class="small">星の順番は日ごとに変わるで、また明日も探しに来てちょ。</p><p><button class="btn" data-close>閉じる</button></p>`)}
 function secretOpen(){
  keyStars.forEach((g,j)=>setTimeout(()=>flashStar(j,1100),j*90));
  if(F.snd)[523,659,784,1047,1319].forEach((f,j)=>tone(f,.5,'triangle',.05,j*.11));
