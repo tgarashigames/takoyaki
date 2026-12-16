@@ -609,9 +609,9 @@ function banner(my){if(G.st!=='win')return;
 function zukan(y,sc=1){const n=seenN(),w=364,h=52;at(cx,y,()=>{
   R(-w/2,-h/2,w,h,'rgba(20,8,32,.88)',3,h/2);c.beginPath();c.roundRect(-w/2+4,-h/2+4,w-8,h-8,h/2-4);c.lineWidth=2.5;c.strokeStyle='#ffd24a';c.stroke();
   T('演出ずかん',-w/2+60,1,18,GOLDT(18),{w:0,mw:96});
-  EVK.forEach((k,i)=>{const x=-w/2+126+i*20,on=X.ev&&X.ev[k],r=EV[k].r;
-    if(on){if(r===3)glow(x,0,16,'#b98aff',.7);C(x,0,9,r===3?RBW():r===2?'#ff6fae':'#ffd24a',2);shine(x-3,-3,2.5,1.5,-.4,.7)}else{C(x,0,9,'#3a2c48',0);T('?',x,1,11,'#9a8aaa',{w:0})}});
-  T(`${n}/${EVK.length}`,w/2-31,1,22,n>=EVK.length?GOLDT(22):'#fff',{w:0,mw:54})},min(sc,(W-12)/w))}
+  EVK.forEach((k,i)=>{const x=-w/2+122+i*18,on=X.ev&&X.ev[k],r=EV[k].r;
+    if(on){if(r===3)glow(x,0,14,'#b98aff',.7);C(x,0,8,r===3?RBW():r===2?'#ff6fae':'#ffd24a',2);shine(x-3,-3,2.5,1.5,-.4,.7)}else{C(x,0,8,'#3a2c48',0);T('?',x,1,11,'#9a8aaa',{w:0})}});
+  T(`${n}/${EVK.length}`,w/2-37,1,20,n>=EVK.length?GOLDT(20):'#fff',{w:0,mw:52})},min(sc,(W-12)/w))}
 function title(my){
   const p=1+sin(G.t*2.5)*.015;
   at(cx,H*.1,()=>{T('ぜんぶ',-86,-18,40,YEL,{out:INK,s:INK,rot:-.05,mw:240});T('大当たり',8,32,62,gr('rt',()=>lg(0,-31,0,31,['#ff7a8a','#e8112d','#a00d22'])),{out:GOLDT(62),s:INK,rot:-.05,mw:330})},p);
