@@ -118,7 +118,7 @@ main.wrap{padding-bottom:20px}
 /* ゲームの一覧は games.js から並べる。試し版（tg-preview）では準備中のゲームも見本として出す */
 (function(){
 const PREVIEW=!!document.querySelector('meta[name="tg-preview"]');
-const LIVE='https://tgarashigames.github.io/takoyaki/';
+const LIVE='https://tgarashigames.com/takoyaki/';
 const list=(window.TG_GAMES||[]).filter(g=>g.live||PREVIEW);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 /* 試し版では、同じ試し版の中のページは index.html を付け、本番の屋台は本番を新しいタブで開く */
