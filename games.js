@@ -2,7 +2,9 @@
    新しいゲームを本番に出すときは、ここに1つ足して live:true にする。live:false は試し版のトップでだけ「準備中」として出る。
    置き場所は https://tgarashigames.com/<id>/ （記録部品 lib/tg-record.js の既定と同じ）。
    kind:'collection' はゲーム集。items にその中のゲームを並べる。ひみつのゲームは載せない。
-   added は本番に出した日。ミニゲームは新しい順に並ぶ。 */
+   added は本番に出した日。ミニゲームは新しい順に並ぶ。
+   icon はトップのカードに出す正方形のアイコン（img/icon-<id>.webp、400x400）。ゲームの見た目に合わせた背景・タイトル文字・絵を入れる。
+   新しいゲームをトップに載せるときは、アイコンも作って icon を入れる（無いときは mark の1文字が出る）。 */
 window.TG_GAMES = [
  {id:'matsuri', kind:'collection', title:'祭りばやし', url:'matsuri/', live:true, added:'2026-12-15',
   thumb:'img/thumb-matsuri.webp',
@@ -13,15 +15,15 @@ window.TG_GAMES = [
    {title:'射的', url:'shateki/', color:'#2f8a5a'},
    {title:'スマートボール', url:'smartball/', color:'#2f5f8a'}]},
 
- {id:'dogeza', title:'土下座メテオ', url:'dogeza/', live:true, added:'2026-12-16', mark:'土', color:'#e0a21b',
+ {id:'dogeza', title:'土下座メテオ', url:'dogeza/', live:true, added:'2026-12-16', mark:'土', color:'#e0a21b', icon:'img/icon-dogeza.webp',
   hook:'長押しで会社員を空へ打ち上げ、土下座の姿勢で隕石のように落とす。連打で謝りながら地面を掘り抜く。',
   tags:['長押し','連打']},
 
- {id:'batsu', title:'閉じろ！ニセ広告', url:'batsu/', live:true, added:'2026-12-16', mark:'×', color:'#3a86c8',
+ {id:'batsu', title:'閉じろ！ニセ広告', url:'batsu/', live:true, added:'2026-12-16', mark:'×', color:'#3a86c8', icon:'img/icon-batsu.webp',
   hook:'×で広告を閉じつづける。広告そのものを押すと増えて、画面が埋まったら終わり。',
   tags:['タップ','反射']},
 
- {id:'zenbu', title:'ぜんぶ大当たり', url:'zenbu/', live:true, added:'2026-12-17', mark:'当', color:'#d4398a',
+ {id:'zenbu', title:'ぜんぶ大当たり', url:'zenbu/', live:true, added:'2026-12-17', mark:'当', color:'#d4398a', icon:'img/icon-zenbu.webp',
   hook:'回すたびに大当たりで、画面がどんどん壊れていく。10回遊んで1回くらいのハズレが、いちばんの当たり。',
   tags:['タップ','連打']},
 

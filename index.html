@@ -89,6 +89,9 @@ main{padding:40px 0 10px}
 .card .tags span{font-size:11.5px;font-weight:700;border:1.5px solid var(--kuro);border-radius:999px;padding:0 7px}
 .card .play{margin-top:10px;min-height:40px;font-size:16px}
 .card.soon .mk{filter:saturate(.55)}
+.card .mk .ic{height:86%;width:auto;aspect-ratio:1;border:3px solid var(--kuro);border-radius:16px;box-shadow:4px 4px 0 var(--kuro);transform:rotate(-2deg);background:var(--shiro)}
+.card a.mk:hover .ic{transform:rotate(0) scale(1.04)}
+.card .mk .ic{transition:transform .15s}
 .empty{background:var(--shiro);border:var(--line);border-radius:12px;box-shadow:var(--kage);padding:14px 16px;margin:0;font-weight:700}
 
 /* お知らせ・説明：白い紙を1枚 */
@@ -307,7 +310,7 @@ const minis=list.filter(g=>g.kind!=='collection')
 document.getElementById('minis').innerHTML=minis.map(g=>{
  const href=g.live?outer(g.url):'';
  const flag=!g.live?'<span class="flag wait">準備中</span>':isNew(g.added)?'<span class="flag new">新作</span>':'';
- const mk=`${flag}${esc(g.mark||g.title[0])}`;
+ const mk=`${flag}${g.icon?`<img class="ic" src="${esc(g.icon)}" alt="" width="400" height="400" loading="lazy">`:esc(g.mark||g.title[0])}`;
  const bg=`style="background:${esc(g.color||'#e62e1e')}"`;
  return `<li class="card${g.live?'':' soon'}">
   ${href?`<a class="mk" href="${esc(href)}"${ext} ${bg} aria-hidden="true" tabindex="-1">${mk}</a>`:`<div class="mk" ${bg} aria-hidden="true">${mk}</div>`}
