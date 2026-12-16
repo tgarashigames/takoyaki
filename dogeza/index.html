@@ -641,7 +641,7 @@ function op(){
   if(u<4.5)op1(u);else if(u<9)op2(u-4.5);else if(u<13)op3(u-9);else if(u<16.5)op4(u-13);else if(u<19.7)op5(u-16.5);else op6(u-19.7);
   c.restore();vign(.5);bars();
   if(u<.6){c.fillStyle='#000';c.globalAlpha=1-u/.6;c.fillRect(0,0,W,H);c.globalAlpha=1}
-  if(u>.4)T('タップでスキップ ▶▶',W-14,22,13,'rgba(255,255,255,.75)',{a:'right',w:0});
+  if(u>.4)T('タップでスキップ ▶▶',W-14,H-H*.0275,14,'rgba(255,255,255,.8)',{a:'right',w:0});
   opPrev=u;
 }
 
