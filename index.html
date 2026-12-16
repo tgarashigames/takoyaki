@@ -78,7 +78,7 @@ main{padding:40px 0 10px}
 @media (min-width:640px){.grid{grid-template-columns:repeat(3,1fr)}}
 .card{display:flex;flex-direction:column;background:var(--shiro);border:var(--line);border-radius:12px;box-shadow:var(--kage);overflow:hidden}
 .card .mk{display:grid;place-items:center;aspect-ratio:1/.72;border-bottom:var(--line);color:var(--shiro);font:clamp(44px,14vw,64px)/1 var(--fude);-webkit-text-stroke:2px var(--kuro);paint-order:stroke fill;text-shadow:4px 4px 0 var(--kuro);position:relative;text-decoration:none}
-.card .flag{position:absolute;left:8px;top:8px;font:700 11.5px/1 var(--hon);-webkit-text-stroke:0;text-shadow:none;padding:4px 8px;border:2px solid var(--kuro);border-radius:999px}
+.card .flag{position:absolute;z-index:1;left:8px;top:8px;font:700 11.5px/1 var(--hon);-webkit-text-stroke:0;text-shadow:none;padding:4px 8px;border:2px solid var(--kuro);border-radius:999px}
 .card .flag.new{background:var(--sansho);color:var(--shiro)}
 .card .flag.wait{background:var(--ki);color:var(--kuro)}
 .card .tx{padding:9px 11px 12px;display:flex;flex-direction:column;flex:1}
