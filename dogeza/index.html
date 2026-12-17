@@ -18,8 +18,10 @@ button{position:fixed;font:inherit;font-size:14px;min-height:44px;padding:0 14px
  border:3px solid var(--ink);border-radius:8px;cursor:pointer;touch-action:manipulation}
 button:focus-visible{outline:4px solid var(--red);outline-offset:2px}
 #snd{top:10px;left:10px}
-#cp{bottom:14px;left:50%;transform:translateX(calc(-100% - 6px));white-space:nowrap}
-#rk{bottom:14px;left:50%;transform:translateX(6px);white-space:nowrap}
+#bar{position:fixed;left:0;right:0;bottom:14px;display:flex;justify-content:center;gap:8px;pointer-events:none}
+#bar button{position:static;white-space:nowrap;pointer-events:auto}
+#r1{background:var(--yel)}
+@media (max-width:360px){#bar{gap:6px}#bar button{font-size:13px;padding:0 10px}}
 [hidden]{display:none}
 #say{position:fixed;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 </style>
@@ -28,12 +30,11 @@ button:focus-visible{outline:4px solid var(--red);outline-offset:2px}
 <body>
 <canvas id="c" tabindex="0" role="img" aria-label="土下座メテオ。画面かスペースキーを長押しで上昇、離すと落下、連打で謝罪。"></canvas>
 <button id="snd" aria-pressed="true">音 あり</button>
-<button id="cp" hidden>結果をシェア</button>
-<button id="rk" hidden>ランキング</button>
+<div id="bar"><button id="r1" hidden>1面から</button><button id="cp" hidden>結果をシェア</button><button id="rk" hidden>ランキング</button></div>
 <div id="say" aria-live="polite"></div>
 <script>
 {
-const cv=document.getElementById('c'),c=cv.getContext('2d'),snd=document.getElementById('snd'),cp=document.getElementById('cp'),rk=document.getElementById('rk'),say=document.getElementById('say');
+const cv=document.getElementById('c'),c=cv.getContext('2d'),snd=document.getElementById('snd'),cp=document.getElementById('cp'),rk=document.getElementById('rk'),r1=document.getElementById('r1'),say=document.getElementById('say');
 const INK='#1c1020',RED='#e8112d',YEL='#ffd90f',PAP='#fffdf2',SKIN='#ffd2a8';
 const FONT='"Dela Gothic One","Hiragino Kaku Gothic StdN","Noto Sans JP",sans-serif';
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -242,15 +243,19 @@ const D=x=>dist(10**x*1.0000001);
 /* 記録はとうがらしGAMES共通の部品で残す（前の 'dogeza' の保存は1回だけ引っ越す）。誠意は log10(m) なので、ランキングには1万倍した整数で送る */
 const rec=TG.game('dogeza',{title:'土下座メテオ',rank:x=>Math.round(x*1e4),unrank:r=>r/1e4,format:x=>D(x),
   migrate:()=>{const o=JSON.parse(localStorage.getItem('dogeza')||'null');return o&&{best:o.best>0?o.best:null,plays:o.n|0}}});
-const G={st:'idle',s:0,lap:0,fails:0,t:0,q:0,h:0,x:0,y:0,f:.74,hx:-72,taps:0,shake:0,flash:0,tap:0,hop:0,mates:0,combo:0};
+const G={st:'idle',s:0,lap:0,fails:0,t:0,q:0,h:0,x:0,y:0,f:.74,hx:-72,taps:0,shake:0,flash:0,tap:0,hop:0,mates:0,combo:0,cont:0,ranked:0,note:0};
 let parts=[],pops=[],hit=new Set,hold=null;
 const cur=()=>ST[G.s];
 function go(s){G.st=s;G.q=0}
-function idle(){G.fails=fails[G.s]||0;Object.assign(G,{lim:1,rr:0,ph:rnd(0,TAU),h:0,x:0,y:0,taps:0,mates:0,combo:0,hop:0,reach:false,over:false,ry:0,rv:0,nib:'',newbest:false,zero:false,divine:false,ab:0,TT:cur().T*(cur().cl?rnd(.97,1.03):rnd(.9,1.1))*(1-min(.3,G.lap*.08))});parts=[];pops=[];hit=new Set;cp.hidden=rk.hidden=true;cp.textContent='結果をシェア';go('idle')}
-/* 1回の挑戦＝1面から、許されなくなるまで。記録はその挑戦でいちばん深く掘った誠意。
+function idle(){G.fails=fails[G.s]||0;Object.assign(G,{lim:1,rr:0,ph:rnd(0,TAU),h:0,x:0,y:0,taps:0,mates:0,combo:0,hop:0,reach:false,over:false,ry:0,rv:0,nib:'',newbest:false,zero:false,divine:false,ab:0,TT:cur().T*(cur().cl?rnd(.97,1.03):rnd(.9,1.1))*(1-min(.3,G.lap*.08))});parts=[];pops=[];hit=new Set;cp.hidden=rk.hidden=r1.hidden=true;cp.textContent='結果をシェア';go('idle')}
+/* 1回の挑戦＝1面から。許されなかったら、同じ面からもう一回（コンティニュー）か、1面からやり直すかを選べる。
+   記録（自己ベスト・ランキング）は1面からノーミスで掘った分だけ。最初のミスでその挑戦の記録を確定し、
+   コンティニューしてからの誠意は記録に残さない（何回でもやり直せる人が上に来ないように）。
+   deep は画面とシェア用の「今回いちばん深く掘った誠意」で、コンティニュー後も伸びる。
    オープニングムービーはページを開いた最初に1回だけ */
-let best=null,fails=[];
-function stage(){cp.hidden=rk.hidden=true;parts=[];pops=[];idle()}
+let best=null,deep=null,fails=[];
+function stage(){cp.hidden=rk.hidden=r1.hidden=true;parts=[];pops=[];idle()}
+function restart1(){G.s=0;G.run=0;G.cont=0;G.ranked=0;TG.home.playing(false);stage()}
 function power(){const p=.42+.4*G.rr**1.6+(cur().mash?min(G.taps,36)*.0055:.198)+(G.per?.1:0)+(G.mates===1?.05:G.mates===2?.15:0)+cur().e-G.lap*.02+clamp(G.fails-3,0,4)*.015;return cur().x*min(p,1.4)}
 function pop(s,x,y,z,f,o={}){pops.push({s,x,y,z,f,t:0,d:o.d||.9,vx:o.vx||0,vy:o.vy??-50,rot:o.rot||0,out:o.out,k:o.k});if(o.k){const same=pops.filter(p=>p.k===o.k),n=o.k==='L'?1:5;if(same.length>n)pops.splice(pops.indexOf(same[0]),1)}}
 function spray(x,y,n,cols,v=500,z=12){if(parts.length>260)parts.splice(0,n);for(let i=0;i<n;i++){const a=rnd(0,TAU),p=rnd(.2,1)*v;parts.push({x,y,vx:cos(a)*p,vy:sin(a)*p-v*.35,r:rnd(0,6),vr:rnd(-12,12),z:rnd(.4,1)*z,f:pick(cols),t:0,d:rnd(.5,1.1)})}}
@@ -258,7 +263,7 @@ function spray(x,y,n,cols,v=500,z=12){if(parts.length>260)parts.splice(0,n);for(
 function press(){
   audio();
   if(G.st==='op'){if(G.q>.4)opEnd();return}
-  if(G.st==='idle'){G.hop=0;if(!G.run){G.run=1;best=null;rec.start()}go('rise');return}
+  if(G.st==='idle'){G.hop=0;if(!G.run){G.run=1;G.ranked=1;G.cont=0;best=deep=null;rec.start()}go('rise');return}
   if(G.st==='dark')return;
   if(G.st==='fall'||G.st==='hit'||G.st==='dig'){
     if(!cur().mash||G.zero)return;
@@ -267,7 +272,7 @@ function press(){
     tone(280+G.taps*18,.07,'square',.12,360+G.taps*22);G.shake=max(G.shake,4);buzz(8);return}
   if(G.st==='end'&&G.q>(G.win?1.1:.8)){tone(520,.08,'square',.15,800);
     if(G.win){fails[G.s]=0;G.s++;if(G.s>=ST.length){go('clear');G.s=0;G.lap++;fanfare(2);cp.hidden=rk.hidden=false;return}}
-    else G.s=0;
+    else{G.cont++;G.note=0;TG.home.playing(true)}
     stage();return}
   if(G.st==='clear'&&G.q>1.5)stage();
 }
@@ -290,14 +295,14 @@ function divine(){[0,4,7,12,16].forEach((k,i)=>{tone(262*2**(k/12),1.6,'triangle
 function fanfare(n=1){[0,4,7,12,7,12,16].forEach((k,i)=>{tone(392*2**(k/12),.22,'square',.2,undefined,i*.09);tone(196*2**(k/12),.22,'triangle',.3,undefined,i*.09)});if(n>1)[12,16,19,24].forEach((k,i)=>tone(392*2**(k/12),.5,'square',.18,undefined,.7+i*.12))}
 function finish(win,lost){
   G.win=win;G.lost=lost;go('end');
-  if(!lost&&!G.zero)best=best==null?G.x:max(best,G.x);
-  const last=win&&G.s===ST.length-1;G.newbest=false;
-  if(!win||last){G.run=0;const r=rec.finish(best);G.newbest=r.isNew&&r.plays>1}
-  if(win){fanfare();spray(cx,H*.3,60,[RED,YEL,'#35a9ee','#ff6fae',PAP],700,14)}else{fails[G.s]=(fails[G.s]||0)+1;[0,-2,-4,-9].forEach((k,i)=>tone(220*2**(k/12),.28,'sawtooth',.16,undefined,i*.16));cp.hidden=rk.hidden=false}
+  if(!lost&&!G.zero){deep=deep==null?G.x:max(deep,G.x);if(G.ranked)best=best==null?G.x:max(best,G.x)}
+  const last=win&&G.s===ST.length-1;G.newbest=false;G.note=0;
+  if(!win||last){if(G.ranked){G.ranked=0;G.note=!win;const r=rec.finish(best);G.newbest=r.isNew&&r.plays>1}else TG.home.playing(false);if(last)G.run=0}
+  if(win){fanfare();spray(cx,H*.3,60,[RED,YEL,'#35a9ee','#ff6fae',PAP],700,14)}else{fails[G.s]=(fails[G.s]||0)+1;[0,-2,-4,-9].forEach((k,i)=>tone(220*2**(k/12),.28,'sawtooth',.16,undefined,i*.16));cp.hidden=rk.hidden=r1.hidden=false}
   noise(.35,.6,900,60);G.shake=18;buzz(win?[40,40,90]:60);
-  const w=cur().n,nn=G.s+1,bs=best==null?'0m':D(best);
-  say.textContent=lost?`${nn}面、高く上がりすぎて宇宙へ消えました。ゲームオーバー。`:win?`誠意${SX()}。${w}に許された。`:`誠意${SX()}。${w}に許されなかった。ゲームオーバー。`;
-  G.txt=lost?`土下座メテオ：${nn}面目、${w}に謝りに行ったまま宇宙へ消えた。最高の誠意${bs}`:last?`土下座メテオ：全${ST.length}人に許された！最高の誠意${bs}`:`土下座メテオ：${nn}面目、${w}に許されなかった。最高の誠意${bs}`;
+  const w=cur().n,nn=G.s+1,bs=deep==null?'0m':D(deep),ct=G.cont?`（コンティニュー${G.cont}回）`:'',again='タップでこの面からもう一回。1面からのボタンもあります。';
+  say.textContent=lost?`${nn}面、高く上がりすぎて宇宙へ消えました。${again}`:win?`誠意${SX()}。${w}に許された。`:`誠意${SX()}。${w}に許されなかった。${again}`;
+  G.txt=lost?`土下座メテオ：${nn}面目、${w}に謝りに行ったまま宇宙へ消えた${ct}。最高の誠意${bs}`:last?`土下座メテオ：全${ST.length}人に許された！${G.cont?`コンティニュー${G.cont}回。`:'ノーミス！'}最高の誠意${bs}`:`土下座メテオ：${nn}面目、${w}に許されなかった${ct}。最高の誠意${bs}`;
 }
 
 /* ---------- 進行 ---------- */
@@ -444,6 +449,7 @@ function hud(){
     const y=H*.74+26;R(0,y,W,H-y,INK,0);R(0,y,W,6,RED,0);
     T(`${G.s+1}/${ST.length}面 `+(G.lap?`${G.lap+1}周目 `:'')+s.n+'に謝る',cx,y+32,24,YEL,{w:0});T('罪：'+s.why,cx,y+62,16,PAP,{w:0});T('必要な誠意 '+goal(s.x)+(s.g?'　注意：'+s.g:''),cx,y+87,16,PAP,{w:0});
     const b=1+abs(sin(G.t*5))*.06;at(cx,min(H-28,y+126),()=>{T('長押しで飛べ！',0,0,30,'#fff',{s:RED,w:10})},b);
+    if(G.cont&&G.run){R(0,y-20,W,20,RED,0);T(`コンティニュー${G.cont}回目（記録には残らない）`,cx,y-10,13,PAP,{w:0})}
   }
   if(st==='rise'||st==='lost'||(st==='fall'&&s.hide)){
     /* 4面からはゲージの上の方が雲に隠れ、面が進むほど雲が増える。すき間がときどき動いて中が少し見える。落ちている間に雲が晴れて、離した場所がわかる */
@@ -476,9 +482,10 @@ function result(){
   if(G.lost){T('謝りに行ったまま',cx,H*.6,27,PAP);T('帰ってこなかった',cx,H*.6+36,27,PAP);T('上がりすぎる前に離そう',cx,H*.6+76,17,YEL)}
   else{T(s.mash&&!G.zero?`誠意（${G.taps}回謝った）`:'誠意',cx,H*.565,17,PAP);T(SX(),cx,H*.635,60,w?YEL:PAP,{out:w?RED:0});
     let m=G.zero?'赤ゾーンで離さないと誠意は0m':w?(G.x/s.x>1.12?'深すぎて相手が引いてる':`${s.n}との関係が修復された`):`あと ${dist(10**s.x-10**G.x)} だった！`;T(m,cx,H*.71,w?19:24,w?PAP:YEL);
-    if(G.newbest)T('自己ベスト更新！',cx,H*.755,19,'#8df0ff');else if(!w&&best!=null)T(`今回いちばん深く掘った ${D(best)}`,cx,H*.755,16,'#8df0ff')}
+    if(G.newbest)T('自己ベスト更新！',cx,H*.755,19,'#8df0ff');else if(!w&&deep!=null)T(`今回いちばん深く掘った ${D(deep)}`,cx,H*.755,16,'#8df0ff')}
+  if(!w&&G.q>.5)T(G.note?'ここから先は記録に残らない（1面からなら記録あり）':G.cont?`コンティニュー${G.cont}回目（記録なし）`:'',cx,H*.787,13,PAP,{w:0,mw:W-24});
   if(!w)at(cx,H*.075,()=>T('GAME OVER',0,0,32,RED,{out:PAP,mw:200}),mix(1.6,1,clamp(G.q/.2)));
-  if(G.q>(w?1.1:.8)){const n=ST[G.s+1];at(cx,H*.825,()=>T(w?(n?`タップで次は${n.n}`:'タップで結末へ'):'タップで1面からやり直す',0,0,27,'#fff',{s:RED,w:10}),1+abs(sin(G.t*5))*.05)}
+  if(G.q>(w?1.1:.8)){const n=ST[G.s+1];at(cx,H*.825,()=>T(w?(n?`タップで次は${n.n}`:'タップで結末へ'):`タップで${G.s+1}面からもう一回`,0,0,27,'#fff',{s:RED,w:10,mw:W-20}),1+abs(sin(G.t*5))*.05)}
 }
 function ending(){
   c.fillStyle='#ff7a45';c.fillRect(0,0,W,H);rays(cx,H*.46,20,'#ffa05a',calm?0:G.t*.08);
@@ -486,6 +493,7 @@ function ending(){
   const y=H*.62;R(0,y,W,H-y,'#c98a4b',0);Ln([0,y,W,y],5);at(cx+74,y+10,()=>WHO.okan('happy'),1.3);at(cx-84,y+10,()=>stand(),1.2);
   R(cx-80,y-6,160,14,'#9b5524',4,4);R(cx-66,y+8,12,46,'#9b5524',4);R(cx+54,y+8,12,46,'#9b5524',4);at(cx,y-26,LAY[27][3],.62);
   bubble('冷めるで、はよ食べ',cx+40,H*.245,20);
+  T(G.cont?`コンティニュー ${G.cont}回でクリア`:'ノーミスでクリア！',cx,H*.745,G.cont?19:22,G.cont?PAP:YEL,{out:INK});
   T(`これまでの挑戦 ${rec.plays}回`,cx,H*.79,19,PAP);T(`最高の誠意 ${rec.format(rec.best)}`,cx,H*.835,19,PAP);
   if(G.q>1.5)T('タップで2度寝（'+(G.lap+1)+'周目）',cx,H*.91,24,YEL,{s:RED,w:9});
 }
@@ -659,6 +667,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){hold=null;
 snd.onclick=()=>{on=!on;audio();if(out)out.gain.value=on?.55:0;snd.textContent=on?'音 あり':'音 なし';snd.setAttribute('aria-pressed',on);snd.blur()};
 cp.onclick=async()=>{const r=await rec.share(G.txt);cp.textContent={shared:'シェアした！',copied:'コピーした！',cancel:'結果をシェア',fail:'できなかった'}[r];cp.blur()};
 rk.onclick=()=>{rk.blur();TG.ui.ranking(rec)};
+r1.onclick=()=>{r1.blur();audio();tone(520,.08,'square',.15,800);restart1()};
 
 /*TEST*/
 try{document.fonts.load('40px "Dela Gothic One"',[...new Set(document.scripts[document.scripts.length-1].textContent)].join('')).catch(()=>{})}catch(e){}
