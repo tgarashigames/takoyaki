@@ -667,7 +667,7 @@ function msSha(d){
   U.text('個',X+nw+10,366,{font:`46px ${U.FUDE}`,color:'#ffe066',stroke:'#2a1400',sw:8});
   U.text(`${yen(d.score)}点`,X+2,424,{font:`30px ${U.KAZU}`,color:'#fff6e6'});
   U.text(d.rank,X+2,462,{font:`22px ${U.MARU}`,color:'#fff6e6',max:370});
-  U.text(`大当たり ${d.rare}個　いちばん長か ${d.maxLen||0}個`,X+2,504,{font:`20px ${U.MARU}`,color:d.rare?'#ff9be0':'#d9d2c3',max:370});
+  U.text(d.maxLen?`大当たり ${d.rare}個　いちばん長か ${d.maxLen}個`:'弾はぜんぶ、夜風になったばい。',X+2,504,{font:`20px ${U.MARU}`,color:d.rare?'#ff9be0':'#d9d2c3',max:370});
   U.stamp(1100,560,46,d.nb?'新記録':'記念');
   U.footer('https://tgarashigames.com/shateki/');
  }};

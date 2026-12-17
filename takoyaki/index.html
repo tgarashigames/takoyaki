@@ -590,7 +590,7 @@ function msTako(d){
   const rnd=U.seed(d.score+d.burnt*31);for(let i=7;i>0;i--){const j=(rnd()*(i+1))|0;[kinds[i],kinds[j]]=[kinds[j],kinds[i]]}
   const bx=50,by=392,bw=580,bh=150;
   c.save();c.shadowColor='rgba(0,0,0,.5)';c.shadowBlur=18;c.shadowOffsetY=8;if(boat)c.drawImage(boat,bx,by,bw,bh);c.restore();
-  for(let i=0;i<8;i++){const im=await U.img('img/ball_'+kinds[i]+'.png');const s=64+rnd()*4,x=bx+44+i*(bw-88)/7.6,y=by-22+(i%2)*6+rnd()*4;
+  for(let i=0;i<(d.served?8:0);i++){const im=await U.img('img/ball_'+kinds[i]+'.png');const s=64+rnd()*4,x=bx+44+i*(bw-88)/7.6,y=by-22+(i%2)*6+rnd()*4;
    if(im){c.save();c.shadowColor='rgba(0,0,0,.45)';c.shadowBlur=8;c.shadowOffsetY=4;c.drawImage(im,x-s/2+32,y-s/2+30,s,s);c.restore()}}
   /* 伝票 */
   c.save();c.translate(712,70);c.rotate(.035);
