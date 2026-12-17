@@ -16,6 +16,12 @@ window.TG_GAMES = [
    {title:'射的', url:'shateki/', color:'#2f8a5a'},
    {title:'スマートボール', url:'smartball/', color:'#2f5f8a'}]},
 
+ {id:'yuenchi', kind:'collection', title:'ゆうやけ遊園地', url:'yuenchi/', live:true, added:'2026-12-18',
+  thumb:'img/thumb-yuenchi.webp',
+  hook:'夕やけの遊園地のミニゲーム集。まずは、レールを描き足してジェットコースターを走らせる「つぎたしコースター」から。',
+  items:[
+   {title:'つぎたしコースター', url:'coaster/', color:'#ef3b2d'}]},
+
  {id:'dogeza', title:'土下座メテオ', url:'dogeza/', live:true, added:'2026-12-16', mark:'土', color:'#e0a21b', icon:'img/icon-dogeza.webp',
   hook:'長押しで会社員を空へ打ち上げ、土下座の姿勢で隕石のように落とす。連打で謝りながら地面を掘り抜く。',
   tags:['長押し','連打']},
