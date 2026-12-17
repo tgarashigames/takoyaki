@@ -20,7 +20,8 @@ window.TG_GAMES = [
   thumb:'img/thumb-yuenchi.webp',
   hook:'夕やけの遊園地のミニゲーム集。まずは、レールを描き足してジェットコースターを走らせる「つぎたしコースター」から。',
   items:[
-   {title:'つぎたしコースター', url:'coaster/', color:'#ef3b2d'}]},
+   {title:'つぎたしコースター', url:'coaster/', color:'#ef3b2d'},
+   {title:'#園長サボってる', url:'kanransha/', color:'#7b4fa8'}]},
 
  {id:'dogeza', title:'土下座メテオ', url:'dogeza/', live:true, added:'2026-12-16', mark:'土', color:'#e0a21b', icon:'img/icon-dogeza.webp',
   hook:'長押しで会社員を空へ打ち上げ、土下座の姿勢で隕石のように落とす。連打で謝りながら地面を掘り抜く。',
