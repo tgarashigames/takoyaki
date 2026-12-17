@@ -4,7 +4,8 @@
    kind:'collection' はゲーム集。items にその中のゲームを並べる。ひみつのゲームは載せない。
    added は本番に出した日。ミニゲームは新しい順に並ぶ。
    icon はトップのカードに出す正方形のアイコン（img/icon-<id>.webp、400x400）。ゲームの見た目に合わせた背景・タイトル文字・絵を入れる。
-   新しいゲームをトップに載せるときは、アイコンも作って icon を入れる（無いときは mark の1文字が出る）。 */
+   新しいゲームをトップに載せるときは、アイコンも作って icon を入れる（無いときは mark の1文字が出る）。
+   unlock:'hoshi' はひみつのゲーム。祭りばやしのひみつの屋台「星むすび」をクリアした端末（または前にそのゲームを遊んだ端末）のトップにだけ出る。 */
 window.TG_GAMES = [
  {id:'matsuri', kind:'collection', title:'祭りばやし', url:'matsuri/', live:true, added:'2026-12-15',
   thumb:'img/thumb-matsuri.webp',
@@ -27,7 +28,7 @@ window.TG_GAMES = [
   hook:'回すたびに大当たりで、画面がどんどん壊れていく。10回遊んで1回くらいのハズレが、いちばんの当たり。',
   tags:['タップ','連打']},
 
- {id:'jinja', title:'神社からの脱出', url:'jinja/', live:true, added:'2026-12-17', mark:'社', color:'#c8321e', icon:'img/icon-jinja.webp',
+ {id:'jinja', title:'神社からの脱出', url:'jinja/', live:true, added:'2026-12-17', unlock:'hoshi', mark:'社', color:'#c8321e', icon:'img/icon-jinja.webp',
   hook:'祭りばやしの夜、誰もいない神社に閉じ込められた。立体の境内を歩いて屋台の景品を集め、伏線をたどって木戸を開ける。',
   tags:['謎解き','3D']},
 

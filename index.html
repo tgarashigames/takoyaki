@@ -81,6 +81,7 @@ main{padding:40px 0 10px}
 .card .flag{position:absolute;z-index:1;left:8px;top:8px;font:700 11.5px/1 var(--hon);-webkit-text-stroke:0;text-shadow:none;padding:4px 8px;border:2px solid var(--kuro);border-radius:999px}
 .card .flag.new{background:var(--sansho);color:var(--shiro)}
 .card .flag.wait{background:var(--ki);color:var(--kuro)}
+.card .flag.himitsu{background:var(--kuro);color:var(--ki)}
 .card .tx{padding:9px 11px 12px;display:flex;flex-direction:column;flex:1}
 .card h3{margin:0 0 4px;font:16px/1.35 var(--fude)}
 .card h3 a{text-decoration:none}
@@ -281,14 +282,24 @@ if(!still&&(PREVIEW||force||!seen))play();
 (function(){
 const PREVIEW=!!document.querySelector('meta[name="tg-preview"]');
 const LIVE='https://tgarashigames.com/';
-const list=(window.TG_GAMES||[]).filter(g=>g.live||PREVIEW);
+const all=(window.TG_GAMES||[]).filter(g=>g.live||PREVIEW);
+/* ひみつのゲーム（unlock）は、ひらいた端末のトップにだけ出す。
+   hoshi：祭りばやしのひみつの屋台「星むすび」をクリアすると hoshi-save.jinja に日付が入る。前にそのゲームを遊んだ人もそのまま出す */
+let pvOpen=false;
+const jget=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
+const UNLOCK={hoshi:g=>{const h=jget('hoshi-save'),r=jget('tg-records'),x=r&&r.games&&r.games[g.id];
+ return !!((h&&h.jinja)||(x&&((x.plays||0)>0||x.best!=null)))}};
+const opened=g=>!g.unlock||(PREVIEW?pvOpen:!!(UNLOCK[g.unlock]&&UNLOCK[g.unlock](g)));
+let list=all.filter(opened);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 /* 試し版では、同じ試し版の中のページは index.html を付け、本番のゲームは本番を新しいタブで開く */
 const inner=u=>PREVIEW?u+'index.html':u;
 const outer=u=>PREVIEW?LIVE+u:u;
 const ext=PREVIEW?' target="_blank" rel="noopener"':'';
 if(PREVIEW){document.querySelectorAll('a[data-pv]').forEach(a=>a.href=inner(a.getAttribute('href')));
- document.getElementById('pv').innerHTML='<p class="pvnote">試し版です。「準備中」のゲームは、本番に出すまでトップには出ません。</p>'}
+ const pvTxt=()=>`<p class="pvnote">試し版です。「準備中」のゲームは、本番に出すまでトップには出ません。<br>ひみつのゲーム（神社からの脱出）は、星むすびをクリアした人にだけ出ます。<button type="button" id="pvUnlock" style="margin-top:6px;display:block;font:inherit;padding:6px 10px;border:2px solid currentColor;border-radius:8px;background:#fff;cursor:pointer">${pvOpen?'（試し版だけ）クリア前の見え方にもどす':'（試し版だけ）星むすびをクリアしたことにする'}</button></p>`;
+ const pv=document.getElementById('pv');pv.innerHTML=pvTxt();
+ pv.addEventListener('click',e=>{if(!e.target.closest('#pvUnlock'))return;pvOpen=!pvOpen;list=all.filter(opened);renderMinis();renderNews();pv.innerHTML=pvTxt()})}
 
 const colls=list.filter(g=>g.kind==='collection');
 document.getElementById('colls').innerHTML=colls.map(g=>`
@@ -304,12 +315,13 @@ document.getElementById('colls').innerHTML=colls.map(g=>`
  </article>`).join('');
 
 const today=new Date();
+function renderMinis(){
 const isNew=d=>d&&(today-new Date(d+'T00:00:00+09:00'))<14*864e5;
 const minis=list.filter(g=>g.kind!=='collection')
  .sort((a,b)=>(b.live-a.live)||String(b.added||'').localeCompare(String(a.added||'')));
 document.getElementById('minis').innerHTML=minis.map(g=>{
  const href=g.live?outer(g.url):'';
- const flag=!g.live?'<span class="flag wait">準備中</span>':isNew(g.added)?'<span class="flag new">新作</span>':'';
+ const flag=!g.live?'<span class="flag wait">準備中</span>':g.unlock?'<span class="flag himitsu">ひみつ</span>':isNew(g.added)?'<span class="flag new">新作</span>':'';
  const mk=`${flag}${g.icon?`<img class="ic" src="${esc(g.icon)}" alt="" width="400" height="400" loading="lazy">`:esc(g.mark||g.title[0])}`;
  const bg=`style="background:${esc(g.color||'#e62e1e')}"`;
  return `<li class="card${g.live?'':' soon'}">
@@ -327,15 +339,23 @@ document.getElementById('minisEmpty').hidden=minis.length>0;
 const names=list.map(g=>g.title);
 const one=names.map(n=>esc(n)).join('<b>●</b>')+'<b>●</b>';
 const half=one+one+one;document.getElementById('tape').innerHTML=half+half;
+}
+renderMinis();
 
 /* お知らせは更新履歴（updates.html）から新しい5件を自動で出す */
 const ul=document.getElementById('news');
+/* まだひらいていないひみつのゲームのお知らせは、名前を出さずに入り口だけ伝える */
+let newsItems=[];
+function renderNews(){const hidden=all.filter(g=>!opened(g)).map(g=>g.title);
+ const veil=t=>hidden.some(n=>t.includes(n))?'ひみつのゲームがひとつ増えました。祭りばやしのどこかに、入り口があるらしい。':t;
+ ul.textContent='';newsItems.slice(0,5).forEach(([day,txt])=>{const li=document.createElement('li');const tm=document.createElement('time');tm.textContent=day;li.append(tm,veil(txt));ul.appendChild(li)})}
 fetch('updates.html',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{
  const d=new DOMParser().parseFromString(t,'text/html'),items=[];
  d.querySelectorAll('main h2').forEach(h=>{let u=h.nextElementSibling;
   while(u&&u.tagName!=='UL'&&u.tagName!=='H2')u=u.nextElementSibling;
   if(u&&u.tagName==='UL')u.querySelectorAll(':scope>li').forEach(li=>items.push([h.textContent.trim(),li.textContent.trim()]))});
- items.slice(0,5).forEach(([day,txt])=>{const li=document.createElement('li');const tm=document.createElement('time');tm.textContent=day;li.append(tm,txt);ul.appendChild(li)});
+ /* まだひらいていないひみつのゲームのお知らせは、名前を出さずに入り口だけ伝える */
+ newsItems=items;renderNews();
  if(!items.length)ul.closest('.paper').hidden=true}).catch(()=>{ul.closest('.paper').hidden=true});
 })();
 </script>
