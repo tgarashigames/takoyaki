@@ -221,6 +221,7 @@ body.fever .lan{box-shadow:none;filter:drop-shadow(0 0 20px rgba(255,200,60,.85)
 <div class="ov" id="ov"><div class="card" id="card"></div></div>
 <div id="toast"></div><div id="conf"></div>
 
+<script src="../lib/matsuri-share.js"></script>
 <script>
 {
 'use strict';
@@ -435,8 +436,8 @@ function splash(x,y,n=8){for(let i=0;i<n;i++){const a=rand(0,6.283),s=rand(60,17
 /* ---------- HUD ---------- */
 function setCombo(c){combo=c;$('combo').textContent=c;$('combo').classList.toggle('hi',c>=10);if(c>ST.maxCombo)ST.maxCombo=c;if(c>=30)ach('combo30')}
 function drawPaper(){const p=poi.cool>0?0:clamp(poi.hp/maxHp(),0,1),b=$('pbar');b.style.width=(p*100)+'%';b.className=p<.3?'low':p<.6?'mid':''}
-function addBowl(k){const b=$('bowlF'),i=document.createElement('i');i.style.backgroundImage=ICON[FISH[k].id];b.prepend(i);while(b.children.length>12)b.lastChild.remove();$('bowlN').textContent=ST.n+'匹'}
-function clearBowl(){$('bowlF').innerHTML='';$('bowlN').textContent='0匹'}
+function addBowl(k){RC.push(FISH[k].id);const b=$('bowlF'),i=document.createElement('i');i.style.backgroundImage=ICON[FISH[k].id];b.prepend(i);while(b.children.length>12)b.lastChild.remove();$('bowlN').textContent=ST.n+'匹'}
+function clearBowl(){RC=[];$('bowlF').innerHTML='';$('bowlN').textContent='0匹'}
 function setBroke(){$('broke').textContent=ST.broke}
 
 /* ---------- 操作 ---------- */
@@ -629,6 +630,66 @@ function start(){
  $('time').textContent=Math.ceil(left);$('time').classList.remove('low');
  $('pz').hidden=false;$('ov').hidden=true;run=true;last=performance.now();bgmStart();newOdai();
 }
+/* ---------- 結果の絵札（../lib/matsuri-share.js でXに出す） ---------- */
+let RC=[];   /* この回にすくった金魚（id） */
+function msKin(d){
+ const text=d.n?`金魚を${d.n}匹すくいました。ポイは${d.broke}枚やぶれましたえ。`:`金魚は1匹もすくえまへんどした。ポイは${d.broke}枚やぶれましたえ。`;
+ const line=d.n===0?'袋のなかは水だけどす。':d.broke>=8?`ポイ${d.broke}枚。お店の人の目が冷とうおす。`:d.rare?'レアなお方が袋にいてはります。':d.n>=60?'袋がぱんぱんどす。持って帰れますやろか。':'ぶじに持って帰れそうどす。';
+ return {text,url:'https://tgarashigames.com/kingyo/',file:'kingyo',draw:async(c,W,H,U)=>{
+  U.night('#060f1f','#0b2442','#163a4e');U.lanterns(7,40,'#e2402b');
+  c.save();c.strokeStyle='rgba(255,255,255,.05)';c.lineWidth=2;const rr=U.seed(3);
+  for(let i=0;i<16;i++){c.beginPath();c.ellipse(rr()*W,330+rr()*300,40+rr()*90,8+rr()*10,0,0,6.29);c.stroke()}c.restore();
+  /* 袋 */
+  const cx=300;
+  const bag=()=>{c.beginPath();c.moveTo(cx-34,140);c.bezierCurveTo(cx-120,190,cx-200,300,cx-196,430);c.bezierCurveTo(cx-192,560,cx-120,606,cx,606);
+   c.bezierCurveTo(cx+120,606,cx+192,560,cx+196,430);c.bezierCurveTo(cx+200,300,cx+120,190,cx+34,140);c.closePath()};
+  c.save();bag();c.fillStyle='rgba(210,235,255,.10)';c.fill();c.clip();
+  const wy=236;const wg=c.createLinearGradient(0,wy,0,610);wg.addColorStop(0,'rgba(120,190,245,.38)');wg.addColorStop(1,'rgba(40,110,190,.55)');
+  c.fillStyle=wg;c.beginPath();c.moveTo(0,wy);for(let x=0;x<=W/2+100;x+=20)c.lineTo(x,wy+Math.sin(x/30)*4);c.lineTo(W/2+100,H);c.lineTo(0,H);c.closePath();c.fill();
+  /* 金魚：レアを前に、多いときは36匹まで */
+  const info=id=>FISH.find(f=>f.id===id)||{};
+  let list=RC.slice();const rnd=U.seed(d.n*7+d.broke+1);
+  for(let i=list.length-1;i>0;i--){const j=(rnd()*(i+1))|0;[list[i],list[j]]=[list[j],list[i]]}
+  list.sort((a,b)=>(info(a).rare?1:0)-(info(b).rare?1:0));
+  const more=Math.max(0,list.length-36);if(more)list=list.slice(-36);
+  for(const id of list){const im=await U.img('img/'+id+'.png');if(!im)continue;
+   const T=info(id),len=(T.rare?118:86)*(T.s||1)*(list.length>20?.85:1);
+   const a=rnd()*6.283,rad=Math.sqrt(rnd());const x=cx+Math.cos(a)*rad*140,y=448+Math.sin(a)*rad*120;
+   const h=len*im.naturalHeight/im.naturalWidth;
+   c.save();c.translate(x,y);c.rotate(rnd()*6.283);if(rnd()<.5)c.scale(1,-1);
+   c.shadowColor='rgba(0,20,40,.45)';c.shadowBlur=6;c.shadowOffsetX=4;c.shadowOffsetY=6;
+   c.drawImage(im,-len/2,-h/2,len,h);c.restore()}
+  c.restore();
+  c.save();bag();c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=3;c.stroke();c.restore();
+  c.save();c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=10;c.lineCap='round';c.beginPath();c.moveTo(cx-150,330);c.quadraticCurveTo(cx-170,430,cx-130,520);c.stroke();c.restore();
+  c.save();c.fillStyle='rgba(210,235,255,.22)';c.beginPath();c.moveTo(cx-34,140);c.lineTo(cx-20,86);c.lineTo(cx+20,86);c.lineTo(cx+34,140);c.closePath();c.fill();
+  c.strokeStyle='#e2402b';c.lineWidth=7;c.lineCap='round';c.beginPath();c.moveTo(cx-30,126);c.lineTo(cx+30,120);c.stroke();
+  c.beginPath();c.ellipse(cx-18,104,16,22,-.5,0,6.29);c.stroke();c.beginPath();c.ellipse(cx+18,102,16,22,.5,0,6.29);c.stroke();c.restore();
+  if(more)U.text(`ほか${more}匹`,cx,640-60,{font:`22px ${U.MARU}`,color:'#fff6e6',align:'center',stroke:'rgba(0,0,0,.6)',sw:5});
+  if(d.n===0)U.text('からっぽ',cx,440,{font:`40px ${U.FUDE}`,color:'rgba(255,255,255,.7)',align:'center',ls:6});
+  /* 右側 */
+  const X=620;
+  U.text('おしまいどす〜',X,150,{font:`58px ${U.FUDE}`,color:'#fff6e6',stroke:'#0a1c33',sw:12,ls:2,max:540});
+  U.text(line,X+4,206,{font:`26px ${U.MARU}`,color:'#bfe0ff',max:540});
+  U.text('すくった金魚',X+4,262,{font:`22px ${U.MARU}`,color:'#d9d2c3'});
+  U.text(String(d.n),X,390,{font:`140px ${U.KAZU}`,color:'#ffe066',stroke:'#2a1400',sw:8});
+  c.font=`140px ${U.KAZU}`;const nw=c.measureText(String(d.n)).width;
+  U.text('匹',X+nw+12,388,{font:`52px ${U.FUDE}`,color:'#ffe066',stroke:'#2a1400',sw:8});
+  U.text(`${yen(d.score)}点　${d.rank}`,X+4,446,{font:`26px ${U.MARU}`,color:'#fff6e6',max:540});
+  if(d.rare)U.text(`レア金魚 ${d.rare}匹`,X+4,486,{font:`24px ${U.FUDE}`,color:'#ff9be0'});
+  /* 破れたポイ */
+  const py=d.rare?528:504;
+  U.text(`破れたポイ ${d.broke}枚`,X+4,py+40,{font:`24px ${U.MARU}`,color:'#d9d2c3'});
+  const poi=await U.img('img/poi.png');
+  if(poi)for(let i=0;i<Math.min(d.broke,7);i++){const s=58,x=X+230+i*44,y=py-2;
+   c.save();c.translate(x+s/2,y+s/2);c.rotate(-.3+i*.08);c.drawImage(poi,-s/2,-s/2,s,s*156/150);
+   const pc=s/150,hx=(63.5-75)*pc,hy=(61.5-78)*pc;c.fillStyle='rgba(20,40,70,.9)';c.beginPath();
+   for(let k=0;k<9;k++){const a=k/9*6.283,r=(15+((k*7+i*3)%5)*2.2)*pc*1.6;c.lineTo(hx+Math.cos(a)*r,hy+Math.sin(a)*r)}c.closePath();c.fill();c.restore()}
+  U.stamp(1090,330,50,d.nb?'新記録':d.n===0?'ぼうず':'大漁');
+  U.footer('https://tgarashigames.com/kingyo/');
+ }};
+}
+
 function end(){
  run=false;paused=false;bgmStop();$('pz').hidden=true;od=null;
  if(fever>0){fever=0;document.body.classList.remove('fever')}
@@ -651,10 +712,12 @@ function end(){
  ${ST.rare?`<p class="new">レア金魚を${ST.rare}匹すくわはった！</p>`:''}${cfg.optN?`<p>オプション${cfg.optN}個（点数×${cfg.scoreMul.toFixed(2)}）</p>`:''}
  ${news.map(n=>`<p class="new">${n}</p>`).join('')}
  <p><span id="coinln">所持金 ${yen(S.coins)}</span>　累計 ${yen(S.fish)}匹</p>
+ ${window.MShare?MShare.button():''}
  ${adBtn()}
  ${autoBox(score,'normal')}
  <button class="go" data-act="play">もういっぺん</button>
  <div class="nav"><button class="sm" data-act="home">メニュー</button><button class="sm" data-act="shop">オプション</button><button class="sm" data-act="board">ランキング</button></div>`;
+ if(window.MShare)MShare.bind(card,msKin({score,n:ST.n,broke:ST.broke,rare:ST.rare,rank:r,nb}));
  $('ov').hidden=false;card.scrollTop=0;card.querySelector('[data-act="play"]').focus();
  if(getName()&&!badName(getName()))autoPost(score,'normal');
 }

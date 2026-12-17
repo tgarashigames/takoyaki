@@ -194,6 +194,7 @@ body.fever .tank{box-shadow:0 0 0 2px #1b0f08,0 0 30px 8px rgba(255,190,60,.6)}
 <div class="ov" id="ov"><div class="card" id="card"></div></div>
 <div id="toast"></div><div id="conf"></div>
 
+<script src="../lib/matsuri-share.js"></script>
 <script>
 {
 'use strict';
@@ -446,8 +447,8 @@ function drawPips(){
  if(n===pipsN&&cls===pipsCls)return;pipsN=n;pipsCls=cls;el.className=cls;
  let h='';for(let i=0;i<CORKS;i++)h+=`<i class="${i<n?'':'e'}"></i>`;el.innerHTML=h;
 }
-function addTray(p){const b=$('trayF'),i=document.createElement('i');const u=iconURL(p);if(u)i.style.backgroundImage=`url("${u}")`;b.prepend(i);while(b.children.length>12)b.lastChild.remove();$('trayN').textContent=ST.n+'個'}
-function clearTray(){$('trayF').innerHTML='';$('trayN').textContent='0個'}
+function addTray(p){RT.push(sprKey(p));const b=$('trayF'),i=document.createElement('i');const u=iconURL(p);if(u)i.style.backgroundImage=`url("${u}")`;b.prepend(i);while(b.children.length>12)b.lastChild.remove();$('trayN').textContent=ST.n+'個'}
+function clearTray(){RT=[];$('trayF').innerHTML='';$('trayN').textContent='0個'}
 
 /* ---------- 撃つ ---------- */
 function pos(e){const r=cv.getBoundingClientRect();return[clamp(e.clientX-r.left,0,W),clamp(e.clientY-r.top,0,H)]}
@@ -629,6 +630,49 @@ function start(){
  $('time').textContent=Math.ceil(left);$('time').classList.remove('low');
  $('pz').hidden=false;$('ov').hidden=true;run=true;last=performance.now();bgmStart();newSeq();seq.t=-.8;
 }
+/* ---------- 結果の絵札（../lib/matsuri-share.js でXに出す） ---------- */
+let RT=[];   /* この回に落とした景品（絵の名前） */
+function msSha(d){
+ const text=d.n?`射的で景品${d.n}個もろうたばい。${d.rare?`大当たりは${d.rare}個。`:''}`:'射的で景品0個。コルクはぜんぶどっか行ったばい。';
+ const line=d.n===0?'棚はさみしかけど、気持ちは前向きばい。':d.rare?'大当たりは額に入れて飾っとくけん。':d.n>=40?'持って帰るのに台車がいるばい。':'ぜんぶ部屋に飾るけん。';
+ return {text,url:'https://tgarashigames.com/shateki/',file:'shateki',draw:async(c,W,H,U)=>{
+  const bg=c.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#0b1d17');bg.addColorStop(1,'#1d3a2c');c.fillStyle=bg;c.fillRect(0,0,W,H);
+  c.fillStyle='rgba(255,255,255,.03)';for(let x=0;x<W;x+=46)c.fillRect(x,0,2,H);
+  U.lanterns(7,40,'#e2402b');
+  /* 棚3段 */
+  const SX=36,SW=720,shelves=[250,410,570];
+  const keys=RT.slice(),special=k=>RARES.includes(k)||k==='gold';
+  keys.sort((a,b)=>(special(b)?1:0)-(special(a)?1:0));
+  const per=7,show=keys.slice(0,per*3),more=keys.length-show.length;
+  U.text('景品の記念写真',SX+8,100,{font:`28px ${U.FUDE}`,color:'#ffe066',ls:3});
+  for(let r=0;r<3;r++){const y=shelves[r];
+   c.fillStyle='#6b4524';c.fillRect(SX,y,SW,16);c.fillStyle='#3a2212';c.fillRect(SX,y+16,SW,8);
+   c.fillStyle='rgba(255,220,160,.18)';c.fillRect(SX,y,SW,3)}
+  for(let i=0;i<show.length;i++){const k=show[i],r=(i/per)|0,j=i%per,base=shelves[r];
+   const im=await U.img('img/'+k+'.webp');const cx=SX+52+j*(SW-104)/(per-1);
+   let hh=118,ww=im?hh*im.naturalWidth/im.naturalHeight:80;if(ww>96){ww=96;hh=ww*im.naturalHeight/im.naturalWidth}
+   if(special(k)){c.save();c.fillStyle='#c99a2e';U.rr(cx-56,base-140,112,138,8);c.fill();c.fillStyle='#2a1a0c';U.rr(cx-48,base-132,96,122,5);c.fill();
+    const g=c.createRadialGradient(cx,base-70,4,cx,base-70,70);g.addColorStop(0,'rgba(255,224,102,.45)');g.addColorStop(1,'rgba(255,224,102,0)');c.fillStyle=g;c.fillRect(cx-56,base-140,112,138);c.restore();
+    if(hh>108){ww*=108/hh;hh=108}}
+   if(im){c.save();c.shadowColor='rgba(0,0,0,.5)';c.shadowBlur=8;c.shadowOffsetY=4;c.drawImage(im,cx-ww/2,base-6-hh,ww,hh);c.restore()}}
+  if(more)U.text(`ほか${more}個は倉庫`,SX+SW-6,shelves[2]+58,{font:`22px ${U.MARU}`,color:'#fff6e6',align:'right'});
+  if(d.n===0)U.text('（なにもない）',SX+SW/2,shelves[1]-40,{font:`34px ${U.FUDE}`,color:'rgba(255,255,255,.35)',align:'center',ls:6});
+  /* 右側 */
+  const X=800;
+  U.text('おしまいばい〜',X,150,{font:`48px ${U.FUDE}`,color:'#fff6e6',stroke:'#08140f',sw:10,max:370});
+  U.text(line,X+2,198,{font:`20px ${U.MARU}`,color:'#c9f0d6',max:370});
+  U.text('もろうた景品',X+2,252,{font:`22px ${U.MARU}`,color:'#d9d2c3'});
+  U.text(String(d.n),X,370,{font:`120px ${U.KAZU}`,color:'#ffe066',stroke:'#2a1400',sw:8});
+  c.font=`120px ${U.KAZU}`;const nw=c.measureText(String(d.n)).width;
+  U.text('個',X+nw+10,366,{font:`46px ${U.FUDE}`,color:'#ffe066',stroke:'#2a1400',sw:8});
+  U.text(`${yen(d.score)}点`,X+2,424,{font:`30px ${U.KAZU}`,color:'#fff6e6'});
+  U.text(d.rank,X+2,462,{font:`22px ${U.MARU}`,color:'#fff6e6',max:370});
+  U.text(`大当たり ${d.rare}個　いちばん長か ${d.maxLen||0}個`,X+2,504,{font:`20px ${U.MARU}`,color:d.rare?'#ff9be0':'#d9d2c3',max:370});
+  U.stamp(1100,560,46,d.nb?'新記録':'記念');
+  U.footer('https://tgarashigames.com/shateki/');
+ }};
+}
+
 function end(){
  run=false;paused=false;bgmStop();$('pz').hidden=true;seq=null;setOdai();
  allPrizes().forEach(p=>{p.lamp=0;p.state=''});
@@ -652,10 +696,12 @@ function end(){
  ${news.map(n=>`<p class="new">${n}</p>`).join('')}
  <p><span id="coinln">所持金 ${yen(S.coins)}</span>　自己最長 ${S.bestLen||0}個</p>
  ${cfg.optN?`<p>オプション${cfg.optN}個（点数×${cfg.scoreMul.toFixed(2)}）</p>`:''}
+ ${window.MShare?MShare.button():''}
  ${adBtn()}
  ${autoBox(score,'normal')}
  <button class="go" data-act="play">もういっちょ</button>
  <div class="nav"><button class="sm" data-act="home">メニュー</button><button class="sm" data-act="shop">オプション</button><button class="sm" data-act="board">ランキング</button></div>`;
+ if(window.MShare)MShare.bind(card,msSha({score,n:ST.n,rare:ST.rare,maxLen:ST.maxLen,rank:r,nb}));
  $('ov').hidden=false;card.scrollTop=0;card.querySelector('[data-act="play"]').focus();
  if(getName()&&!badName(getName()))autoPost(score,'normal');
 }

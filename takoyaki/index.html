@@ -234,6 +234,7 @@ body.fever .plate{animation:glow .5s ease-in-out infinite alternate}
 </style>
 <div id="toast"></div><div id="conf"></div>
 
+<script src="../lib/matsuri-share.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -571,6 +572,52 @@ function start(m){
  $('ov').hidden=true;run=true;last=performance.now();bgmStart();requestAnimationFrame(frame);
 }
 
+/* ---------- 結果の絵札（../lib/matsuri-share.js でXに出す） ---------- */
+function msTako(d){
+ const text=`たこ焼き${yen(d.score)}円売れたで。焦げは${d.burnt?d.burnt+'個':'ゼロ'}や。`;
+ const line=d.burnt>=10?`焦げ${d.burnt}個。店長の晩ごはんや。`:d.burnt===0&&d.served>=6?'焦げゼロ。店長、ちょっと泣いとる。':d.kami>=10?`神焼き${d.kami}個。神さんも並んどる。`:d.served===0?'舟はひとつも出えへんかった。':'今日も鉄板は熱かった。';
+ return {text,url:'https://tgarashigames.com/takoyaki/',file:'takoyaki',draw:async(c,W,H,U)=>{
+  U.night('#0d0a1e','#2a1424','#5a2412');U.lanterns(7,40,'#e2402b');
+  const g=c.createLinearGradient(0,470,0,H);g.addColorStop(0,'#7a4a24');g.addColorStop(1,'#3e220f');c.fillStyle=g;c.fillRect(0,470,W,H-470);
+  c.fillStyle='rgba(0,0,0,.22)';for(let i=0;i<9;i++)c.fillRect(0,488+i*19,W,2);
+  c.fillStyle='#2b1608';c.fillRect(0,462,W,12);
+  U.text('閉店ガラガラ〜',58,168,{font:`66px ${U.FUDE}`,color:'#fff6e6',stroke:'#3a0c04',sw:12,ls:2,max:580});
+  U.text(line,62,232,{font:`28px ${U.MARU}`,color:'#ffd9a0',max:580});
+  /* 舟にのった8個：焦げ→金→ふつうの順に数だけ */
+  const boat=await U.img('img/boat.png');
+  const kinds=[],b=Math.min(8,d.burnt),gd=Math.min(8-b,d.golds);
+  for(let i=0;i<8;i++)kinds.push(i<b?'burnt':i<b+gd?'gold':'dark');
+  const rnd=U.seed(d.score+d.burnt*31);for(let i=7;i>0;i--){const j=(rnd()*(i+1))|0;[kinds[i],kinds[j]]=[kinds[j],kinds[i]]}
+  const bx=50,by=392,bw=580,bh=150;
+  c.save();c.shadowColor='rgba(0,0,0,.5)';c.shadowBlur=18;c.shadowOffsetY=8;if(boat)c.drawImage(boat,bx,by,bw,bh);c.restore();
+  for(let i=0;i<8;i++){const im=await U.img('img/ball_'+kinds[i]+'.png');const s=64+rnd()*4,x=bx+44+i*(bw-88)/7.6,y=by-22+(i%2)*6+rnd()*4;
+   if(im){c.save();c.shadowColor='rgba(0,0,0,.45)';c.shadowBlur=8;c.shadowOffsetY=4;c.drawImage(im,x-s/2+32,y-s/2+30,s,s);c.restore()}}
+  /* 伝票 */
+  c.save();c.translate(712,70);c.rotate(.035);
+  const rw=430,rh=500;
+  c.save();c.shadowColor='rgba(0,0,0,.5)';c.shadowBlur=24;c.shadowOffsetY=10;
+  c.fillStyle='#fbf6ea';c.beginPath();c.moveTo(0,0);c.lineTo(rw,0);c.lineTo(rw,rh);for(let x=rw;x>0;x-=21.5){c.lineTo(x-10.75,rh-10);c.lineTo(x-21.5,rh)}c.closePath();c.fill();c.restore();
+  const ink='#2a1a10';
+  U.text('たこ焼き屋台',rw/2,58,{font:`34px ${U.FUDE}`,color:ink,align:'center',ls:4});
+  U.text('売　上　伝　票',rw/2,92,{font:`18px ${U.MARU}`,color:'#6b5a48',align:'center'});
+  U.text(d.date,rw/2,120,{font:`16px ${U.MARU}`,color:'#8a7a68',align:'center'});
+  const dash=y=>{c.save();c.strokeStyle='#bba98f';c.setLineDash([6,5]);c.lineWidth=2;c.beginPath();c.moveTo(28,y);c.lineTo(rw-28,y);c.stroke();c.restore()};
+  dash(138);
+  const rows=[['舟','×'+d.served],['神焼き','×'+d.kami],['金のたこ焼き','×'+d.golds],['最大コンボ',''+d.maxCombo],['焦げ','×'+d.burnt]];
+  rows.forEach(([k,v],i)=>{const y=178+i*38,red=k==='焦げ';
+   U.text(k,32,y,{font:`22px ${U.MARU}`,color:red?'#c8321e':ink});
+   U.text(v,rw-32,y,{font:`26px ${U.KAZU}`,color:red?'#c8321e':ink,align:'right'});});
+  U.text(d.burnt?'（店長が食べました）':'（なし）',rw-32,360,{font:`16px ${U.MARU}`,color:'#c8321e',align:'right'});
+  dash(378);
+  U.text('合計',32,430,{font:`24px ${U.FUDE}`,color:ink});
+  U.text(yen(d.score)+'円',rw-30,432,{font:`48px ${U.KAZU}`,color:ink,align:'right',max:300});
+  U.text('段位　'+d.rank,rw/2,474,{font:`20px ${U.MARU}`,color:'#6b5a48',align:'center',max:rw-60});
+  c.restore();
+  U.stamp(1090,122,50,d.nb?'新記録':'毎度');
+  U.footer('https://tgarashigames.com/takoyaki/');
+ }};
+}
+
 function end(){
  run=false;paused=false;bgmStop();fever=0;$('pz').hidden=true;document.body.classList.remove('fever');
  const prevTotal=S.total,prevRank=rankIdx(S.total),nb=score>S.best;
@@ -596,10 +643,12 @@ function end(){
  <div><small>フィーバー</small><b>${ST.fevers}</b></div><div><small>金のたこ焼き</small><b>${ST.golds}</b></div><div><small>焦げ</small><b>${ST.burnt}</b></div></div>
  ${cfg.optN?`<p>オプション${cfg.optN}個（売上×${cfg.scoreMul.toFixed(2)}）</p>`:''}${news.map(n=>`<p class="new">${n}</p>`).join('')}
  <p><span id="coinln">所持金 ${yen(S.coins)}円</span>${nextIng?`／次の具材まで累計あと${yen(nextIng.u-S.total)}円`:''}</p>
+ ${window.MShare&&mode!=='tut'?MShare.button():''}
  ${adBtn()}
  ${autoBox(score,mode)}
  <button class="go" data-act="play" data-m="${mode}">もう一回焼く</button>
  <div class="nav"><button class="sm" data-act="home">メニュー</button><button class="sm" data-act="shop">オプション</button><button class="sm" data-act="board" data-m="normal">ランキング</button></div>`;
+ if(window.MShare&&mode!=='tut')MShare.bind(card,msTako({score,burnt:ST.burnt,served:ST.served,kami:ST.kami,golds:ST.golds,maxCombo:ST.maxCombo,rank:r,nb,date:MShare.date()}));
  $('ov').hidden=false;card.scrollTop=0;card.querySelector('[data-act="play"]').focus();
  if(getName()&&!badName(getName()))autoPost(score,mode);
 }

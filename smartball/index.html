@@ -210,6 +210,7 @@ body.fever .tank{box-shadow:0 0 0 2px #1b0f08,0 0 30px 8px rgba(255,190,60,.6)}
 <div class="ov" id="ov"><div class="card" id="card"></div></div>
 <div id="toast"></div><div id="conf"></div>
 
+<script src="../lib/matsuri-share.js"></script>
 <script>
 {
 'use strict';
@@ -565,7 +566,45 @@ function start(){
  $('score').textContent=0;$('time').textContent=Math.ceil(left);$('time').classList.remove('low');setTama();clearTray();setOdai();hint('長押しでばねを引いて、はなすと玉が飛ぶがや');
  $('pz').hidden=false;$('ov').hidden=true;run=true;wbtn.disabled=false;last=performance.now();bgmStart();
 }
+/* ---------- 結果の絵札（../lib/matsuri-share.js でXに出す） ---------- */
+/* 終わった瞬間の台を写しておく（台のところだけ切りぬく） */
+function msSnap(){try{const x=Math.round(OX*DPR),y=Math.round(OY*DPR),w=Math.round(FW*K*DPR),h=Math.round(FH*K*DPR);
+ const o=document.createElement('canvas');o.width=w;o.height=h;o.getContext('2d').drawImage(cv,x,y,w,h,0,0,w,h);return o}catch(e){return null}}
+function msSma(d){
+ const text=`スマートボールで${yen(d.score)}点だがや。そろった列は${d.lines}本。`;
+ const line=d.hits===0?'玉はぜんぶ下へ帰っていったがね。':d.zen?`全点灯${d.zen}回。台が光りっぱなしだがや。`:d.lines>=5?'列がよう、そろったがね。':'この台、たぶん傾いとるでよ。';
+ return {text,url:'https://tgarashigames.com/smartball/',file:'smartball',draw:async(c,W,H,U)=>{
+  U.night('#0a0c20','#16203a','#3a2418');U.lanterns(7,40,'#e2402b');
+  /* 台の写真（ポラロイド風） */
+  const shot=d.shot;const ph=430,pw=ph*FW/FH;
+  c.save();c.translate(90+pw/2,330);c.rotate(-.05);
+  c.shadowColor='rgba(0,0,0,.55)';c.shadowBlur=26;c.shadowOffsetY=10;c.fillStyle='#f6f1e6';c.fillRect(-pw/2-18,-ph/2-18,pw+36,ph+70);
+  c.shadowColor='transparent';c.fillStyle='#1b0f08';c.fillRect(-pw/2,-ph/2,pw,ph);
+  if(shot)c.drawImage(shot,-pw/2,-ph/2,pw,ph);
+  else{c.fillStyle='#c4874c';c.fillRect(-pw/2,-ph/2,pw,ph);const ana=await U.img('img/ana.webp');
+   for(let r=0;r<3;r++)for(let k=0;k<3;k++){const x=-pw/2+pw*(k+1)/4,y=-ph/2+70+r*90,s=58;if(ana)c.drawImage(ana,x-s/2,y-s/2,s,s);
+    if((r+k)%2===0){c.fillStyle='#ffe28a';c.beginPath();c.arc(x,y,17,0,6.29);c.fill()}}}
+  U.text('おわった瞬間の台',0,ph/2+38,{font:`20px ${U.MARU}`,color:'#5a4a3a',align:'center'});
+  c.restore();
+  /* 右側 */
+  const X=480;
+  U.text(d.title,X,160,{font:`60px ${U.FUDE}`,color:'#fff6e6',stroke:'#1a1008',sw:12,max:680});
+  U.text(line,X+4,214,{font:`26px ${U.MARU}`,color:'#ffd9a0',max:660});
+  U.text('点数',X+4,270,{font:`22px ${U.MARU}`,color:'#d9d2c3'});
+  U.text(yen(d.score),X,390,{font:`130px ${U.KAZU}`,color:'#ffe066',stroke:'#2a1400',sw:8,max:560});
+  c.font=`130px ${U.KAZU}`;const nw=Math.min(560,c.measureText(yen(d.score)).width);
+  U.text('点',X+nw+12,386,{font:`48px ${U.FUDE}`,color:'#ffe066',stroke:'#2a1400',sw:8});
+  U.text(d.rank,X+4,444,{font:`26px ${U.MARU}`,color:'#fff6e6',max:660});
+  const st=[['入った玉',d.hits+'個'],['そろった列',d.lines+'本'],['全点灯',d.zen+'回'],['残り玉',d.tama+'個']];
+  st.forEach(([k,v],i)=>{const x=X+4+i*168;c.fillStyle='rgba(0,0,0,.35)';U.rr(x,474,156,84,12);c.fill();
+   U.text(k,x+78,504,{font:`18px ${U.MARU}`,color:'#d9d2c3',align:'center'});U.text(v,x+78,544,{font:`30px ${U.KAZU}`,color:'#fff6e6',align:'center'})});
+  U.stamp(1110,130,48,d.nb?'新記録':'でら');
+  U.footer('https://tgarashigames.com/smartball/');
+ }};
+}
+
 function end(why){
+ const msShot=msSnap(),msTama=tama;
  run=false;paused=false;charging=false;bgmStop();$('pz').hidden=true;wbtn.disabled=true;wbtn.classList.remove('on');fever=0;document.body.classList.remove('fever');
  const raw=score,bonus=tama*5;score=Math.round((raw+bonus)*cfg.scoreMul);
  $('score').textContent=yen(score);
@@ -586,12 +625,14 @@ function end(why){
  <p>穴と列の点 ${yen(raw)}　残り玉 ${tama}個×5点 ${yen(bonus)}${cfg.optN?`　オプション×${cfg.scoreMul.toFixed(2)}`:''}</p>
  ${news.map(n=>`<p class="new">${n}</p>`).join('')}
  <p><span id="coinln">所持金 ${yen(S.coins)}</span></p>
+ ${window.MShare?MShare.button():''}
  ${adBtn()}
  ${autoBox(score,'normal')}
  <button class="go" data-act="play">もう一回！</button>
  <div class="nav"><button class="sm" data-act="home">メニュー</button><button class="sm" data-act="shop">オプション</button><button class="sm" data-act="board">ランキング</button></div>
  <div class="adslot" id="adslot"></div>`;
  balls=[];tama=0;setTama();
+ if(window.MShare)MShare.bind(card,msSma({score,hits:ST.hits,lines:ST.lines,zen:ST.zen,tama:msTama,shot:msShot,rank:r,nb,title:why==='empty'?'玉がのうなった！':'おしまいだがや！'}));
  $('ov').hidden=false;card.scrollTop=0;card.querySelector('[data-act="play"]').focus();
  if(getName()&&!badName(getName()))autoPost(score,'normal');
 }
