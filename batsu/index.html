@@ -223,7 +223,7 @@ const rec=TG.game('batsu',{title:'閉じろ！ニセ広告'});
 const G={st:'title',t:0,q:0,lv:0,score:0,closed:0,combo:0,max:0,miss:0,bosses:0,bury:0,spawn:0,bossAt:12,shake:0,flash:0,stop:0,band:null,hint:1,lastX:200,lastY:400,fresh:0,hold:null,pid:null};
 let ads=[],parts=[],pops=[],ghosts=[],B=null,Z=0,hov=null;
 function go(s){G.st=s;G.q=0}
-function reset(){Object.assign(G,{lv:0,score:0,closed:0,combo:0,max:0,miss:0,bosses:0,bury:0,spawn:.4,bossAt:12,band:null,hint:1,newbest:false,flash:0,fresh:0,hold:null});ads=[];parts=[];pops=[];ghosts=[];B=null;cp.hidden=rk.hidden=true;cp.textContent='結果をシェア'}
+function reset(){Object.assign(G,{outs:0,lv:0,score:0,closed:0,combo:0,max:0,miss:0,bosses:0,bury:0,spawn:.4,bossAt:12,band:null,hint:1,newbest:false,flash:0,fresh:0,hold:null});ads=[];parts=[];pops=[];ghosts=[];B=null;cp.hidden=rk.hidden=true;cp.textContent='結果をシェア'}
 const stg=()=>STG[G.lv];
 function pop(s,x,y,z,f,o={}){pops.push({s,x,y,z,f,t:0,d:o.d||.8,vx:o.vx||0,vy:o.vy??-60,rot:o.rot||0,out:o.out,k:o.k});if(o.k){const same=pops.filter(p=>p.k===o.k);if(same.length>(o.n||3))pops.splice(pops.indexOf(same[0]),1)}}
 function spray(x,y,n,cols,v=500,z=12){if(parts.length>300)parts.splice(0,n);for(let i=0;i<n;i++){const a=rnd(0,TAU),p=rnd(.2,1)*v;parts.push({x,y,vx:cos(a)*p,vy:sin(a)*p-v*.35,r:rnd(0,6),vr:rnd(-12,12),z:rnd(.4,1)*z,f:pick(cols),t:0,d:rnd(.5,1.1),star:random()<.3})}}
@@ -353,8 +353,8 @@ function confSpot(a){const f=a.conf,s=(f.spot+1+floor(random()*3))%4;f.spot=s;f.
 /* ---------- ボス「あと3秒でスキップ」 ---------- */
 function merge(){go('merge');G.hold=null;G.mergeFrom=alive().map(a=>({a,x:a.x,y:a.y}));tone(80,1,'sawtooth',.25,300);noise(1,.4,400,3000);pop('合体！？',cx,H*.3,48,YEL,{out:RED,vy:0,d:1})}
 function bossIn(){
-  const lv=G.bosses,n=BOSSN[min(lv,BOSSN.length-1)];
-  B={lv,n,n0:n,x:cx,y:H*.5,w:min(W-24,360),h:min(H*.46,320),xs:[],shoot:3,skip:null,hit:0,trick:0,t:0,down:0,eye:0};
+  const lv=G.bosses+(G.outs||0),n=BOSSN[min(lv,BOSSN.length-1)];
+  B={lv,n,n0:n,lim:max(25,10+n*1.6),left:max(25,10+n*1.6),x:cx,y:H*.5,w:min(W-24,360),h:min(H*.46,320),xs:[],shoot:3,skip:null,hit:0,trick:0,t:0,down:0,eye:0};
   for(let i=0;i<2+min(3,lv);i++)B.xs.push(bossX(i));
   ads.forEach(a=>a.d=a.d||.001);ads=[];go('boss');G.flash=1;G.shake=30;
   noise(1.2,1,2500,40);tone(110,1.1,'sawtooth',.4,40);buzz([80,40,160]);spray(cx,H*.5,60,[PUR,YEL,PINK,PAP],900,16);
@@ -373,6 +373,11 @@ function bossTap(px,py){
     return}}
   if(abs(lx)<B.w/2&&abs(ly)<B.h/2){if(B.skip)return;B.n=min(99,B.n+1);G.miss++;G.combo=0;G.bury=min(99,G.bury+4);B.say='延長ありがとう';B.sayT=1;pop('延長！',px,py-30,30,RED,{out:PAP,k:'M',n:1});jingle();tone(200,.25,'sawtooth',.2,90);G.shake=max(G.shake,10);return}
   noise(.04,.08,2000,600);
+}
+function bossOut(){
+  const b=B;go('bossdown');b.down=1;b.out=1;G.combo=0;G.outs=(G.outs||0)+1;G.bury=min(99,G.bury+30);G.flash=.8;G.shake=30;
+  pop('最後まで見せられた…',cx,H*.25,34,PAP,{out:PUR,vy:0,d:1.8,rot:-.05});pop('ボーナスなし',cx,H*.34,26,YEL,{out:RED,vy:-20,d:1.6});
+  tone(220,.9,'sawtooth',.3,60);tone(165,1.1,'triangle',.25,55,.25);noise(.6,.5,1500,80);buzz([200]);
 }
 function bossDown(){
   const b=B;go('bossdown');b.down=1;G.bosses++;const bonus=3000*(b.lv+1);G.score+=bonus;G.flash=1;G.shake=40;
@@ -442,9 +447,10 @@ function step(dt){
   if(B&&(G.st==='boss'||G.st==='bossdown')){B.t+=dt;B.hit=max(0,B.hit-dt*4);B.sayT=max(0,(B.sayT||0)-dt);
     for(const x of B.xs){if(x.dead){x.dead-=dt;if(x.dead<=0){x.dead=0;x.p+=rnd(100,400)}continue}x.p+=x.sp*dt;[x.lx,x.ly]=rim(x.hw,x.hh,x.p)}
     if(B.skip){const s=B.skip;s.t+=dt;s.x=mix(s.x,s.tx,1-Math.exp(-dt*9));s.y=mix(s.y,s.ty,1-Math.exp(-dt*9));if(s.t>1.3){s.t=0;s.tx=rnd(80,W-80);s.ty=rnd(150,H-90)}}
+    if(G.st==='boss'){const l0=B.left;B.left-=dt;if(B.left<5&&ceil(B.left)<ceil(l0)&&B.left>0)tone(520,.08,'square',.12);if(B.left<=0)bossOut()}
     if(G.st==='boss'&&!B.skip){B.shoot-=dt;if(B.shoot<0){B.shoot=max(1.6,3.6-B.lv*.35);const h0=140,top=random()<.5,a=spawnAd({small:1,from:[B.x,B.y+20],y:top?rnd(118+h0/2,max(118+h0/2,B.y-B.h/2+30)):rnd(min(H-14-h0/2,B.y+B.h/2-30),H-14-h0/2)});a.t=-.1;tone(300,.2,'square',.15,700);B.say=pick(['広告のお知らせ','もう1本どうぞ','見ていって']);B.sayT=.9}}
   }
-  if(G.st==='bossdown'&&G.q>1.2){B=null;G.bossAt=G.combo+12+G.bosses*4;go('play');G.spawn=1}
+  if(G.st==='bossdown'&&G.q>1.2){B=null;G.bossAt=G.combo+12+(G.bosses+(G.outs||0))*4;go('play');G.spawn=1}
   if(G.st==='bury'&&G.q>1.3)finish();
 }
 
@@ -519,6 +525,7 @@ function drawBoss(){
     c.beginPath();c.moveTo(-70,20);c.quadraticCurveTo(0,b.skip?40:80,70,20);c.closePath();c.fillStyle=RED;c.fill();ol(4);
     for(let i=0;i<6;i++)P([-60+i*22,22,-49+i*22,22,-54+i*22,34],PAP,2);
     T(String(b.n),0,h/2-70,b.n>9?40:52,YEL,{out:PUR});
+    if(!b.down){const lk=clamp(b.left/b.lim),hot=b.left<5;T(`最後まで見せられるまで ${max(0,ceil(b.left))}秒`,0,h/2-36,12,hot?YEL:PAP,{w:0,mw:w-40});R(-w/2+24,h/2-24,w-48,10,'#120a24',2.5,5);if(lk>.01)R(-w/2+26,h/2-22,(w-52)*lk,6,hot&&sin(G.t*20)>0?PAP:hot?RED:PINK,0,3)}
     for(const x of b.xs)if(!x.dead)drawX({...x,type:'run',r:20,say:1,dodge:1},RED);
   },k,b.down?G.q*.5:0,al);
   if(b.sayT>0&&!b.down)sayB(b.say,b.x,b.y-b.h/2-30,16);
