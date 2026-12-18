@@ -103,7 +103,7 @@ const ENDLINES=['先がない！先がない！','つなげてー！','レール
 const AGAIN=['懲りずに、もう一周どうぞ！','さっきのは練習です。','安全確認よし！（たぶん）','レールは本日も途中までです！'];
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 /* 無理な角度：折れ曲がり（ラジアン）と、体にかかる力（G）の上限 */
-const GMAX=8;
+const GMAX=20;   /* 12月18日：8→20に緩めた。鋭角（折れ曲がり）はそのまま */
 /* 折れ曲がりの限界は、ゆっくりなら少しゆるい */
 const bendMax=v=>1.75-.6*Math.min(1,Math.max(0,(v-100*K)/(350*K)));
 /* 絵の差し替え口。art/ に画像を置いて名前を書くと、描いた絵の代わりに使う（今は空） */
@@ -198,7 +198,7 @@ function resetWorld(){
  nextSpawn=W*1.15;ST=stats();ST.mat=MAT0();
  clouds=[];for(let i=0;i<7;i++)clouds.push({x:rnd()*W*1.6,y:CEIL*.4+rnd()*H*.35,r:20+rnd()*30,p:.25+rnd()*.25});
 }
-const MAT0=()=>320*M;   // 最初のレール材（m×M）
+const MAT0=()=>600*M;   // 最初のレール材（m×M）
 function shiftY(d){T.forEach(p=>p.y+=d);obs.forEach(o=>o.y+=d);stars.forEach(o=>o.y+=d);if(car){car.y+=d;car.hiY+=d;car.loY+=d;car.fy+=d}}
 function restS(i0){for(let i=Math.max(1,i0);i<T.length;i++)T[i].s=T[i-1].s+Math.hypot(T[i].x-T[i-1].x,T[i].y-T[i-1].y);if(T.length)T[0].s=T[0].s||0}
 const endS=()=>T.length?T[T.length-1].s:0;
@@ -313,12 +313,15 @@ const OB={
 };
 function distM(){return Math.max(0,(car?car.x:0)/M)}
 function spawn(x){
- /* 障害物は出さない（12月17日）。レール材だけを、高い所と低い所にばらまく */
- const d=distM()+(x-car.x)/M;
- if(rnd()<.8){const sx=x+rr(.2,.6)*W,sy=rnd()<.6?CEIL+30*K+rnd()*60*K:GY-40*K-rnd()*80*K;
-  stars.push({x:sx,y:clamp(sy,CEIL+24*K,GY-30*K),r:16*K,got:false,ph:rnd()*6,amt:Math.round(rr(55,85))*M})}
+ /* 障害物は出さない。レール材は序盤に多く大きく、走るほど少なく小さく（12月18日）
+    0m：約30mおきに100〜130m  →  2000m先：約60mおきに40〜60m */
+ const d=distM()+(x-car.x)/M,u=clamp(d/2000,0,1);
+ if(rnd()<.92){const sx=x+rr(.2,.6)*W,air=GY-CEIL;let sy;const q=rnd();
+  if(u<.5&&q<.45*(1-u*2))sy=CEIL+air*rr(.3,.65);          // 序盤は取りやすい中くらいの高さにも
+  else sy=rnd()<.6?CEIL+30*K+rnd()*60*K:GY-40*K-rnd()*80*K;
+  stars.push({x:sx,y:clamp(sy,CEIL+24*K,GY-30*K),r:16*K,got:false,ph:rnd()*6,amt:Math.round(lerp(115,50,u)+rr(-15,15)*lerp(1,.67,u))*M})}
  for(const t of stars)if(!t.rec){t.rec=1;t.h=GY-t.y;ALLST.push(t)}
- const gap=Math.max(165*K,(470-Math.min(300,d*.09))*K)*rr(.8,1.25);
+ const gap=lerp(30,60,u)*M*rr(.85,1.15);
  nextSpawn=x+gap;
 }
 /* 点と障害物の距離（中までめり込むと負） */
@@ -414,7 +417,7 @@ function step(dt){
   const felt=-car.v*car.v*kk+700*K*Math.cos(car.a);
   /* 無理な角度②：速いのに急なカーブ＝体にかかる力が大きすぎる */
   car.g=car.v*car.v*Math.abs(kk)/(700*K);
-  if(car.g>GMAX){car.gt+=dt;if(car.gt>.07){derail('g');return}}else car.gt=0;
+  if(car.g>GMAX){car.gt+=dt;if(car.gt>.15){derail('g');return}}else car.gt=0;
   if(felt<0){car.air+=dt;car.arms=Math.max(car.arms,.5)}else if(car.air>0){if(car.air>=.18){ST.air+=car.air;addFun(car.air*110,'ふわっ','#bdf')}car.air=0}
   /* 地面スレスレ */
   if(GY-car.y<26*K&&car.v>BASE()*1.25){car.low+=dt}else if(car.low>0){if(car.low>=.35){ST.low+=car.low;addFun(car.low*60,'地面スレスレ',GRN)}car.low=0}
