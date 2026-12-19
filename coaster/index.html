@@ -125,7 +125,9 @@ let W=0,H=0,DPR=1,K=1,GY=0,CEIL=0,M=10;
 function resize(){
  DPR=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;
  cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);c.setTransform(DPR,0,0,DPR,0,0);
- K=Math.max(.62,Math.min(1.25,Math.min(H/780,W/420)));GY=H-Math.max(56,H*.11);CEIL=Math.max(64,H*.1);M=10*K;
+ K=Math.max(.62,Math.min(1.25,Math.min(H/780,W/420)));
+ /* 12月19日：縦画面でも横画面くらい引いて、先のレールが見えるように（画面の幅に約70m入る大きさまで小さくする） */
+ K=Math.min(K,Math.max(.5,W/700));GY=H-Math.max(56,H*.11);CEIL=Math.max(64,H*.1);M=10*K;
 }
 resize();addEventListener('resize',()=>{const oldGY=GY;resize();if(G.state==='intro')resetWorld();else shiftY(GY-oldGY);if(G.state==='side')sideLayout()});
 
@@ -319,7 +321,7 @@ function spawn(x){
  if(rnd()<.92){const sx=x+rr(.2,.6)*W,air=GY-CEIL;let sy;const q=rnd();
   if(u<.5&&q<.45*(1-u*2))sy=CEIL+air*rr(.3,.65);          // 序盤は取りやすい中くらいの高さにも
   else sy=rnd()<.6?CEIL+30*K+rnd()*60*K:GY-40*K-rnd()*80*K;
-  stars.push({x:sx,y:clamp(sy,CEIL+24*K,GY-30*K),r:16*K,got:false,ph:rnd()*6,amt:Math.round(lerp(115,50,u)+rr(-15,15)*lerp(1,.67,u))*M})}
+  stars.push({x:sx,y:clamp(sy,CEIL+24*K,GY-30*K),r:Math.max(16*K,13),got:false,ph:rnd()*6,amt:Math.round(lerp(115,50,u)+rr(-15,15)*lerp(1,.67,u))*M})}
  for(const t of stars)if(!t.rec){t.rec=1;t.h=GY-t.y;ALLST.push(t)}
  const gap=lerp(30,60,u)*M*rr(.85,1.15);
  nextSpawn=x+gap;
@@ -455,7 +457,7 @@ function step(dt){
     if(o.k==='kanran'&&o.inside){ST.wheel++;ST.ten+=16;addFun(60,'観覧車くぐり',PNK);SFX.fun()}
     if(o.k==='te'&&o.minD<110*K){ST.wave++;ST.ten+=ST.ten<55?15:4;pop('おーい！',o.x,GY-o.h-30*K,'#fff',1.2);SFX.wave()}}
   }
-  for(const s of stars){if(s.got)continue;for(const p of pts)if(Math.hypot(p.x-s.x,p.y-8*K-s.y)<s.r+14*K){s.got=true;s.tg=ST.t;ST.star++;ST.pick++;ST.mat+=s.amt;ST.matOut=0;ST.ten=Math.min(99,ST.ten+3);ST.bonus+=5;ST.bon.pick=(ST.bon.pick||0)+5;pop(`レール +${Math.round(s.amt/M)}m`,s.x,s.y-30*K,'#ffe36b',1.1);SFX.pick();burst(s.x,s.y,12,['#ffe36b','#fff'],140);break}}
+  for(const s of stars){if(s.got)continue;for(const p of pts)if(Math.hypot(p.x-s.x,p.y-8*K-s.y)<Math.max(s.r+14*K,28)){s.got=true;s.tg=ST.t;ST.star++;ST.pick++;ST.mat+=s.amt;ST.matOut=0;ST.ten=Math.min(99,ST.ten+3);ST.bonus+=5;ST.bon.pick=(ST.bon.pick||0)+5;pop(`レール +${Math.round(s.amt/M)}m`,s.x,s.y-30*K,'#ffe36b',1.1);SFX.pick();burst(s.x,s.y,12,['#ffe36b','#fff'],140);break}}
   /* 出す・片づける */
   while(nextSpawn<camX+W*1.5)spawn(nextSpawn);
   const left=camX-W*.6;
@@ -1035,7 +1037,7 @@ function drawResult(){
  if(R.isNew)txt('自己ベスト更新！',x+w-64,y-2,14,YEL);else if(R.best!=null)txt(`自己ベスト ${Math.round(R.best).toLocaleString('ja-JP')}点`,W/2,sy+64,11,'#8a6a80','center',0);
 }
 function wrap(s,x,y,w,lh){let line='',yy=y;for(const ch of s){if(c.measureText(line+ch).width>w){c.fillText(line,x,yy);line=ch;yy+=lh}else line+=ch}c.fillText(line,x,yy)}
-function drawPops(){for(const p of pops){c.globalAlpha=Math.min(1,(p.life-p.age)*3);txt(p.t,clamp(p.x-camX,70,W-70),p.y,(15+p.sz*5)*K*Math.min(1,.6+p.age*4),p.col);c.globalAlpha=1}}
+function drawPops(){for(const p of pops){c.globalAlpha=Math.min(1,(p.life-p.age)*3);txt(p.t,clamp(p.x-camX,70,W-70),p.y,Math.max(11,(15+p.sz*5)*K)*Math.min(1,.6+p.age*4),p.col);c.globalAlpha=1}}
 function drawParts(){for(const p of parts){c.globalAlpha=1-p.age/p.life;c.fillStyle=p.c;if(p.streak){c.fillRect(p.x-camX,p.y,14*K,1.5*K)}else{c.beginPath();c.arc(p.x-camX,p.y,p.r,0,7);c.fill()}c.globalAlpha=1}}
 function render(){
  if(G.state==='side'){drawSide();toastDraw();return}
