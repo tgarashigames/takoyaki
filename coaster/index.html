@@ -96,7 +96,7 @@ const CAUSE={
 };
 const SCREAM=['ぎゃあああ！','もう無理ー！','おろしてー！','目が回るー！'];
 const BORED=['つまんない…','まだ着かないの？','もう帰ろうかな','ねむい…'];
-/* 悲鳴メーター：0で退屈して帰る。赤（BAND[1]より上）は終わりにせず「ちょうどいい時間」が減る。BAND の間が「ちょうどいい」 */
+/* 悲鳴メーター：0で退屈して帰る。高いほど点の「怖さ倍率」が上がる（12月19日：ちょうどいい時間はやめた）。BAND は色分けだけに使う */
 const BAND=[25,80];
 const UPLINES=['のぼり坂の途中で切れてるー！','坂の上、なんにもないよ！？','ちょっと！先がない！'];
 const ENDLINES=['先がない！先がない！','つなげてー！','レールどこー！？'];
@@ -183,7 +183,7 @@ let draw=null;       // 描いている最中 {sx,sy,id}
 let REC=[],FULL=[],ALLOBS=[],ALLST=[];   // 乗車動画のための記録（高さは地面からのh）
 let nextSpawn=0,ST=null,shake=0,flash=0,hint=1,paused=false,lastDrawSfx=0;
 
-function stats(){return{dist:0,top:0,fun:0,loop:0,drop:0,dropMax:0,air:0,near:0,low:0,star:0,events:[],t:0,cause:'',ten:50,inT:0,vsum:0,mat:0,matOut:0,pick:0,wheel:0,wave:0}}
+function stats(){return{dist:0,top:0,fun:0,loop:0,drop:0,dropMax:0,air:0,near:0,low:0,star:0,events:[],t:0,cause:'',ten:50,inT:0,tenSum:0,bonus:0,bon:{},combo:0,lastTrick:-9,loopChain:0,lastLoop:-9,ceil:0,spd2:0,spd3:0,vsum:0,mat:0,matOut:0,pick:0,wheel:0,wave:0}}
 function resetWorld(){
  seed=(Date.now()^(Math.random()*1e9))>>>0;
  T=[];camX=0;obs=[];stars=[];REC=[];FULL=[];ALLOBS=[];ALLST=[];G.recT=0;G.walk=null;G.slow=1;parts=[];pops=[];draw=null;shake=0;flash=0;G.bolt=null;G.snap=null;G.abd=null;
@@ -363,7 +363,13 @@ function depart(){
 function start(){intro(true);G.it=IT_DEP;depart()}
 function lineAt(){for(const l of LINES)if(G.it>=l[0]&&G.it<l[1])return l;if(G.short&&G.it>=8.1&&G.it<9.15)return[8.1,9.15,'en',G.againLine];return null}
 function pop(t,x,y,col,sz){pops.push({t,x,y,col:col||YEL,sz:sz||1,life:1.3,age:0})}
-function addFun(n,label,col){n=Math.round(n);if(n<=0)return;ST.fun+=n;ST.ten=Math.min(100,ST.ten+Math.min(18,n*.12));ST.events.push(label);pop(`${label} +${n}`,car.x,car.y-46*K,col||PNK,1);car.arms=1.2}
+/* 技ボーナス：基本点に足す。技を3秒以内につなぐとコンボで1割ずつ増える（12月19日） */
+const BLAB={loop:'宙返り',drop:'ドロップ',air:'ふわっ',low:'地面スレスレ',ceil:'天井スレスレ',speed:'時速ボーナス',pick:'レール拾い',combo:'コンボ'};
+function bonus(kind,pts,label,col,chain){pts=Math.round(pts);if(pts<=0)return;
+ let mul=1;if(chain){ST.combo=(ST.t-ST.lastTrick<=3)?ST.combo+1:0;ST.lastTrick=ST.t;mul=1+.05*ST.combo}
+ const extra=Math.round(pts*(mul-1));ST.bonus+=pts+extra;ST.bon[kind]=(ST.bon[kind]||0)+pts;if(extra)ST.bon.combo=(ST.bon.combo||0)+extra;
+ pop(`${label} +${pts+extra}${mul>1?`（コンボ×${mul.toFixed(1)}）`:''}`,car.x,car.y-46*K,col||PNK,1)}
+function addFun(n,label,col,kind,pts,chain){n=Math.round(n);if(n<=0)return;ST.fun+=n;ST.ten=Math.min(100,ST.ten+Math.min(18,n*.12));ST.events.push(label);if(kind)bonus(kind,pts,label,col,chain!==false);else pop(`${label} +${n}`,car.x,car.y-46*K,col||PNK,1);car.arms=1.2}
 function burst(x,y,n,cols,sp){for(let i=0;i<n;i++){const a=rnd()*6.28,v=(sp||160)*K*(.3+rnd());parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-60*K,life:.6+rnd()*.6,age:0,c:cols[i%cols.length],r:(2+rnd()*3)*K})}}
 
 /* ---------- 進める ---------- */
@@ -407,32 +413,35 @@ function step(dt){
   /* 宙返り：向きの変化を足していき、ひとまわりで1回 */
   let da=car.a-car.lastA;while(da>Math.PI)da-=Math.PI*2;while(da<-Math.PI)da+=Math.PI*2;car.lastA=car.a;
   car.acc+=da;car.acc*=Math.pow(.985,dt*60*(Math.abs(da)<.002?1:0));
-  if(Math.abs(car.acc)>=Math.PI*2-.6){car.acc=0;ST.loop++;addFun(110+car.v/K*.08,'宙返り',YEL);SFX.loop();burst(car.x,car.y,26,[RED,YEL,BLU,PNK,GRN],220);flash=.25}
+  if(Math.abs(car.acc)>=Math.PI*2-.6){car.acc=0;ST.loop++;ST.loopChain=(ST.t-ST.lastLoop<=4)?ST.loopChain+1:1;ST.lastLoop=ST.t;addFun(110+car.v/K*.08,ST.loopChain>1?`宙返り${ST.loopChain}連続`:'宙返り',YEL,'loop',100*Math.min(3,1+.5*(ST.loopChain-1)));SFX.loop();burst(car.x,car.y,26,[RED,YEL,BLU,PNK,GRN],220);flash=.25}
   /* ドロップ：てっぺんから谷までの落差 */
   if(car.y<car.hiY){car.hiY=car.y;car.loY=car.y}
   if(car.y>car.loY)car.loY=car.y;
-  if(car.loY-car.y>14*K){const dh=car.loY-car.hiY;if(dh>=100*K){const m=dh/M;ST.drop++;ST.dropMax=Math.max(ST.dropMax,m);addFun(m*2.2,`ドロップ${Math.round(m)}m`,'#7df')}car.hiY=car.y;car.loY=car.y}
+  if(car.loY-car.y>14*K){const dh=car.loY-car.hiY;if(dh>=100*K){const m=dh/M;ST.drop++;ST.dropMax=Math.max(ST.dropMax,m);addFun(m*2.2,`ドロップ${Math.round(m)}m`,'#7df','drop',m)}car.hiY=car.y;car.loY=car.y}
   /* ふわっ：てっぺんを速く越えると体が浮く */
   const kap=(dirAt(car.s+8*K)-dirAt(car.s-8*K));let kk=kap;while(kk>Math.PI)kk-=Math.PI*2;while(kk<-Math.PI)kk+=Math.PI*2;kk/=(16*K);
   const felt=-car.v*car.v*kk+700*K*Math.cos(car.a);
   /* 無理な角度②：速いのに急なカーブ＝体にかかる力が大きすぎる */
   car.g=car.v*car.v*Math.abs(kk)/(700*K);
   if(car.g>GMAX){car.gt+=dt;if(car.gt>.15){derail('g');return}}else car.gt=0;
-  if(felt<0){car.air+=dt;car.arms=Math.max(car.arms,.5)}else if(car.air>0){if(car.air>=.18){ST.air+=car.air;addFun(car.air*110,'ふわっ','#bdf')}car.air=0}
+  if(felt<0){car.air+=dt;car.arms=Math.max(car.arms,.5)}else if(car.air>0){if(car.air>=.18){ST.air+=car.air;addFun(car.air*110,'ふわっ','#bdf','air',car.air*40)}car.air=0}
   /* 地面スレスレ */
-  if(GY-car.y<26*K&&car.v>BASE()*1.25){car.low+=dt}else if(car.low>0){if(car.low>=.35){ST.low+=car.low;addFun(car.low*60,'地面スレスレ',GRN)}car.low=0}
+  if(GY-car.y<26*K&&car.v>BASE()*1.25){car.low+=dt}else if(car.low>0){if(car.low>=.35){ST.low+=car.low;addFun(car.low*60,'地面スレスレ',GRN,'low',car.low*20)}car.low=0}
+  /* 天井スレスレ（12月19日） */
+  if(car.y-CEIL<26*K&&car.v>BASE()*1.25){car.ceilT=(car.ceilT||0)+dt}else if(car.ceilT>0){if(car.ceilT>=.35){ST.ceil+=car.ceilT;addFun(car.ceilT*60,'天井スレスレ','#ffd1f0','ceil',car.ceilT*20)}car.ceilT=0}
   /* 悲鳴メーター：速さ・下り坂・高さ・G・浮く感じで上がり、何もないと下がる（退屈） */
   {const hgt=clamp((GY-car.y)/(GY-CEIL),0,1),fast=clamp((car.v-BASE())/BASE(),0,3);
    const d=-(ST.t<5?0:5)+4.5*fast+10*Math.max(0,sn)*clamp(car.v/(300*K),0,2)+4.5*hgt+2*car.g+(felt<0?14:0)+(car.low>0?7:0);
    ST.ten=clamp(ST.ten+d*dt,0,100)}
-  /* こわすぎ（赤）は終わりにしない。赤にいる間は「ちょうどいい時間」が減る */
-  if(ST.ten>BAND[1]){ST.inT=Math.max(0,ST.inT-dt);ST.redT=(ST.redT||0)+dt;car.redPop=(car.redPop||0)-dt;if(car.redPop<=0){car.redPop=3.5;pop('こわすぎ！ちょうどいい時間が減る',car.x,car.y-70*K,'#ff9a8a',1.1)}}
+  /* こわすぎ（赤）でも終わりにも減点にもしない。高いほど怖さ倍率が上がる */
+  if(ST.ten>BAND[1])ST.redT=(ST.redT||0)+dt;
   if(ST.ten<=0){bored();return}
   car.tb-=dt;
   if(!car.panic&&car.tb<=0&&(ST.ten>86||ST.ten<17)){const hi=ST.ten>86;car.bub={t:pick(hi?SCREAM:BORED),age:0,kind:'m'};car.tb=2.6;hi?SFX.scream():SFX.yawn()}
-  if(ST.ten>=BAND[0]&&ST.ten<=BAND[1])ST.inT+=dt;
+  ST.tenSum+=ST.ten*dt;
   /* 速さ */
-  const kmh=car.v/M*3.6;ST.vsum+=kmh*dt;if(kmh>ST.top){const old=Math.floor(ST.top/50);ST.top=kmh;if(Math.floor(kmh/50)>old&&kmh>=150)pop(`時速${Math.floor(kmh/50)*50}km！`,car.x+60*K,car.y-80*K,'#fff',1.1)}
+  const kmh=car.v/M*3.6;ST.vsum+=kmh*dt;if(kmh>ST.top){const old=Math.floor(ST.top/50);ST.top=kmh;if(Math.floor(kmh/50)>old&&kmh>=150)pop(`時速${Math.floor(kmh/50)*50}km！`,car.x+60*K,car.y-80*K,'#fff',1.1);
+   if(kmh>200&&!ST.spd2){ST.spd2=1;bonus('speed',60,'時速200km超え','#fff',false)}if(kmh>300&&!ST.spd3){ST.spd3=1;bonus('speed',200,'時速300km超え','#fff',false)}}
   ST.dist=Math.max(ST.dist,car.x/M);
   /* 障害物とぶつかる／ギリギリ */
   const pts=[8,-14,-35,-56,-70].map(o=>at(car.s+o*K));
@@ -446,7 +455,7 @@ function step(dt){
     if(o.k==='kanran'&&o.inside){ST.wheel++;ST.ten+=16;addFun(60,'観覧車くぐり',PNK);SFX.fun()}
     if(o.k==='te'&&o.minD<110*K){ST.wave++;ST.ten+=ST.ten<55?15:4;pop('おーい！',o.x,GY-o.h-30*K,'#fff',1.2);SFX.wave()}}
   }
-  for(const s of stars){if(s.got)continue;for(const p of pts)if(Math.hypot(p.x-s.x,p.y-8*K-s.y)<s.r+14*K){s.got=true;s.tg=ST.t;ST.star++;ST.pick++;ST.mat+=s.amt;ST.matOut=0;ST.ten=Math.min(99,ST.ten+3);pop(`レール +${Math.round(s.amt/M)}m`,s.x,s.y-30*K,'#ffe36b',1.1);SFX.pick();burst(s.x,s.y,12,['#ffe36b','#fff'],140);break}}
+  for(const s of stars){if(s.got)continue;for(const p of pts)if(Math.hypot(p.x-s.x,p.y-8*K-s.y)<s.r+14*K){s.got=true;s.tg=ST.t;ST.star++;ST.pick++;ST.mat+=s.amt;ST.matOut=0;ST.ten=Math.min(99,ST.ten+3);ST.bonus+=5;ST.bon.pick=(ST.bon.pick||0)+5;pop(`レール +${Math.round(s.amt/M)}m`,s.x,s.y-30*K,'#ffe36b',1.1);SFX.pick();burst(s.x,s.y,12,['#ffe36b','#fff'],140);break}}
   /* 出す・片づける */
   while(nextSpawn<camX+W*1.5)spawn(nextSpawn);
   const left=camX-W*.6;
@@ -514,23 +523,28 @@ function crash(o){const k=CAUSE[o.k]?o.k:'tou';endPlay(k);car.hit=true;car.fvx*=
  else{SFX.crash();burst(car.x,car.y,34,[RED,YEL,'#fff',INK],300);pop('ドカーン！',car.x,car.y-50*K,RED,1.4)}}
 
 /* ---------- 結果 ---------- */
-const RANKS=[[0,'ちびっこ汽車'],[150,'ゴーカート'],[500,'ふつうのコースター'],[1200,'絶叫コースター'],[2400,'宙返りマシン'],[4000,'伝説の絶叫マシン'],[6500,'重力とけんか中'],[10000,'空飛ぶレール職人']];
+const RANKS=[[0,'ちびっこ汽車'],[150,'ゴーカート'],[500,'ふつうのコースター'],[1200,'絶叫コースター'],[2400,'宙返りマシン'],[4000,'伝説の絶叫マシン'],[6500,'重力とけんか中'],[10000,'空飛ぶレール職人'],[15000,'園長が青ざめる職人'],[22000,'遊園地の伝説']];
+/* 12月19日：距離がいちばん効くように、速さと怖さはゆるい倍率にした */
+function fearMul(){return clamp(1+(ST.tenSum/Math.max(.1,ST.t))/200,1,1.5)}
+function spdMul(avg){return clamp(1+avg/400,1,2)}
 function rankOf(sc){let r=RANKS[0][1];for(const [v,n] of RANKS)if(sc>=v)r=n;return r}
 let R=null;
 function result(){
  G.state='result';
  const dist=Math.floor(ST.dist),top=Math.round(ST.top),fun=Math.round(ST.fun);
- const avg=Math.round(ST.vsum/Math.max(.1,ST.t)),inT=Math.round(ST.inT*10)/10;
- const score=Math.round(dist*avg*inT/2000);   // かけ算なので、どれか1つが0だと0点
+ const avg=Math.round(ST.vsum/Math.max(.1,ST.t)),inT=0;
+ /* 12月19日：基本点＝距離×2×速さ倍率（1+平均時速/400）×怖さ倍率（悲鳴メーターの平均で1〜1.5倍）。技ボーナスは小さめに足す */
+ const fear=Math.round(fearMul()*100)/100,spd=Math.round(spdMul(avg)*100)/100,base=Math.round(dist*2*spd*fear),avgTen=Math.round(ST.tenSum/Math.max(.1,ST.t)),bonusPts=Math.round(ST.bonus);
+ const score=base+bonusPts;
  const r=rec.finish(score);
- R={dist,top,fun,avg,inT,score,title:rankOf(score),best:r&&r.best,isNew:r&&r.isNew,age:0,ck:ST.ck||'end'};
+ R={dist,top,fun,avg,inT,fear,spd,avgTen,base,bonus:bonusPts,score,title:rankOf(score),best:r&&r.best,isNew:r&&r.isNew,age:0,ck:ST.ck||'end'};
  bar.hidden=false;back.hidden=false;
- say.textContent=`${ST.cause}。園長「${CAUSE[R.ck].say}」距離${dist}メートル、平均時速${avg}キロ、ちょうどいい時間${inT}秒。かけ算で${score}点。${R.title}。`;
+ say.textContent=`${ST.cause}。園長「${CAUSE[R.ck].say}」距離${dist}メートル、平均時速${avg}キロ、恐怖${avgTen}ポイントで基本点${base}点。技ボーナス${bonusPts}点。合計${score}点。${R.title}。`;
 }
 $('again').addEventListener('click',()=>intro(true));
 $('cp').addEventListener('click',async()=>{
  if(!R)return;
- const t=`つぎたしコースター：${R.dist.toLocaleString('ja-JP')}m、平均時速${R.avg}km、ちょうどいい時間${R.inT}秒で${R.score.toLocaleString('ja-JP')}点！最後は「${CAUSE[R.ck].h}」（${R.title}）`;
+ const t=`つぎたしコースター：${R.dist.toLocaleString('ja-JP')}m、平均時速${R.avg}km、恐怖${R.avgTen}ポイント、技ボーナス${R.bonus.toLocaleString('ja-JP')}点で${R.score.toLocaleString('ja-JP')}点！最後は「${CAUSE[R.ck].h}」（${R.title}）`;
  const r=await rec.share(t);
  if(r==='copied')toast('結果をコピーしました');else if(r==='fail')toast('コピーできませんでした');
 });
@@ -933,15 +947,15 @@ function hud(){
  if(G.state==='play'||G.state==='crash'){const mm=Math.floor(ST.mat/M);box(x0,bw,'きょり',`${Math.floor(ST.dist)}m`,INK);box(x0+bw+8,bw,'じそく',`${G.state==='play'?kmh:0}km`,kmh>250?RED:INK);box(x0+bw*2+16,bw,'レール',`${mm}m`,mm<40?RED:'#a0652a');
   meter(x0,62,bw*3+16)}
 }
-/* 悲鳴メーター（左：退屈、右：気絶、まん中の緑が「ちょうどいい」） */
+/* 悲鳴メーター（左：退屈。右へ行くほど怖さ倍率が上がる） */
 function meter(x,y,w){const t=ST.ten,sh=t>86?(rnd()-.5)*3:0,h=16;x+=sh;
  rrect(x,y,w,h,8);c.fillStyle='rgba(255,248,236,.92)';c.fill();
  c.save();rrect(x+3,y+3,w-6,h-6,5);c.clip();const iw=w-6;
- c.fillStyle='#9fb3c8';c.fillRect(x+3,y+3,iw*BAND[0]/100,h-6);c.fillStyle='#7fd07a';c.fillRect(x+3+iw*BAND[0]/100,y+3,iw*(BAND[1]-BAND[0])/100,h-6);c.fillStyle='#ff7a6a';c.fillRect(x+3+iw*BAND[1]/100,y+3,iw*(1-BAND[1]/100),h-6);
+ {const g=c.createLinearGradient(x+3,0,x+3+iw,0);g.addColorStop(0,'#9fb3c8');g.addColorStop(.25,'#ffe08a');g.addColorStop(.6,'#ff9a4a');g.addColorStop(1,'#ff3a4a');c.fillStyle=g;c.fillRect(x+3,y+3,iw,h-6)}
  c.restore();rrect(x,y,w,h,8);c.strokeStyle=INK;c.lineWidth=3;c.stroke();
  const mx=x+3+iw*t/100;c.fillStyle=t>BAND[1]?RED:t<BAND[0]?'#4a6a8a':INK;c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.moveTo(mx,y+h-2);c.lineTo(mx-7,y+h+9);c.lineTo(mx+7,y+h+9);c.closePath();c.fill();c.stroke();
  c.fillRect(mx-1.5,y+1,3,h-2);
- txt('たいくつ',x+30,y+h+12,10,'#fff');txt('悲鳴メーター',x+w/2,y+h+12,10,'#fff');txt('気絶',x+w-18,y+h+12,10,'#fff');
+ txt('たいくつ',x+30,y+h+12,10,'#fff');txt('悲鳴メーター',x+w/2,y+h+12,10,'#fff');txt(`恐怖${Math.round(ST.tenSum/Math.max(.1,ST.t))}pt`,x+w-28,y+h+12,10,'#fff');
 }
 /* 描いている間：指とレールの先を細い線でつなぎ、先に輪を出す */
 function drawPointer(){
@@ -980,8 +994,9 @@ function drawIntro(){
 function drawResult(){
  if(!R)return;R.age+=1/60;const CA=CAUSE[R.ck];
  const w=Math.min(W-24,380),x=(W-w)/2,pw=w-28;
- const ph=Math.round(clamp(Math.min(pw*.56,H-150-336),64,230));
- const h=ph+336,y=Math.max(52,(H-h)/2-30);
+ const cp=H<560;/* 横向きなど低い画面では園長のひとことを省いて、合計点まで収める */
+ const ph=Math.round(clamp(Math.min(pw*.56,H-150-372+(cp?64:0)),cp?32:64,230));
+ const h=ph+372-(cp?64:0),y=Math.max(52,(H-h)/2-30);
  c.fillStyle='rgba(42,22,48,.5)';c.fillRect(0,0,W,H);
  rrect(x,y,w,h,18);c.fillStyle=PAP;c.fill();c.strokeStyle=INK;c.lineWidth=4;c.stroke();
  /* 記念写真（ぶつかった瞬間） */
@@ -998,21 +1013,22 @@ function drawResult(){
  let yy=y+ph+40;
  const hs=Math.min(17,(w-30)/Math.max(8,CA.h.length)*1.05);txt(CA.h,W/2,yy,hs,CA.col,'center',0);
  /* 園長のひとこと */
- yy+=16;drawEnchou(x+30,yy+62,.56,false,(R.ck==='end'||R.ck==='taikutsu')?'def':'exc');
+ if(!cp){yy+=16;drawEnchou(x+30,yy+62,.56,false,(R.ck==='end'||R.ck==='taikutsu')?'def':'exc');
  c.font=`12px ${FONT}`;const bw=w-72;rrect(x+58,yy+2,bw,58,10);c.fillStyle='#fff';c.fill();c.strokeStyle=INK;c.lineWidth=2;c.stroke();
  c.beginPath();c.moveTo(x+59,yy+22);c.lineTo(x+50,yy+28);c.lineTo(x+59,yy+34);c.fillStyle='#fff';c.fill();c.stroke();
  c.fillStyle='#8a6a80';c.font=`10px ${FONT}`;c.textAlign='left';c.textBaseline='middle';c.fillText('園長のひとこと',x+68,yy+13);
  c.fillStyle=INK;c.font=`12px ${FONT}`;wrap(CA.say,x+68,yy+29,bw-20,15);
- yy+=76;
+ yy+=76;}else yy+=26;
  const row=(i,lab,val,pts)=>{const ry=yy+i*30;c.textBaseline='middle';c.font=`14px ${FONT}`;c.textAlign='left';c.fillStyle='#7a5a70';c.fillText(lab,x+18,ry);
   c.textAlign='right';c.fillStyle=INK;c.font=`18px ${FONT}`;c.fillText(val,x+w-86,ry);c.font=`13px ${FONT}`;c.fillStyle='#b0507a';c.fillText(pts,x+w-16,ry);
   c.strokeStyle='rgba(42,22,48,.13)';c.lineWidth=1.5;c.beginPath();c.moveTo(x+14,ry+15);c.lineTo(x+w-14,ry+15);c.stroke()};
  row(0,'距離',`${R.dist.toLocaleString('ja-JP')}m`,'');
- row(1,'平均の速さ',`${R.avg}km/h`,'×');
- row(2,'ちょうどいい時間',`${R.inT}秒`,'×');
+ row(1,'平均時速',`${R.avg}キロ`,'×');
+ row(2,'恐怖',`${R.avgTen}ポイント`,'×');
+ row(3,'技ボーナス',`${R.bonus.toLocaleString('ja-JP')}点`,'＋');
  const bits=[];if(ST.pick)bits.push(`レール拾い${ST.pick}`);if(ST.wheel)bits.push(`観覧車くぐり${ST.wheel}`);if(ST.wave)bits.push(`おーい${ST.wave}`);if(ST.loop)bits.push(`宙返り${ST.loop}`);if(ST.drop)bits.push(`ドロップ${ST.drop}`);if(ST.air>0)bits.push(`ふわっ${ST.air.toFixed(1)}秒`);if(ST.near)bits.push(`ギリギリ${ST.near}`);if(ST.low>0)bits.push(`スレスレ${ST.low.toFixed(1)}秒`);
- c.font=`11px ${FONT}`;c.fillStyle='#8a6a80';c.textAlign='left';const bt='点数は3つのかけ算。'+(bits.length?bits.join('・'):'悲鳴メーターを緑に保とう');
- wrap(bt,x+18,yy+86,w-36,14);
+ c.font=`11px ${FONT}`;c.fillStyle='#8a6a80';c.textAlign='left';const bt=`最高時速${R.top}キロ。基本点${R.base.toLocaleString('ja-JP')}（距離×2×速さ×恐怖）＋技。`+(Object.keys(ST.bon).length?Object.entries(ST.bon).filter(e=>e[1]>0).map(([k,v])=>`${BLAB[k]||k}${v.toLocaleString('ja-JP')}`).join('・'):'宙返りやドロップでボーナス');
+ wrap(bt,x+18,yy+116,w-36,14);
  const sy=y+h-78;
  const k=Math.min(1,R.age*1.6);txt(`${Math.round(R.score*k).toLocaleString('ja-JP')}点`,W/2,sy+6,Math.min(38,w/8),RED);
  txt(R.title,W/2,sy+42,16,INK,'center',0);
@@ -1092,7 +1108,7 @@ function sideLayout(){c.font=`13px ${FONT}`;SV.pw=W-140;SV.ph=Math.ceil(c.measur
  if(SV.maxX-SV.minX<(W-80)/SV.s){SV.lo=SV.hi=(SV.minX+SV.maxX)/2-W/2/SV.s}}
 function winX(){let r=SV.cx[0];for(const c2 of SV.cx)if(Math.abs(c2.t0-SV.t0)<Math.abs(r.t0-SV.t0))r=c2;return r||{a:SV.minX,b:SV.maxX,t0:0}}
 const sxw=x=>(x-SV.x)*SV.s,syw=h=>SV.bot-h*SV.sy;
-const tenCol=t=>t<BAND[0]?'#6f8fb0':t>BAND[1]?(t>92?'#ff2d55':'#ff7a3a'):'#5fd36a';
+const tenCol=t=>t<BAND[0]?'#6f8fb0':t<55?'#ffc83a':t<BAND[1]?'#ff8a3a':'#ff2d55';
 function drawSide(){
  const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#3b2a5a');g.addColorStop(.6,'#c0607e');g.addColorStop(1,'#ffb27a');c.fillStyle=g;c.fillRect(0,0,W,H);
  if(ART.bg){c.globalAlpha=.35;const im=ART.bg,ih=SV.bot,iw=ih*im.width/im.height;for(let x=-((SV.x*SV.s*.15)%iw);x<W;x+=iw)c.drawImage(im,x,0,iw,ih);c.globalAlpha=1}
