@@ -980,11 +980,15 @@ function drawHint(){
 function drawIntro(){
  /* タイトル（オープニングの最初だけ） */
  const it=G.it;
- if(!G.short&&it<3.8){const a=clamp(Math.min((it-.2)*2,(3.8-it)*2),0,1),cx=W/2,cy=Math.max(CEIL+60,H*.22),sc=.85+.15*clamp((it-.2)*2,0,1);
+ if(!G.short&&it<3.8){const lo=H<W&&H<520,f1=Math.min(16,W/22),f2=Math.min(44,W/9,lo?H/9.5:99),f3=Math.min(56,W/6.6,lo?H/8:99),g=Math.max(6,f2*.2);
+  /* 低い横向きの画面では、駅にかからないよう小さめにして上に寄せる */
+  const a=clamp(Math.min((it-.2)*2,(3.8-it)*2),0,1),cx=W/2,cy=lo?Math.max(10,H*.05)+f1+g+f2/2:Math.max(CEIL+60,H*.22),sc=.85+.15*clamp((it-.2)*2,0,1);
   c.globalAlpha=a;c.save();c.translate(cx,cy);c.rotate(-.04);c.scale(sc,sc);
-  txt('ゆうやけ遊園地の',0,-64*K,Math.min(16,W/22),'#fff');
-  txt('つぎたし',0,-30*K,Math.min(44,W/9),YEL);txt('コースター',0,22*K,Math.min(56,W/6.6),'#fff');c.restore();
-  if(rec.best!=null)txt(`自己ベスト ${Math.round(rec.best).toLocaleString('ja-JP')}点`,cx,cy+70*K,14,'#fff');
+  /* 12月21日：行の間は文字の大きさから決める（縦画面で K が小さいと重なっていた） */
+  const y2=0,y1=y2-f2/2-g-f1/2,y3=y2+f2/2+g+f3/2;
+  txt('ゆうやけ遊園地の',0,y1,f1,'#fff');
+  txt('つぎたし',0,y2,f2,YEL);txt('コースター',0,y3,f3,'#fff');c.restore();
+  if(rec.best!=null)txt(`自己ベスト ${Math.round(rec.best).toLocaleString('ja-JP')}点`,cx,cy+(y3+f3/2)*sc+g+14,14,'#fff');
   c.globalAlpha=1}
  /* レールの終わりを指さす */
  if(it>=5.4&&it<IT_DEP+.6){const e=T[T.length-1],sx=e.x-camX,b=Math.sin(G.t*8)*5*K;
@@ -1364,7 +1368,7 @@ function ride3d(t){
  X.fillStyle='rgba(42,22,48,.55)';X.fillRect(0,0,w,h*.075);
  X.font=`${Math.round(w*.04)}px ${FONT}`;X.textBaseline='middle';X.textAlign='left';X.fillStyle=YEL;X.fillText('つぎたしコースター',w*.04,h*.038);
  X.textAlign='right';X.fillStyle='#fff';X.fillText(`${Math.round(s.v/M*3.6)}km/h`,w*.96,h*.038);
- const mw=w*.6,mx=w*.2,my=h*.085,mh=h*.016;X.fillStyle='#9fb3c8';X.fillRect(mx,my,mw*BAND[0]/100,mh);X.fillStyle='#7fd07a';X.fillRect(mx+mw*BAND[0]/100,my,mw*(BAND[1]-BAND[0])/100,mh);X.fillStyle='#ff7a6a';X.fillRect(mx+mw*BAND[1]/100,my,mw*(1-BAND[1]/100),mh);
+ const mw=w*.6,mx=w*.2,my=h*.085,mh=h*.016;{const g=X.createLinearGradient(mx,0,mx+mw,0);g.addColorStop(0,'#9fb3c8');g.addColorStop(.25,'#ffe08a');g.addColorStop(.6,'#ff9a4a');g.addColorStop(1,'#ff3a4a');X.fillStyle=g;X.fillRect(mx,my,mw,mh)}/* 12月21日：本編の悲鳴メーターと同じ色に */
  X.fillStyle='#fff';X.fillRect(mx+mw*s.ten/100-3,my-4,6,mh+8);
  if(s.ten>86&&!s.c){X.font=`${Math.round(w*.08)}px ${FONT}`;X.textAlign='center';X.lineWidth=w*.012;X.strokeStyle=INK;X.strokeText('ぎゃああ！',cx+Math.sin(t*30)*4,h*.2);X.fillStyle='#fff';X.fillText('ぎゃああ！',cx+Math.sin(t*30)*4,h*.2)}
  /* 最後のカード */
