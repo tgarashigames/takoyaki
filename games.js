@@ -31,9 +31,9 @@ window.TG_GAMES = [
   hook:'×で広告を閉じつづける。広告そのものを押すと増えて、画面が埋まったら終わり。',
   tags:['タップ','反射']},
 
- {id:'zenbu', title:'ぜんぶ大当たり', url:'zenbu/', live:true, added:'2026-12-17', mark:'当', color:'#d4398a', icon:'img/icon-zenbu.webp',
-  hook:'回すたびに大当たりで、画面がどんどん壊れていく。10回遊んで1回くらいのハズレが、いちばんの当たり。',
-  tags:['タップ','連打']},
+ {id:'chartsurf', title:'チャートサーフィン', url:'chartsurf/', live:true, added:'2026-12-21', mark:'株', color:'#ff4d6d', icon:'img/icon-chartsurf.webp',
+  hook:'株価のグラフに乗って走る30秒。ジャンプで穴を跳び越えながら、谷で買って山で売る。速報が流れたら、チャートが大きく動く。',
+  tags:['ジャンプ','売り買い']},
 
  {id:'jinja', title:'神社からの脱出', url:'jinja/', live:true, added:'2026-12-17', unlock:'hoshi', mark:'社', color:'#c8321e', icon:'img/icon-jinja.webp',
   hook:'祭りばやしの夜、誰もいない神社に閉じ込められた。立体の境内を歩いて屋台の景品を集め、伏線をたどって木戸を開ける。',
