@@ -6,6 +6,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>#園長サボってる｜ゆうやけ遊園地｜とうがらしGAMES</title>
 <meta name="description" content="#園長サボってるは、夕やけの遊園地の観覧車に乗って、園内のどこかでサボっている園長を探して写真に撮る無料のミニゲーム。指で見回してズームし、観覧車1周のあいだに見つけよう。">
+<meta property="og:title" content="#園長サボってる｜ゆうやけ遊園地｜とうがらしGAMES">
+<meta property="og:description" content="#園長サボってるは、夕やけの遊園地の観覧車に乗って、園内のどこかでサボっている園長を探して写真に撮る無料のミニゲーム。指で見回してズームし、観覧車1周のあいだに見つけよう。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://tgarashigames.com/kanransha/">
+<meta property="og:site_name" content="とうがらしGAMES">
+<meta property="og:image" content="https://tgarashigames.com/img/og/kanransha.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@tgarashigames">
 <meta name="claude:search" content="夕やけの遊園地の観覧車に乗って、園内のどこかでサボっている園長を探して写真に撮るスマホ向けのミニゲーム。指で見回し、ズームして、観覧車1周のあいだに4枚撮る。写った出来事に#タグが付き、1枚投稿すると、いいねとリプが集まる。サボり図鑑と#タグ図鑑を集める、探し物と写真のゲーム。">
 <meta name="theme-color" content="#2b2350">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -989,7 +999,7 @@ function shareURL(){const got=S.photos.some(p=>p.boss),sab=SAB[S.sid];const ph=S
  const tags=['園長サボってる'];if(!got)tags.push('園長見つからない');if(ph)ph.tags.slice(0,3).forEach(t=>tags.push(TAG[t][0]));
  const like=S.score?`いいね${S.score.fin.toLocaleString('ja-JP')}`:'';
  const txt=`${dateJa(today())}の園長は「${sab[3]}」でサボってた${got?'。撮れた！':'…見つけられなかった'} ${like}\n${tags.map(t=>'#'+t).join(' ')} #ゆうやけ遊園地`;
- return 'https://x.com/intent/post?text='+encodeURIComponent(txt)+'&url='+encodeURIComponent('https://tgarashigames.com/kanransha/')}
+ return 'https://x.com/intent/post?text='+encodeURIComponent(txt)+'&url='+encodeURIComponent('https://tgarashigames.com/kanransha/')+'&via=tgarashigames'}
 
 /* 結果のポラロイド画像 */
 function makeShot(){const c=document.createElement('canvas');c.width=1080;c.height=1350;const g=c.getContext('2d');

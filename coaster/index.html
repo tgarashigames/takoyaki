@@ -6,6 +6,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>つぎたしコースター｜ゆうやけ遊園地｜とうがらしGAMES</title>
 <meta name="description" content="つぎたしコースターは、指でレールを描き足してジェットコースターを走らせつづける無料のミニゲーム。だんだん速くなる。左へ描くと画面の進みがゆっくりになるので、宙返りも描ける。無理な角度のレールは脱線。走った距離・最高の速さ・楽しさ（宙返り、急降下、ふわっと浮く）で点数が決まる。">
+<meta property="og:title" content="つぎたしコースター｜ゆうやけ遊園地｜とうがらしGAMES">
+<meta property="og:description" content="つぎたしコースターは、指でレールを描き足してジェットコースターを走らせつづける無料のミニゲーム。だんだん速くなる。左へ描くと画面の進みがゆっくりになるので、宙返りも描ける。無理な角度のレールは脱線。走った距離・最高の速さ・楽しさ（宙返り、急降下、ふわっと浮く）で点数が決まる。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://tgarashigames.com/coaster/">
+<meta property="og:site_name" content="とうがらしGAMES">
+<meta property="og:image" content="https://tgarashigames.com/img/og/coaster.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@tgarashigames">
 <meta name="claude:search" content="つぎたしコースターは指1本で遊べる日本語のミニゲーム。レールの先がないジェットコースターを、指でレールを描き足して走らせつづける。スピードはだんだん上がる。左へ描くと画面の進みがゆっくりになるので宙返りが描ける。レールが途切れるか脱線すると終わり。距離・速さ・楽しさ（宙返り、ドロップ、ふわっと浮く、地面スレスレ、星）で得点。とうがらしGAMESのゲーム集「ゆうやけ遊園地」の一つ目。">
 <meta name="theme-color" content="#ff9a5a">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1384,8 +1394,8 @@ function drawRide(){if(!RD.cv)return;ride3d(RD.t);const im=RD.cv,r=Math.min(W/im
  c.fillStyle='#120a18';c.fillRect(0,0,W,H);c.drawImage(im,(W-dw)/2,(H-dh)/2,dw,dh)}
 async function shareVid(){if(!RD.blob)return;const ext=RD.blob.type.includes('mp4')?'mp4':'webm',f=new File([RD.blob],`tsugitashi-coaster.${ext}`,{type:RD.blob.type});
  const text=`つぎたしコースターの乗車動画！${R?R.score.toLocaleString('ja-JP')+'点（'+R.title+'）':''} #つぎたしコースター #とうがらしGAMES`,url='https://tgarashigames.com/coaster/';
- if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],text:text+' '+url});return}catch(e){if(e&&e.name==='AbortError')return}}
- saveVid();try{window.open('https://x.com/intent/post?text='+encodeURIComponent(text)+'&url='+encodeURIComponent(url),'_blank','noopener')}catch(e){}
+ if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],text:text+' '+url+' via @tgarashigames'});return}catch(e){if(e&&e.name==='AbortError')return}}
+ saveVid();try{window.open('https://x.com/intent/post?text='+encodeURIComponent(text)+'&url='+encodeURIComponent(url)+'&via=tgarashigames','_blank','noopener')}catch(e){}
  toast(ext==='webm'?'動画を保存しました（Xにはmp4が必要なことがあります）':'動画を保存しました。Xの画面で動画を添えてね')}
 function saveVid(){if(!RD.blob)return;const ext=RD.blob.type.includes('mp4')?'mp4':'webm',a=document.createElement('a');a.href=URL.createObjectURL(RD.blob);a.download=`tsugitashi-coaster.${ext}`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},5000)}
 $('rv').addEventListener('click',()=>openSide(false));
