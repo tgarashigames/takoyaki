@@ -32,7 +32,7 @@ window.TG_GAMES = [
   tags:['タップ','反射']},
 
  {id:'chartsurf', title:'チャートサーフィン', url:'chartsurf/', live:true, added:'2026-12-21', mark:'株', color:'#ff4d6d', icon:'img/icon-chartsurf.webp',
-  hook:'株価のグラフに乗って走る30秒。ジャンプで穴を跳び越えながら、谷で買って山で売る。速報が流れたら、チャートが大きく動く。',
+  hook:'株価のグラフに乗って走る30秒。最初に好きなだけ株を買って走り出し、谷で買い増して山で売る。10秒ごとの決算で配当、穴に落ちたら持ち株は紙くず。',
   tags:['ジャンプ','売り買い']},
 
  {id:'jinja', title:'神社からの脱出', url:'jinja/', live:true, added:'2026-12-17', unlock:'hoshi', mark:'社', color:'#c8321e', icon:'img/icon-jinja.webp',
