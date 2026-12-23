@@ -543,7 +543,7 @@ const hb=(x,y,m,k=1)=>at(x,y,()=>{HM=m;R(-36,0,72,70,'#46557e',3,16);P([-12,0,12
 function heart(x,y,r,f='#ff6fae'){c.beginPath();c.moveTo(x,y+r);c.bezierCurveTo(x-r*1.6,y-r*.2,x-r*.6,y-r*1.4,x,y-r*.5);c.bezierCurveTo(x+r*.6,y-r*1.4,x+r*1.6,y-r*.2,x,y+r);c.fillStyle=f;c.fill();ol(2.5)}
 const ez=k=>1-(1-k)**3,ss=(a,b)=>clamp((G.q-a)/(b-a));
 function cue(t0,f){if(G.q>=t0&&opPrev<t0)f()}
-function pop(s,x,y,z,f,t0,rot=-.06){const k=ss(t0,t0+.18);if(k<=0)return;at(x,y,()=>T(s,0,0,z,f,{out:INK,rot,mw:W-30}),mix(2,1,ez(k))*(calm?1:1+.03*sin(G.t*7)))}
+function opPop(s,x,y,z,f,t0,rot=-.06){const k=ss(t0,t0+.18);if(k<=0)return;at(x,y,()=>T(s,0,0,z,f,{out:INK,rot,mw:W-30}),mix(2,1,ez(k))*(calm?1:1+.03*sin(G.t*7)))}
 function cap(s,a,b){const k=min(ss(a,a+.3),1-ss(b-.3,b));if(k<=0)return;c.save();c.globalAlpha=k;const g=c.createLinearGradient(0,H*.76,0,H*.95);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.7)');c.fillStyle=g;c.fillRect(-40,H*.76,W+80,H*.2);T(s,cx,H*.875+(1-ez(k))*8,22,'#fff',{w:4,s:'rgba(0,0,0,.6)',mw:W-40});c.restore()}
 function glow(x,y,r,rgb,a=1){if(r<=0)return;const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,`rgba(${rgb},${a})`);g.addColorStop(1,`rgba(${rgb},0)`);c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2)}
 function vgrad(y0,y1,a,b){const g=c.createLinearGradient(0,y0,0,y1);g.addColorStop(0,a);g.addColorStop(1,b);c.fillStyle=g;c.fillRect(-40,y0,W+80,y1-y0)}
@@ -585,7 +585,7 @@ function op1(u){
   if(u<3.1)for(let i=0;i<5;i++)heart(cx-110+i*48,H*.42-((u*70+i*37)%120),10+i%2*3);
   for(let i=0;i<4;i++)cue(1.4+i*.5-i*i*.05,()=>tone(1400,.03,'square',.06));
   cue(3.3,()=>{tone(300,.3,'sawtooth',.2,90);opSh=10});
-  pop('ハッ',cx-40,H*.3,46,YEL,3.3);
+  opPop('ハッ',cx-40,H*.3,46,YEL,3.3);
   cap('推しの配信を見ていただけなのに',.2,2.2);cap('気づけば、すべてが手遅れだった',2.3,4.4);
 }
 
@@ -626,7 +626,7 @@ function op3(u){
     shd(p.x,p.y+46,24,.35*k);at(p.x,p.y+46,()=>WHO[p.w]('angry'),(big?.3:.38)*mix(1.6,1,ez(k)))}
   OPW.forEach((w,i)=>cue(9+.1+i*.13,()=>tone(500+i*25,.05,'triangle',.12,700)));
   cue(9+2.5,()=>{noise(.6,.7,1400,80);tone(110,.5,'sawtooth',.25,60);opSh=22;buzz([60,30,60])});
-  if(u>2.5)glow(cx,H*.17,220,'255,220,80',.55*ss(11.5,11.7));pop('謝れ！！',cx,H*.17,78,YEL,11.5,-.04);
+  if(u>2.5)glow(cx,H*.17,220,'255,220,80',.55*ss(11.5,11.7));opPop('謝れ！！',cx,H*.17,78,YEL,11.5,-.04);
   cap('気づけば10人を怒らせていた',9.1,11.4);
 }
 
@@ -643,7 +643,7 @@ function op4(u){
   if(u>2.95)for(let i=0;i<8;i++){const d=u-2.95,a=PI+i/7*PI;C(cx+cos(a)*(30+d*260),H*.72+sin(a)*10-d*40,14+d*30,'rgba(220,220,230,'+max(0,.7-d)+')',0)}
   cue(13+1.15,()=>tone(1800,.12,'sine',.12,2400));
   cue(13+2.95,()=>{noise(.5,.5,600,3000);tone(160,.6,'sawtooth',.18,1400)});
-  pop('キリッ',cx+90,H*.32,36,PAP,14.15,.08);
+  opPop('キリッ',cx+90,H*.32,36,PAP,14.15,.08);
   cap('ふつうの土下座では、もう足りない',13.2,16.4);
 }
 
@@ -660,8 +660,8 @@ function op5(u){
     const gk=ss(19.1,19.7);if(gk>0){const gy=H-gk*H*.45;{const g=c.createLinearGradient(0,gy,0,H);g.addColorStop(0,'#8a5632');g.addColorStop(1,'#3d2414');R(-40,gy,W+80,H,g,5)}{const g=c.createLinearGradient(0,gy,0,gy+26);g.addColorStop(0,'#6fdc7a');g.addColorStop(1,'#2f9a48');R(-40,gy,W+80,26,g,5)}for(let i=0;i<5;i++){const hx=i*W/4-20+hash(i)*30,hh=40+hash(i+2)*40;R(hx,gy-hh,46,hh,['#f2e3c9','#e8c39a','#cfe0f0'][i%3],3,2);P([hx-6,gy-hh,hx+23,gy-hh-22,hx+52,gy-hh],RED,3)}}}
   cue(16.5+1.5,()=>tone(700,.25,'sine',.15,1100));
   cue(16.5+1.8,()=>{tone(90,1.4,'sawtooth',.18,400);noise(1.3,.35,300,2500)});
-  pop('誠意は',cx,H*.2,40,PAP,18,-.05);
-  pop('深さで示せ',cx,H*.82,44,YEL,18.5,.04);
+  opPop('誠意は',cx,H*.2,40,PAP,18,-.05);
+  opPop('深さで示せ',cx,H*.82,44,YEL,18.5,.04);
 }
 
 /* 6. 着弾 → タイトル */
