@@ -5,7 +5,7 @@
    added は本番に出した日。ミニゲームは新しい順に並ぶ。
    icon はトップのカードに出す正方形のアイコン（img/icon-<id>.webp、400x400）。ゲームの見た目に合わせた背景・タイトル文字・絵を入れる。
    新しいゲームをトップに載せるときは、アイコンも作って icon を入れる（無いときは mark の1文字が出る）。
-   short はトップの台紙に出る短い説明（10文字くらいまで）。clip:true は img/play/<id>.mp4 と .webp（遊んでいる映像）があるゲームで、トップのいちばん上に出せる。
+   short はトップの台紙に出る短い説明（10文字くらいまで）。big はトップの映像に重ねる題字（行ごとに分ける）、lead は映像の下の短い説明（なければ hook）。clip:true は img/play/<id>.mp4 と .webp（遊んでいる映像）があるゲームで、トップのいちばん上に出せる。
    ゲーム集の items も、トップでは1本ずつほかのゲームと同じ大きさで並ぶ（ゲーム集のページを通らずに遊べる）。
    いちばん下の TG_POPULAR は遊ばれている順。先頭がトップのいちばん上に出て、2位からが「よく遊ばれてる」に並ぶ。自動では変わらないので、アクセス解析の game_start を見て書き換える。
    unlock:'hoshi' はひみつのゲーム。祭りばやしのひみつの屋台「星むすび」をクリアした端末（または前にそのゲームを遊んだ端末）のトップにだけ出る。 */
@@ -14,11 +14,11 @@ window.TG_GAMES = [
   thumb:'img/thumb-matsuri.webp',
   hook:'遊ぶほどにぎやかになる夜祭りのミニゲーム集。屋台で遊ぶと提灯がともり、花火があがり、神輿がやってきます。',
   items:[
-   {id:'takoyaki', title:'たこ焼き屋台', url:'takoyaki/', added:'2026-12-15', icon:'img/icon-takoyaki.webp', short:'60秒で焼く', clip:true,
+   {id:'takoyaki', big:['たこ焼き','屋台'], title:'たこ焼き屋台', url:'takoyaki/', added:'2026-12-15', icon:'img/icon-takoyaki.webp', short:'60秒で焼く', clip:true,
     hook:'60秒でどれだけ売れるか勝負。焼いて、返して、焦がす前に舟へ。', color:'#d9381e'},
-   {id:'kingyo', title:'金魚すくい', url:'kingyo/', added:'2026-12-15', icon:'img/icon-kingyo.webp', short:'45秒ですくう', clip:true,
+   {id:'kingyo', big:['金魚','すくい'], title:'金魚すくい', url:'kingyo/', added:'2026-12-15', icon:'img/icon-kingyo.webp', short:'45秒ですくう', clip:true,
     hook:'お題に合う金魚だけをすくう45秒。ポイはすぐ破れる。', color:'#2f6fd0'},
-   {id:'shateki', title:'射的', url:'shateki/', added:'2026-12-15', icon:'img/icon-shateki.webp', short:'覚えて撃つ', clip:true,
+   {id:'shateki', big:['射的'], title:'射的', url:'shateki/', added:'2026-12-15', icon:'img/icon-shateki.webp', short:'覚えて撃つ', clip:true,
     hook:'光った順番を覚えて、コルクで撃ち落とす。', color:'#2f8a5a'},
    {id:'smartball', title:'スマートボール', url:'smartball/', added:'2026-12-15', icon:'img/icon-smartball.webp', short:'はじいて3つ',
     hook:'玉をはじいて穴へ。光った穴が3つ並べば大当たり。', color:'#2f5f8a'}]},
@@ -27,20 +27,20 @@ window.TG_GAMES = [
   thumb:'img/thumb-yuenchi.webp',
   hook:'夕やけの遊園地のミニゲーム集。まずは、レールを描き足してジェットコースターを走らせる「つぎたしコースター」から。',
   items:[
-   {id:'coaster', title:'つぎたしコースター', url:'coaster/', added:'2026-12-18', icon:'img/icon-coaster.webp', short:'指でレール', clip:true,
+   {id:'coaster', big:['つぎたし','コースター'], title:'つぎたしコースター', url:'coaster/', added:'2026-12-18', icon:'img/icon-coaster.webp', short:'指でレール', clip:true,
     hook:'走るコースターの先に、指でレールを描き足す。止めたら落ちる。', color:'#ef3b2d'},
-   {id:'kanransha', title:'#園長サボってる', url:'kanransha/', added:'2026-12-18', icon:'img/icon-kanransha.webp', short:'毎日さがす', clip:true,
+   {id:'kanransha', big:['#園長','サボってる'], title:'#園長サボってる', url:'kanransha/', added:'2026-12-18', icon:'img/icon-kanransha.webp', short:'毎日さがす', clip:true,
     hook:'観覧車1周のあいだに、サボっている園長を探して撮る。場所は毎日変わる。', color:'#7b4fa8'}]},
 
- {id:'dogeza', title:'土下座メテオ', url:'dogeza/', live:true, added:'2026-12-16', mark:'土', color:'#e0a21b', icon:'img/icon-dogeza.webp', short:'長押しで謝る', clip:true,
+ {id:'dogeza', big:['土下座','メテオ'], lead:'長押しで打ち上げて、土下座で落とす。ギリギリほど許される。', title:'土下座メテオ', url:'dogeza/', live:true, added:'2026-12-16', mark:'土', color:'#e0a21b', icon:'img/icon-dogeza.webp', short:'長押しで謝る', clip:true,
   hook:'長押しで会社員を空へ打ち上げ、土下座の姿勢で隕石のように落とす。地面に当たる瞬間にもう一度押して、ギリギリで許してもらう。',
   tags:['長押し','タイミング']},
 
- {id:'batsu', title:'閉じろ！ニセ広告', url:'batsu/', live:true, added:'2026-12-16', mark:'×', color:'#3a86c8', icon:'img/icon-batsu.webp', short:'×を押すだけ', clip:true,
+ {id:'batsu', big:['閉じろ！','ニセ広告'], title:'閉じろ！ニセ広告', url:'batsu/', live:true, added:'2026-12-16', mark:'×', color:'#3a86c8', icon:'img/icon-batsu.webp', short:'×を押すだけ', clip:true,
   hook:'×で広告を閉じつづける。広告そのものを押すと増えて、画面が埋まったら終わり。',
   tags:['タップ','反射']},
 
- {id:'chartsurf', title:'チャートサーフィン', url:'chartsurf/', live:true, added:'2026-12-21', mark:'株', color:'#ff4d6d', icon:'img/icon-chartsurf.webp', short:'30秒で株', clip:true,
+ {id:'chartsurf', big:['チャート','サーフィン'], lead:'株価の波に乗って30秒。谷で買って、山で売る。', title:'チャートサーフィン', url:'chartsurf/', live:true, added:'2026-12-21', mark:'株', color:'#ff4d6d', icon:'img/icon-chartsurf.webp', short:'30秒で株', clip:true,
   hook:'株価のグラフに乗って走る30秒。最初に好きなだけ株を買って走り出し、谷で買い増して山で売る。10秒ごとの決算で配当、穴に落ちたら持ち株は紙くず。',
   tags:['ジャンプ','売り買い']},
 
