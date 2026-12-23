@@ -97,8 +97,6 @@ h2.sec{font:24px/1.3 var(--fude);color:var(--yu4);margin:26px 0 12px;letter-spac
    <text y="-4" text-anchor="middle" font-size="26" class="k1">観覧車</text><text y="32" text-anchor="middle" font-size="28" class="k2">#園長サボってる</text>
    <path d="M-14 44 0 66 14 44Z" class="tip"/></g></g>
  </a>
- <!-- メリーゴーランド（工事中） -->
- <g class="soon" transform="translate(203 760)" aria-label="メリーゴーランドは工事中"><rect x="-70" y="-27" width="140" height="48" rx="24"/><text y="10" text-anchor="middle" font-size="27">工事中</text></g>
  <!-- ジェットコースター（運行中）：絵の上をタップで、のりばへ -->
  <a href="coaster/" class="hot" aria-label="つぎたしコースターであそぶ">
   <path class="hit" d="M440 790 L470 730 L600 600 L640 470 L700 405 L800 395 L895 470 L895 800 Z"/>
@@ -125,8 +123,9 @@ h2.sec{font:24px/1.3 var(--fude);color:var(--yu4);margin:26px 0 12px;letter-spac
   <p>押したままにすると、画面が進むぶんだけレールがのびていきます。左へ描いているあいだは画面の進みがゆっくりになるので、宙返りも描けます。</p>
   <p>カクッと折れたレールや、速さのわりに急すぎるカーブは脱線します。宙返りのてっぺんで止まりそうになると落ちます。</p>
   <p>下り坂で速くなり、上り坂で遅くなります。基本の速さはだんだん上がります。レールの長さには限りがあるので、空に浮かぶレール材を拾って足してください。レールが途切れたら終わりです。</p>
-  <p>点数は「走った距離（m）」＋「最高の速さ（km/h）×2」＋「楽しさ」。楽しさは、宙返り、大きな落差（ドロップ）、てっぺんでふわっと浮く感じ、地面スレスレを速く走る、星を取る、で増えます。</p>
+  <p>点数は、走った距離に平均の速さと怖さの倍率をかけた基本点と、宙返りやドロップなどの技ボーナスの合計です。</p>
  </details>
+ <p class="lead">遊び方と攻略：<a href="guide-coaster.html">つぎたしコースター</a>、<a href="guide-kanransha.html">#園長サボってる</a></p>
 </main>
 
 <footer class="foot"><div class="wrap">
@@ -137,16 +136,14 @@ h2.sec{font:24px/1.3 var(--fude);color:var(--yu4);margin:26px 0 12px;letter-spac
 <script>
 /* ゆうやけ遊園地ののりもの一覧。
    のりものを増やすときは RIDES に1つ足す（トップの games.js の yuenchi の items にも足す）。
-   open:false は「工事中」として出す。記録は共通の記録部品（tg-records）から読む */
+   できあがってから足す（つくりかけは出さない）。メリーゴーランドとおばけ屋敷の絵は yuenchi/art/ の ic_carousel.webp と ic_ghost.webp。記録は共通の記録部品（tg-records）から読む */
 const RIDES=[
  {id:'coaster',title:'つぎたしコースター',url:'coaster/',open:true,mark:'描',
   hook:'レールの先がないジェットコースター。指でレールを描き足して、走らせつづけよう。だんだん速く、宙返りも描ける。',
   unit:'点',icon:'ic_coaster.webp'},
  {id:'kanransha',title:'観覧車 #園長サボってる',url:'kanransha/',open:true,mark:'撮',
   hook:'観覧車に乗って、園内のどこかでサボっている園長を探して写真に撮ろう。指で見回してズーム、1周のあいだが勝負。',
-  icon:'ic_wheel.webp'},
- {id:'',title:'メリーゴーランド',open:false,mark:'？',hook:'ただいま工事中です。',icon:'ic_carousel.webp'},
- {id:'',title:'おばけ屋敷',open:false,mark:'？',hook:'ただいま工事中です。',icon:'ic_ghost.webp'}
+  icon:'ic_wheel.webp'}
 ];
 (function(){
  const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
