@@ -217,7 +217,7 @@ details.how ol{margin:6px 0;padding-left:1.3em}
  <h2>結果の画像</h2>
  <img id="shot" alt="結果のポラロイド画像">
  <p class="note" id="shotNote">画像を長押しすると保存できます。</p>
- <div class="stack"><button class="big" id="dl" type="button" hidden>画像を保存</button><button class="sub" id="shotBack" type="button">もどる</button></div>
+ <div class="stack"><button class="big" id="shSend" type="button" hidden>画像つきでシェア</button><button class="big" id="dl" type="button" hidden>画像を保存</button><button class="sub" id="shotBack" type="button">もどる</button></div>
 </section>
 
 <section class="scr" id="zukan">
@@ -878,7 +878,9 @@ function say(m){$('#say').textContent=m;$('#say').style.opacity=m?1:0}
 function updFilm(){$('#film').innerHTML='のこり'+Array.from({length:FILM},(_,i)=>`<i class="${i<FILM-S.film?'used':''}"></i>`).join('')}
 
 /* ---------- 乗る ---------- */
+const track=(method,result)=>{window.tgEvent&&tgEvent('share',{game_id:'kanransha',method,result})};
 function startRide(){
+ window.tgEvent&&tgEvent('game_start',{game_id:'kanransha'});
  const day=today();S.dbg=false;S.trend=TRENDS[Math.floor(rngOf(day+'trend')()*TRENDS.length)];
  const daySid=chooseSab(day,rngOf(day+'boss'));let sid=daySid;const n=(SV.plays[day]||0);
  if(SV.caught[day]){const r=rngOf(day+'#'+n);for(let k=0;k<10&&sid===daySid;k++)sid=chooseSab(day,r)}
@@ -887,7 +889,7 @@ function startRide(){
  S.lightAt=LAP*(.6+Math.random()*.06);S.reflAt=[LAP*(.2+Math.random()*.6)];S.shakeAt=LAP*.5-2;
  build();$('#strip').innerHTML='';$('#shut').disabled=false;$('#off').style.display='none';updFilm();setZoomBtn(1);
  show(null);$('#hud').classList.add('on');say('サボってる園長を探して撮ろう。指で見回せるよ');setTimeout(()=>say(''),3500)}
-function endRide(){if(S.ended)return;S.ended=true;$('#hud').classList.remove('on');S.scene='after';
+function endRide(){if(S.ended)return;S.ended=true;window.tgEvent&&tgEvent('game_end',{game_id:'kanransha',play_sec:Math.round(S.t),found:S.photos.some(p=>p.boss)});$('#hud').classList.remove('on');S.scene='after';
  if(!S.photos.length){S.chosen=null;showAnswer();return}showPick()}
 
 /* ---------- 毎フレーム ---------- */
@@ -995,16 +997,17 @@ function showAnswer(){S.scene='ans';const ph=S.chosen!=null?S.photos[S.chosen]:n
  const r=rectOf(v,e);if(r){const x=(r.l+r.r)/2,y=(r.t+r.b)/2,rad=Math.max(26,(r.b-r.t)*.9);g.strokeStyle='#ef3b2d';g.lineWidth=6;g.beginPath();g.arc(x,y,rad,0,TAU);g.stroke();g.fillStyle='#ef3b2d';g.font='22px "Dela Gothic One"';g.textAlign='center';g.fillText('ここ！',x,Math.max(28,y-rad-10))}
  $('#xshare').href=shareURL();show('ans')}
 
-function shareURL(){const got=S.photos.some(p=>p.boss),sab=SAB[S.sid];const ph=S.chosen!=null?S.photos[S.chosen]:null;
- const tags=['園長サボってる'];if(!got)tags.push('園長見つからない');if(ph)ph.tags.slice(0,3).forEach(t=>tags.push(TAG[t][0]));
+function shareURL(){const got=S.photos.some(p=>p.boss);
+ /* 園長の場所は今日1日みんな同じなので、シェア文には場所も写真のタグも書かない（見た人が自分で探せるように） */
+ const tags=['園長サボってる'];if(!got)tags.push('園長見つからない');const nth=S.photos.findIndex(p=>p.boss)+1;
  const like=S.score?`いいね${S.score.fin.toLocaleString('ja-JP')}`:'';
- const txt=`${dateJa(today())}の園長は「${sab[3]}」でサボってた${got?'。撮れた！':'…見つけられなかった'} ${like}\n${tags.map(t=>'#'+t).join(' ')} #ゆうやけ遊園地`;
+ const txt=`${dateJa(today())}のサボり園長、${got?`${nth}枚目の写真で見つけた！`:'見つけられなかった…'}どこにいるかは、ひみつ。 ${like}\n${tags.map(t=>'#'+t).join(' ')} #ゆうやけ遊園地`;
  return 'https://x.com/intent/post?text='+encodeURIComponent(txt)+'&url='+encodeURIComponent('https://tgarashigames.com/kanransha/')+'&via=tgarashigames'}
 
 /* 結果のポラロイド画像 */
 function makeShot(){const c=document.createElement('canvas');c.width=1080;c.height=1350;const g=c.getContext('2d');
  const gr=g.createLinearGradient(0,0,0,1350);gr.addColorStop(0,'#2b2350');gr.addColorStop(.55,'#7b4fa8');gr.addColorStop(1,'#ff8a5c');g.fillStyle=gr;g.fillRect(0,0,1080,1350);
- const got=S.photos.some(p=>p.boss),ph=S.chosen!=null?S.photos[S.chosen]:null,sab=SAB[S.sid];
+ const got=S.photos.some(p=>p.boss),ph=S.chosen!=null?S.photos[S.chosen]:null;
  g.fillStyle='#fff6e4';g.font='64px "Dela Gothic One"';g.textAlign='center';g.fillText(got?'#園長サボってる':'#園長見つからない',540,110);
  g.font='32px "Kiwi Maru"';g.fillStyle='#ffd27a';g.fillText(`${dateJa(today())}　ゆうやけ遊園地の観覧車`,540,165);
  g.save();g.translate(540,640);g.rotate(-.035);g.shadowColor='rgba(0,0,0,.45)';g.shadowBlur=30;g.shadowOffsetY=12;g.fillStyle='#fffdf6';g.fillRect(-400,-420,800,930);g.shadowColor='transparent';
@@ -1013,11 +1016,15 @@ function makeShot(){const c=document.createElement('canvas');c.width=1080;c.heig
  let x=-360,y=390;for(const t of tags){const w=g.measureText(t+' ').width;if(x+w>360){x=-360;y+=42}if(y>470)break;g.fillStyle=t.startsWith('#園長')?'#c8372b':'#1d8ad8';g.fillText(t,x,y);x+=w}
  g.restore();
  g.textAlign='center';g.fillStyle='#fff';g.font='58px "Dela Gothic One"';g.fillText(`♥ ${S.score?S.score.fin.toLocaleString('ja-JP'):0}`+(S.score&&S.score.burn?'（炎上）':''),540,1220);
- g.font='30px "Kiwi Maru"';g.fillStyle='#fff6e4';g.fillText(`今日の園長：${sab[3]}で「${sab[0]}」`,540,1272);
+ g.font='30px "Kiwi Maru"';g.fillStyle='#fff6e4';g.fillText(got?'今日の園長を見つけた！ あなたも探してみて':'今日の園長、どこにいた？ 探してみて',540,1272);
  g.font='26px "Kiwi Maru"';g.fillStyle='rgba(255,246,228,.85)';g.fillText('とうがらしGAMES ／ tgarashigames.com',540,1322);
  return c}
 let dl=null;try{window.claude?.use?.('downloads').then(d=>{dl=d;if(d)$('#dl').hidden=false}).catch(()=>{})}catch(e){}
-$('#mkShot').onclick=()=>{const c=makeShot();S.shotC=c;$('#shot').src=c.toDataURL('image/png');$('#shotNote').textContent='画像を長押しすると保存できます。';show('shotScr')};
+$('#mkShot').onclick=()=>{const c=makeShot();S.shotC=c;$('#shot').src=c.toDataURL('image/png');$('#shotNote').textContent='画像を長押しすると保存できます。';show('shotScr');
+ /* 画像のまま渡せる端末だけ「画像つきでシェア」を出す */
+ S.shotF=null;$('#shSend').hidden=true;c.toBlob(b=>{if(!b||S.shotC!==c)return;const f=new File([b],'enchou-sabotteru.png',{type:'image/png'});let ok=false;try{ok=!!(navigator.share&&navigator.canShare&&navigator.canShare({files:[f]}))}catch(e){}if(ok){S.shotF=f;$('#shSend').hidden=false}},'image/png')};
+$('#shSend').onclick=()=>{if(!S.shotF)return;const u=new URL(shareURL()).searchParams;navigator.share({files:[S.shotF],text:u.get('text')+'\n'+u.get('url')+' via @tgarashigames'}).then(()=>track('image','shared'),e=>track('image',e&&e.name==='AbortError'?'cancel':'fail'))};
+$('#xshare').addEventListener('click',()=>track('x','opened'));
 $('#dl').onclick=()=>{if(!dl||!S.shotC)return;S.shotC.toBlob(b=>{dl.save({filename:'enchou-saboru.png',data:b}).then(()=>$('#shotNote').textContent='保存しました。').catch(err=>{$('#shotNote').textContent=err&&err.code==='declined'?'保存をやめました。':'ここでは保存できませんでした。画像を長押ししてね。'})},'image/png')};
 $('#shotBack').onclick=()=>show('ans');
 

@@ -256,6 +256,7 @@ h1.secttl{font-size:27px}
 <div class="modal" id="modal" hidden><div class="mbox" id="mbox" role="dialog" aria-modal="true"></div></div>
 <div class="toast hide" id="toast" role="status"></div>
 
+<script src="../lib/matsuri-share.js"></script>
 <script>
 'use strict';
 /* =========================================================
@@ -575,7 +576,30 @@ const KUJI=[
  {r:'末吉',w:2,t:['焦がしても笑とったら福が来る。','今日は練習の日。明日に効いてくる。']}];
 const LUCKY=['タコ','チーズ','明太子','キムチ','エビ'];
 function kujiSvg(shake){return`<div class="kuji${shake?' shake':''}" aria-hidden="true"><img src="img/kuji.webp" alt=""><span>みくじ</span></div>`}
-function showKuji(o,isNew){openModal(`<h2>${isNew?'今日のおみくじ':'今日のおみくじ（引いたで）'}</h2><div class="big">${o.r}</div><p>${o.t}</p><p>ラッキー具材：<b>${o.l}</b></p>${isNew?'<p class="small">お祭りに来た日が1日増えて、にぎわい+2！</p>':'<p class="small">次のおみくじは明日引けます。</p>'}<p><button class="btn" data-close>閉じる</button></p>`,()=>refresh(true))}
+/* おみくじの絵札（../lib/matsuri-share.js）。三が日は「新年のおみくじ」 */
+function msKuji(o){
+ const[,m,d]=o.date.split('-').map(Number),ny=m===1&&d<=3,ttl=ny?'新年のおみくじ':'今日のおみくじ',day=`${m}月${d}日`;
+ return{text:`${ttl}は「${o.r}」。${o.t} ラッキー具材は${o.l}。`,url:'https://tgarashigames.com/matsuri/',file:'omikuji',auto:false,draw:async(c,W,H,U)=>{
+  U.night(ny?'#3a0a12':'#0d0a1e',ny?'#7a1a18':'#2a1424',ny?'#c8641e':'#5a2412');U.lanterns(7,40,'#e2402b');
+  /* 札 */
+  c.save();c.translate(270,345);c.rotate(-.04);c.shadowColor='rgba(0,0,0,.55)';c.shadowBlur=26;c.shadowOffsetY=10;c.fillStyle='#fbf4e2';c.fillRect(-150,-225,300,450);
+  c.shadowColor='transparent';c.strokeStyle='#c8321e';c.lineWidth=6;c.strokeRect(-136,-211,272,422);
+  U.text('おみくじ',0,-150,{font:`34px ${U.FUDE}`,color:'#c8321e',align:'center',ls:4});
+  const cs=[...o.r],fs=cs.length>1?140:180;cs.forEach((ch,i)=>U.text(ch,0,cs.length>1?-38+i*150:30,{font:`${fs}px ${U.FUDE}`,color:'#1b1411',align:'center',base:'middle'}));
+  c.restore();
+  /* 右側 */
+  const X=490;
+  U.text(day,X+4,150,{font:`28px ${U.MARU}`,color:'#ffd9a0'});
+  U.text(ttl,X,226,{font:`64px ${U.FUDE}`,color:'#fff6e6',stroke:'#2a0c04',sw:12,max:650});
+  U.text(o.t,X+4,320,{font:`32px ${U.MARU}`,color:'#fff6e6',max:650});
+  c.fillStyle='rgba(0,0,0,.35)';U.rr(X,370,430,120,14);c.fill();
+  U.text('ラッキー具材',X+26,440,{font:`24px ${U.MARU}`,color:'#d9d2c3'});U.text(o.l,X+200,446,{font:`52px ${U.FUDE}`,color:'#ffe066',max:210});
+  U.text('あなたも引いてみて',X+4,560,{font:`28px ${U.MARU}`,color:'#ffd9a0'});
+  U.footer('https://tgarashigames.com/matsuri/');
+ }};
+}
+function showKuji(o,isNew){openModal(`<h2>${isNew?'今日のおみくじ':'今日のおみくじ（引いたで）'}</h2><div class="big">${o.r}</div><p>${o.t}</p><p>ラッキー具材：<b>${o.l}</b></p>${isNew?'<p class="small">お祭りに来た日が1日増えて、にぎわい+2！</p>':'<p class="small">次のおみくじは明日引けます。</p>'}${window.MShare?MShare.button('おみくじをシェア','引いた札を画像にします'):''}<p><button class="btn" data-close>閉じる</button></p>`,()=>refresh(true))
+ if(window.MShare)MShare.bind(mbox,msKuji(o))}
 function omikuji(){
  const d=today();
  if(F.omi&&F.omi.date===d){showKuji(F.omi,false);return}

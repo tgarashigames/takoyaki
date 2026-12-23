@@ -581,6 +581,7 @@ function start(m){
  $('time').textContent=m==='tut'?'練習':cfg.len;$('time').classList.remove('low');
  $('skip').hidden=m!=='tut';$('pz').hidden=false;
  $('ov').hidden=true;run=true;last=performance.now();bgmStart();requestAnimationFrame(frame);
+ if(m!=='tut')window.tgEvent&&tgEvent('game_start',{game_id:'takoyaki'});
 }
 
 /* ---------- 結果の絵札（../lib/matsuri-share.js でXに出す） ---------- */
@@ -630,6 +631,7 @@ function msTako(d){
 }
 
 function end(){
+ if(mode!=='tut')window.tgEvent&&tgEvent('game_end',{game_id:'takoyaki',play_sec:Math.round(gt),new_best:score>S.best});
  run=false;paused=false;bgmStop();fever=0;$('pz').hidden=true;document.body.classList.remove('fever');
  const prevTotal=S.total,prevRank=rankIdx(S.total),nb=score>S.best;
  S.total+=score;S.coins+=score;if(nb)S.best=score;
@@ -748,9 +750,9 @@ const NGMSG='その名前は使えへんで。別の名前にしてな';
 const esc=v=>String(v).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const getPosted=()=>{try{return JSON.parse(localStorage.getItem('tako-posted')||'{}')||{}}catch(e){return{}}};
 function setPosted(m,sc){const p=getPosted();if(!(p[m]>=sc)){p[m]=sc;try{localStorage.setItem('tako-posted',JSON.stringify(p))}catch(e){}}}
-let afterName=null,postTok=0;
-function nameCard(next){
- afterName=next||null;const cur=getName();
+let postTok=0;
+function nameCard(){
+ const cur=getName();
  card.innerHTML=`<h1>${cur?'名前を変える':'名前を決めよか'}</h1><p>ランキングに載るときの名前や。10文字まで、あとで変えられるで</p>
  <div class="olf"><div class="olrow"><input id="nmin" maxlength="10" placeholder="名前（10文字まで）" value="${esc(cur)}" autocomplete="nickname" enterkeyhint="done"><button class="buy" data-act="setname">決定</button></div><p class="olmsg" id="nmmsg"></p></div>
  <div class="nav"><button class="sm" data-act="home">もどる</button></div>`;
@@ -761,8 +763,7 @@ function setName(){
  if(!v){$('nmmsg').textContent='名前を入れてな';$('nmin').focus();return}
  if(badName(v)){$('nmmsg').textContent=NGMSG;$('nmin').focus();return}
  try{localStorage.setItem('tako-name',v)}catch(e){}
- const n=afterName;afterName=null;
- if(n)start(n);else home();
+ home();
 }
 function autoBox(sc,m){
  if(!BOARD[m]||sc<=0||sc>MAXSC)return'';
@@ -795,18 +796,13 @@ function rankForm(sc,m){
  <div class="olrow"><input id="olname" maxlength="10" placeholder="名前（10文字まで）" value="${getName().replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')}" autocomplete="nickname" enterkeyhint="send"><button class="buy" data-act="send" data-m="${m}" data-sc="${sc}">登録</button></div>
  <p class="olmsg" id="olmsg"></p></div>`;
 }
-async function sendScore(btn){
+function sendScore(btn){
  const m=btn.dataset.m,sc=+btn.dataset.sc,inp=$('olname'),msg=$('olmsg'),name=cleanName(inp.value);
  if(!name){msg.textContent='名前を入れてな';inp.focus();return}
  if(badName(name)){msg.textContent=NGMSG;inp.focus();return}
  try{localStorage.setItem('tako-name',name)}catch(e){}
- btn.disabled=true;inp.disabled=true;msg.textContent='送信中…';
- try{
-  const {F,db}=await fb();
-  const r=await F.addDoc(F.collection(db,BOARD[m]),{name,score:sc,at:F.serverTimestamp()});
-  sentId=r.id;sentBoard=m;setPosted(m,sc);
-  $('olf').innerHTML=`<p class="new">${m==='ura'?'ウラ屋台':'通常営業'}の順位表に載せたで！</p><button class="sm" data-act="board" data-m="${m}">順位表を見る</button>`;
- }catch(e){btn.disabled=false;inp.disabled=false;msg.textContent=OFFLINE}
+ $('olf').innerHTML='<p class="olmsg">ランキングを確かめ中…</p>';
+ autoPost(sc,m);
 }
 async function board(m){
  boardTab=m;
@@ -864,7 +860,7 @@ function dex(){
 }
 card.addEventListener('click',e=>{
  const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act;
- if(a==='play'){const m=b.dataset.m;if(BOARD[m]&&!getName())nameCard(m);else start(m)}else if(a==='name')nameCard(null);else if(a==='setname')setName();else if(a==='ad2x')watchAd(b);else if(a==='repost')autoPost(+b.dataset.sc,b.dataset.m);else if(a==='home')home();else if(a==='resume')resume();else if(a==='send')sendScore(b);else if(a==='board')board(b.dataset.m);else if(a==='quit')quit();else if(a==='tut'){pend='normal';start('tut')}else if(a==='shop')shop();else if(a==='dex')dex();else if(a==='fest')location.href='../matsuri/';
+ if(a==='play'){const m=b.dataset.m;start(m)}else if(a==='name')nameCard();else if(a==='setname')setName();else if(a==='ad2x')watchAd(b);else if(a==='repost')autoPost(+b.dataset.sc,b.dataset.m);else if(a==='home')home();else if(a==='resume')resume();else if(a==='send')sendScore(b);else if(a==='board')board(b.dataset.m);else if(a==='quit')quit();else if(a==='tut'){pend='normal';start('tut')}else if(a==='shop')shop();else if(a==='dex')dex();else if(a==='fest')location.href='../matsuri/';
  else if(a==='buy'){const o=OPTS.find(x=>x.id===b.dataset.id);
   if(o&&!S.own[o.id]&&S.coins>=o.c){S.coins-=o.c;S.own[o.id]=true;S.opt[o.id]=true;persist();tone(1046,.15,'triangle',.06);toast(`「${o.n}」を買うたで！メニューでつけ外しできる`);shop()}}
  else if(a==='opt'){const id=b.dataset.id;if(S.own[id]){S.opt[id]=!S.opt[id];persist();tone(S.opt[id]?880:440,.08,'triangle',.05);home()}}

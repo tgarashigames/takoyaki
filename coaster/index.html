@@ -1394,7 +1394,8 @@ function drawRide(){if(!RD.cv)return;ride3d(RD.t);const im=RD.cv,r=Math.min(W/im
  c.fillStyle='#120a18';c.fillRect(0,0,W,H);c.drawImage(im,(W-dw)/2,(H-dh)/2,dw,dh)}
 async function shareVid(){if(!RD.blob)return;const ext=RD.blob.type.includes('mp4')?'mp4':'webm',f=new File([RD.blob],`tsugitashi-coaster.${ext}`,{type:RD.blob.type});
  const text=`つぎたしコースターの乗車動画！${R?R.score.toLocaleString('ja-JP')+'点（'+R.title+'）':''} #つぎたしコースター #とうがらしGAMES`,url='https://tgarashigames.com/coaster/';
- if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],text:text+' '+url+' via @tgarashigames'});return}catch(e){if(e&&e.name==='AbortError')return}}
+ if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],text:text+' '+url+' via @tgarashigames'});window.tgEvent&&tgEvent('share',{game_id:'coaster',method:'video',result:'shared'});return}catch(e){if(e&&e.name==='AbortError')return}}
+ window.tgEvent&&tgEvent('share',{game_id:'coaster',method:'video',result:'saved'});
  saveVid();try{window.open('https://x.com/intent/post?text='+encodeURIComponent(text)+'&url='+encodeURIComponent(url)+'&via=tgarashigames','_blank','noopener')}catch(e){}
  toast(ext==='webm'?'動画を保存しました（Xにはmp4が必要なことがあります）':'動画を保存しました。Xの画面で動画を添えてね')}
 function saveVid(){if(!RD.blob)return;const ext=RD.blob.type.includes('mp4')?'mp4':'webm',a=document.createElement('a');a.href=URL.createObjectURL(RD.blob);a.download=`tsugitashi-coaster.${ext}`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},5000)}

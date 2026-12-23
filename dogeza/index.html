@@ -334,6 +334,7 @@ function finish(win,lost){
   noise(.35,.6,900,60);G.shake=18;buzz(win?[40,40,90]:60);
   const w=cur().n,nn=G.s+1,bs=deep==null?'0m':D(deep),ct=G.cont?`（コンティニュー${G.cont}回）`:'',again='タップでこの面からもう一回。1面からのボタンもあります。';
   say.textContent=lost?`${nn}面、高く上がりすぎて宇宙へ消えました。${again}`:win?`誠意${SX()}。${w}に許された。`:`誠意${SX()}。${w}に許されなかった。${again}`;
+  G.card={cut:.765,head:`${nn}面目・${w}`,big:lost?'消息不明':win?'許された！':'許されなかった',ng:!win,sub:`最高の誠意 ${bs}`,bg:lost?'#2a2f7a':win?'#ff9a3c':'#ff5468'};
   G.txt=lost?`土下座メテオ：${nn}面目、${w}に謝りに行ったまま宇宙へ消えた${ct}。最高の誠意${bs}`:last?`土下座メテオ：全${ST.length}人に許された！${G.cont?`コンティニュー${G.cont}回。`:'ノーミス！'}最高の誠意${bs}`:`土下座メテオ：${nn}面目、${w}に許されなかった${ct}。最高の誠意${bs}`;
 }
 
@@ -702,7 +703,7 @@ addEventListener('keyup',e=>{if(key(e)){e.preventDefault();release()}});
 addEventListener('blur',()=>{hold=null;release()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){hold=null;release();ac&&ac.suspend()}else ac&&ac.resume().catch(()=>{})});
 snd.onclick=()=>{on=!on;audio();if(out)out.gain.value=on?.55:0;snd.textContent=on?'音 あり':'音 なし';snd.setAttribute('aria-pressed',on);snd.blur()};
-cp.onclick=async()=>{const r=await rec.share(G.txt);cp.textContent={shared:'シェアした！',copied:'コピーした！',cancel:'結果をシェア',fail:'できなかった'}[r];cp.blur()};
+cp.onclick=async()=>{const r=await rec.share(G.txt,{canvas:cv,...G.card});cp.textContent={saved:'画像を保存した！',shared:'シェアした！',copied:'コピーした！',cancel:'結果をシェア',fail:'できなかった'}[r];cp.blur()};
 rk.onclick=()=>{rk.blur();TG.ui.ranking(rec)};
 r1.onclick=()=>{r1.blur();audio();tone(520,.08,'square',.15,800);restart1()};
 
