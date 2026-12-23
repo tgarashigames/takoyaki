@@ -1,6 +1,7 @@
 // とうがらしGAMES の X（@tgarashigames）自動運用。GitHub Actions から動く。
 //   node bot.mjs post     枠の時間なら、queue.json の次の1本を投稿する
 //   node bot.mjs metrics  自分の投稿の数字を集める
+//   node bot.mjs research ほかの人の伸びた投稿を探し、番号だけ残す
 //   node bot.mjs check    queue.json が決まりを守っているか確かめる（通信しない）
 //   node bot.mjs verify   鍵が正しいか確かめる（投稿しない）
 // 記録は x-log ブランチの log.json。main は変えない。運用の決まりは playbook.md。
@@ -238,9 +239,37 @@ async function metrics() {
   say(`${rows.length}本の数字を集めました。\n\n` + top.map(m => `- ${m.impression_count}回表示、いいね${m.like_count}：${m.text.split('\n')[0]}`).join('\n'));
 }
 
+/**
+ * ほかの人の伸びた投稿を公式の検索で読む（1本0.005ドル、直近7日分）。
+ * リポジトリは公開で、X の決まりで人に渡してよいのは投稿の番号だけなので、文も数字も残さず、いいねの多い順に番号だけを残す。
+ */
+async function research() {
+  if (Object.values(keys).some(k => !k)) return say('X の鍵がまだ入っていないので、何もしません。');
+  const log = await loadLog();
+  const { queries, perQuery } = cfg.research;
+  const found = {};
+  const bad = [];
+  for (const [name, q] of Object.entries(queries)) {
+    if (L.monthCost(log, now()) + perQuery * cfg.priceUsd.otherRead > cfg.monthlyCapUsd) { bad.push(`${name}: 今月の上限に届くので読みませんでした`); break; }
+    const get = f => x('GET', `/2/tweets/search/recent?query=${encodeURIComponent(q)}&max_results=${perQuery}&sort_order=relevancy&${f}=public_metrics`);
+    try {
+      let r;
+      try { r = await get('post.fields'); } catch (e) { if (e.status !== 400) throw e; r = await get('tweet.fields'); }
+      const rows = r.data || [];
+      L.addCost(log, now(), rows.length * cfg.priceUsd.otherRead);
+      found[name] = rows.sort((a, b) => (b.public_metrics?.like_count || 0) - (a.public_metrics?.like_count || 0)).map(p => p.id);
+    } catch (e) { bad.push(`${name}: ${e.message}`); }
+  }
+  log.research = { at: new Date(now()).toISOString(), found };
+  await saveLog(log, '伸びた投稿を探した');
+  say(Object.entries(found).map(([n, ids]) => `- ${n}: ${ids.length}本`).join('\n') || '見つかりませんでした。');
+  if (bad.length) throw new Error(bad.join('\n'));
+}
+
 async function main(cmd) {
   if (cmd === 'post') return post();
   if (cmd === 'metrics') return metrics();
+  if (cmd === 'research') return research();
   if (cmd === 'verify') {
     if (Object.values(keys).some(k => !k)) throw new Error('GitHub の Secrets に鍵が4つそろっていません');
     const log = await loadLog();
@@ -253,7 +282,7 @@ async function main(cmd) {
     if (bad.length) throw new Error('投稿ストックに直すところがあります\n' + bad.join('\n'));
     return say(`投稿ストック ${queue.posts.length}本、問題ありません。`);
   }
-  throw new Error('使い方: node bot.mjs post|metrics|check|verify');
+  throw new Error('使い方: node bot.mjs post|metrics|research|check|verify');
 }
 
 main(process.argv[2]).catch(e => {

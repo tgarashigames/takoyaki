@@ -12,13 +12,13 @@ on:
   schedule:
     - cron: '3,18,33,48 22,2,6,10,14 * * *'
     - cron: '3,18 23,3,7,11,15 * * *'
-    - cron: '41 19 * * 6' # 日曜 4:41（日本時間）に数字を集める
+    - cron: '41 19 * * 6' # 日曜 4:41（日本時間）に数字を集め、ほかの人の伸びた投稿を探す
   workflow_dispatch:
     inputs:
       cmd:
-        description: 'verify=鍵の確認だけ / post=枠の時間なら投稿 / metrics=数字集め'
+        description: 'verify=鍵の確認だけ / post=枠の時間なら投稿 / metrics=数字集め / research=伸びた投稿を探す'
         type: choice
-        options: [verify, post, metrics]
+        options: [verify, post, metrics, research]
         default: verify
 
 permissions:
@@ -40,9 +40,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node .github/x/bot.mjs "$CMD"
+      - run: |
+          status=0
+          for c in $CMDS; do node .github/x/bot.mjs "$c" || status=1; done
+          exit $status
         env:
-          CMD: ${{ inputs.cmd || (github.event.schedule == '41 19 * * 6' && 'metrics' || 'post') }}
+          CMDS: ${{ inputs.cmd || (github.event.schedule == '41 19 * * 6' && 'metrics research' || 'post') }}
           X_API_KEY: ${{ secrets.X_API_KEY }}
           X_API_SECRET: ${{ secrets.X_API_SECRET }}
           X_ACCESS_TOKEN: ${{ secrets.X_ACCESS_TOKEN }}

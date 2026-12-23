@@ -49,6 +49,10 @@ async function world({ own = [], posts, username = 'tgarashigames', fail = {} })
       if (s.fail.nonPublic && /non_public/.test(req.url)) return out(403, {});
       return out(200, { data: s.own.length ? s.own : undefined, meta: {} });
     }
+    if (p === '/2/tweets/search/recent') {
+      s.queries = [...(s.queries || []), url.searchParams.get('query')];
+      return out(200, { data: [{ id: '51', text: 'ひみつの文', public_metrics: { like_count: 5 } }, { id: '52', text: 'もう1本', public_metrics: { like_count: 9 } }] });
+    }
     if (p === '/2/media/upload/initialize') { s.init = JSON.parse(raw); return out(200, { data: { id: '77' } }); }
     if (p === '/2/media/upload/77/append') { s.uploads += raw.length; assert.match(raw.toString('latin1'), /name="segment_index"/); return out(200, {}); }
     if (p === '/2/media/upload/77/finalize') return out(200, { data: { id: '77', processing_info: { state: 'pending', check_after_secs: 0 } } });
@@ -215,6 +219,17 @@ test('数字を集めて、引用ポストのリンクを作る', async () => {
   const r = await w.run('2027-01-03T04:41', 'metrics');
   assert.equal(r.code, 0, r.out);
   assert.deepEqual([w.log().metrics[0].id, w.log().metrics[0].impression_count], ['a', 500]);
+  w.close();
+});
+
+test('ほかの人の伸びた投稿は、いいね順の番号だけを残す', async () => {
+  const w = await world({});
+  const r = await w.run('2027-01-03T04:41', 'research');
+  assert.equal(r.code, 0, r.out);
+  assert.deepEqual(w.queries, Object.values(CFG.research.queries));
+  assert.deepEqual(Object.values(w.log().research.found)[0], ['52', '51']);
+  assert.doesNotMatch(JSON.stringify(w.log()), /ひみつの文|like_count/);
+  assert.equal(w.log().costs['2027-01'], 0.03);
   w.close();
 });
 

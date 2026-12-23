@@ -6,6 +6,14 @@
   "graceMinutes": 90,
   "minGapMinutes": 240,
   "monthlyCapUsd": 12,
-  "priceUsd": { "post": 0.015, "postWithUrl": 0.2, "read": 0.001, "userRead": 0.01 },
-  "rules": { "newShare": 0.7, "maxUrlPostsPer35": 6, "maxHashtags": 2, "mediaReuseGap": 5 }
+  "priceUsd": { "post": 0.015, "postWithUrl": 0.2, "read": 0.001, "otherRead": 0.005, "userRead": 0.01 },
+  "rules": { "newShare": 0.7, "maxUrlPostsPer35": 6, "maxHashtags": 2, "mediaReuseGap": 5 },
+  "research": {
+    "perQuery": 20,
+    "queries": {
+      "作りました（動画つき）": "作りました min_likes:5000 lang:ja has:video_link -is:retweet -is:reply",
+      "ジャンルを問わない大バズ": "min_likes:30000 lang:ja -is:retweet -is:reply",
+      "個人開発": "#個人開発 min_likes:300 lang:ja -is:retweet -is:reply"
+    }
+  }
 }
