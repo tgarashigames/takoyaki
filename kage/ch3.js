@@ -117,7 +117,7 @@ next:['針は、いまより先へ行けるようになった。','これから�
 Object.assign(K.clues,{me3:['自分の影','開けてきた扉の向こうで、\n銅像に渡した灯がともっている。\nその光が、背中から自分の影を映している。\n\nこの部屋の影は、体ではなく、時計に従う。',''],list3:['展示目録（三枚目）','時計の間　全三点\n\n一　蝋燭\n二　鳥籠\n三　椅子',''],
 rounds:['見回り簿（今夜）','一時二十分　　蝋燭を替える\n二時　　　　　鳥に餌をやる\n二時二十分　　楽器の間へ\n二時三十分　　彫刻の間　見回り終わり\n\n二時四十七分　椅子で休む\n\n最後の行だけ、書いた覚えがない。',''],
 clock3:['大時計','二時四十五分。\n「ここでは、影だけが時を守る」と彫られている。',''],
-light3:['灯','ランプは、銅像に渡した。\n灯は、あなたの背中の側から差している。',''],cords3:['消えた頁','破り取られている。','']});
+light3:['灯','ランプは、銅像に渡した。\n灯は、自分の背中の側から差している。',''],cords3:['消えた頁','破り取られている。','']});
 const boxes={},PROX={me:[()=>L0.x+(you.position.x-L0.x)*QK,1.05,WALL+.06,.85,1.7,.05],clk:[()=>CK.x,CK.y,WALL+.2,2.4,2.4,.2],chair:[()=>chair.position.x,.55,PZ,.62,1.2,.5],cage:[()=>PU.x,()=>cage.position.y+.05,PZ,.75,.95,.5],cand:[()=>CX,.75,CZ,.4,1.0,.4],latch:[()=>SX-.05,LY+.05,WALL+.15,.8,.6,.2],door:[()=>DX,1.25,WALL+.2,1.4,2.4,.3],bolt:[()=>DX,3.02,WALL+.2,.8,.95,.2],desk:[()=>DK.x,.75,DK.z,1.3,1.4,.7]};
 for(const k in PROX){const p=PROX[k];boxes[k]=new THREE.Mesh(box(p[3],p[4],p[5]),GH)}
 const place=()=>{for(const k in PROX){const p=PROX[k];boxes[k].position.set(p[0](),typeof p[1]==='function'?p[1]():p[1],p[2]);boxes[k].updateMatrixWorld()}};

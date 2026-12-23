@@ -141,11 +141,11 @@ Object.assign(K.clues,{list2:['展示目録（二枚目）','楽器の間　全�
 plaque2:['壁に刻まれた言葉','「ひとつでは鳴らぬ。\n重なる影は、ひとつの物になる」',''],
 box2:['壁の箱','鍵がかかっている。\n錠の上に、鍵の絵が彫られている。\n\n鍵は、この部屋のどこにもない。',''],
 door2:['扉','ノブは空回りする。\n「夜警のほか、開けるべからず」と彫られている。',''],
-dead:['時計の中のランプ','火の消えたランプ。傷の位置まで、あなたの物と同じだ。',''],
+dead:['時計の中のランプ','火の消えたランプ。傷の位置まで、自分の物と同じだ。',''],
 clock:['止まった時計','短い針が、三の少し手前を差している。\n長い針はない。影だけが、文字盤に落ちている。',''],
 code:['壁に浮かんだ数','彫刻の間の壁に、影が結んだ数。\n\n「2:47」\n\n何のことだろう。',''],
 trace:['壁の焼け跡','壁紙が、ランプの形を残して焦げている。\n\n長いあいだ、同じ高さに\n灯が提げられていた。',''],
-man:['箱の底の紙','灯は、あの時刻の中にしまった。\n\n夜警は、三つの影でできている。\n足りない物は、今夜の者が渡す。\n\n<s>かさねるな</s>','']});
+man:['箱の底の紙','夜警は、三つの影でできている。\n\n夜警には、灯がいる。\n灯は、あの時刻の中にしまった。\n\n……また、自分に似た字だ。','']});
 const pos=k=>XS[k],wallOf=k=>cast(V(pos(k),Y[k],RZ[k]),L),kOf=k=>(L.z-WALL)/(L.z-RZ[k]),wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 /* a stiff handle on the wall, rodded to the door. it hangs where the shadow of the bronze's lamp can come down on it */
 const REST=.02,DROP=-.52,LV=(()=>{const p=[PX+.587*QS/1.033,PH+(.59-.17)*QS/1.033,PZ+.046*QS/1.033],l=[-1.05,1.75,1.75],k=(l[2]-WALL)/(l[2]-p[2]);return V(l[0]+(p[0]-l[0])*k,l[1]+(p[1]-l[1])*k,0)})(),hdl=new THREE.Group();
@@ -182,7 +182,7 @@ const glowAt=(x,y,z,s,k)=>{bloomS.position.set(x,y,z);bloomS.scale.setScalar(s);
 async function makeKey(){K.busy=true;obj='key';K.sfx('shadow');lift(['C','F']);const s=.92,D=V(BX.x-.05,BX.y+.66,0);await gather(1,{C:{x:D.x,y:D.y,s:2.12*s,a:0},F:{x:D.x,y:D.y-.26*s,s:2.04*s,a:0}});await wait(.35);say('影に、形が返っていく。');
  keyG.visible=true;keyG.rotation.set(0,0,0);keyG.position.set(D.x,D.y,WALL+.5);spark.at(D.x,D.y-.8*s,WALL+.6,.3,.8);await anim(2,k=>{const e=ease(k);INK.opacity=.97*(1-e);keyG.scale.set(s,s,s*(.02+.98*e));kM.emissiveIntensity=.55*Math.sin(k*Math.PI);glowAt(D.x,D.y-.8*s,WALL+.7,3.2,.5*Math.sin(k*Math.PI))});for(const n of busyOf)wall[n].visible=false;kM.emissiveIntensity=0;await wait(.7);
  const e1=.2,p=V(BX.x,BX.y-.33,WALL+.36+1.5*e1);await anim(1.5,k=>{const e=ease(k),z=s+(e1-s)*e;keyG.scale.setScalar(z);keyG.rotation.x=1.5708*e;keyG.position.set(D.x+(p.x-D.x)*e,D.y+(p.y-D.y)*e,WALL+.5+(p.z+.35-WALL-.5)*e)});await anim(.45,k=>keyG.position.z=p.z+.35-(.35+.26*e1)*ease(k));K.sfx('tick',{r:1.2});await wait(.25);await anim(.6,k=>keyG.rotation.y=1.5*ease(k));K.sfx('unlock');say('錠が、外れた。');K.sfx('open',{t:.5,r:1.35,v:.6});await wait(.5);
- await anim(1.3,k=>{lid.rotation.y=-2*ease(k);keyG.visible=k<.12});spark.at(p.x,p.y,WALL+.6,.12,.12);keyG.visible=false;release();obj=null;q.box=1;learn('man');K.reset();K.save();K.busy=false;}
+ await anim(1.3,k=>{lid.rotation.y=-2*ease(k);keyG.visible=k<.12});spark.at(p.x,p.y,WALL+.6,.12,.12);keyG.visible=false;release();obj=null;q.box=1;K.reset();K.save();K.busy=false;}
 /* the long hand */
 async function setClock(){K.busy=true;const a0=wrap(aF),tgt=-1.78;K.sfx('shadow');lift(['F']);await gather(.9,{F:{x:CK.x,y:CK.y,s:1.62,a:tgt}});await wait(.4);say('影に、形が返っていく。');spark.at(CK.x-.5,CK.y+.1,WALL+.45,.55,.12);handG.visible=true;await anim(1.8,k=>{INK.opacity=.97*(1-k);handG.scale.z=.05+.95*ease(k);hM.emissiveIntensity=1.4*Math.sin(k*Math.PI)});hM.emissiveIntensity=0;wall.F.visible=false;
  say('時計が、二時四十七分を打つ。まだ、来ていない時刻を。');K.sfx('chime');await wait(4.6);for(let i=0;i<4;i++)K.sfx(i%2?'tock':'tick',{t:i*.5});await wait(2);K.sfx('open',{r:1.15,v:.8});release();q.clk=1;lampIn.visible=q.lamp===0;await anim(1.5,k=>face.rotation.y=-2.1*ease(k));say('文字盤の奥に、火の消えたランプがある。');K.reset();K.save();K.busy=false;}
@@ -231,7 +231,7 @@ return{view,man:manG,gait,wM,manCap,manLamp,manLight,manHalo,scene:S,it,boxes,pl
   if(n==='M'&&q.met<2){if(q.met===1){q.met=2;sel=null;bag();body.M.visible=true;shadowOf(it.M,true);K.sfx('bolt',{r:1.3,v:.5});VOICE.M();say('足が、穴にぴたりと収まった。');K.reset();K.save();probe=1.4;moved=true}else{click();say('何も載っていない台。針金の枠が、いない誰かの肩の形をしている。')}return}
   if(n in RZ){VOICE[n]();say({C:'シンバル。まん丸な影が落ちている。',F:'壊れたオーボエ。根元の留め具がゆるみ、本体が首を振る。',M:'古いメトロノーム。振り子は、止まっている。'}[n]);return}
   click();
-  if(n==='cab'){if(!q.box){learn('box2');shake=.5;K.sfx('rattle',{r:1.2,v:.8});say('鍵がかかっている。鍵は、この部屋のどこにもない。')}else if(!q.met){q.met=1;metIn.visible=false;bag();K.sfx('tick');say('古いメトロノームを取り出した。底に、足がふたつある。');K.reset();K.save();book('man')}else say('空の箱。底に、名札をはがした跡がある。')}
+  if(n==='cab'){if(!q.box){learn('box2');shake=.5;K.sfx('rattle',{r:1.2,v:.8});say('鍵がかかっている。鍵は、この部屋のどこにもない。')}else if(!q.met){q.met=1;metIn.visible=false;bag();K.sfx('tick');say('古いメトロノームを取り出した。底に、足がふたつある。');K.reset();learn('man');K.save();K.busy=true;anim(2.8,()=>{}).then(()=>{K.busy=false;K.sfx('cloth',{v:.5,r:1.6});say('箱の底に、紙が一枚残っていた。');book('man')})}else say('空の箱。底に、名札をはがした跡がある。')}
   else if(n==='door'){learn('door2');K.sfx('rattle');say('「夜警のほか、開けるべからず」。あなたは夜警だ。それなのに、扉は動かない。')}
   else if(n==='hdl')say('扉につながった取っ手。固くて、手では下りない。')
   else if(n==='pl'){learn('plaque2');say('「ひとつでは鳴らぬ。重なる影は、ひとつの物になる」')}
