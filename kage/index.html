@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<script async src="/lib/tg-ga.js"></script>
+<meta name="theme-color" content="#0b0d1a">
+<title>影だけの美術館｜3D脱出ゲーム｜とうがらしGAMES</title>
+<meta name="description" content="閉館後の美術館に、影だけが残っている。物に触れて動かし、影をつないで扉を開ける、スマホで遊べる3D脱出ゲーム。静かに怖い、全5室。">
+<meta property="og:title" content="影だけの美術館｜とうがらしGAMES">
+<meta property="og:description" content="閉館後の美術館に、影だけが残っている。物に触れて動かし、影をつないで扉を開ける、スマホで遊べる3D脱出ゲーム。静かに怖い、全5室。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://tgarashigames.com/kage/">
+<meta property="og:site_name" content="とうがらしGAMES">
+<meta property="og:image" content="https://tgarashigames.com/img/og/kage.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@tgarashigames">
+<link rel="icon" href="../img/logo.webp">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1055178121712040" crossorigin="anonymous"></script>
+<meta name="claude:search" content="スマホで遊べる3D脱出ゲーム。閉館後の美術館で、透明になった像に触れて回し、ランプで伸びる影で物を押し、扉を開ける。楽器の影をつないで一つの形にする二つ目の部屋、影が過去の動きを繰り返す時計の部屋へ続く。少しずつ違和感が増していく静かなホラー。藍色の闇と琥珀色の光の彫刻の間が舞台。手帳に手がかりが残る影の謎解き、escape room、shadow puzzle。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&display=swap">
+<style>
+ruby{ruby-align:center}rt{font-size:.56em;line-height:1.1;letter-spacing:0;font-weight:400;opacity:.85;user-select:none;-webkit-user-select:none}.card p,.page p{line-height:1.95}#say{line-height:1.95}
+:root{color-scheme:dark;--ink:#f4ead8;--dim:#b9b6c6;--gold:#e9b765;--night:#0b0d1a;--glass:rgba(13,15,30,.78)}
+*{box-sizing:border-box;min-width:0}
+p{word-break:auto-phrase}html{overscroll-behavior:none}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--night);color:var(--ink);font:16px/1.7 "Shippori Mincho","Hiragino Mincho ProN","Noto Serif CJK JP",serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:var(--ink);background:var(--glass);border:1px solid rgba(233,183,101,.45);border-radius:4px;min-height:44px;padding:6px 16px;cursor:pointer}
+button:focus-visible,input:focus-visible,canvas:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.main{background:var(--gold);color:#1c1420;border-color:var(--gold);font-weight:700;padding:8px 30px}
+button:disabled{opacity:.6;cursor:default}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.col{display:grid;gap:10px;margin-top:12px}.col>*{width:100%}a.btn{display:grid;place-items:center;text-decoration:none;color:var(--ink);background:var(--glass);border:1px solid rgba(233,183,101,.45);border-radius:4px;min-height:44px;padding:6px 16px}.site{margin:14px 0 0!important}.site a,.link{color:var(--dim);background:none;border:0;font:inherit;font-size:15px;min-height:44px;display:inline-grid;place-items:center;text-decoration:underline;text-underline-offset:4px;padding:0 12px}#menuB{display:grid;place-items:center;padding:0;width:44px}#top>div{display:flex;gap:8px}
+#load{position:fixed;inset:0;z-index:9;display:grid;place-items:center;background:#05060d;text-align:center;transition:opacity .9s}#load.off{opacity:0;pointer-events:none}#load i{display:block;width:120px;height:120px;margin:0 auto -34px;border-radius:50%;background:radial-gradient(circle,rgba(255,190,110,.55),rgba(255,150,60,.16) 38%,transparent 70%);animation:lamp 2.6s ease-in-out infinite}@keyframes lamp{50%{opacity:.55}}#load p{margin:0 0 12px;color:var(--dim);font-size:15px}#load b{display:block;width:180px;height:2px;margin:auto;background:rgba(233,183,101,.2)}#load s{display:block;height:100%;width:0;background:var(--gold);transition:width .3s}
+#fromhead{font-size:14px;color:var(--dim);margin:12px 0 0!important}#title .row{margin-top:0}
+#load.wait{cursor:pointer}#load.wait b{visibility:hidden}#load.wait p{color:var(--ink);font-size:17px}
+</style>
+</head>
+<body>
+<style>
+ruby{ruby-align:center}rt{font-size:.56em;line-height:1.1;letter-spacing:0;font-weight:400;opacity:.85;user-select:none;-webkit-user-select:none}.card p,.page p{line-height:1.95}#say{line-height:1.95}
+#view{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#top{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:start;gap:8px;padding:12px 16px;pointer-events:none}
+#top h2{font-size:18px;font-weight:500;margin:8px 0 0;text-shadow:0 1px 8px #000}
+#top div{display:flex;gap:8px}#top button{pointer-events:auto}
+#top button{padding-inline:12px}#hint.nudge{border-color:var(--gold);color:var(--gold);animation:nudge 2.4s ease-in-out infinite}@keyframes nudge{50%{opacity:.55}}
+#bottom{position:fixed;left:0;right:0;bottom:0;padding:26px 16px 30px;background:linear-gradient(transparent,rgba(8,9,20,.9) 34%);pointer-events:none}
+#bottom>*{max-width:560px;margin-inline:auto}
+#say{margin-block:8px 0;min-height:3.4em;display:flex;align-items:start;justify-content:center;text-align:center;text-wrap:balance;text-shadow:0 1px 6px #000}
+#brim{position:fixed;left:-12%;right:-12%;top:-3vh;height:15vh;pointer-events:none;z-index:1;opacity:0;transform:translateY(-100%);transition:transform .8s ease,opacity .5s;background:radial-gradient(ellipse 62% 100% at 50% 0,#05060d 0,#070912 80%,#10131f 89%,#232942 93%,#0b0d17 96%,rgba(8,9,18,0) 98.5%);filter:blur(1.2px)}#brim.on{opacity:1;transform:translateY(calc(-34% + var(--b,0px)))}#dark{position:fixed;inset:0;background:#04050b;opacity:0;pointer-events:none;z-index:1}#bottom,#top,#skip{z-index:2}#skip{position:fixed;right:14px;top:calc(12px + env(safe-area-inset-top));color:var(--dim)}#pickroom p{font-size:14px;color:var(--dim);margin:0 0 10px}#pickroom{margin-bottom:18px}.veil{z-index:3}
+#tools{display:flex;align-items:center;gap:14px;pointer-events:auto}
+#bag{flex:none;display:flex;gap:6px}#bag>*{width:52px;height:52px;min-height:0;padding:0;border:1px solid rgba(233,183,101,.45);border-radius:4px;background:var(--glass);display:grid;place-items:center}#bag [aria-pressed=true]{border:2px solid var(--gold);background:rgba(120,84,36,.55)}
+#bag svg{width:40px;height:40px}
+#tools label{flex:1;font-size:14px;color:var(--dim);display:grid;gap:2px}
+#tools label span{display:flex;justify-content:space-between}
+#dist{width:100%;height:32px;margin:0;accent-color:var(--gold);touch-action:none}
+.col{display:grid;gap:10px;margin-top:12px}.col>*{width:100%}a.btn{display:grid;place-items:center;text-decoration:none;color:var(--ink);background:var(--glass);border:1px solid rgba(233,183,101,.45);border-radius:4px;min-height:44px;padding:6px 16px}.site{margin:14px 0 0!important}.site a,.link{color:var(--dim);background:none;border:0;font:inherit;font-size:15px;min-height:44px;display:inline-grid;place-items:center;text-decoration:underline;text-underline-offset:4px;padding:0 12px}#menuB{display:grid;place-items:center;padding:0;width:44px}#top>div{display:flex;gap:8px}
+</style>
+<canvas id="view" tabindex="0" aria-label="彫刻の間。ドラッグか矢印キーでランプ、WとSで距離、AとDで物の向きを動かす"></canvas>
+<button id="skip" hidden>とばす</button><div id="brim" aria-hidden="true"></div><div id="dark"></div>
+<div id="top" hidden><h2 id="room">彫刻の間</h2><div><button id="note">手帳</button><button id="hint">ヒント</button><button id="menuB" aria-label="メニュー"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14"/></svg></button></div></div>
+<div id="bottom" hidden>
+<div id="tools"><div id="bag" role="group" aria-label="持ち物"></div>
+<label for="dist"><span><b style="font-weight:500">ランプを遠ざける</b><b style="font-weight:500">近づける</b></span><input id="dist" type="range" min="0" max="1000" value="250"></label></div>
+<p id="say" aria-live="polite"></p>
+</div>
+
+<style>
+ruby{ruby-align:center}rt{font-size:.56em;line-height:1.1;letter-spacing:0;font-weight:400;opacity:.85;user-select:none;-webkit-user-select:none}.card p,.page p{line-height:1.95}#say{line-height:1.95}
+.veil{position:fixed;inset:0;display:grid;place-items:center;padding:20px;background:rgba(7,8,18,.66);overflow:auto}
+.card{width:min(100%,400px);background:#15172b;border:1px solid rgba(233,183,101,.4);border-radius:6px;padding:24px;text-align:center}
+.card h3{font-size:22px;line-height:1.4;margin:0 0 10px}.card p{margin:0 0 18px;text-wrap:balance}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+#title{background:linear-gradient(rgba(7,8,18,.25),rgba(7,8,18,.1) 45%,rgba(7,8,18,.94) 78%);place-items:end center;padding-bottom:max(32px,7vh);text-align:center}
+#title h1{font-size:clamp(34px,10vw,52px);line-height:1.15;margin:0 0 12px;font-weight:700}
+#title p{margin:0 0 20px;color:#dcd6d2}
+#dials{display:flex;justify-content:center;gap:12px;margin:0 0 18px}
+#dials div{width:68px;display:grid;gap:4px;justify-items:stretch}#dials svg{width:40px;height:40px;margin:0 auto 4px}
+#pages{display:grid;gap:14px;margin-bottom:18px}
+.page{background:#e6d9bd;color:#2a2030;border-radius:3px;padding:16px;text-align:left}.page h4{margin:0 0 6px;font-size:16px}.card .page p{margin:0;white-space:pre-line;text-wrap:initial}.page svg{display:block;margin:10px auto 0;max-width:100%}
+#dials output{font-size:40px;line-height:64px;background:linear-gradient(#6d4d22,#e2b565 50%,#6d4d22);color:#1c1420;border-radius:4px;font-weight:700}
+#dials button{padding:0}
+.col{display:grid;gap:10px;margin-top:12px}.col>*{width:100%}a.btn{display:grid;place-items:center;text-decoration:none;color:var(--ink);background:var(--glass);border:1px solid rgba(233,183,101,.45);border-radius:4px;min-height:44px;padding:6px 16px}.site{margin:14px 0 0!important}.site a,.link{color:var(--dim);background:none;border:0;font:inherit;font-size:15px;min-height:44px;display:inline-grid;place-items:center;text-decoration:underline;text-underline-offset:4px;padding:0 12px}#menuB{display:grid;place-items:center;padding:0;width:44px}#top>div{display:flex;gap:8px}
+</style>
+<div id="load" role="status"><div><i></i><p id="loadT">読み込んでいます</p><b><s id="loadB"></s></b></div></div>
+<script src="../lib/tg-record.js" data-home="off"></script>
+<div id="title" class="veil"><div>
+<h1>影だけの美術館</h1>
+<p>展示品は消え、影だけが残った。<br>ランプを動かし、影に形を返して外へ出よう。</p>
+<div id="pickroom" hidden><p>試し版　好きな部屋の最初から始められます</p><div class="row"><button data-r="1">第一室</button><button data-r="2">第二室</button><button data-r="3">第三室</button><button data-r="4">第四室</button><button data-r="5">第五室</button></div></div>
+<div class="row"><button id="start" class="main" disabled>読み込み中…</button><button id="again" hidden>はじめから</button></div><p id="fromhead" hidden>つづきからは、その部屋の最初から始まります。</p><p class="site"><a data-go="site" href="https://tgarashigames.com/">とうがらしGAMESへ戻る</a></p>
+</div></div>
+<div id="menu" class="veil" hidden><div class="card" role="dialog" aria-label="メニュー"><h3>メニュー</h3><p id="mnote"></p><div class="col"><button id="mclose" class="main">つづける</button><button id="mute" aria-pressed="false">音を消す</button><button data-go="title">タイトルに戻る</button><a class="btn" data-go="site" href="https://tgarashigames.com/">とうがらしGAMESへ戻る</a></div></div></div>
+<div id="hintbox" class="veil" hidden><div class="card" role="dialog" aria-label="ヒント"><h3>ヒント <span id="hn"></span></h3><p id="ht"></p><div class="row"><button id="hmore">次のヒント</button><button id="hclose" class="main">戻る</button></div></div></div>
+<div id="book" class="veil" hidden><div class="card" role="dialog" aria-label="手帳"><h3 id="bt">手帳</h3><div id="pages"></div><button id="bclose" class="main">閉じる</button></div></div>
+<div id="lock" class="veil" hidden><div class="card" role="dialog" aria-label="扉の錠"><h3>三つの数字の錠</h3><p id="lt"></p><div id="dials"></div><div class="row"><button id="lclose">離れる</button><button id="ltry" class="main">回す</button></div></div></div>
+<div id="end" class="veil" hidden><div class="card" role="dialog" aria-label="第一室クリア"><h3>来た道を、戻る</h3><p>見回りは、ここで終わるはずだった。<br>あるのは、いま来た扉だけ。</p>
+<p>壁に浮かんだのは、2:47。<br>見回りを終えたのは、二時半。<br>2:47って、何のことだろう。</p><p id="et"></p>
+<div id="recap" class="page" hidden style="margin-bottom:18px"><h4>はじめから、そこにあったもの</h4><p><b>ランプ</b>
+いつも、誰の手もなく浮いていた。
+
+<b>女神の目</b>
+あなたではなく、灯を見ていた。見える姿が、なかったから。
+
+<b>銘板</b>
+「手の届かぬものに、影は届く」。あなたのことだった。
+
+<b>月明かり</b>
+いつも、次に見る場所を差していた。
+
+<b>棚の埃</b>
+何度もここから、同じ帽子が出ていった。
+
+<b>手帳</b>
+覚え書きは、あなたの字だった。きっと、そうだった。
+
+<b>鍵・鳥・灯</b>
+最後に目を覚ますのは、灯を持つ者。
+
+<b>女神の手</b>
+温かかった。あなたの手は、すこし冷えている。
+
+<b>展示目録</b>
+彫刻の間　全六点。</p></div>
+<div class="row"><button id="look" class="main">思い出す</button><button id="next" class="main">第二室へ進む</button><button id="replay">もう一度遊ぶ</button></div><p class="site"><button class="link" data-go="title">タイトルに戻る</button></p></div></div>
+<div id="end2" class="veil" hidden><div class="card" role="dialog" aria-label="第二室クリア"><h3>夜警の影が、扉を開けた</h3><p>帽子も灯も、銅像に渡した。<br>前にも、そうした気がする。</p><p id="et2"></p>
+<div class="page" style="margin-bottom:18px"><h4>展示目録（訂正）</h4><p>彫刻の間　全六点
+うち一点、移動。
+
+楽器の間　全三点
+うち三点、銅像に替わる。</p></div>
+<div class="row"><button id="next3" class="main">第三室へ進む</button><button id="replay2">もう一度遊ぶ</button></div><p class="site"><button class="link" data-go="title">タイトルに戻る</button></p></div></div>
+<div id="end3" class="veil" hidden><div class="card" role="dialog" aria-label="第三室クリア"><h3>退館したのは、影だけ</h3><p>あなたは、まだ椅子に座っている。</p><p id="et3"></p>
+<div class="page" style="margin-bottom:18px"><h4>見回り簿</h4><p>二時四十七分　椅子で休む
+三時　　　　　退館　一名
+
+墨は、もう乾いている。
+あなたの字だった。</p></div>
+<div class="row"><button id="next4" class="main">第四室へ進む</button><button id="replay3">もう一度遊ぶ</button></div><p class="site"><button class="link" data-go="title">タイトルに戻る</button></p></div></div>
+<div id="end4" class="veil" hidden><div class="card" role="dialog" aria-label="第四室クリア"><h3>最後の一枚が、<br>そろった</h3><p>空いていた右下に、<br>自分の顔がある。日付は、今夜。</p><p id="et4"></p>
+<div class="page" style="margin-bottom:18px"><h4>展示目録（四枚目）</h4><p>肖像の間　全三点
+
+一　回廊の絵
+二　空の額
+三　今夜の夜警</p></div>
+<div class="row"><button id="next5" class="main">第五室へ進む</button><button id="replay4">もう一度遊ぶ</button></div><p class="site"><button class="link" data-go="title">タイトルに戻る</button></p></div></div>
+<div id="end5" class="veil" hidden><div class="card" role="dialog" aria-label="終わり"><h3>影だけの美術館</h3><p>今夜の夜警は、あなた。</p><p id="et5"></p>
+<div class="row"><button id="toOne" class="main">見回りを始める</button><button id="replay5">灯の間をもう一度</button></div><div class="col"><button data-go="title">タイトルに戻る</button><a class="btn" data-go="site" href="https://tgarashigames.com/">とうがらしGAMESへ戻る</a></div></div></div>
+
+<script type="module">
+const $=i=>document.getElementById(i);
+let THREE;
+let LOOK,GOD,MEN;
+try{const[t,l,g,m]=await Promise.all([import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js'),import('./look.js'),import('./goddess.js'),import('./shadowmen.js')]);THREE={...t,ShaderChunk:t.ShaderChunk};LOOK=l.look;GOD=g.default;MEN=m.default;boot()}
+catch(e){console.error(e);$('loadT').textContent='3Dを表示できません。通信環境かブラウザを変えてお試しください'}
+
+function boot(){
+const V=(x,y,z)=>new THREE.Vector3(x,y,z), WALL=-2.5, calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const R=new THREE.WebGLRenderer({canvas:$('view'),antialias:false,powerPreference:'high-performance'});
+R.shadowMap.enabled=true;const lk=LOOK(THREE,R,{calm,onReady:()=>ready()});let texOK=false;function ready(){texOK=true;if(typeof opened==='function')opened()}
+R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.0;
+let ratio=Math.min(devicePixelRatio||1,1.75);
+const scene=new THREE.Scene();scene.background=new THREE.Color('#080a16');scene.fog=new THREE.Fog('#080a16',13,30);
+const cam=new THREE.PerspectiveCamera(40,1,.1,60);
+
+/* ---------- textures ---------- */
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+function canvasTex(w,h,draw,srgb=true){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t}
+function veins(g,w,h,n,col){for(let i=0;i<n;i++){g.strokeStyle=col;g.globalAlpha=.1+rnd()*.35;g.lineWidth=.5+rnd()*2;g.beginPath();let x=rnd()*w,y=rnd()*h,a=rnd()*6.3;g.moveTo(x,y);for(let k=0;k<26;k++){a+=(rnd()-.5)*.9;x+=Math.cos(a)*w/40;y+=Math.sin(a)*w/40;g.lineTo(x,y)}g.stroke()}g.globalAlpha=1}
+/* soft light is worked out as plain numbers, never painted on a canvas: iOS sprinkles colour noise into canvas pixels, and stretched over the screen each one shows as a dot */
+const calc=(w,h,f)=>{const d=new Uint8Array(w*h*4);for(let y=0;y<h;y++)for(let x=0;x<w;x++)d.set(f(x+.5,y+.5).map((v,i)=>Math.round(i<3?v:v*255)),((h-1-y)*w+x)*4);const t=new THREE.DataTexture(d,w,h);t.colorSpace=THREE.SRGBColorSpace;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.needsUpdate=true;return t};
+const shaft=(x0,x1,a,k,b)=>calc(64,256,(x,y)=>{const v=y/256,l=x0*(1-v),q=x1+(64-x1)*v,e=Math.max(0,Math.min(1,x-l+.5))*Math.max(0,Math.min(1,q-x+.5));return[150,180,255,e*(v<k?a+(b-a)*v/k:b*(1-v)/(1-k))]});
+const ink=(m,c)=>{const q=new THREE.Color(c),v=[q.r,q.g,q.b].map(n=>n.toFixed(5)).join();m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>',`diffuseColor*=vec4(${v},texture2D(map,vMapUv).a);`)};m.customProgramCacheKey=()=>'ink'+v;return m};
+const glowT=calc(128,128,(x,y)=>{const d=Math.hypot(x-64,y-64)/64;return[255,255,255,d<.25?1-.65*d/.25:d<1?.35*(1-d)/.75:0]});
+
+/* reflections for brass and marble */
+{const s=new THREE.Scene();s.background=new THREE.Color('#0c1022');const b=(c,i,x,y,z,w,h)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:new THREE.Color(c).multiplyScalar(i),side:2}));m.position.set(x,y,z);m.lookAt(0,0,0);s.add(m)};b('#ffb765',6,-3,1,4,2,3);b('#7f9dff',3,3,5,-3,4,2);b('#ffcf90',3,5,0,2,1,5);const p=new THREE.PMREMGenerator(R);scene.environment=p.fromScene(s,.04).texture;scene.environmentIntensity=.22}
+
+/* emblems: one path each, used on the wall and in the interface */
+const worn=(g,w,n)=>{g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='destination-out';g.fillStyle='#000';for(let i=0;i<n;i++){g.globalAlpha=.25+rnd()*.75;g.beginPath();g.arc(rnd()*w,rnd()*w,(.4+rnd()*rnd()*3.2)*w/512,0,7);g.fill()}};
+const ICO={key:'M13 6a7 7 0 1 0 .1 0M18 18 33 33M28 28l4-4M23 23l4-4',bird:'M4 18c3-5 8-5 10-1 1-6 6-12 13-13-1 6 0 10-2 14l11 8-10-1c-4 5-14 5-17-3z',lamp:'M14 14h12l3 18H11zM15 14l5-7 5 7M20 7a2.5 2.5 0 1 1 .1 0M20 19c4 5 3 9 0 9s-4-4 0-9',moon:'M25 5a15.5 15.5 0 1 0 9 25A14 14 0 0 1 25 5z',star:'M20 3l4 13 13 4-13 4-4 13-4-13-13-4 13-4z'};
+const svg=(n,c='#e9b765',w=2.2)=>`<svg viewBox="0 0 40 40" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${ICO[n]}"/></svg>`;
+const emblem=(n,size,x,y,solidFill)=>{const t=canvasTex(256,256,g=>{g.scale(6.4,6.4);g.lineWidth=1.8;g.lineJoin=g.lineCap='round';g.strokeStyle='#d9a95a';g.fillStyle='rgba(214,162,84,.6)';const p=new Path2D(ICO[n]);if(solidFill)g.fill(p);g.stroke(p);worn(g,256,900)});const m=new THREE.Mesh(new THREE.PlaneGeometry(size,size),new THREE.MeshBasicMaterial({map:t,transparent:true,opacity:.6,depthWrite:false,toneMapped:false}));m.position.set(x,y,WALL+.013);scene.add(m);return m};
+
+/* ---------- materials ---------- */
+const M=(color,rough,metal=0,o={})=>new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal,...o});
+const{brass,stone,dark,wood,trim,box,cyl,lathe}=lk;
+/* things of which only the shadow is wanted. on screen they are folded away outside the view, so not one pixel is drawn for them */
+const ghost=()=>{const m=new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false});m.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\ngl_Position=vec4(2.,2.,2.,1.);')};m.customProgramCacheKey=()=>'ghost';return m};
+function add(geo,mat,x=0,y=0,z=0,parent=scene,cast=true){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=cast;m.receiveShadow=true;parent.add(m);return m}
+
+/* ---------- hall ---------- */
+{const f=add(new THREE.PlaneGeometry(30,16),lk.floor,0,0,4,scene,false);f.rotation.x=-Math.PI/2;scene.userData.floor=f}
+add(new THREE.PlaneGeometry(30,16),lk.wall,0,8,WALL,scene,false);
+add(box(30,.32,.14),trim,0,.16,WALL+.07);add(box(30,.06,.2),trim,0,.35,WALL+.08);
+add(box(30,.12,.2),trim,0,8.45,WALL+.1);add(box(30,.3,.4),trim,0,8.75,WALL+.2);
+for(const x of[-6.6,-3.15,3.15,6.6]){const p=[];p.push([.0,0],[.42,0],[.42,.16],[.36,.2],[.39,.3],[.32,.38],[.3,.5],[.26,7.7],[.3,7.75],[.28,7.85],[.42,8.15],[.42,8.3],[0,8.3]);
+ const g=lathe(p,72),a=g.attributes.position;for(let i=0;i<a.count;i++){const y=a.getY(i);if(y>.45&&y<7.72){const t=Math.atan2(a.getZ(i),a.getX(i)),k=1-.05*Math.abs(Math.sin(t*9));a.setX(i,a.getX(i)*k);a.setZ(i,a.getZ(i)*k)}}g.computeVertexNormals();add(g,stone,x,0,WALL+.42)}
+{const g=new THREE.InstancedMesh(box(.16,.16,.16),trim,90),m=new THREE.Matrix4();for(let i=0;i<90;i++)g.setMatrixAt(i,m.makeTranslation((i-44.5)*.3,8.3,WALL+.16));g.castShadow=g.receiveShadow=true;scene.add(g);
+ const s=(w,q,x,y,f)=>{const p=lk.shade(w,q,f);p.position.set(x,y,WALL+.006);scene.add(p)};s(30,1.9,0,.95,(u,v)=>.62*Math.max(0,v)**2.2);s(30,1.6,0,7.65,(u,v)=>.7*Math.max(0,-v)**2);for(const x of[-3.15,3.15])s(1.9,9,x,4.2,(u,v)=>.55*(1-Math.min(1,Math.abs(u)))**1.6);
+ scene.add(lk.pool(1.9,1.7,0,0,.85),lk.pool(1.7,1.4,1.85,WALL+.6,.85),lk.pool(.75,.75,1,.3,.6));const e=lk.shade(30,2.2,(u,v)=>.6*Math.max(0,-v)**2);e.rotation.x=-Math.PI/2;e.position.set(0,.0045,WALL+1.1);scene.add(e)}
+/* moon window */
+{const g=new THREE.Group();g.position.set(-.35,7.25,WALL+.02);scene.add(g);
+ const t=canvasTex(512,512,(c,w)=>{const s=c.createLinearGradient(0,0,0,w);s.addColorStop(0,'#1c2f6b');s.addColorStop(1,'#7d9be0');c.fillStyle=s;c.fillRect(0,0,w,w);c.fillStyle='#fff';for(let i=0;i<60;i++){c.globalAlpha=rnd();c.fillRect(rnd()*w,rnd()*w,2,2)}c.globalAlpha=1;const m=c.createRadialGradient(310,200,20,310,200,130);m.addColorStop(0,'rgba(240,246,255,.9)');m.addColorStop(1,'rgba(200,220,255,0)');c.fillStyle=m;c.fillRect(0,0,w,w);c.fillStyle='#fbfaf0';c.beginPath();c.arc(310,200,62,0,7);c.fill();c.fillStyle='rgba(170,180,205,.5)';for(const[x,y,r]of[[290,185,14],[328,214,18],[318,172,8],[292,222,9]]){c.beginPath();c.arc(x,y,r,0,7);c.fill()}});
+ scene.userData.pane=add(new THREE.CircleGeometry(.82,64),new THREE.MeshBasicMaterial({map:t,fog:false,toneMapped:false}),0,0,0,g,false).material;
+ add(new THREE.TorusGeometry(.86,.09,16,72),stone,0,0,.04,g);add(new THREE.TorusGeometry(.4,.025,8,48),dark,0,0,.03,g,false);
+ for(let i=0;i<4;i++){const b=add(box(1.66,.035,.04),dark,0,0,.03,g,false);b.rotation.z=i*Math.PI/4}
+ const sh=shaft(20,44,.5,.8,.3);
+ scene.userData.beam=add(new THREE.PlaneGeometry(1.9,1).translate(0,-.5,0),new THREE.MeshBasicMaterial({map:sh,transparent:true,opacity:.12,blending:THREE.AdditiveBlending,depthWrite:false}),-.33,7.1,-1.6,scene,false);scene.userData.beam.receiveShadow=false}
+
+/* ---------- pedestal and statue ---------- */
+const PED=.9;
+add(box(1.02,.12,.86),stone,0,.06,0);add(box(.84,.62,.7),stone,0,.43,0);add(box(.94,.06,.78),stone,0,.77,0);add(box(1,.1,.84),stone,0,.85,0);
+{const t=canvasTex(512,160,(g)=>{g.fillStyle='#c18d43';g.fillRect(0,0,512,160);g.strokeStyle='#4b2e14';g.lineWidth=5;g.strokeRect(10,10,492,140);g.fillStyle='#2b190d';g.textAlign='center';g.font='700 40px "Shippori Mincho","Hiragino Mincho ProN","Noto Serif CJK JP",serif';g.fillText('手の届かぬものに',256,68);g.fillText('影は届く',256,122)});
+ add(new THREE.PlaneGeometry(.62,.2),new THREE.MeshStandardMaterial({map:t,roughness:.42,metalness:.8,color:'#8a7f70'}),0,.43,.356,scene,false)}
+function limb(pts,r0,r1,seg=20){const c=new THREE.CatmullRomCurve3(pts.map(p=>V(...p))),n=10,g=new THREE.TubeGeometry(c,seg,1,n),a=g.attributes.position,q=V();for(let i=0;i<=seg;i++){const o=c.getPointAt(i/seg),r=r0+(r1-r0)*i/seg;for(let j=0;j<=n;j++){const k=i*(n+1)+j;q.fromBufferAttribute(a,k).sub(o).multiplyScalar(r).add(o);a.setXYZ(k,q.x,q.y,q.z)}}g.computeVertexNormals();return g}
+function robe(){const P=[[0,.34],[.12,.3],[.5,.235],[.86,.155],[.98,.165],[1.13,.205],[1.26,.195],[1.33,.13],[1.38,.062],[1.5,.055]];
+ const c=new THREE.SplineCurve(P.map(p=>new THREE.Vector2(p[1],p[0]))),nu=120,nv=70,pos=[],uv=[],ix=[];
+ for(let j=0;j<=nv;j++){const p=c.getPoint(j/nv);for(let i=0;i<=nu;i++){const t=i/nu*Math.PI*2,k=Math.max(0,1-p.y/1.2),f=.055*k*Math.sin(t*11+Math.sin(p.y*4)*1.4)+.02*k*Math.sin(t*23+p.y*6)+(p.y>.95&&p.y<1.27?.006*Math.sin(p.y*70+Math.cos(t)*4):0),r=p.x*(1+f*2.2);pos.push(Math.cos(t)*r+.035*Math.sin(p.y*2.6),p.y,Math.sin(t)*r*.78);uv.push(i/nu,j/nv)}}
+ for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const a=j*(nu+1)+i,b=a+nu+1;ix.push(a,b,a+1,b,b+1,a+1)}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(ix);g.computeVertexNormals();return g}
+const statue=new THREE.Group();statue.position.y=PED;scene.add(statue);
+const head=new THREE.Group();statue.add(head);
+const put=(geo,x=0,y=0,z=0,s)=>{const m=add(geo,null,x,y,z,y>1.55&&Math.abs(x)<.2?head:statue);if(s)m.scale.set(...s);return m};
+put(lk.carve(GOD.body));{const m=put(lk.carve(GOD.head));statue.remove(m);head.add(m)}
+const marble=lk.carved({color:'#a8a09a',transparent:true,opacity:0,emissive:'#ffb657',emissiveIntensity:0});
+const EYE=M('#17131a',.12),eyes=[-1,1].map(q=>{const e=put(new THREE.SphereGeometry(1,18,14),q*.0325,1.612,.0812,[.0145,.0016,.0096]);e.userData.eye=1;return e});
+const HAND=V(.4,PED+1.95,.02);
+/* right arm as a chain of points, turned with the shadow twin: this is what pushes things on the wall */
+const ARM=[[.14,1.28,0],[.25,1.36,.02],[.35,1.53,.04],[.38,1.79,.02],[.4,1.95,.02]].map(p=>V(p[0],p[1]+PED,p[2])),YAX=V(0,1,0);
+function solid(group,mat,k){group.traverse(o=>{if(o.isMesh)o.material=k>0?(o.userData.eye?EYE:mat):GH});mat.opacity=Math.min(1,k);mat.transparent=k<1;mat.emissiveIntensity=k>0&&k<1?1.6*Math.sin(k*Math.PI):0;mat.needsUpdate=true}
+const GH=ghost();
+const twin=statue.clone(true);twin.traverse(o=>{if(o.isMesh){o.material=GH;o.castShadow=true}});statue.traverse(o=>{if(o.isMesh)o.castShadow=false});scene.add(twin);
+
+/* ---------- key ---------- */
+const HOOK=V(1.7,6.2,WALL+.12);
+add(cyl(.018,.018,.18,12),brass,HOOK.x,HOOK.y+.17,WALL+.08).rotation.x=Math.PI/2;add(cyl(.09,.09,.03),brass,HOOK.x,HOOK.y+.17,WALL+.02).rotation.x=Math.PI/2;
+const key=new THREE.Group();scene.add(key);
+{const t=add(new THREE.TorusGeometry(.1,.025,12,32),brass,0,.09,0,key,false);t.scale.x=.85;add(cyl(.022,.022,.36,12),brass,0,-.17,0,key,false);add(box(.11,.045,.03),brass,.06,-.31,0,key,false);add(box(.08,.045,.03),brass,.05,-.23,0,key,false);add(new THREE.SphereGeometry(.035,12,10),brass,0,-.01,0,key,false)}
+const FLOORKEY=V(.76,.13,-.55);
+const glow=(c,s)=>{const m=new THREE.Sprite(new THREE.SpriteMaterial({map:glowT,color:c,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}));m.scale.setScalar(s);scene.add(m);return m};
+const keyGlow=glow('#ffcf7a',1.6);
+
+/* ---------- lever ---------- */
+const LEV=V(-2,6.3,WALL+.1);
+add(box(.3,.42,.06),dark,LEV.x,LEV.y,WALL+.03);add(cyl(.07,.07,.1,20),brass,LEV.x,LEV.y,WALL+.09).rotation.x=Math.PI/2;
+const lever=new THREE.Group();lever.position.set(LEV.x,LEV.y,WALL+.15);scene.add(lever);
+add(cyl(.022,.026,.42,12),brass,0,-.21,0,lever);add(new THREE.SphereGeometry(.055,16,12),brass,0,-.45,0,lever);
+const pin=add(box(.2,.045,.05),brass,LEV.x-.12,LEV.y-.17,WALL+.17);
+
+/* things on the wall that a shadow can push: small pendulums */
+const pend=(x,y,len)=>({x,y,len,a:0,v:0}),PK=pend(HOOK.x,HOOK.y+.17,.32),PL=pend(LEV.x,LEV.y,.4);
+function push(b,pts,dt,lo,hi){const q=V(b.x+b.len*Math.sin(b.a),b.y-b.len*Math.cos(b.a),0);let hit=0;
+ for(let i=1;i<pts.length;i++){const A=pts[i-1],B=pts[i],dx=B.x-A.x,dy=B.y-A.y,t=Math.max(0,Math.min(1,((q.x-A.x)*dx+(q.y-A.y)*dy)/(dx*dx+dy*dy||1))),nx=q.x-A.x-dx*t,ny=q.y-A.y-dy*t,d=Math.hypot(nx,ny)||1e-4,R=.17;
+  if(d<R){let k=(nx*Math.cos(b.a)+ny*Math.sin(b.a))/d;if(Math.abs(k)<.35)k=.35*(k<0?-1:1);hit+=(R-d)*k/b.len}}
+ if(hit){hit=Math.max(-.25,Math.min(.25,hit));b.a+=hit;b.v=Math.max(-4.5,Math.min(4.5,hit/dt*.35))}else{b.v+=(-14*Math.sin(b.a)-1.6*b.v)*dt;b.a+=b.v*dt}
+ if(b.a<lo){b.a=lo;b.v*=-.3}if(b.a>hi){b.a=hi;b.v*=-.3}return hit!==0}
+
+/* ---------- cabinet ---------- */
+const cab=new THREE.Group();cab.position.set(1.85,0,WALL+.6);scene.add(cab);
+add(box(1.1,.08,.72),dark,0,.1,0,cab);add(box(1.16,.07,.78),dark,0,1.16,0,cab);for(const s of[-1,1])add(box(.06,1.02,.68),wood,s*.52,.64,0,cab);add(box(1,1.02,.04),dark,0,.64,-.31,cab);
+for(const x of[-.45,.45])for(const z of[-.26,.26])add(cyl(.045,.03,.1,12),brass,x,.04,z,cab);
+const leaf=[-1,1].map(s=>{const p=new THREE.Group();p.position.set(s*.49,.64,.32);cab.add(p);add(box(.48,.98,.045),wood,-s*.245,0,0,p);add(box(.34,.78,.02),dark,-s*.245,0,.03,p);add(box(.28,.72,.02),wood,-s*.245,0,.038,p);add(new THREE.SphereGeometry(.026,14,10),brass,-s*.44,.02,.05,p);return p});
+const plate=add(cyl(.05,.05,.02,24),brass,-.44,-.12,.035,leaf[1]);plate.rotation.x=Math.PI/2;add(box(.014,.04,.01),dark,-.44,-.12,.05,leaf[1]);
+
+/* ---------- perch and bird ---------- */
+const BIRD=V(1.0,2.02,.3),P2=V(.63,.78,2.6);
+add(lathe([[0,0],[.2,0],[.2,.03],[.06,.09],[.022,.18],[.018,.9],[.035,.94],[.018,.98],[.016,1.78],[.05,1.82],[.05,1.85],[0,1.85]],28),brass,BIRD.x,0,BIRD.z);
+{const b=add(cyl(.014,.014,.3,10),brass,BIRD.x,1.86,BIRD.z);b.rotation.z=Math.PI/2}
+const bird=new THREE.Group();bird.position.copy(BIRD);scene.add(bird);
+const bp=(geo,x=0,y=0,z=0,s)=>{const m=add(geo,GH,x,y,z,bird);if(s)m.scale.set(...s);return m};
+bp(new THREE.SphereGeometry(1,28,20),0,0,0,[.165,.082,.075]).rotation.z=-.22;bp(new THREE.SphereGeometry(.056,20,16),-.165,.082,0);
+{const k=bp(new THREE.ConeGeometry(.018,.075,10),-.245,.08,0);k.rotation.z=Math.PI/2+.1}
+const flat=(pts,d)=>{const s=new THREE.Shape();s.moveTo(...pts[0]);for(let i=1;i<pts.length;i++)pts[i].length>2?s.quadraticCurveTo(...pts[i]):s.lineTo(...pts[i]);return new THREE.ExtrudeGeometry(s,{depth:d,bevelEnabled:true,bevelSize:.004,bevelThickness:.004,bevelSegments:2,curveSegments:10})};
+bp(flat([[.1,.0],[.36,-.1],[.31,-.12],[.35,-.165],[.27,-.15],[.27,-.2],[.08,-.07]],.012),0,0,-.006);
+const wingP=[[-.1,.02],[-.08,.2,.1,.4],[.105,.33],[.17,.36],[.16,.28],[.22,.29],[.19,.215],[.245,.21],[.2,.145],[.235,.125],[.15,.04]];
+const wings=[-1,1].map(s=>{const w=bp(flat(wingP,.01),0,.03,s*.05);w.rotation.x=s*.22;if(s<0){w.scale.set(1.08,1,1);w.rotation.z=.32}return w});
+const glass=new THREE.MeshPhysicalMaterial({color:'#bcd8ff',roughness:.08,metalness:.15,transparent:true,opacity:0,emissive:'#ffb657',emissiveIntensity:0,envMapIntensity:5});
+/* exact outline of the bird's shadow, seen from P2 */
+const cast=(p,l)=>{const t=(WALL-l.z)/(p.z-l.z);return V(l.x+(p.x-l.x)*t,l.y+(p.y-l.y)*t,WALL)};
+const O2=cast(BIRD,P2);
+const outT=canvasTex(1024,1024,(g,w)=>{bird.updateMatrixWorld(true);const tri=[],q=V();bird.traverse(o=>{if(!o.isMesh)return;const a=o.geometry.attributes.position,ix=o.geometry.index,n=ix?ix.count:a.count,at=i=>{q.fromBufferAttribute(a,ix?ix.getX(i):i).applyMatrix4(o.matrixWorld);const c=cast(q,P2);return[w/2+(c.x-O2.x)*w/2.4,w/2-(c.y-O2.y)*w/2.4]};for(let i=0;i<n;i+=3)tri.push([at(i),at(i+1),at(i+2)])});
+ const pass=()=>{for(const t of tri){g.beginPath();g.moveTo(...t[0]);g.lineTo(...t[1]);g.lineTo(...t[2]);g.closePath();g.fill();g.stroke()}};
+ g.lineJoin='round';g.fillStyle=g.strokeStyle='#d6a552';g.lineWidth=20;pass();g.globalCompositeOperation='destination-out';g.lineWidth=2;pass();worn(g,w,6000)});
+const outline=add(new THREE.PlaneGeometry(2.4,2.4),new THREE.MeshBasicMaterial({map:outT,transparent:true,opacity:.4,depthWrite:false,toneMapped:false}),O2.x,O2.y,WALL+.012,scene,false);outline.receiveShadow=false;
+
+/* ---------- shards: scattered points that line up as digits from P3 ---------- */
+const CODE='247',ANSWER='472',P3=V(-.75,.7,2.5),O3=V(-1.32,4.75,WALL),CELL=.105;
+const F={4:['00010','00110','01010','10010','11111','00010','00010'],7:['11111','00001','00010','00100','00100','01000','01000'],2:['01110','10001','00001','00010','00100','01000','11111']};
+const OFF=[-7.3,.9,7.3],dots=[];[...CODE].forEach((d,n)=>F[d].forEach((r,y)=>[...r].forEach((c,x)=>{if(c==='1')dots.push([(x-2+OFF[n])*CELL,(3-y)*CELL])})));
+const shards=new THREE.Group();scene.add(shards);
+{const m=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,0),M('#ffd99a',.12,.7,{envMapIntensity:4,emissive:'#ff9d3c',emissiveIntensity:.12}),dots.length),o=new THREE.Object3D();
+ dots.forEach(([x,y],i)=>{const t=.4+rnd()*.21;o.position.copy(P3).lerp(V(O3.x+x,O3.y+y,WALL),t);o.scale.setScalar(CELL*.6*t);o.rotation.set(rnd()*6,rnd()*6,0);o.updateMatrix();m.setMatrixAt(i,o.matrix)});m.castShadow=true;m.frustumCulled=false;shards.add(m)}
+const digits=add(new THREE.PlaneGeometry(2.4,1.2),new THREE.MeshBasicMaterial({map:canvasTex(1024,512,(g)=>{const s=1024/2.4;g.fillStyle='#ffcf7d';g.shadowColor='#ff9a30';g.shadowBlur=22;for(const[x,y]of dots){g.beginPath();g.arc(512+x*s,256-y*s,CELL*.5*s,0,7);g.fill()}}),transparent:true,opacity:0,depthWrite:false,toneMapped:false}),O3.x,O3.y,WALL+.014,scene,false);
+
+const ROW=['key','bird','lamp'].map((n,i)=>emblem(n,.4,O3.x+OFF[i]*CELL,O3.y+.72));
+/* two gilt points were always there, between the first figure and the other two */
+{const m=add(new THREE.PlaneGeometry(.4,.8),new THREE.MeshStandardMaterial({map:canvasTex(256,512,g=>{g.fillStyle='#dba955';for(const y of[256-74,256+74]){g.beginPath();g.arc(128,y,40,0,7);g.fill()}worn(g,256,60)}),transparent:true,roughness:.35,metalness:.6,emissive:'#8a5a1c',emissiveIntensity:.35,depthWrite:false}),O3.x-3.2*CELL,O3.y,WALL+.013,scene,false);ROW.push(m)}
+/* the goddess's shadow must touch both marks; two marks fix the lamp's place completely */
+const HEAD=V(0,PED+1.6,.01),MH=cast(HAND,P3),MS=cast(HEAD,P3);
+const moonMark=emblem('moon',.52,MH.x,MH.y,true),starMark=emblem('star',.44,MS.x,MS.y,true);
+
+/* ---------- door ---------- */
+const DX=-1.55;
+const beyond=add(new THREE.PlaneGeometry(1.2,2.75),new THREE.MeshBasicMaterial({color:'#000',toneMapped:false}),DX,1.4,WALL+.01,scene,false);
+for(const s of[-1,1])add(box(.17,2.9,.2),stone,DX+s*.69,1.45,WALL+.1);add(box(1.72,.2,.26),stone,DX,2.95,WALL+.12);add(box(1.86,.07,.32),stone,DX,3.08,WALL+.13);
+const door=new THREE.Group();door.position.set(DX-.6,0,WALL+.07);scene.add(door);
+add(box(1.2,2.8,.07),wood,.6,1.42,0,door);for(const[y,h]of[[2.15,1.05],[.62,.85]])for(const x of[.32,.88]){add(box(.42,h,.02),dark,x,y,.04,door);add(box(.33,h-.09,.025),wood,x,y,.048,door)}
+add(box(.6,.25,.04),brass,.6,1.33,.05,door);for(const x of[.42,.6,.78]){const c=add(cyl(.07,.07,.06,28),brass,x,1.33,.08,door);c.rotation.x=Math.PI/2;const d=add(cyl(.05,.05,.01,28),dark,x,1.33,.112,door,false);d.rotation.x=Math.PI/2}
+add(new THREE.TorusGeometry(.06,.014,10,28),brass,1.08,1.33,.08,door);
+
+/* ---------- the night watchman: only ever a shadow ---------- */
+const people=lk.people(MEN,GH),guard=people('guard',true),pace=(p,a)=>guard.pace(p,a);scene.add(guard);
+
+/* ---------- lamp ---------- */
+const lamp=new THREE.Group();scene.add(lamp);
+{const l=(g,m,y)=>{const a=add(g,m,0,y,0,lamp,false);a.receiveShadow=false;return a},hot=M('#d29a48',.35,1,{emissive:'#8a4310',emissiveIntensity:.5,envMapIntensity:3});
+ l(cyl(.1,.12,.04),hot,-.17);l(cyl(.06,.1,.06),hot,-.13);l(cyl(.1,.07,.03),hot,.13);l(new THREE.ConeGeometry(.1,.08,24),hot,.18);const t=l(new THREE.TorusGeometry(.06,.009,8,28),hot,.28);
+ for(let i=0;i<4;i++){const a=i*Math.PI/2+.78,b=l(cyl(.006,.006,.25,6),hot,.01);b.position.x=Math.cos(a)*.09;b.position.z=Math.sin(a)*.09}
+ const f=l(new THREE.SphereGeometry(1,16,12),new THREE.MeshBasicMaterial({color:new THREE.Color(5,3.2,1.3)}),0);f.scale.set(.028,.06,.028);lamp.flame=f}
+const lampGlow=glow('#ff9a3d',1.7);lampGlow.material.opacity=.6;
+const spot=new THREE.SpotLight('#ffc68a',28,26,1.16,.5,.95);spot.castShadow=true;spot.shadow.mapSize.set(2048,2048);spot.shadow.camera.near=.25;spot.shadow.camera.far=20;spot.shadow.bias=-.0006;spot.shadow.normalBias=.012;spot.shadow.radius=2.2;scene.add(spot,spot.target);
+const fill=new THREE.PointLight('#ff9d4a',.55,6,2);scene.add(fill);
+scene.add(new THREE.HemisphereLight('#5d74c4','#1a1420',.3));const bounce=new THREE.PointLight('#9c93c8',2.2,9,1.8);scene.add(bounce);
+const moon=new THREE.DirectionalLight('#8fabff',.45);moon.position.set(-3,8,5);scene.add(moon);
+
+/* dust */
+const dustN=calm?0:110,dp=new Float32Array(dustN*3);for(let i=0;i<dustN;i++){dp[i*3]=(rnd()-.5)*8;dp[i*3+1]=rnd()*7;dp[i*3+2]=rnd()*5-2}
+const dust=new THREE.Points(new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(dp,3)),new THREE.PointsMaterial({map:glowT,color:'#ffd9a0',size:.045,transparent:true,opacity:.5,blending:THREE.AdditiveBlending,depthWrite:false}));scene.add(dust);
+
+/* ---------- sound ---------- */
+let AC,out,sound=true;
+function audio(){if(AC){AC.resume();return}try{AC=new(window.AudioContext||window.webkitAudioContext)();out=AC.createGain();out.gain.value=sound?.5:0;out.connect(AC.destination);hum=AC.createGain();hum.gain.value=1;hum.connect(out);beds();bgm.wake()}catch(e){}}
+/* one song, heard differently in each place: through walls while one searches, whole when the night comes round again, and cut off when something is wrong.
+   at/end: seconds into the song. vol. cut: how much of the top comes through the walls. rest: silence before it comes round again */
+let hum=null;const bgm=(()=>{const CUES={title:{at:0,end:78.6,vol:.62,cut:16000,in:4,out:.1,hum:.45,alt:1,next:'title',rest:.4},film:{at:0,end:229.9,vol:.85,cut:18000,in:.05,hum:0},cap:{at:169,end:176.3,vol:1.5,cut:9000,in:.6,out:1.2,hum:.3,next:2,rest:9},coda:{at:216.9,end:229.9,vol:.9,cut:18000,in:.05,hum:0},
+ 1:{at:0,end:73.4,cut:4200,vol:.2,in:12},2:{at:41,end:102,cut:2100},3:{at:75.6,end:113,cut:1700},4:{at:113,end:168.6,cut:1350},5:{at:182.6,end:216.8,cut:1050}};
+ let buf=null,alt=null,now=null,cue=null,timer=0;
+ fetch('./snd/bgm.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject(r.status)).then(a=>new OfflineAudioContext(2,1,32000).decodeAudioData(a)).then(b=>{buf=b;if(cue)go(cue,0)}).catch(e=>console.error('bgm',e));
+ fetch('./snd/title.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject(r.status)).then(a=>new OfflineAudioContext(1,1,32000).decodeAudioData(a)).then(b=>{alt=b;if(cue==='title')go(cue,0)}).catch(e=>console.error('title',e));
+ const ramp=(p,v,d)=>{const t=AC.currentTime;p.cancelScheduledValues(t);p.setValueAtTime(p.value,t);p.linearRampToValueAtTime(v,t+Math.max(.012,d))};
+ const cutOff=d=>{clearTimeout(timer);if(!now)return;const n=now;now=null;n.src.onended=null;ramp(n.g.gain,0,d);try{n.src.stop(AC.currentTime+d+.05)}catch(e){}};
+ /* a cue that was called for before the song had arrived starts late, at the place it would have reached */
+ const go=(n,wait)=>{clearTimeout(timer);const c=CUES[n],data=c.alt?alt:buf;if(!AC||!data)return;const room=typeof n==='number',play=()=>{const late=room?0:(performance.now()-asked)/1000-wait;if(late>c.end-c.at-1)return;const off=Math.max(0,late),src=AC.createBufferSource(),g=AC.createGain(),f=AC.createBiquadFilter(),t=AC.currentTime,d=c.end-c.at-off,fi=c.in??9,fo=c.out??(room?6:.3),v=c.vol??.18;
+   src.buffer=data;f.type='lowpass';f.frequency.value=c.cut;f.Q.value=.3;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+fi);g.gain.setValueAtTime(v,t+Math.max(fi,d-fo));g.gain.linearRampToValueAtTime(0,t+d);src.connect(f).connect(g).connect(out);src.start(t,c.at+off,d);now={src,g,n};
+   src.onended=()=>{now=null;if(room)go(n,22);else if(c.next)api.play(c.next,c.rest)}};
+  if(wait>0)timer=setTimeout(play,wait*1000);else play()};
+ let asked=0;const api={get at(){return now?.n??null},get cue(){return cue},get ready(){return!!buf},get alt(){return!!alt},
+  play(n,wait=0){if(cue===n&&now)return;cue=n;asked=performance.now();if(!AC)return;cutOff(.8);ramp(hum.gain,CUES[n].hum??1,1.5);go(n,wait)},
+  /* silence, and it stays silent until the next cue */
+  rest(){cue=null;if(!AC)return;cutOff(.8);ramp(hum.gain,1,1)},stop(d=.03){cue=null;if(!AC)return;cutOff(d);ramp(hum.gain,0,d)},wake(){if(cue){const c=cue;cue=null;api.play(c)}}};return api})();
+document.addEventListener('visibilitychange',()=>{if(AC)document.hidden?AC.suspend():AC.resume()});
+window.addEventListener('pointerdown',()=>{if(AC&&AC.state!=='running'&&!document.hidden)AC.resume()},true);
+function tone(f,t=0,d=2,v=.2,type='sine'){if(!AC)return;const o=AC.createOscillator(),g=AC.createGain(),s=AC.currentTime+t;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(v,s+.01);g.gain.exponentialRampToValueAtTime(.0001,s+d);o.connect(g).connect(out);o.start(s);o.stop(s+d+.1)}
+/* recordings (CC0), each already standing in the hall. t: seconds from now, v: loudness, at: start inside the sound, r: rate */
+const FX={},FXV={step:.75,tick:.5,tock:.5,shadow:1.15,chime:1.2,close:1.1,bolt:.8,rattle:.9,wings:.8,drag:.6};
+for(const n of['open','close','unlock','rattle','bolt','wind','chime','cage','drag','wings','shadow','tick','tock','step1','step2','step3','step4','step5','step6','air','room','ignite','flicker','puff','boom','dread','heart','glint','ding','glass','gong','cloth','thud'])fetch(`./snd/fx/${n}.mp3`).then(r=>r.ok?r.arrayBuffer():Promise.reject(r.status)).then(a=>new OfflineAudioContext(1,1,32000).decodeAudioData(a)).then(b=>{FX[n]=b;if(n==='air'||n==='room')beds()}).catch(e=>console.error('fx',n,e));
+const fxAt={};function sfx(n,{t=0,v=1,at=0,r=1,gap=0,d}={}){if(!AC||!FX[n])return;const s=AC.currentTime+t;if(gap&&s-(fxAt[n]??-9)<gap)return;fxAt[n]=s;const o=AC.createBufferSource(),g=AC.createGain(),k=v*(FXV[n]??1);o.buffer=FX[n];o.playbackRate.value=r;g.gain.setValueAtTime(k,s);if(d){g.gain.setValueAtTime(k,s+d);g.gain.linearRampToValueAtTime(0,s+d+.25)}o.connect(g).connect(out);o.start(s,at);if(d)o.stop(s+d+.3)}
+function beds(){if(!AC||!hum)return;for(const[n,v]of[['air',.5],['room',.62]])if(FX[n]&&!beds[n]){const o=beds[n]=AC.createBufferSource(),g=AC.createGain();o.buffer=FX[n];o.loop=true;o.loopStart=.2;o.loopEnd=18.2;g.gain.setValueAtTime(0,AC.currentTime);g.gain.linearRampToValueAtTime(v,AC.currentTime+3);o.connect(g).connect(hum);o.start(0,.2)}}
+const flutter=k=>{const t=k*1.35;let v=0;for(const g of[0,.34,.6,.8,.96])if(t>=g)v=Math.max(v,Math.exp(-(t-g)/.11));return k>.9?.97:.72*v+.12*Math.max(0,k-.3)};let paw=0;const footfall=(v=1,t=0)=>{paw=(paw+1+(Math.random()*4|0))%6;sfx('step'+(paw+1),{t,v:v*FXV.step*(.85+.3*Math.random()),r:.96+.08*Math.random()})},scrape=()=>sfx('drag',{v:.5,at:.05+.5*Math.random(),d:.22,r:.85+.2*Math.random(),gap:.26});
+const bell=()=>[392,587.3,784,1174.7].forEach((f,i)=>{tone(f,i*.13,3,.16);tone(f*2.76,i*.13,1.2,.03)});
+const click=()=>sfx('tick',{v:.55,r:.8});
+
+/* ---------- state ---------- */
+/* 0 statue · 1 key on floor · 2 key in hand · 3 bird in hand · 4 bird placed · 5 shards · 6 digits read · 7 out */
+let st=0,secs=0,playing=false,busy=false,hintLv=0,near=0,hold=0,close=0;
+const L=V(.9,2.1,2.9),LM=L.clone(),T=L.clone(),ZN=1.3,ZF=3.6;
+const SAVE='shadow-museum-1';let old=null;try{old=JSON.parse(localStorage.getItem(SAVE))}catch(e){}
+const snap=()=>({st,secs,seen,turn,lev,th,...(C2?{ch,c2:C2.data()}:{})});
+const save=()=>{try{localStorage.setItem(SAVE,JSON.stringify(snap()))}catch(e){}};
+const SITE=/(^|\.)tgarashigames\.com$/.test(location.hostname),TRIAL=!SITE;
+/* readings over the harder characters, the first time each comes up in a text */
+const YOMI={"夜警": "やけい", "埃": "ほこり", "塵": "ちり", "鉤": "かぎ", "鎧戸": "よろいど", "蝋燭": "ろうそく", "真鍮": "しんちゅう", "琥珀色": "こはくいろ", "藍色": "あいいろ", "画架": "がか", "銘板": "めいばん", "鳥籠": "とりかご", "籠": "かご", "錠": "じょう", "呑": "の", "提": "さ", "灯": "ひ", "戴": "いただ", "紋": "もん", "肖像": "しょうぞう", "挿絵": "さしえ", "欠片": "かけら", "輪郭": "りんかく", "隙間": "すきま", "餌": "えさ", "鎖": "くさり", "軸": "じく", "鉄格子": "てつごうし", "格子": "こうし", "闇": "やみ", "翼": "つばさ", "回廊": "かいろう", "焦": "こ", "潰": "つぶ", "綱": "つな", "頁": "ページ", "仕草": "しぐさ", "宙": "ちゅう", "桁": "けた", "見回り簿": "!見回り{簿|ぼ}", "異状": "いじょう", "擦": "こす", "滑": "すべ", "溶": "と", "叫": "さけ", "崩": "くず", "握": "にぎ", "枠": "わく", "棚": "たな", "展示目録": "!展示{目録|もくろく}", "台座": "だいざ", "零時": "れいじ", "額縁": "がくぶち", "針金": "はりがね", "灯す": "!{灯|とも}す", "灯して": "!{灯|とも}して", "彫刻の間": "!{彫刻|ちょうこく}の{間|ま}", "楽器の間": "!楽器の{間|ま}", "時計の間": "!時計の{間|ま}", "肖像の間": "!{肖像|しょうぞう}の{間|ま}", "灯の間": "!{灯|ひ}の{間|ま}"},YRE=new RegExp(Object.keys(YOMI).sort((a,b)=>b.length-a.length).join('|'),'g');
+function yomi(el){const seen=new Set(),w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),l=[];while(w.nextNode())if(!w.currentNode.parentElement.closest('ruby,svg,button,style,script'))l.push(w.currentNode);
+ for(const n of l){const t=n.data;let i=0;const f=document.createDocumentFragment(),put=(k,r)=>{const u=document.createElement('ruby'),q=document.createElement('rt');u.append(k);q.textContent=r;u.append(q);f.append(u)};for(const m of t.matchAll(YRE)){const k=m[0],v=YOMI[k];if(seen.has(k))continue;seen.add(k);f.append(t.slice(i,m.index));i=m.index+k.length;if(v[0]==='!')for(const p of v.slice(1).split(/(\{[^}]+\})/)){if(p[0]==='{'){const[a,b]=p.slice(1,-1).split('|');put(a,b);seen.add(a)}else if(p)f.append(p)}else put(k,v)}if(i){f.append(t.slice(i));n.replaceWith(f)}}return el}
+for(const e of document.querySelectorAll('#title p:not(.site),.card>h3,.card>p,.card .page>p,.card .page>h4'))if(!e.id)yomi(e);
+const say=t=>{const s=document.createElement('span');s.textContent=t;$('say').replaceChildren(yomi(s));$('say').dataset.t=t};
+const LINES=['女神がいるはずの台座。影だけが壁に立っている。','鍵が床に落ちた。','真鍮の鍵を拾った。暗がりで、鍵が宙に浮いて見える。','棚に古い紙が一枚。その奥で、手が冷たい鳥の形に触れた。','見えない鳥を置いた。影だけが、ばさりと身じろぎした。','鳥はレバーの留め金を外し、窓へ消えた。','「2:47」。……2:47って、何のことだろう。',''];
+const LEVH=['左の壁の高い所で、レバーの留め金が外れた。','レバーは左へ倒れる。灯は左右に少ししか寄れないので、そのままでは影の手が届かない。像の向きを変えてみよう。','女神像に指で触れて半回転させ、手を左へ向ける。つまみは右端近く。灯を台座の右、天面と同じくらいの高さに置き、右へ動かして影の腕でレバーを左へ押す。'];
+const HINTS=[['壁の右上に、鍵が掛かっている。台座の言葉も読んでみよう。','台座に触れて、横になぞってみよう。見えない何かが回る。影の手で、鍵を押せるかもしれない。','像を半回転させて、影の手を右へ向ける。つまみは右端近く。灯を台座の左端、天面と同じくらいの高さに置き、左右に揺らして影の腕で鍵を押し出す。'],
+['床を見てみよう。','落ちた鍵は台座と棚の間にある。','床の鍵をタップする。'],
+['鍵穴のある家具がある。','右奥の棚に鍵穴がある。','右奥の棚をタップする。'],
+['鳥には、止まる場所がいる。','台座の右に細い止まり木がある。','真鍮の止まり木をタップする。'],
+['壁にある金の鳥と、影を見比べよう。違いは「向き」「大きさ」「場所」の三つ。','まず向き。止まり木に触れて横になぞると、鳥が回る。金の鳥は左を向いている。向きが合ったら、距離のつまみで大きさを合わせる。','影が左向きに翼を広げるまで止まり木を回す。つまみは真ん中より少し左。ランプは台座の右下、天面より少し低い位置に置く。'],
+['手帳の「夜警の覚え書き」を読み返そう。女神にさせる仕草が書いてある。','壁の右側に、金の月と金の星がある。女神の影の指を月に、頭を星に、同時に重ねる。女神の手は右へ。そう。もっと、こっちを見て。','つまみをほぼ真ん中に。ランプは台座のすぐ左、天面より少し低い位置に置く。'],
+['扉の錠と壁には、同じ三つの紋がある。','壁では、紋のすぐ下にその紋の数がある。けれど、扉は紋の並び順が違う。','壁は 鍵2・鳥4・灯7。扉は 鳥・灯・鍵 の順なので、4・7・2。もうすぐ。あと、ひとり。']];
+const ICON={2:['真鍮の鍵',svg('key')],3:['見えない鳥',svg('bird','#a9c8ff',1.6).replace('stroke-linejoin','stroke-dasharray="3 3" stroke-linejoin')]};
+const SKETCH='<svg width="190" height="150" viewBox="0 0 190 150" fill="none" stroke="#2a2030" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="女神の挿絵。上げた指先に月、頭に星"><path d="M66 146c4-30 12-44 12-62-6-4-8-14-2-18l12-4 12 3c10-3 18-14 22-30M100 65c4 8-2 16-2 22 2 20 14 36 18 59M76 68c-8 8-14 16-12 24l14 2" fill="none"/><ellipse cx="88" cy="48" rx="9" ry="12"/><path transform="translate(77 36) scale(.55)" d="'+ICO.star+'" fill="#b5782a" stroke="#7a4a14"/><path transform="translate(108 6) scale(.75)" d="'+ICO.moon+'" fill="#b5782a" stroke="#7a4a14"/></svg>';
+const row=(a,c)=>`<div style="display:flex;gap:18px;justify-content:center;margin-top:8px">${a.map(n=>svg(n,c).replace('<svg','<svg width="40" height="40" style="margin:0"')).join('')}</div>`;
+const CLUES={list:['展示目録（夜警の引き継ぎ）','彫刻の間　全五点\n\n一　女神（夜警のお気に入り）\n二　鳥\n三　鍵\n四　欠片\n五　灯\n\n申し送り\n毎晩、決まった時刻に、おかしなことが起きる。',''],
+ plaque:['台座の銘板','「手の届かぬものに、影は届く」',''],
+ bird:['壁の金の鳥','鳥の形の輪郭。左を向き、翼を上げている。\n中身だけが抜け落ちている。',''],
+ marks:['壁の月と星','壁の右側に、金の月と金の星が埋め込まれている。星は、月より左下にある。',''],
+ row:['壁の三つの紋','左から、鍵・鳥・灯。\nその下の壁に、金の点がふたつ。まわりは不自然に空いている。',row(['key','bird','lamp'],'#7a4a14')],
+ note:['夜警の覚え書き','目を覚ます順は、毎晩同じだ。\n鍵、鳥、そして灯。\n\n鳥が飛べば、留め金が外れる。\n影の手がレバーを引けば、天井の欠片が降りてくる。\n女神が指で月に触れ、頭に星を戴く。両方がそろったときだけ、欠片は数を語る。\n\nおかしなことが起きる時刻は、壁に預けた。',SKETCH],
+ back:['　','ここまで、とてもじょうず。\n\nうしろは　みなくて　いい。',''],
+ code:['壁に浮かんだ数','影が、壁の点をはさんで数を結んだ。\n\n「2:47」\n\n何のことだろう。',''],
+ cap:['棚の埃','埃が、丸い帽子の形に抜けている。\nあなたの帽子と、同じ形だ。',''],
+ moon:['窓の月明かり','光の帯が、見るたびに違う場所を差している。',''],
+ lampc:['ランプ','鏡のような床に、ランプの灯だけが映っている。\n持っている自分の姿は、暗くて見えない。',''],
+ lock:['扉の錠','「紋に宿る数を、紋のもとへ」\n左から、鳥・灯・鍵。',row(['bird','lamp','key'],'#7a4a14')]};
+let seen=['list'],turn=3,idle=0,lev=false,th=Math.PI,ths=Math.PI,shTurn=0,headY=.55,touched=0,stare=false,zoomT=0,zoom=0;
+function learn(k){if(!seen.includes(k)){seen.push(k);save()}}
+function book(only){if(!C2&&st>4&&!seen.includes('back'))learn('back');const l=only?[only]:Object.keys(CLUES).filter(k=>seen.includes(k)).sort((a,b)=>C2?seen.indexOf(b)-seen.indexOf(a):0);$('bt').textContent=only?'手帳に書き留めた':'手帳';peek();$('pages').innerHTML=l.length?l.map(k=>`<div class="page"><h4>${CLUES[k][0]}</h4><p>${CLUES[k][1]}</p>${CLUES[k][2]}</div>`).join(''):'<p style="margin:0">まだ何も書いていない。<br>気になる物を調べると、ここに残る。</p>';yomi($('pages'));$('book').hidden=false;$('bclose').focus();$('book').scrollTop=0}
+/* she only ever moves while the screen is covered */
+function peek(){if(st>0)stare=true;if(stare)for(const e of eyes)e.scale.y=.0088}
+/* what the player notices on letting go of the lamp */
+const hand=()=>HAND.clone().applyAxisAngle(YAX,ths),facing=()=>Math.cos(turn*Math.PI/4)>.985;
+function notice(){if(busy)return;
+ if(st===0||st===5&&!lev){const b=st?LEV:HOOK,h=hand(),c=cast(h,T),d=Math.hypot(c.x-b.x,c.y-b.y);if(d<1.1&&c.y<b.y-.45)say(st?'影の指先が、レバーのすぐ下まで来ている。':'影の指先が、鍵のすぐ下まで来ている。')}
+ else if(st===4){const c=cast(BIRD,T),k=l=>(l.z-WALL)/(l.z-BIRD.z),q=k(T)/k(P2),d=c.distanceTo(O2);if(d>.8)return;
+  if(!facing())say('金の鳥とは、向きが違う。');else if(q>1.09)say('向きは合っている。影が少し大きい。');else if(q<.92)say('向きは合っている。影が少し小さい。');else if(d>.2)say('向きも大きさも近い。あとは場所だ。')}
+ else if(st===5){const h=cast(hand(),T).distanceTo(MH)<.3,s=cast(HEAD,T).distanceTo(MS)<.26;if(h&&!s)say('指は月に触れた。けれど、頭は星から外れている。');else if(s&&!h)say('頭は星を戴いた。けれど、指は月から外れている。')}}
+function sync(){solid(statue,marble,st>0?1:0);
+ key.visible=st<2;if(st===0){key.position.copy(HOOK);key.rotation.set(0,0,0)}else{key.position.copy(FLOORKEY);key.rotation.set(-1,0,.7)}
+ leaf[0].rotation.y=st>2?-1.9:0;leaf[1].rotation.y=st>2?1.9:0;
+ bird.visible=st===4;bird.position.copy(BIRD);bird.rotation.set(0,turn*Math.PI/4,0);wings.forEach((w,i)=>w.rotation.x=(i?1:-1)*.22);solid(bird,glass,0);
+ statue.rotation.y=th;ths=th;shTurn=0;pin.visible=st<5;PK.a=PK.v=PL.v=0;PL.a=lev?-1.05:0;shards.visible=st>5||st===5&&lev;shards.position.y=0;digits.material.opacity=st>5?.95:0;door.rotation.y=0;beyond.material.color.set('#000');bagUI()}
+/* any number of things can be carried; an empty frame shows where they go */
+function items(l,pick){$('bag').innerHTML=l.length?l.map(i=>`<button data-id="${i.id}" aria-pressed="${!!i.on}" aria-label="${i.name}">${i.svg}</button>`).join(''):'<span aria-label="持ち物なし"></span>';$('bag').onclick=e=>{const b=e.target.closest('button');if(b&&!busy)pick(b.dataset.id)}}
+function bagUI(){const i=ICON[st];items(i?[{id:st,name:i[0],svg:i[1]}]:[],()=>say(i[0]+'。'))}
+function go(n){st=n;hintLv=0;idle=0;hold=0;say(LINES[n]);bagUI();save()}
+const anims=[];const ease=k=>k<.5?2*k*k:1-(-2*k+2)**2/2;
+const anim=(d,f)=>new Promise(r=>anims.push({t:0,d,f,r}));
+
+async function solve(){busy=true;if(st===5&&lev)sfx('shadow',{at:1.4});else if(st===4)sfx('shadow',{at:2});else click();
+ if(st===0){const a=key.position.clone(),a0=PK.a;say('影の腕が、鍵を押し出した。');await anim(1.1,k=>{key.position.lerpVectors(a,FLOORKEY,k);key.position.y=a.y+(FLOORKEY.y-a.y)*k*k;key.position.z=a.z+(FLOORKEY.z-a.z)*Math.min(1,k*1.1);key.rotation.set(-k,0,a0*(1-k)+.7*k+k*(1-k)*9)});sfx('unlock',{r:1.5,v:.8});
+  await anim(.25,k=>key.position.y=FLOORKEY.y+.25*Math.sin(k*Math.PI));sfx('shadow',{at:1.3});say('影に、形が返っていく。');await anim(2,k=>solid(statue,marble,Math.max(.01,k)));solid(statue,marble,1);go(1)}
+ else if(st===4){say('影が輪郭に収まり、鳥が目を覚ました。');await anim(1.3,k=>solid(bird,glass,Math.max(.01,k*.85)));
+  const f=(a,b,d,o=0)=>anim(d,k=>{const e=ease(k);bird.position.set(a.x+(b.x-a.x)*e,a.y+(b.y-a.y)*e+Math.sin(k*Math.PI)*.4,a.z+(b.z-a.z)*e+Math.sin(k*Math.PI)*.8);wings.forEach((w,i)=>w.rotation.x=(i?1:-1)*(.5+Math.sin(k*d*19)*.6))}),near1=V(LEV.x+.3,LEV.y-.1,WALL+.6);
+  sfx('wings');await f(BIRD,near1,2.2);pin.visible=false;sfx('bolt',{r:1.25,v:.7});sfx('wings',{t:.2,v:.7});await f(near1,V(-.35,7.3,WALL+.1),1.5);bird.visible=false;go(5)}
+ else if(st===5&&!lev){lev=true;sfx('bolt',{r:.8});sfx('cage',{t:.5});say('レバーが倒れ、天井のどこかで鎖が鳴る。');const a=PL.a;await anim(.5,k=>PL.a=a+(-1.05-a)*k);
+  shards.visible=true;[880,1318,1047,1568,1175].forEach((f,i)=>sfx('glass',{t:.2+i*.22,r:f/1100,v:.7}));await anim(2.2,k=>shards.position.y=6*(1-ease(k)));shards.position.y=0;idle=0;hintLv=0;save();say('光る欠片が降りてきた。影はまだ、ばらばらだ。')}
+ else if(st===5){await anim(1.2,k=>digits.material.opacity=k*.95);learn('code');go(6)}
+ busy=false}
+async function open(){busy=true;$('lock').hidden=true;$('view').focus();sfx('unlock');sfx('open',{t:.7});say('錠が、静かに外れた。');beyond.material.color.set('#f7dba4');
+ $('top').hidden=true;$('tools').style.visibility='hidden';
+ const wait=t=>anim(t,()=>{});
+ await anim(2.4,k=>{door.rotation.y=-1.75*ease(k);shards.position.y=6*k*k;digits.material.opacity=.95*(1-k)});shards.visible=false;
+ say('重い扉だ。両手で引くために、ランプを後ろの床に置いた。');T.set(1,.24,3);await wait(3);
+ say('その灯が、後ろから自分の影を映す。');guard.visible=true;
+ const walk=(d,a,b)=>anim(d,k=>{guard.position.set(a[0]+(b[0]-a[0])*k,0,a[1]+(b[1]-a[1])*k);pace(k*d*5.2,Math.min(1,k*8,(1-k)*8))});
+ await walk(3.2,[2.5,.6],[1.3,.6]);say('帽子をかぶった、夜警の影。……今、自分は立ち止まっている。');await wait(2.8);
+ say('振り返っても、誰もいない。女神の影だけが、それを目で追う。');await anim(3.4,k=>shTurn=1.9*ease(k));
+ say('踏み出すより先に、影が歩き出した。少し先の自分を、追いかけるように。');await walk(4.6,[1.3,.6],[-1.45,-2.1]);guard.visible=false;await wait(1);
+ st=7;save();playing=false;$('et').textContent=`かかった時間　${Math.floor(secs/60)}分${Math.floor(secs%60)}秒`;$('recap').hidden=true;$('look').hidden=false;$('end').hidden=false;$('look').focus();busy=false}
+
+/* ---------- the round, seen by whoever carries the lamp: five rooms, last to first, and no way out ---------- */
+let film=null,skip=false;const FP={p:V(0,1.65,3),l:V(0,1.65,WALL),f:58,s:0};
+const cue=(d,f=()=>{})=>skip?(f(1),Promise.resolve()):anim(d,k=>f(skip?1:k));
+$('skip').onclick=()=>{skip=true;$('skip').hidden=true;for(const a of anims)a.t=1};
+const brim=v=>$('brim').classList.toggle('on',!!v);
+function filmCam(t){if(!film)return;if(film!=='end'&&!calm)$('brim').style.setProperty('--b',(3*Math.sin(FP.s)).toFixed(1)+'px');cam.position.copy(FP.p);cam.position.y+=calm?0:.022*Math.sin(FP.s);cam.lookAt(FP.l);if(cam.fov!==FP.f){cam.fov=FP.f;cam.updateProjectionMatrix()}
+ if(film==='end'){if(FP.p.z>6.5)T.set(.35,1.15,3.5);else T.set(FP.p.x*.6+.5,Math.min(2.4,FP.p.y+.15),Math.min(3.4,FP.p.z+1.1));lamp.visible=lampGlow.visible=false;return}
+ const d=FP.l.clone().sub(FP.p).setY(0).normalize();const D=FP.d??.95;T.set(FP.p.x+d.x*D-d.z*.36,FP.p.y-.36+(calm?0:.03*Math.sin(FP.s*.5)),FP.p.z+d.z*D+d.x*.36)}
+async function opening(){film=true;skip=false;busy=true;playing=false;$('title').hidden=true;$('bottom').hidden=false;$('skip').hidden=false;$('dark').style.opacity=1;KIT.chrome(false);audio();
+ const dark=(v,d)=>{const a=+$('dark').style.opacity;return cue(d,k=>$('dark').style.opacity=a+(v-a)*k)};let step=0;const foot=()=>footfall();
+ /* from one place and glance to the next, on foot */
+ const go=(p,l,d,n)=>{const a=FP.p.clone(),b=FP.l.clone(),s0=FP.s;let c=0;const P=V(...p),Q=V(...l);return cue(d*.85,k=>{const e=calm?1:ease(k);FP.p.lerpVectors(a,P,e);FP.l.lerpVectors(b,Q,e);FP.s=s0+n*Math.PI*2*e;if(!skip&&Math.floor(e*n)>c){c=Math.floor(e*n);foot()}})},put=(p,l)=>{FP.p.set(...p);FP.l.set(...l);filmCam(0);L.copy(T);LM.copy(T)};
+ const room=async n=>{if(skip)return false;try{if(!rooms[n])rooms[n]=(await import(`./ch${n}.js`)).default(KIT);await settled();if(skip)return false;C2=rooms[n];C2.film(true);return true}catch(e){console.error(e);return false}};
+ bgm.rest();brim(1);say('今夜の夜警は、あなた。');await cue(2.4);say('自分の帽子をかぶって、灯を持つ。');if(!skip){sfx('cloth');sfx('ignite',{t:.7})}await cue(2.4);for(let i=0;i<4;i++)setTimeout(()=>skip||foot(),i*620);say('午前零時四十分。');if(await room(5)){const five=C2;five.ajar(1,1);put([.62,1.65,2.6],[.62,1.6,WALL]);await dark(0,1.4);say('外から入り、扉を閉める。');if(!skip)sfx('open',{v:.8});await cue(2,k=>five.ajar(1-ease(k),1));if(!skip)sfx('close');five.ajar(0,1);await cue(.5);await cue(.5,k=>five.ajar(0,1-k));if(!skip)sfx('bolt');await cue(.6);say('灯の間。異状なし。');await go([-.5,1.65,3.0],[-1.5,2.1,WALL],3,3);await cue(.8);await go([-2.0,1.65,2.6],[-3.2,1.6,WALL],2.4,3);await dark(1,.7)}else await cue(2);
+ say('午前一時。');if(await room(4)){put([2.2,1.65,2.2],[1.2,2.0,WALL]);await dark(0,1);say('肖像の間。今夜も、幕は下りたままだ。');await go([.7,1.75,3.0],[.1,4.6,WALL],3.4,3);await cue(1.2);await go([.25,1.55,1.3],[.15,1.2,-.5],2.6,2);say('輪になった廊下の絵。この美術館に、よく似ている。');await cue(2.8);await go([-1.7,1.65,2.6],[-2.8,1.5,WALL],2.6,3);await dark(1,.7)}else await cue(2);
+ const r3=await room(3);
+ if(r3){put([2.2,1.65,2.0],[.3,1.7,WALL]);say('一時二十分。時計の間。蝋燭を替えた。');await dark(0,1.2);await go([.75,1.65,2.7],[-.75,1.75,.6],4,4);await cue(1);say('二時。鳥に餌をやった。');await go([.15,1.7,2.2],[-.55,2.5,-.6],3,2);await cue(1);await go([-1.7,1.65,2.6],[-2.6,1.6,WALL],3,4);await dark(1,.8)}
+ if(await room(2)){put([2.1,1.65,2.6],[.6,2.2,WALL]);say('二時二十分。楽器の間、異状なし。');await dark(0,1);await go([.1,1.7,2.9],[-.2,2.9,WALL],4,4);await cue(.8);await go([-1.7,1.65,2.8],[-2.6,1.8,WALL],2.6,4);await dark(1,.8)}
+ for(const n of[2,3,4,5])rooms[n]?.film(false);C2=null;solid(statue,marble,1);statue.rotation.y=th;stare=false;
+ th=ths=0;statue.rotation.y=0;put([DX+.1,1.65,.9],[.1,2.1,-.2]);say('二時半。彫刻の間。見回りは、ここで終わる。');await dark(0,1.2);await go([-.35,2.0,2.7],[0,2.35,0],4,3);await cue(.4);say('女神像、異状なし。');await cue(2);FP.d=-.75;await go([-.12,2.5,1.5],[0,2.45,0],2.6,1);say('この像は、気に入っている。');await cue(2.6);say('自分の顔に、似ている気がするからだ。');await cue(3.4);
+ FP.d=.95;say('あとは、出口から帰るだけだ。');await go([1.2,1.65,2.2],[4.2,1.7,WALL],3,3);await cue(.8);say('……出口が、ない。');await go([3.0,1.65,1.2],[6.2,1.7,WALL],3,3);await cue(1.6);
+ const e0=R.toneMappingExposure;bgm.stop(.03);say('灯が、またたく。');if(!skip)sfx('flicker');await cue(1.35,k=>R.toneMappingExposure=e0*(1-flutter(k)));if(!skip){sfx('boom');sfx('unlock',{t:1.15,r:.85});sfx('bolt',{t:1.5,r:.85})}await cue(.7);solid(statue,marble,0);th=ths=Math.PI;await cue(.5,k=>R.toneMappingExposure=e0*(.03+.97*k));R.toneMappingExposure=e0;say('背後で、錠の下りる音がした。');await cue(1.8);
+ say('振り返る。');await go([.9,1.7,3.6],[.0,2.4,-.6],1.5,1);if(!skip)sfx('dread');say('像が、ない。影だけが、壁に残っている。');await cue(3);await go([.5,1.65,2.6],[DX,1.45,WALL],2.2,1);say('来た扉には、錠が掛かっている。');await cue(2.4);
+ /* step back to where the whole room can be seen */
+ brim(0);$('skip').hidden=true;playing=true;layout();const f0=FP.f,A=FP.p.clone(),B=FP.l.clone();const s0=skip;await cue(s0?.01:3,k=>{const e=ease(k);FP.p.lerpVectors(A,base,e);FP.l.lerpVectors(B,V(0,base.y,WALL),e);FP.f=f0+(40-f0)*e});$('dark').style.opacity=0;film=null;FP.f=58;cam.fov=40;layout();busy=false}
+
+/* the ring closes: the fifth room opens on the first */
+async function ending(){try{window.TG&&rec.finish(Math.round(secs))}catch(e){}let two;$('dark').style.opacity=1;try{if(!rooms[2])rooms[2]=(await import('./ch2.js')).default(KIT);two=rooms[2]}catch(e){console.error(e)}
+ bgm.stop(2);film='end';skip=false;busy=true;playing=false;KIT.chrome(false);$('skip').hidden=false;C2=null;st=7;turn=3;lev=true;stare=false;sync();th=ths=2.13;statue.rotation.y=th;twin.visible=false;solid(statue,marble,0);digits.material.opacity=0;shards.visible=false;key.visible=false;layout();
+ const e0=1,mc=moon.color.clone(),mi=moon.intensity,man=two?.man,from=man?.parent,dark=(v,d)=>{const a=+$('dark').style.opacity;return cue(d,k=>$('dark').style.opacity=a+(v-a)*k)},foot=()=>footfall();
+ const go=(p,l,d,n=0,f=FP.f)=>{const a=FP.p.clone(),b=FP.l.clone(),s0=FP.s,f0=FP.f;let c=0;const P=V(...p),Q=V(...l);return cue(d,k=>{const e=ease(k);FP.p.lerpVectors(a,P,e);FP.l.lerpVectors(b,Q,e);FP.f=f0+(f-f0)*e;FP.s=s0+n*Math.PI*2*e;if(!skip&&Math.floor(e*n)>c){c=Math.floor(e*n);foot()}})};
+ let face=null;if(man){scene.add(man);man.visible=true;man.scale.setScalar(1.02);man.position.set(DX+.12,0,-1.35);man.rotation.set(0,Math.PI-.12,0);two.gait.value.set(0,0,1);two.manCap.visible=two.manLamp.visible=true;two.manCap.position.set(0,.03,.004);two.wM.opacity=1;two.wM.transparent=false;two.manLight.intensity=2.4;two.manHalo.material.opacity=.5;man.userData.c=two.wM.color.getHex();man.userData.m=two.wM.metalness;two.wM.color.set('#39436a');two.wM.envMapIntensity=.3;two.wM.metalness=.05;two.wM.needsUpdate=true;
+  const skin=lk.carved({color:'#d09a78'});face=head.clone(true);face.traverse(o=>{if(o.isMesh&&!o.userData.eye){o.material=skin;o.castShadow=false}});face.position.set(0,.0,.012);face.rotation.set(0,0,0);face.scale.setScalar(1.05);face.position.y=-.098;for(const o of face.children)if(o.userData.eye)o.scale.y=.0085;man.add(face)}
+ const walk=(to,d,n,a=.42)=>{if(!man)return cue(d);const f=man.position.clone(),T1=V(...to),h1=Math.atan2(T1.x-f.x,T1.z-f.z),h0=man.rotation.y;let c=0;return cue(d,k=>{man.position.lerpVectors(f,T1,k);const w=Math.min(1,k*5);man.rotation.y=h0+Math.atan2(Math.sin(h1-h0),Math.cos(h1-h0))*w;two.gait.value.set(k*n*Math.PI,a*Math.min(1,k*8,(1-k)*8),1);if(!skip&&Math.floor(k*n)>c){c=Math.floor(k*n);foot()}})};
+ two&&(two.manLight.intensity=0,man.visible=false);th=ths=0;statue.rotation.y=0;twin.visible=true;solid(statue,marble,1);
+ FP.f=40;FP.p.set(0,2.9,9.2);FP.l.set(0,2.9,WALL);filmCam(0);L.copy(T);R.toneMappingExposure=e0*.7;say('手が、下りない。');await cue(3);say('……ここは、どこだ。');await cue(2.4);await dark(0,2);await go([0,2.75,5.2],[0,2.45,0],4,0,40);say('彫刻の間の、台座の上だった。');await cue(3.4);await go([-.1,2.7,1.75],[0,2.62,0],3,0,40);say('鏡を見なくても、分かる。これは、自分の顔だ。');await cue(3.6);
+ if(!skip)bgm.play('film');say('夜が、明ける。');await go([0,3.0,11.4],[0,3.2,WALL],4.5,0,40);await cue(3,k=>{R.toneMappingExposure=e0*(.7+1.2*k);moon.color.copy(mc).lerp(new THREE.Color('#ffe2b8'),k);moon.intensity=mi+1.9*k;scene.userData.pane.color.setRGB(1+1.6*k,1+1.2*k,1+.5*k)});
+ const v=[people('visitor',false),people('visitor',false)];v.forEach(o=>{scene.add(o);o.visible=true;o.rotation.y=Math.PI});say('昼の客が、通りすぎる。');const stop=k=>k<.45?k/.45*.5:k<.7?.5:.5+(k-.7)/.3*.5;await cue(8,k=>{v[0].position.set(-3.4+7.4*k,0,1.2);v[0].pace(k*34,1);const q=stop(k);v[1].position.set(-4.4+8.8*q,0,.7);v[1].pace(q*36,k>.45&&k<.7?0:1);if(k>.46&&k<.5)say('「この手、誰かを呼び止めてるみたい」')});v.forEach(o=>scene.remove(o));
+ say('叫んでも、声にならない。そして、また夜が来る。');await cue(3.4,k=>{R.toneMappingExposure=e0*(1.9-1.1*k);moon.color.set('#ffe2b8').lerp(mc,k);moon.intensity=mi+1.9*(1-k);scene.userData.pane.color.setRGB(2.6-1.6*k,2.2-1.2*k,1.5-.5*k)});await cue(.6);await dark(1,1);
+ /* from behind the raised hand: the lamp comes out of the dark */
+ FP.p.set(-.5,2.95,-1.35);FP.l.set(.35,1.9,4);FP.f=52;if(man){man.visible=true;man.position.set(1.4,0,9);man.rotation.y=Math.PI;face.visible=true;two.manLight.intensity=4.5}await dark(0,1.4);say('午前二時半。灯が、近づいてくる。');await walk([.55,0,2.35],5.4,9,.36);if(man){const a=man.rotation.y,b=Math.atan2(-.8,-3.2);await cue(.6,k=>man.rotation.y=a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*ease(k))}
+ await go([-.12,2.35,.75],[.55,1.66,2.35],3,0,34);say('夜警の顔は、自分の顔だった。');await cue(3.6);say('「女神像、異状なし」');await cue(2.6);say('「この像は、気に入っている」');await cue(2.8);say('「自分の顔に、似ている気がするからだ」');await cue(3.4);say('ちがう。似ているんじゃない。');await cue(3);
+ await go([-.5,2.95,-1.35],[.9,1.9,4],2,0,52);say('「あとは、出口から帰るだけだ」');await walk([3.4,0,3.4],3,6,.36);say('出口は、ない。');await cue(2);
+ bgm.stop(.03);const e1=R.toneMappingExposure;if(!skip)sfx('flicker');await cue(1.35,k=>R.toneMappingExposure=e1*(1-flutter(k)));if(!skip)sfx('boom');await cue(.7);solid(statue,marble,0);th=ths=Math.PI;FP.p.set(.4,2.6,8.4);FP.l.set(.25,2.35,WALL);FP.f=40;if(man){man.position.set(2.2,0,1.6);man.rotation.y=1.57}await cue(.5,k=>R.toneMappingExposure=e1*(.03+.97*k));await cue(.8);if(man){await cue(.7,k=>man.rotation.y=1.57-3.4*ease(k))}
+ say('女神がいるはずの台座。影だけが壁に立っている。');await cue(4);await walk([1.05,0,1.0],1.8,3,.36);say('その手が、影に触れる。');await cue(1.4);await cue(3,k=>{th=Math.PI-1.9*ease(k)});say('最初にそうしたのも、自分だった。');await cue(3.8);await dark(1,2);
+ if(man){man.remove(face);two.wM.color.setHex(man.userData.c);two.wM.metalness=man.userData.m;two.manLight.intensity=0;from?.add(man);man.visible=false;two.gait.value.set(0,0,0);two.wM.envMapIntensity=1}
+ scene.userData.pane.color.set('#fff');moon.color.copy(mc);moon.intensity=mi;R.toneMappingExposure=1;door.rotation.y=0;st=0;th=Math.PI;sync();$('skip').hidden=true;film=null;cam.fov=40;layout();$('dark').style.opacity=0;busy=false;ch=5;try{localStorage.setItem(SAVE,JSON.stringify({st:0,secs:0,seen:['list']}))}catch(e){}old=null;{let n=1;try{n=+(localStorage.getItem('shadow-museum-laps')||0)+1;localStorage.setItem('shadow-museum-laps',n)}catch(e){}$('et5').textContent=(n<9?'一二三四五六七八'[n-1]:n)+'周目の夜が、終わった。'}bgm.play('coda');$('end5').hidden=false;$('toOne').focus()}
+
+/* ---------- later rooms live in their own files and borrow this kit ---------- */
+let C2=null,ch=1;const rooms={},NAME={2:'楽器の間',3:'時計の間',4:'肖像の間',5:'灯の間'};
+const KIT={R,ending:()=>ending(),THREE,V,M,add,sfx,step:footfall,scrape,music:(n,w)=>bgm.play(n,w),hush:d=>bgm.stop(d),brim:v=>brim(v),canvasTex,shaft,ink,limb,lathe,box,cyl,flat,cast,svg,tone,bell,click,anim,ease,say,book,learn,T,L,LM,WALL,solidGH:GH,brass,stone,dark,wood,rnd,veins,lamp,halo:lampGlow,lk,people,spot,calm,cam,covered:()=>covered(),has:k=>seen.includes(k),pocket(v){$('bag').style.display=v?'':'none'},canvas:$('view'),goddess:twin,env:scene.environment,clues:CLUES,save,
+ slide:()=>slide(),get busy(){return busy},set busy(v){busy=v},get playing(){return playing},get drag(){return!!drag||sliding},
+ reset(){hintLv=0;idle=0},bag(i){items(i?[{id:0,name:i[0],svg:i[1]}]:[],()=>{})},items,
+ chrome(v){$('top').hidden=!v;$('tools').style.visibility=v?'':'hidden'},
+ finish(){save();playing=false;$('et'+ch).textContent=`かかった時間　${Math.floor(secs/60)}分${Math.floor(secs%60)}秒`;$('end'+ch).hidden=false;$({2:'next3',3:'next4',4:'next5',5:'toOne'}[ch]).focus()}};
+const settled=()=>Promise.race([new Promise(r=>lk.onTex(r)),nap(9000)]);
+async function enter(n,d){audio();const b=['next','next3','next4','next5'].map($);b.forEach(x=>x.disabled=true);try{if(!rooms[n])rooms[n]=(await import(`./ch${n}.js`)).default(KIT);await settled()}catch(e){console.error(e);b[n-2].textContent='読み込めませんでした。もう一度';b.forEach(x=>x.disabled=false);return false}bgm.play(n,6);
+ b.forEach(x=>x.disabled=false);ch=n;C2=rooms[n];secs=d?.secs||0;KIT.reset();R.toneMappingExposure=1.0;$('room').textContent=NAME[n],yomi($('room'));for(const i of['title','end','end2','end3','end4','end5'])$(i).hidden=true;$('bottom').hidden=false;KIT.chrome(true);playing=true;busy=false;C2.start(d?.c2);layout();slide();save();cv.focus();return true}
+const enter2=d=>enter(2,d);
+
+/* ---------- input ---------- */
+const ray=new THREE.Raycaster(),hit=(o)=>ray.intersectObject(o,true).length>0;
+const proxies={};for(const[n,x,y,z,w,h,d]of[['key',FLOORKEY.x,.1,FLOORKEY.z,.75,.5,.8],['cab',1.85,.65,WALL+.45,1.3,1.4,.9],['perch',BIRD.x,1.15,BIRD.z,.5,2.5,.4],['door',DX,1.5,WALL+.15,1.6,3.1,.4],['ped',0,.45,0,1,.9,.85],['lever',LEV.x,LEV.y-.2,WALL+.2,.8,.9,.3],['hook',HOOK.x,HOOK.y,WALL+.2,.9,.9,.3],['stat',0,1.75,0,.8,1.7,.5],['out',O2.x,O2.y-.1,WALL+.1,1.4,1.1,.2],['row',O3.x,O3.y+.55,WALL+.1,1.9,1,.2],['moon',MH.x,MH.y,WALL+.1,.7,.7,.2],['star',MS.x,MS.y,WALL+.1,.7,.7,.2],['window',-.35,7.25,WALL+.1,1.8,1.8,.2],['shard',-1.03,2.75,0,.8,1.1,.5]]){const m=new THREE.Mesh(box(w,h,d),new THREE.MeshBasicMaterial());m.position.set(x,y,z);m.updateMatrixWorld();proxies[n]=m}
+function tap(px,py){if(busy)return;const r=$('view').getBoundingClientRect();ray.setFromCamera(new THREE.Vector2((px-r.left)/r.width*2-1,1-(py-r.top)/r.height*2),cam);
+ if(C2){C2.tap(ray);return}
+ let n=null,best=1e9;for(const k in proxies){if(k==='key'&&st!==1||k==='shard'&&st<5)continue;const h=ray.intersectObject(proxies[k])[0];if(h&&h.distance<best){best=h.distance;n=k}}
+ if((!n||n==='stat')&&ray.ray.distanceToPoint(LM)<.22)n='lamp';
+ if(!n)return;click();
+ if(n==='key'){key.visible=false;go(2)}
+ else if(n==='cab'){if(st===2){busy=true;key.visible=false;anim(1.1,k=>{leaf[0].rotation.y=-1.9*ease(k);leaf[1].rotation.y=1.9*ease(k)}).then(()=>{busy=false;go(3);learn('note');book('note')})}else say(st<2?'古い棚。小さな鍵穴があり、開かない。':(learn('cap'),'棚は空だ。埃が、丸い帽子の形に抜けている。'))}
+ else if(n==='perch'){if(st===3){bird.visible=true;turn=3;bird.rotation.y=turn*Math.PI/4;go(4)}else if(st===4){turn=Math.round(turn)+1;save();say('止まり木が少し回り、見えない重みが揺れた。')}else say(st<3?'空の止まり木。何かがここにいたらしい。':'鳥はもう飛び立った。')}
+ else if(n==='door'){lockUI()}
+ else if(n==='ped'){learn('plaque');say('銘板「手の届かぬものに、影は届く」')}
+ else if(n==='hook')say(st?'鍵の掛かっていた金具。':'高い壁に鍵が掛かっている。手はとても届かない。');
+ else if(n==='lever')say(lev?'レバーは倒れたまま動かない。':st<5?'高い所の古いレバー。留め金で止まっている。':'レバーの留め金は外れている。手は届かない。')
+ else if(n==='stat'){if(st){touched++;sfx('heart',{gap:1.5});say(['石の手に触れた。冷たくない。','温かい。指の奥で、とくん、と何かが打った。','女神の目は、こちらではなくランプを見ている。……見ていた、はずだ。'][(touched-1)%3]);zoomT=4.2}else say('何も見えない。けれど触れた所に、確かに肩がある。')}
+ else if(n==='out'){learn('bird');say('左を向いた鳥の、金の輪郭。中身だけが抜け落ちている。')}
+ else if(n==='row'){learn('row');say(st>5?'鍵は二、鳥は四、灯は七。「2:47」と読める。何のことだろう。':'左から、鍵・鳥・灯の紋。鍵の右下に、点がふたつ打ってある。数がないのに。')}
+ else if(n==='moon'||n==='star'){learn('marks');say(n==='moon'?'金の月。指先ほどの擦れた跡がある。':'金の星。冠の飾りのようにも見える。右上には月がある。')}
+ else if(n==='window'){learn('moon');say('月明かりが帯になって差している。見るたびに、差す場所が違う。')}
+ else if(n==='lamp'){learn('lampc');say('床にはランプの灯だけが映る。持っている自分は、暗くて見えない。')}
+ else if(n==='shard')say('宙に浮く欠片。形も並びもでたらめに見える。影はどうだろう。')}
+let drag=null;const cv=$('view');
+/* a finger that starts on an object turns that object; anywhere else it carries the lamp */
+function grab(e){const r=cv.getBoundingClientRect();ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),cam);if(ray.ray.distanceToPoint(LM)<.3)return'lamp';if(C2)return C2.grab(ray)||'lamp';
+ let n=null,b=1e9;for(const k of['stat','ped','perch']){const h=ray.intersectObject(proxies[k])[0];if(h&&h.distance<b){b=h.distance;n=k}}return n==='perch'?(st===4?'bird':'lamp'):n?'stat':'lamp'}
+cv.addEventListener('pointerdown',e=>{if(!playing||drag)return;cv.setPointerCapture(e.pointerId);drag={id:e.pointerId,x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,mv:false,what:grab(e)}});
+let tick=0;const px=z=>2*Math.tan(cam.fov*Math.PI/360)*(cam.position.z-z)/cv.clientHeight;
+cv.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;if(Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)>8)drag.mv=true;if(drag.mv&&!busy){const dx=e.clientX-drag.x;
+  if(drag.what==='lamp'){const s=px(T.z);T.x+=dx*s;T.y-=(e.clientY-drag.y)*s;clamp()}
+  else if(C2)C2.drag(drag.what,dx,px,e.clientY-drag.y,e);
+  else{if(drag.what==='stat')th+=dx*.013;else turn+=dx*.013/(Math.PI/4);tick+=Math.abs(dx);if(tick>26){tick=0;scrape()}}}
+ drag.x=e.clientX;drag.y=e.clientY});
+const up=e=>{if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;if(d.mv){if(d.what==='bird'&&Math.cos(turn*Math.PI/4)>.95)turn=Math.round(turn/8)*8;if(d.what==='stat'){const q=Math.round(th/Math.PI)*Math.PI;if(Math.abs(th-q)<.14)th=q}save();setTimeout(()=>C2?C2.notice():notice(),350)}else if(e.type==='pointerup')tap(e.clientX,e.clientY)};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+const clamp=()=>{T.x=Math.max(-1.5,Math.min(1.5,T.x));T.y=Math.max(.38,Math.min(4.2,T.y));T.z=Math.max(ZN,Math.min(ZF,T.z))};
+const slide=()=>$('dist').value=(ZF-T.z)/(ZF-ZN)*1000;let sliding=false;
+$('dist').addEventListener('input',e=>{if(!busy)T.z=ZF-e.target.value/1000*(ZF-ZN)});$('dist').addEventListener('change',()=>C2?C2.notice():notice());$('dist').addEventListener('pointerdown',()=>sliding=true);for(const n of['pointerup','pointercancel'])addEventListener(n,()=>sliding=false);
+cv.addEventListener('keydown',e=>{if(!playing||busy)return;const k={ArrowLeft:['x',-1],ArrowRight:['x',1],ArrowUp:['y',1],ArrowDown:['y',-1],w:['z',-1],s:['z',1]}[e.key];if(e.key==='a'||e.key==='d'){const q=(e.key==='a'?-1:1)*.1;if(C2)C2.key(q*10);else if(st===4)turn+=q;else th+=q}if(k){e.preventDefault();T[k[0]]+=k[1]*.06;clamp();slide()}});
+
+function hintUI(){peek();const h=C2?C2.hint():st===5&&!lev?LEVH:HINTS[Math.min(st,6)];$('hn').textContent=`${hintLv+1} / 3`;$('ht').textContent=h[hintLv];yomi($('ht'));$('hmore').hidden=hintLv>1;$('hintbox').hidden=false;idle=0}
+$('look').onclick=()=>{$('recap').hidden=false;$('look').hidden=true};
+$('hint').onclick=()=>{if(!busy){hintUI();$('hclose').focus()}};$('hmore').onclick=()=>{hintLv++;hintUI()};$('hclose').onclick=()=>{$('hintbox').hidden=true;cv.focus()};
+const D=[0,0,0];
+$('note').onclick=()=>{if(!busy)book()};$('bclose').onclick=()=>{$('book').hidden=true;cv.focus()};
+$('dials').innerHTML=D.map((_,i)=>`<div>${svg(['bird','lamp','key'][i])}<button data-i="${i}" data-d="1" aria-label="${i+1}桁目を上げる">▲</button><output id="d${i}">0</output><button data-i="${i}" data-d="9" aria-label="${i+1}桁目を下げる">▼</button></div>`).join('');
+$('dials').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;D[i]=(D[i]+ +b.dataset.d)%10;$('d'+i).textContent=D[i];click()};
+function lockUI(){learn('lock');$('lt').textContent='「紋に宿る数を、紋のもとへ」';yomi($('lt'));$('lock').hidden=false;$('ltry').focus()}
+$('lclose').onclick=()=>{$('lock').hidden=true;cv.focus()};$('ltry').onclick=()=>{if(busy)return;if(D.join('')===ANSWER)open();else{$('lt').textContent=D.join('')===CODE?'数は合っているはずだ。けれど、紋の並びが壁と違う。':'重い手応え。まだ外れない。';sfx('rattle')}};
+addEventListener('keydown',e=>{if(e.key==='Escape'){$('menu').hidden=$('lock').hidden=$('hintbox').hidden=$('book').hidden=true}});
+const hear=()=>{$('mute').textContent=sound?'音を消す':'音を出す';$('mute').setAttribute('aria-pressed',!sound);if(out)out.gain.value=sound?.5:0};$('mute').onclick=()=>{sound=!sound;hear();try{localStorage.setItem('shadow-museum-mute',sound?'':'1')}catch(e){}};
+try{if(localStorage.getItem('shadow-museum-mute')){sound=false;hear()}}catch(e){}
+$('menuB').onclick=()=>{if(film)return;$('mnote').textContent='タイトルに戻ると、次は今の部屋の最初から始まります。';$('menu').hidden=false;$('mclose').focus()};$('mclose').onclick=()=>{$('menu').hidden=true;cv.focus()};
+/* the title is the page as it first opens; what has been done so far is already kept */
+for(const e of document.querySelectorAll('[data-go]')){if(e.dataset.go==='site'&&SITE)e.href='../';e.addEventListener('click',()=>{if(playing&&!busy&&!film)save();if(AC)AC.suspend();if(e.dataset.go==='title')location.reload()})}
+function begin(fresh){audio();bgm.play(1,6);C2=null;ch=1;for(const i of['end3','end4','end5'])$(i).hidden=true;$('room').textContent='彫刻の間',yomi($('room'));$('end2').hidden=true;busy=false;guard.visible=false;KIT.pocket(true);$('tools').style.visibility='';if(fresh){st=0;secs=0;hintLv=0;seen=['list'];turn=3;lev=false;th=Math.PI;headY=.55;touched=0;stare=false;for(const e of eyes)e.scale.y=.0016;D.fill(0);D.forEach((_,i)=>$('d'+i).textContent=0);T.set(.9,2.1,2.9);R.toneMappingExposure=1.0}sync();slide();$('title').hidden=$('end').hidden=true;$('top').hidden=$('bottom').hidden=false;playing=true;layout();say(LINES[st]);save();cv.focus()}
+const restore=o=>{st=o.st;secs=o.secs||0;seen=o.seen||[];turn=o.turn??3;lev=o.lev??true;th=o.th??(st?0:Math.PI);if(!seen.includes('list'))seen.unshift('list');if(st>2&&!seen.includes('note'))seen.push('note')};
+/* while the game is being tried out every room opens at its beginning; set to false for the finished one, which goes on where it was left */
+
+const rec=window.TG?TG.game('kage',{title:'影だけの美術館',order:'low',auto:false,rank:s=>Math.max(1,Math.round(s)),unrank:s=>s,format:s=>`${Math.floor(s/60)}分${Math.floor(s%60)}秒`}):null;
+const fresh=async()=>{rec?.start();begin(true);KIT.chrome(false);await opening();begin(true)};
+const go2=old?(old.ch>1?(old.c2?.done?Math.min(5,old.ch+1):old.ch):old.st===7?2:0):0,in2=go2>0,has=old&&(old.st>0||old.ch>1);
+$('start').onclick=()=>{if(in2){restore(old);st=7;enter(go2,null).then(ok=>{if(!ok)$('start').textContent='読み込めませんでした。もう一度'});return}if(has)begin(true);else fresh()};$('again').onclick=()=>fresh();$('replay').onclick=()=>fresh();$('next').onclick=()=>enter2();$('replay2').onclick=()=>enter2();for(const n of[3,4,5])$('next'+n).onclick=$('replay'+n).onclick=()=>enter(n);$('toOne').onclick=()=>fresh();
+for(const b of $('pickroom').querySelectorAll('button'))b.onclick=()=>{const n=+b.dataset.r;if(n===1){fresh();return}st=7;enter(n,null).then(ok=>{if(!ok)b.textContent='読み込めませんでした'})};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({...snap(),playing}));
+const nap=t=>new Promise(r=>setTimeout(r,t)),bar=v=>$('loadB').style.width=Math.round(v*100)+'%';addEventListener('tex',e=>{if(!once_)bar(.75*e.detail)});
+/* textures, then the lettering and the short sounds, then a few frames drawn behind the cover */
+let once_=false;async function opened(){if(once_)return;once_=true;bar(.78);await Promise.race([Promise.all([document.fonts?.load?.('700 40px "Shippori Mincho"','影').catch(()=>{}),document.fonts?.ready]),nap(4000)]);bar(.86);for(let i=0;i<60&&(Object.keys(FX).length<33||!bgm.alt);i++)await nap(100);bar(.95);lk.surround(scene);scene.environmentIntensity=.34;queueMicrotask(()=>0);const at='一二三四五'[Math.max(1,go2)-1];$('start').textContent=has?`つづきから（第${at}室）`:'はじめから';$('again').hidden=!has;$('fromhead').hidden=!has;$('pickroom').hidden=!TRIAL;for(let i=0;i<4;i++)await new Promise(r=>{requestAnimationFrame(r);setTimeout(r,250)});bar(1);await nap(300);$('loadT').textContent='画面に触れると、灯がともる';yomi($('loadT'));$('load').classList.add('wait');await new Promise(r=>{const go=e=>{if(e.type==='keydown'&&!/^(Enter| )$/.test(e.key))return;$('load').removeEventListener('click',go);removeEventListener('keydown',go);r()};$('load').addEventListener('click',go);addEventListener('keydown',go)});audio();sfx('ignite');bgm.play('title',1);$('start').disabled=false;$('load').classList.add('off');setTimeout(()=>$('load').remove(),1000);}
+if(texOK)opened();
+
+/* ---------- loop ---------- */
+let base=V(0,3.6,11),shift=0;
+function layout(){const w=innerWidth,h=innerHeight;R.setPixelRatio(ratio);R.setSize(w,h,false);cam.aspect=w/h;const ui=playing?164:0,free=h-ui,H=Math.max(9.3*h/free,5.35/cam.aspect);base.z=H/2/Math.tan(cam.fov*Math.PI/360)+WALL;shift=H*(ui/h)*.5;base.y=4.3-shift;cam.updateProjectionMatrix()}
+const covered=()=>['menu','hintbox','book','lock','end','end2','end3','end4','end5','title'].some(i=>!$(i).hidden);
+addEventListener('resize',layout);
+function update(dt,t){
+ for(const a of[...anims]){a.t+=dt/a.d;a.f(Math.min(1,a.t));if(a.t>=1){anims.splice(anims.indexOf(a),1);a.r()}}
+ if(playing&&!busy){secs+=dt;idle+=dt}
+ if(C2){C2.update(dt,t);cam.position.set(base.x+(calm?0:L.x*.09),base.y,base.z);const w=C2.view;if(w&&w.k>0){cam.position.lerp(w.p,w.k);cam.lookAt(new THREE.Vector3(0,base.y,WALL).lerp(w.l,w.k))}else cam.lookAt(0,base.y,WALL);filmCam(t);return}
+ if(st===4&&!busy)bird.rotation.y+=(turn*Math.PI/4-bird.rotation.y)*(1-Math.exp(-dt*7));
+ if(!playing&&!busy&&$('end').hidden&&!calm){T.set(Math.sin(t*.35)*1.1-.2,1.3+Math.sin(t*.23)*.5,2.1)}
+ let err=9,goal=null;
+ if(st===0){const c=cast(hand(),L);err=1.01+Math.hypot(c.x-HOOK.x,c.y-HOOK.y)*2}
+ else if(st===4){if(facing()&&Math.cos(bird.rotation.y)>.985){goal=P2;err=L.distanceTo(P2)/.2}}else if(st===5&&lev){goal=P3;err=L.distanceTo(P3)/.2}
+ near=Math.max(0,Math.min(1,(4-err)/3));
+ if(goal&&err<2.2&&!drag&&!sliding&&!busy&&playing){T.lerp(goal,1-Math.exp(-dt*3));slide()}
+ if(playing&&!busy&&err<1){hold+=dt;if(hold>.45){hold=0;if(goal){T.copy(goal);slide()}solve()}}else hold=0;
+ /* the lamp keeps up with the finger; the light that throws the shadows falls behind, more so the further in you are */
+ LM.lerp(T,1-Math.exp(-dt*18));
+ {const steps=4,lag=st===0?13:st<3?9:6.5,tw=st>0&&!busy&&!drag&&!calm&&(t%19)<.9?.13*Math.sin((t%19)/.9*Math.PI):0;statue.rotation.y+=(th-statue.rotation.y)*(1-Math.exp(-dt*16));head.rotation.y=stare?-statue.rotation.y+LM.x*.12:headY;
+  for(let i=0;i<steps;i++){L.lerp(T,1-Math.exp(-dt/steps*lag));ths+=(th+shTurn+tw-ths)*(1-Math.exp(-dt/steps*lag));
+   if(playing&&!busy&&(st===0||!lev)){const pts=ARM.map(p=>cast(p.clone().applyAxisAngle(YAX,ths),L)),h=dt/steps||.001;
+    if(st===0&&push(PK,pts,h,-1.6,1.6)&&Math.abs(PK.v)>.8&&Math.random()<.06)sfx('unlock',{r:1.6+.3*Math.random(),v:.25,gap:.3});
+    push(PL,pts,h,st<5?-.16:-1.6,.5);
+    if(st===0&&Math.abs(PK.a)>.72){solve();break}if(st===5&&PL.a<-.72){solve();break}}}
+  twin.rotation.y=ths;if(st===0&&!busy){key.position.set(PK.x+.17*Math.sin(PK.a),PK.y-.17*Math.cos(PK.a),HOOK.z);key.rotation.set(0,0,PK.a)}lever.rotation.z=PL.a}
+ const fl=calm?1:1+.025*Math.sin(t*11)+.02*Math.sin(t*17.3);
+ lamp.position.copy(LM);lampGlow.position.copy(LM);lamp.flame.scale.y=.06*fl;spot.position.copy(L);spot.intensity=24*fl*(1-.045*Math.min(st,6));spot.target.position.set(L.x*.55,L.y*.35+2.35,WALL);fill.position.set(L.x,L.y,L.z+.35);bounce.position.set(L.x*.5,L.y*.4+2.2,WALL+.9);
+ keyGlow.position.copy(key.position);keyGlow.position.z+=.15;keyGlow.material.opacity=st===0?.22+.6*near:st===1?.8+.2*Math.sin(t*3):0;
+ outline.material.opacity=st===4?.7+.3*near:st>4?.2:.55;
+ {const h=st===5&&lev&&cast(hand(),L).distanceTo(MH)<.3,s=st===5&&lev&&cast(HEAD,L).distanceTo(MS)<.26,g=(m,v)=>m.material.opacity+=(v-m.material.opacity)*Math.min(1,dt*6);g(moonMark,h||st>5?1:.5);g(starMark,s||st>5?1:.5);for(const m of ROW)g(m,st>5?1:.75)}
+ dust.position.y=(t*.03)%1-.5;dust.position.x=Math.sin(t*.1)*.3;
+ zoomT=busy||drag||covered()?0:Math.max(0,zoomT-dt);zoom+=((zoomT>0?1:0)-zoom)*(1-Math.exp(-dt*2.6));if(zoom<.002)zoom=0;{const e=calm?0:ease(zoom),l=V(0,base.y+(2.38-base.y)*e,WALL*(1-e));cam.position.set((base.x+(calm?0:L.x*.09))*(1-e)+.16*e,base.y+(2.52-base.y)*e,base.z+(2.35-base.z)*e);cam.lookAt(l);lamp.visible=lampGlow.visible=e<.35||LM.z>2.5}
+ {const b=scene.userData.beam,g=[[0,.6,0],[.76,.1,-.55],[1.85,.6,-1.9],[1,1.2,.3],[O2.x,O2.y,WALL],[(MH.x+MS.x)/2,(MH.y+MS.y)/2,WALL],[DX,1.3,WALL],[DX,1.3,WALL],[LEV.x,LEV.y-.2,WALL]][st===5&&!lev?8:st],f=(cam.position.z-b.position.z)/(cam.position.z-g[2]),x=cam.position.x+(g[0]-cam.position.x)*f-b.position.x,y=cam.position.y+(g[1]-cam.position.y)*f-b.position.y,q=Math.min(1,dt*1.2);b.rotation.z+=(Math.atan2(x,-y)-b.rotation.z)*q;b.scale.y+=(Math.hypot(x,y)*1.15-b.scale.y)*q}
+ filmCam(t)}
+let last=0,fs=0,fn=0;
+function frame(now){const dt=Math.min(.05,(now-last)/1000||.016);last=now;update(dt,now/1000);lk.render(C2?C2.scene:scene,cam);
+ if(playing&&!document.hidden){fs+=dt;if(++fn===90){if(fs/90>.03&&ratio>1){ratio=Math.max(1,ratio-.5);layout()}else if(fs/90>.03&&!lk.lite.on)lk.lite.on=true;else if(fs/90>.04&&spot.shadow.mapSize.x>1024){spot.shadow.mapSize.set(1024,1024);spot.shadow.map?.dispose();spot.shadow.map=null}fs=fn=0}}}
+sync();layout();
+hot?.ready?.(d=>{if(d?.playing){restore(d);if(d.ch>1)enter(d.ch,d);else begin(false)}});
+R.setAnimationLoop(frame);
+window.museum={lk,bgm,sfxLog:FX,dbg(n,a){st=n;lev=n>4;th=a;sync()},enter,enter2,get C2(){return C2},T,L,R,cam,scene,update,frame,proxies,set th(v){th=v},set turn(v){turn=v},get lev(){return lev},PK,PL,get st(){return st},get busy(){return busy}};
+}
+</script>
+</body>
+</html>

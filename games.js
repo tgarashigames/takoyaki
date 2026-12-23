@@ -44,6 +44,10 @@ window.TG_GAMES = [
   hook:'株価のグラフに乗って走る30秒。最初に好きなだけ株を買って走り出し、谷で買い増して山で売る。10秒ごとの決算で配当、穴に落ちたら持ち株は紙くず。',
   tags:['ジャンプ','売り買い']},
 
+ {id:'kage', big:['影だけの','美術館'], lead:'閉館後の美術館。影をつないで、扉を開ける。', title:'影だけの美術館', url:'kage/', live:true, added:'2026-12-24', mark:'影', color:'#4a4f9c', icon:'img/icon-kage.webp', short:'影の3D脱出',
+  hook:'閉館後の美術館に、影だけが残っている。物に触れて動かし、影をつないで扉を開ける。静かに怖い、全5室の3D脱出ゲーム。',
+  tags:['謎解き','3D']},
+
  {id:'jinja', title:'神社からの脱出', url:'jinja/', live:true, added:'2026-12-17', unlock:'hoshi', mark:'社', color:'#c8321e', icon:'img/icon-jinja.webp', short:'3Dで脱出',
   hook:'祭りばやしの夜、誰もいない神社に閉じ込められた。立体の境内を歩いて屋台の景品を集め、伏線をたどって木戸を開ける。',
   tags:['謎解き','3D']},
