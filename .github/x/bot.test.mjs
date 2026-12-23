@@ -56,11 +56,13 @@ async function world({ posts = many(30), channel = {}, fail = {} } = {}) {
       return out(200, { data: { posts: { edges: nodes.map(node => ({ node })), pageInfo: { hasNextPage: false } } } });
     }
     if (q.includes('createPost(')) {
+      const quote = q.match(/metadata: \{ twitter: \{ retweet: \{ id: "(\d+)" \} \} \}/)?.[1];
+      if (quote && s.fail.quote) return out(200, { data: { createPost: { __typename: 'InvalidInputError', message: '引用はだめ' } } });
       if (s.fail.create) return out(200, { data: { createPost: { __typename: s.fail.create, message: 'だめ' } } });
       assert.match(q, /schedulingType: automatic, mode: customScheduled/);
       if (s.posts.filter(x => Date.parse(x.dueAt) > s.now).length >= 10) return out(200, { data: { createPost: { __typename: 'LimitReachedError', message: 'いっぱい' } } });
       const id = String(1000 + s.n++);
-      s.posts.push({ id, text: JSON.parse(q.match(/text: ("(?:[^"\\]|\\.)*")/)[1]), dueAt: q.match(/dueAt: "([^"]+)"/)[1], assets: q.match(/assets: \[(.*?)\]/)?.[1] });
+      s.posts.push({ id, text: JSON.parse(q.match(/text: ("(?:[^"\\]|\\.)*")/)[1]), dueAt: q.match(/dueAt: "([^"]+)"/)[1], quote, assets: q.match(/assets: \[(.*?)\]/)?.[1] });
       return out(200, { data: { createPost: { __typename: 'PostActionSuccess', post: { id } } } });
     }
     out(404, {});
@@ -68,7 +70,7 @@ async function world({ posts = many(30), channel = {}, fail = {} } = {}) {
   await new Promise(r => server.listen(0, '127.0.0.1', r));
   const base = `http://127.0.0.1:${server.address().port}`;
   const qf = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'xq-')), 'queue.json');
-  fs.writeFileSync(qf, JSON.stringify({ posts, extraQt: [] }));
+  fs.writeFileSync(qf, JSON.stringify({ posts }));
   s.file = n => Buffer.from(s.files[n].content, 'base64').toString();
   s.log = () => JSON.parse(s.file('log.json'));
   s.run = (when, cmd = 'fill', env = {}) => new Promise(done => {
@@ -233,13 +235,58 @@ test('これから出る投稿の一覧に、予約ずみの分と、そのあ�
   w.close();
 });
 
-test('数字を集めて、引用ポストのリンクを作る', async () => {
-  const w = await world({ posts: [item('a', { qt: 'ひとこと' })] });
+test('自分の投稿を、出してから20時間以上たってから、13時と21時に1回ずつ引用する', async () => {
+  const w = await world({ posts: many(30).map((p, i) => (i % 2 ? p : { ...p, qt: `${p.id}のひとこと` })) });
+  for (let d = 28; d <= 31; d++) for (const h of ['03:23', '10:23', '16:23', '22:23']) {
+    const r = await w.run(`2026-12-${d}T${h}`);
+    assert.equal(r.code, 0, r.out);
+    assert.ok(w.posts.filter(p => Date.parse(p.dueAt) > w.now).length <= 9);
+  }
+  const { quotes, posts } = w.log();
+  assert.ok(quotes.length >= 5, `${quotes.length}本`);
+  assert.equal(new Set(quotes.map(q => q.of)).size, quotes.length);
+  assert.equal(new Set(quotes.map(q => q.slot)).size, quotes.length);
+  for (const q of quotes) {
+    const src = posts.find(p => p.id === q.of);
+    assert.match(q.slot, / (13|21):00$/);
+    assert.ok(Date.parse(q.at) - Date.parse(src.at) >= 20 * 3600e3);
+    const made = w.posts.find(p => p.id === q.bufferId);
+    assert.deepEqual([made.quote, made.text], [src.bufferId, `${src.id}のひとこと`]);
+  }
+  for (const d of ['28', '29', '30', '31']) assert.equal(posts.filter(p => p.slot.startsWith(`2026-12-${d}`)).length, 5);
+  assert.match(w.file('yotei.md'), /自分の投稿「p\d\dです」を引用\n\n> p\d\dのひとこと/);
+  w.close();
+});
+
+test('引用が断られても、ふだんの投稿は予約する', async () => {
+  const w = await world({ posts: many(20).map(p => ({ ...p, qt: 'ひとこと' })), fail: { quote: true } });
+  await w.run('2026-12-28T03:23');
+  const r = await w.run('2026-12-28T22:23');
+  assert.match(r.out, /qt:p00/);
+  assert.equal(w.log().quotes.length, 0);
+  assert.equal(w.posts.filter(p => Date.parse(p.dueAt) > w.now).length, 9);
+  w.close();
+});
+
+test('引用の予約のあと記録に失敗しても、二度引用しない', async () => {
+  const w = await world({ posts: many(20).map(p => ({ ...p, qt: `${p.id}のひとこと` })) });
+  await w.run('2026-12-28T03:23');
+  w.fail.saveAfter = 10;
+  assert.equal((await w.run('2026-12-28T22:23')).code, 1);
+  assert.equal(w.posts.filter(p => p.quote).length, 1);
+  w.fail.saveAfter = 0;
+  await w.run('2026-12-28T22:30');
+  assert.equal(new Set(w.posts.map(p => p.text)).size, w.posts.length);
+  assert.equal(w.log().quotes[0].of, 'p00');
+  w.close();
+});
+
+test('数字を集める', async () => {
+  const w = await world({ posts: [item('a')] });
   await w.run('2026-12-28T03:23');
   const r = await w.run('2027-01-03T04:41', 'metrics');
   assert.equal(r.code, 0, r.out);
   assert.deepEqual([w.log().metrics[0].id, w.log().metrics[0].reactions], ['a', 7]);
-  assert.match(w.file('qt.md'), /intent\/post\?text=.*status%2F1000/);
   w.close();
 });
 
