@@ -212,6 +212,27 @@ test('日付指定の投稿は、その日だけ先に出る', async () => {
   w.close();
 });
 
+test('時刻まで指定した投稿は、その枠にだけ出る', async () => {
+  const w = await world({ posts: [...many(12), item('t', { only: '2026-12-28 23:00' }), item('gone', { only: '2026-12-28 03:00' })] });
+  await w.run('2026-12-28T03:23');
+  assert.equal(w.log().posts.find(p => p.id === 't').slot, '2026-12-28 23:00');
+  assert.ok(!w.log().posts.some(p => p.id === 'gone'));
+  w.close();
+});
+
+test('これから出る投稿の一覧に、予約ずみの分と、そのあとの見込みが日時つきで並ぶ', async () => {
+  const w = await world({ posts: many(12) });
+  await w.run('2026-12-28T03:23');
+  w.posts[1].text = '本人が直した文';
+  await w.run('2026-12-28T03:40');
+  const page = w.file('yotei.md');
+  assert.match(page, /12月28日（月）/);
+  assert.match(page, /\*\*11時\*\*　予約ずみ\n\n> 本人が直した文/);
+  assert.match(page, /12月30日（水）[^#]*\*\*11時\*\*\n\n> p11です/);
+  assert.equal(page.match(/予約ずみ/g).length, 9);
+  w.close();
+});
+
 test('数字を集めて、引用ポストのリンクを作る', async () => {
   const w = await world({ posts: [item('a', { qt: 'ひとこと' })] });
   await w.run('2026-12-28T03:23');
@@ -230,6 +251,7 @@ test('決まりを破ったストックを見つける', () => {
   assert.match(bad({ text: 'aです @someone' }), /@/);
   assert.match(bad({ text: 'aです' + 'あ'.repeat(140) }), /文字数/);
   assert.match(bad({ audience: 'fan' }), /新規向け/);
+  assert.match(bad({ only: '2026-12-28 08:00' }), /枠にない/);
   assert.match(bad({ poll: ['a', 'b'] }), /投票/);
   assert.match(bad({ media: '../secret.mp4' }), /がない/);
 });

@@ -56,17 +56,45 @@ export function nextSlots(now, cfg) {
 /** 予約ずみ・投稿ずみのどれとも4時間以上あいているか */
 export const isFree = (at, times, cfg) => times.every(t => Math.abs(at - t) >= cfg.minGapMinutes * 60e3);
 
-/** 次に出す投稿。only（日付の指定）が今日のものを先に出し、日付が違うものは出さない。 */
-export function pickNext(posts, log, day) {
+/** 次に出す投稿。only（日付か、日付と時刻の指定）が合うものを先に出し、合わないものは出さない。 */
+export function pickNext(posts, log, slot) {
   const used = new Set([...log.posts.map(p => p.id), ...log.failed.map(f => f.id)]);
   const left = posts.filter(p => !used.has(p.id));
-  return left.find(p => p.only === day) || left.find(p => !p.only) || null;
+  return left.find(p => p.only === slot.key) || left.find(p => p.only === slot.day) || left.find(p => !p.only) || null;
 }
 
 export const stockLeft = (posts, log) => {
   const used = new Set([...log.posts.map(p => p.id), ...log.failed.map(f => f.id)]);
   return posts.filter(p => !used.has(p.id) && !p.only).length;
 };
+
+/** これから出る投稿の一覧（Markdown）。前半は Buffer にある予約、後半はストックを順に当てはめた見込み。 */
+export function schedulePage(posts, log, scheduled, now, cfg) {
+  const names = new Map(log.posts.map(p => [p.bufferId, p]));
+  const rows = scheduled.filter(p => p.dueAt).map(p => ({ at: Date.parse(p.dueAt), text: p.text, media: names.get(p.id)?.media, booked: true }));
+  const times = rows.map(r => r.at);
+  const taken = new Set(log.posts.map(p => p.slot));
+  const plan = { posts: [...log.posts], failed: log.failed };
+  for (const slot of nextSlots(now, { ...cfg, lookaheadDays: 60 })) {
+    if (taken.has(slot.key) || !isFree(slot.at, times, cfg)) continue;
+    const item = pickNext(posts, plan, slot);
+    if (!item) break;
+    plan.posts.push(item);
+    times.push(slot.at);
+    rows.push({ at: slot.at, text: item.text, media: item.media });
+  }
+  rows.sort((a, b) => a.at - b.at);
+  const out = ['# これから出る投稿', '', '何もしなければ、このまま出ます。変えたいものは「26日の19時のやつ、変えて」のように、プロジェクトのスレッドに書いてください。', ''];
+  let day = '';
+  for (const r of rows) {
+    const t = new Date(r.at + JST);
+    const d = `${t.getUTCMonth() + 1}月${t.getUTCDate()}日（${'日月火水木金土'[t.getUTCDay()]}）`;
+    if (d !== day) out.push(`## ${day = d}`, '');
+    const min = t.getUTCMinutes();
+    out.push(`**${t.getUTCHours()}時${min ? `${min}分` : ''}**${r.booked ? '　予約ずみ' : ''}${r.media ? '　動画つき' : ''}`, '', ...r.text.split('\n').map(l => (l ? `> ${l}  ` : '>')), '');
+  }
+  return out.join('\n');
+}
 
 /** 投稿ストックが決まりを守っているか。だめな点を文の配列で返す。 */
 export function check(posts, cfg, root) {
@@ -87,7 +115,8 @@ export function check(posts, cfg, root) {
     if (/[@＠]/.test(p.text)) no('ほかの人への @ は入れない');
     const tags = (p.text.match(TAG_RE) || []).length;
     if (tags > cfg.rules.maxHashtags) no(`ハッシュタグが${tags}個`);
-    if (p.only && !/^\d{4}-\d\d-\d\d$/.test(p.only)) no('only は 2027-01-01 の形');
+    if (p.only && !/^\d{4}-\d\d-\d\d( \d\d:\d\d)?$/.test(p.only)) no('only は 2027-01-01 か 2027-01-01 07:00 の形');
+    if (p.only?.includes(' ') && !cfg.slots.includes(p.only.slice(11))) no('only の時刻が、投稿の枠にない');
     if (p.poll) no('投票は Buffer から出せないので、本文に選択肢を書く');
     if (p.media) {
       const f = path.resolve(root, p.media);
