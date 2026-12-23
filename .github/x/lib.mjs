@@ -1,5 +1,4 @@
 // Xの自動投稿で使う、通信をしない部品。bot.mjs と bot.test.mjs から使う。
-import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -41,17 +40,21 @@ export function similarity(a, b) {
 
 export const jstDate = ms => new Date(ms + JST).toISOString().slice(0, 10);
 
-/** いま投稿してよい枠。なければ null。23:00の枠は日付をまたいでも前の日の枠として扱う。 */
-export function currentSlot(now, cfg) {
-  for (const base of [now, now - DAY]) {
-    const day = jstDate(base);
+/** これから先の枠を、早い順に返す */
+export function nextSlots(now, cfg) {
+  const out = [];
+  for (let d = 0; d <= cfg.lookaheadDays; d++) {
+    const day = jstDate(now + d * DAY);
     for (const time of cfg.slots) {
       const at = Date.parse(`${day}T${time}:00+09:00`);
-      if (now >= at && now < at + cfg.graceMinutes * 60e3) return { key: `${day} ${time}`, day, time, at };
+      if (at >= now + cfg.leadMinutes * 60e3 && at <= now + cfg.lookaheadDays * DAY) out.push({ key: `${day} ${time}`, day, at });
     }
   }
-  return null;
+  return out;
 }
+
+/** 予約ずみ・投稿ずみのどれとも4時間以上あいているか */
+export const isFree = (at, times, cfg) => times.every(t => Math.abs(at - t) >= cfg.minGapMinutes * 60e3);
 
 /** 次に出す投稿。only（日付の指定）が今日のものを先に出し、日付が違うものは出さない。 */
 export function pickNext(posts, log, day) {
@@ -64,43 +67,6 @@ export const stockLeft = (posts, log) => {
   const used = new Set([...log.posts.map(p => p.id), ...log.failed.map(f => f.id)]);
   return posts.filter(p => !used.has(p.id) && !p.only).length;
 };
-
-/** 投稿してよいかを、自分のタイムライン（引用・返信・リポストを除く）から決める。 */
-export function gate({ now, slot, own, log, cfg }) {
-  const known = new Set(log.posts.map(p => p.postId));
-  const last = Math.max(0, ...own.map(p => Date.parse(p.created_at)));
-  const dayStart = Date.parse(`${slot.day}T05:00:00+09:00`);
-  const today = own.filter(p => Date.parse(p.created_at) >= dayStart);
-  const manual = today.filter(p => !known.has(p.id));
-  if (today.length >= cfg.slots.length) return `今日はもう${today.length}本出ているので見送り`;
-  if (slot.time === cfg.flexSlot && manual.length) return '本人の投稿があったので、当日枠は見送り';
-  if (now - last < cfg.minGapMinutes * 60e3) return '前の投稿から4時間たっていないので待つ';
-  return null;
-}
-
-export function monthCost(log, now) {
-  return log.costs[jstDate(now).slice(0, 7)] || 0;
-}
-export function addCost(log, now, usd) {
-  const m = jstDate(now).slice(0, 7);
-  log.costs[m] = Math.round(((log.costs[m] || 0) + usd) * 1e4) / 1e4;
-}
-
-const enc = s => encodeURIComponent(s).replace(/[!'()*]/g, c => '%' + c.charCodeAt(0).toString(16).toUpperCase());
-
-/** OAuth 1.0a の署名。JSONとmultipartの本文は署名に入れない決まり。 */
-export function oauthHeader(method, url, keys, nonce = crypto.randomBytes(16).toString('hex'), ts = Math.floor(Date.now() / 1000)) {
-  const u = new URL(url);
-  const o = {
-    oauth_consumer_key: keys.apiKey, oauth_nonce: nonce, oauth_signature_method: 'HMAC-SHA1',
-    oauth_timestamp: String(ts), oauth_token: keys.token, oauth_version: '1.0',
-  };
-  const params = [...u.searchParams, ...Object.entries(o)].map(([k, v]) => [enc(k), enc(v)])
-    .sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : a[1] < b[1] ? -1 : 1)).map(p => p.join('=')).join('&');
-  const base = [method.toUpperCase(), enc(u.origin + u.pathname), enc(params)].join('&');
-  o.oauth_signature = crypto.createHmac('sha1', `${enc(keys.apiSecret)}&${enc(keys.tokenSecret)}`).update(base).digest('base64');
-  return 'OAuth ' + Object.entries(o).map(([k, v]) => `${enc(k)}="${enc(v)}"`).join(', ');
-}
 
 /** 投稿ストックが決まりを守っているか。だめな点を文の配列で返す。 */
 export function check(posts, cfg, root) {
@@ -122,8 +88,7 @@ export function check(posts, cfg, root) {
     const tags = (p.text.match(TAG_RE) || []).length;
     if (tags > cfg.rules.maxHashtags) no(`ハッシュタグが${tags}個`);
     if (p.only && !/^\d{4}-\d\d-\d\d$/.test(p.only)) no('only は 2027-01-01 の形');
-    if (p.media && p.poll) no('画像・動画と投票は一緒に付けられない');
-    if (p.poll && (p.poll.length < 2 || p.poll.length > 4 || p.poll.some(o => !o || [...o].length > 25))) no('投票は2〜4択、1つ25文字まで');
+    if (p.poll) no('投票は Buffer から出せないので、本文に選択肢を書く');
     if (p.media) {
       const f = path.resolve(root, p.media);
       if (!f.startsWith(path.resolve(root) + path.sep) || !fs.existsSync(f)) no(`${p.media} がない`);
@@ -138,18 +103,15 @@ export function check(posts, cfg, root) {
     const share = week.filter(p => p.audience === 'new').length / week.length;
     if (share < cfg.rules.newShare) bad.push(`${s + 1}本目からの週: 新規向けが${Math.round(share * 100)}%しかない`);
     const urls = week.filter(p => hasUrl(p.text)).length;
-    if (urls > cfg.rules.maxUrlPostsPer35) bad.push(`${s + 1}本目からの週: リンク付きが${urls}本（1本0.2ドルなので${cfg.rules.maxUrlPostsPer35}本まで）`);
+    if (urls > cfg.rules.maxUrlPostsPer35) bad.push(`${s + 1}本目からの週: リンク付きが${urls}本（${cfg.rules.maxUrlPostsPer35}本まで）`);
   }
   return bad;
 }
 
 /** 引用ポストの候補ページ（Markdown）。リンクを押すとXの投稿画面が開く。 */
-export function qtPage(log, posts, extra, cfg) {
-  const link = (text, id) => `https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(`https://x.com/${cfg.account}/status/${id}`)}`;
-  const one = q => `- [引用する](${link(q.text, q.postId)})　${q.text.replace(/\n/g, ' ')}\n  （元の投稿：${q.of}）`;
-  const by = new Map(posts.map(p => [p.id, p]));
-  const recent = log.posts.filter(p => p.qt || by.get(p.id)?.qt).slice(-6).reverse()
-    .map(p => ({ postId: p.postId, text: p.qt || by.get(p.id).qt, of: p.text.split('\n')[0] }));
+export function qtPage(log, extra) {
+  const one = q => `- [引用する](https://x.com/intent/post?text=${encodeURIComponent(q.text)}&url=${encodeURIComponent(q.link)})　${q.text.replace(/\n/g, ' ')}\n  （元の投稿：${q.of}）`;
+  const recent = log.posts.filter(p => p.qt && p.link).slice(-6).reverse().map(p => ({ link: p.link, text: p.qt, of: p.text.split('\n')[0] }));
   return ['# 今日の引用ポスト', '', '1日2回、下から選んで押してください。Xの投稿画面が開くので、そのまま投稿できます。', '',
     '## 新しい投稿から', '', recent.map(one).join('\n') || 'まだありません。', '',
     '## 伸びた投稿をもう一度', '', (extra || []).map(one).join('\n') || '数字が集まると、ここに出ます。', ''].join('\n');

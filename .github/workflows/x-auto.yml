@@ -1,24 +1,22 @@
-# X（@tgarashigames）の自動投稿と、週1回の数字集め。
-# 投稿は日本時間の 7時・11時・15時・19時・23時。GitHub の定期実行は遅れたり抜けたりするので、
-# 枠のあと90分のあいだ15分おきに起きて、まだ出していなければ1本だけ出す。
-# 決まりと直し方は .github/x/playbook.md。止めるときは .github/x/config.json の enabled を false にする。
+# X（@tgarashigames）の予約投稿と、週1回の数字集め。お金のかかるXのAPIは使わず、Buffer の無料プランを使う。
+# 投稿は日本時間の 7時・11時・15時・19時・23時。時刻どおりに出すのは Buffer の役目で、
+# ここでは1日4回、予約が減った分を .github/x/queue.json から足す（無料で予約しておけるのは10本まで）。
+# 決まりと直し方は .github/x/playbook.md。止めかたもそこに書いてある。
 #
-# 使う鍵：GitHub の Secrets にある X_API_KEY / X_API_SECRET / X_ACCESS_TOKEN / X_ACCESS_SECRET。
-# 鍵がないあいだは何もせずに終わる。
+# 使う鍵：GitHub の Secrets にある BUFFER_API_KEY。ないあいだは何もせずに終わる。
 
 name: Xの自動運用
 
 on:
   schedule:
-    - cron: '3,18,33,48 22,2,6,10,14 * * *'
-    - cron: '3,18 23,3,7,11,15 * * *'
-    - cron: '41 19 * * 6' # 日曜 4:41（日本時間）に数字を集め、ほかの人の伸びた投稿を探す
+    - cron: '23 1,7,13,18 * * *' # 日本時間 10:23、16:23、22:23、3:23
+    - cron: '41 19 * * 6' # 日曜 4:41（日本時間）に数字を集める
   workflow_dispatch:
     inputs:
       cmd:
-        description: 'verify=鍵の確認だけ / post=枠の時間なら投稿 / metrics=数字集め / research=伸びた投稿を探す'
+        description: 'verify=つながりの確認だけ / fill=予約を足す / metrics=数字集め'
         type: choice
-        options: [verify, post, metrics, research]
+        options: [verify, fill, metrics]
         default: verify
 
 permissions:
@@ -31,7 +29,7 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
@@ -40,14 +38,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: |
-          status=0
-          for c in $CMDS; do node .github/x/bot.mjs "$c" || status=1; done
-          exit $status
+      - run: node .github/x/bot.mjs "$CMD"
         env:
-          CMDS: ${{ inputs.cmd || (github.event.schedule == '41 19 * * 6' && 'metrics research' || 'post') }}
-          X_API_KEY: ${{ secrets.X_API_KEY }}
-          X_API_SECRET: ${{ secrets.X_API_SECRET }}
-          X_ACCESS_TOKEN: ${{ secrets.X_ACCESS_TOKEN }}
-          X_ACCESS_SECRET: ${{ secrets.X_ACCESS_SECRET }}
+          CMD: ${{ inputs.cmd || (github.event.schedule == '41 19 * * 6' && 'metrics' || 'fill') }}
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
           GITHUB_TOKEN: ${{ github.token }}

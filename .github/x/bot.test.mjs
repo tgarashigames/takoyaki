@@ -1,4 +1,4 @@
-// 本物のXとGitHubの代わりに、手元の模擬サーバーを相手に動かすテスト。
+// 本物の Buffer と GitHub の代わりに、手元の模擬サーバーを相手に動かすテスト。
 //   node --test .github/x/bot.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -15,19 +15,19 @@ const CFG = JSON.parse(fs.readFileSync(path.join(HERE, 'config.json')));
 const jst = s => Date.parse(`${s}:00+09:00`);
 const iso = ms => new Date(ms).toISOString();
 const item = (id, more = {}) => ({
-  id, audience: 'new', pattern: 'セリフ', hooks: [`${id}です`, 'b', 'c', 'd', 'e'], pick: 0, why: '理由', text: `${id}です\n本文`, ...more,
+  id, audience: 'new', pattern: 'セリフ', hooks: [`${id}です`, 'b', 'c', 'd', 'e'], pick: 0, why: '理由', text: `${id}です\n「本文」"x"`, ...more,
 });
+const many = n => Array.from({ length: n }, (_, i) => item(`p${String(i).padStart(2, '0')}`));
 
-async function world({ own = [], posts, username = 'tgarashigames', fail = {} }) {
-  const s = { own, files: {}, branch: false, tweets: [], calls: [], uploads: 0, statusAsked: 0, fail };
+async function world({ posts = many(30), channel = {}, fail = {} } = {}) {
+  const s = { posts: [], files: {}, branch: false, calls: 0, uploads: [], asked: 0, fail, n: 0 };
   const server = http.createServer(async (req, res) => {
     const chunks = [];
     for await (const c of req) chunks.push(c);
-    const raw = Buffer.concat(chunks);
-    const url = new URL(req.url, 'http://x');
-    const p = url.pathname;
+    const b = chunks.length ? JSON.parse(Buffer.concat(chunks)) : null;
+    const p = new URL(req.url, 'http://x').pathname;
     const out = (code, body) => { res.writeHead(code, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(body)); };
-    s.calls.push(`${req.method} ${p}`);
+    s.calls++;
     if (p.startsWith('/repos/')) {
       const q = p.replace('/repos/o/r', '');
       if (q === '/git/ref/heads/x-log') return s.branch ? out(200, { object: { sha: 'b' } }) : out(404, {});
@@ -35,68 +35,58 @@ async function world({ own = [], posts, username = 'tgarashigames', fail = {} })
       if (q === '/git/refs') { s.branch = true; return out(201, {}); }
       const name = q.replace('/contents/', '');
       if (req.method === 'GET') return s.files[name] ? out(200, s.files[name]) : out(404, {});
-      const b = JSON.parse(raw);
-      if ((s.files[name]?.sha) !== b.sha) return out(409, { message: 'sha が合わない' });
-      if (s.fail.saveAfterPost && s.tweets.length) return out(500, {});
+      if (s.files[name]?.sha !== b.sha) return out(409, { message: 'sha が合わない' });
+      if (s.fail.saveAfter && s.posts.length >= s.fail.saveAfter) return out(500, {});
       assert.equal(b.branch, 'x-log');
-      s.files[name] = { content: b.content, sha: `s${s.calls.length}` };
+      s.files[name] = { content: b.content, sha: `s${s.calls}` };
       return out(200, { content: { sha: s.files[name].sha } });
     }
-    assert.match(req.headers.authorization, /^OAuth .*oauth_signature="/);
-    if (p === '/2/users/me') return out(200, { data: { id: '1', username } });
-    if (p === '/2/users/1/tweets') {
-      if (s.fail.postFields && url.searchParams.has('post.fields')) return out(400, {});
-      if (s.fail.nonPublic && /non_public/.test(req.url)) return out(403, {});
-      return out(200, { data: s.own.length ? s.own : undefined, meta: {} });
+    assert.equal(req.headers.authorization, 'Bearer key');
+    if (s.fail.http) return out(s.fail.http, {});
+    if (p === '/uploads/url') { s.uploads.push(b.url); return out(202, { id: 'as1', status: 'processing' }); }
+    const q = b.query;
+    if (q.includes('account {')) return out(200, { data: { account: { organizations: [{ id: 'org1', name: 'o' }] } } });
+    if (q.includes('channels(')) return out(200, { data: { channels: [{ id: 'c0', name: 'x', service: 'threads' }, { id: 'c1', name: 'tgarashigames', service: 'twitter', isDisconnected: false, isQueuePaused: false, ...channel }] } });
+    if (q.includes('assets(')) { s.asked++; return out(200, { data: { assets: { edges: [{ node: { id: 'as1', status: s.asked > 1 ? 'ready' : 'processing' } }] } } }); }
+    if (q.includes('posts(')) {
+      assert.match(q, /organizationId: "org1".*channelIds: \["c1"\]/s);
+      const sent = q.includes('status: [sent]');
+      const nodes = s.posts.filter(x => (Date.parse(x.dueAt) <= s.now) === sent)
+        .map(x => ({ ...x, sentAt: sent ? x.dueAt : null, externalLink: sent ? `https://x.com/tgarashigames/status/${x.id}` : null, metrics: [{ type: 'reactions', value: 7 }] }));
+      return out(200, { data: { posts: { edges: nodes.map(node => ({ node })), pageInfo: { hasNextPage: false } } } });
     }
-    if (p === '/2/tweets/search/recent') {
-      s.queries = [...(s.queries || []), url.searchParams.get('query')];
-      return out(200, { data: [{ id: '51', text: 'ひみつの文', public_metrics: { like_count: 5 } }, { id: '52', text: 'もう1本', public_metrics: { like_count: 9 } }] });
+    if (q.includes('createPost(')) {
+      if (s.fail.create) return out(200, { data: { createPost: { __typename: s.fail.create, message: 'だめ' } } });
+      assert.match(q, /schedulingType: automatic, mode: customScheduled/);
+      if (s.posts.filter(x => Date.parse(x.dueAt) > s.now).length >= 10) return out(200, { data: { createPost: { __typename: 'LimitReachedError', message: 'いっぱい' } } });
+      const id = String(1000 + s.n++);
+      s.posts.push({ id, text: JSON.parse(q.match(/text: ("(?:[^"\\]|\\.)*")/)[1]), dueAt: q.match(/dueAt: "([^"]+)"/)[1], assets: q.match(/assets: \[(.*?)\]/)?.[1] });
+      return out(200, { data: { createPost: { __typename: 'PostActionSuccess', post: { id } } } });
     }
-    if (p === '/2/media/upload/initialize') { s.init = JSON.parse(raw); return out(200, { data: { id: '77' } }); }
-    if (p === '/2/media/upload/77/append') { s.uploads += raw.length; assert.match(raw.toString('latin1'), /name="segment_index"/); return out(200, {}); }
-    if (p === '/2/media/upload/77/finalize') return out(200, { data: { id: '77', processing_info: { state: 'pending', check_after_secs: 0 } } });
-    if (p === '/2/media/upload') { s.statusAsked++; return out(200, { data: { processing_info: { state: 'succeeded' } } }); }
-    if (p === '/2/tweets') {
-      if (s.fail.tweet) return out(s.fail.tweet, { detail: 'だめ' });
-      const b = JSON.parse(raw);
-      const id = String(1000 + s.tweets.length);
-      s.tweets.push({ ...b, key: req.headers['idempotency-key'] });
-      s.own.unshift({ id, created_at: iso(s.now + 1000), text: b.text });
-      return out(201, { data: { id } });
-    }
-    out(404, { p });
+    out(404, {});
   });
   await new Promise(r => server.listen(0, '127.0.0.1', r));
   const base = `http://127.0.0.1:${server.address().port}`;
   const qf = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'xq-')), 'queue.json');
-  fs.writeFileSync(qf, JSON.stringify({ posts: posts || [item('a'), item('b'), item('c'), item('d'), item('e'), item('f'), item('g')], extraQt: [] }));
-  s.log = () => JSON.parse(Buffer.from(s.files['log.json'].content, 'base64'));
-  s.run = (when, cmd = 'post', env = {}) => new Promise(done => {
+  fs.writeFileSync(qf, JSON.stringify({ posts, extraQt: [] }));
+  s.file = n => Buffer.from(s.files[n].content, 'base64').toString();
+  s.log = () => JSON.parse(s.file('log.json'));
+  s.run = (when, cmd = 'fill', env = {}) => new Promise(done => {
     s.now = jst(when);
     const c = spawn(process.execPath, [path.join(HERE, 'bot.mjs'), cmd], {
       env: {
-        PATH: process.env.PATH, X_API_BASE: base, GITHUB_API_URL: base, GITHUB_REPOSITORY: 'o/r', GITHUB_TOKEN: 't', X_QUEUE: qf, X_NOW: iso(s.now),
-        X_API_KEY: 'k', X_API_SECRET: 's', X_ACCESS_TOKEN: '1-abc', X_ACCESS_SECRET: 'z', NO_PROXY: '*', ...env,
+        PATH: process.env.PATH, BUFFER_API_BASE: base, BUFFER_UPLOAD_BASE: base, GITHUB_API_URL: base, GITHUB_REPOSITORY: 'o/r', GITHUB_TOKEN: 't',
+        X_QUEUE: qf, X_NOW: iso(s.now), BUFFER_API_KEY: 'key', NO_PROXY: '*', ...env,
       },
     });
-    let out = '';
-    c.stdout.on('data', d => { out += d; });
-    c.stderr.on('data', d => { out += d; });
-    c.on('close', code => done({ code, out }));
+    let o = '';
+    c.stdout.on('data', d => { o += d; });
+    c.stderr.on('data', d => { o += d; });
+    c.on('close', code => done({ code, out: o }));
   });
   s.close = () => server.close();
   return s;
 }
-
-test('署名が OAuth 1.0a の仕様どおり', () => {
-  // X の公式説明にある例（鍵は公開されている見本）
-  const h = L.oauthHeader('POST', 'https://api.twitter.com/1.1/statuses/update.json?include_entities=true&status=Hello%20Ladies%20%2B%20Gentlemen%2C%20a%20signed%20OAuth%20request%21', {
-    apiKey: 'xvz1evFS4wEEPTGEFPHBog', apiSecret: 'kAcSOqF21Fu85e7zjz7ZN2U4ZRhfV3WpwPAoE3Z7kBw',
-    token: '370773112-GmHxMAgYyLbNEtIKZeRNFsMKPR9EyMZeS9weJAEb', tokenSecret: 'LswwdoUaIvS8ltyTt5jkRh4J50vUPVVHtR2YPi5kE',
-  }, 'kYjzVBB8Y0ZFabxSWbWovY3uYSQ2pTgmZeNu2VS4cg', 1318622958);
-  assert.match(h, /oauth_signature="hCtSmYh%2BiHYCEqBWrE7C7hYmtUk%3D"/);
-});
 
 test('文字数の数え方', () => {
   assert.equal(L.weight('あいう'), 6);
@@ -105,131 +95,115 @@ test('文字数の数え方', () => {
   assert.equal(L.weight('あ tgarashigames.com/coaster/'), 2 + 1 + 23);
 });
 
-test('1日5本、4時間おき。15分おきに起きても枠に1本だけ', async () => {
-  const w = await world({});
-  for (const h of ['07', '08', '11', '12', '15', '16', '19', '20', '23']) {
-    for (const m of ['03', '18', '33', '48']) await w.run(`2026-12-28T${h}:${m}`);
+test('4日回すと、1日5本・4時間おきで、順番どおりに並ぶ', async () => {
+  const w = await world();
+  for (let d = 28; d <= 31; d++) for (const h of ['03:23', '10:23', '16:23', '22:23']) {
+    const r = await w.run(`2026-12-${d}T${h}`);
+    assert.equal(r.code, 0, r.out);
+    assert.ok(w.posts.filter(p => Date.parse(p.dueAt) > w.now).length <= 9);
   }
-  await w.run('2026-12-29T00:18');
-  assert.deepEqual(w.log().posts.map(p => p.id), ['a', 'b', 'c', 'd', 'e']);
-  const at = w.log().posts.map(p => Date.parse(p.at));
-  for (let i = 1; i < 5; i++) assert.ok(at[i] - at[i - 1] >= 4 * 3600e3 - 1000);
-  assert.equal(w.tweets[0].key, 'tgarashi-a');
+  const at = w.posts.map(p => Date.parse(p.dueAt));
+  for (let i = 1; i < at.length; i++) assert.ok(at[i] - at[i - 1] >= 4 * 3600e3);
+  for (const d of ['28', '29', '30', '31']) assert.equal(w.log().posts.filter(p => p.slot.startsWith(`2026-12-${d}`)).length, 5);
+  assert.deepEqual(w.log().posts.map(p => p.id), many(30).slice(0, w.posts.length).map(p => p.id));
+  assert.equal(w.posts[0].text, item('p00').text);
   w.close();
 });
 
-test('枠の外では、Xに何も送らない', async () => {
-  const w = await world({});
-  const r = await w.run('2026-12-28T09:30');
-  assert.equal(r.code, 0);
-  assert.equal(w.calls.length, 0);
+test('本人が Buffer に入れた予約の前後4時間は空け、消された枠は埋め直さない', async () => {
+  const w = await world();
+  w.posts.push({ id: 'mine', text: '手で書いた', dueAt: iso(jst('2026-12-28T13:00')) });
+  await w.run('2026-12-28T03:23');
+  const slots = w.log().posts.map(p => p.slot);
+  assert.ok(!slots.includes('2026-12-28 11:00') && !slots.includes('2026-12-28 15:00'));
+  assert.ok(slots.includes('2026-12-28 07:00') && slots.includes('2026-12-28 19:00'));
+  const gone = w.log().posts.find(p => p.slot === '2026-12-28 19:00').bufferId;
+  w.posts = w.posts.filter(p => p.id !== gone);
+  await w.run('2026-12-28T10:23');
+  assert.equal(w.posts.filter(p => p.dueAt === iso(jst('2026-12-28T19:00'))).length, 0);
   w.close();
 });
 
 test('鍵がないときと、止めたときは、何もしないで終わる', async () => {
-  const w = await world({});
-  assert.match((await w.run('2026-12-28T07:03', 'post', { X_API_KEY: '' })).out, /鍵がまだ/);
+  const w = await world();
+  assert.match((await w.run('2026-12-28T07:03', 'fill', { BUFFER_API_KEY: '' })).out, /鍵がまだ/);
   const cf = path.join(os.tmpdir(), `cfg-${process.pid}.json`);
   fs.writeFileSync(cf, JSON.stringify({ ...CFG, enabled: false }));
-  assert.match((await w.run('2026-12-28T07:03', 'post', { X_CONFIG: cf })).out, /止まっています/);
-  assert.equal(w.calls.length, 0);
+  assert.match((await w.run('2026-12-28T07:03', 'fill', { X_CONFIG: cf })).out, /入れません/);
+  assert.equal(w.calls, 0);
   w.close();
 });
 
-test('本人が投稿した日は当日枠を見送り、引用ポストは数えない', async () => {
-  const quote = { id: '9', created_at: iso(jst('2026-12-28T14:50')), referenced_tweets: [{ type: 'quoted', id: '1' }] };
-  const w = await world({ own: [quote] });
-  await w.run('2026-12-28T15:03');
-  assert.equal(w.tweets.length, 1);
-  const v = await world({ own: [{ id: '8', created_at: iso(jst('2026-12-28T08:40')) }] });
-  assert.match((await v.run('2026-12-28T15:03')).out, /当日枠は見送り/);
-  assert.match((await v.run('2026-12-28T11:03')).out, /4時間たっていない/);
-  assert.equal(v.tweets.length, 0);
+test('動画は処理が終わってから付ける', async () => {
+  const w = await world({ posts: [item('v', { media: 'img/play/coaster.mp4' })] });
+  await w.run('2026-12-28T03:23');
+  assert.deepEqual(w.uploads, ['https://tgarashigames.com/img/play/coaster.mp4']);
+  assert.equal(w.asked, 2);
+  assert.match(w.posts[0].assets, /video: \{ id: "as1" \}/);
+  w.close();
+});
+
+test('予約のあと記録に失敗しても、同じものを二度予約しない', async () => {
+  const w = await world({ fail: { saveAfter: 1 } });
+  assert.equal((await w.run('2026-12-28T03:23')).code, 1);
+  assert.equal(w.posts.length, 1);
+  w.fail.saveAfter = 0;
+  const r = await w.run('2026-12-28T03:40');
+  assert.equal(r.code, 0, r.out);
+  assert.equal(new Set(w.posts.map(p => p.text)).size, w.posts.length);
+  assert.deepEqual(w.log().posts.slice(0, 2).map(p => p.id), ['p00', 'p01']);
+  w.close();
+});
+
+test('断られた投稿は2回であきらめ、鍵や回数の問題ではストックを減らさない', async () => {
+  const w = await world({ fail: { create: 'InvalidInputError' } });
+  assert.equal((await w.run('2026-12-28T03:23')).code, 1);
+  await w.run('2026-12-28T10:23');
+  assert.deepEqual(w.log().failed.map(f => f.id), ['p00']);
+  w.fail.create = 'LimitReachedError';
+  await w.run('2026-12-28T16:23');
+  w.fail.http = 429;
+  assert.match((await w.run('2026-12-28T16:30')).out, /回数の上限/);
+  w.fail.http = 401;
+  assert.match((await w.run('2026-12-28T16:40')).out, /鍵が違います/);
+  assert.equal(w.log().failed.length, 1);
+  w.fail.http = 0; w.fail.create = '';
+  await w.run('2026-12-28T22:23');
+  assert.equal(w.log().posts[0].id, 'p01');
+  w.close();
+});
+
+test('別のアカウントや、切れたつながりでは予約しない', async () => {
+  const w = await world({ channel: { name: 'someone' } });
+  assert.match((await w.run('2026-12-28T03:23')).out, /twitter:someone/);
+  const v = await world({ channel: { isDisconnected: true } });
+  assert.match((await v.run('2026-12-28T03:23')).out, /つなぎ直して/);
+  assert.equal(w.posts.length + v.posts.length, 0);
   w.close(); v.close();
 });
 
-test('動画を分けて送り、処理が終わってから投稿する', async () => {
-  const w = await world({ posts: [item('v', { media: 'img/play/coaster.mp4' }), item('q', { poll: ['はい', 'いいえ'] })], fail: { postFields: true } });
-  const r = await w.run('2026-12-28T07:03');
-  assert.equal(r.code, 0, r.out);
-  assert.equal(w.init.media_category, 'tweet_video');
-  assert.ok(w.uploads > w.init.total_bytes);
-  assert.equal(w.statusAsked, 1);
-  assert.deepEqual(w.tweets[0].media, { media_ids: ['77'] });
-  await w.run('2026-12-28T11:18');
-  assert.deepEqual(w.tweets[1].poll, { options: ['はい', 'いいえ'], duration_minutes: 1440 });
+test('verify は予約しない', async () => {
+  const w = await world();
+  assert.match((await w.run('2026-12-28T03:23', 'verify')).out, /つながりました/);
+  assert.equal(w.posts.length, 0);
   w.close();
 });
 
-test('投稿のあと記録に失敗しても、同じものを二度出さない', async () => {
-  const w = await world({ fail: { saveAfterPost: true } });
-  assert.equal((await w.run('2026-12-28T07:03')).code, 1);
-  w.fail.saveAfterPost = false;
-  assert.match((await w.run('2026-12-28T07:18')).out, /記録だけ直しました/);
-  await w.run('2026-12-28T11:18');
-  assert.deepEqual(w.log().posts.map(p => p.id), ['a', 'b']);
-  assert.equal(w.tweets.length, 2);
+test('日付指定の投稿は、その日だけ先に出る', async () => {
+  const w = await world({ posts: [...many(12), item('ny', { only: '2026-12-29' }), item('old', { only: '2026-12-01' })] });
+  await w.run('2026-12-28T03:23');
+  assert.equal(w.log().posts.find(p => p.id === 'ny').slot, '2026-12-29 07:00');
+  assert.ok(!w.log().posts.some(p => p.id === 'old'));
   w.close();
-});
-
-test('断られた投稿は2回であきらめ、残高切れではストックを減らさない', async () => {
-  const w = await world({ fail: { tweet: 403 } });
-  assert.equal((await w.run('2026-12-28T07:03')).code, 1);
-  await w.run('2026-12-28T07:18');
-  assert.deepEqual(w.log().failed.map(f => f.id), ['a']);
-  w.fail.tweet = 402;
-  assert.match((await w.run('2026-12-28T07:33')).out, /クレジット/);
-  await w.run('2026-12-28T07:48');
-  assert.equal(w.log().failed.length, 1);
-  w.fail.tweet = 0;
-  await w.run('2026-12-28T11:03');
-  assert.deepEqual(w.log().posts.map(p => p.id), ['b']);
-  w.close();
-});
-
-test('別のアカウントの鍵なら投稿しない', async () => {
-  const w = await world({ username: 'someone' });
-  assert.match((await w.run('2026-12-28T07:03')).out, /@someone のもの/);
-  assert.equal(w.tweets.length, 0);
-  w.close();
-});
-
-test('月の上限で止まる', async () => {
-  const w = await world({});
-  const cf = path.join(os.tmpdir(), `cap-${process.pid}.json`);
-  fs.writeFileSync(cf, JSON.stringify({ ...CFG, monthlyCapUsd: 0.02 }));
-  assert.match((await w.run('2026-12-28T07:03', 'post', { X_CONFIG: cf })).out, /上限/);
-  assert.equal(w.tweets.length, 0);
-  w.close();
-});
-
-test('日付指定の投稿は、その日だけ先に出る', () => {
-  const log = { posts: [], failed: [] };
-  const posts = [item('a'), item('ny', { only: '2027-01-01' })];
-  assert.equal(L.pickNext(posts, log, '2027-01-01').id, 'ny');
-  assert.equal(L.pickNext(posts, log, '2027-01-02').id, 'a');
-  assert.equal(L.currentSlot(jst('2027-01-02T00:10'), CFG).key, '2027-01-01 23:00');
 });
 
 test('数字を集めて、引用ポストのリンクを作る', async () => {
-  const w = await world({ posts: [item('a', { qt: 'ひとこと' })], fail: { nonPublic: true } });
-  await w.run('2026-12-28T07:03');
-  assert.match(Buffer.from(w.files['qt.md'].content, 'base64').toString(), /intent\/post\?text=.*status%2F1000/);
-  w.own[0].public_metrics = { impression_count: 500, like_count: 9 };
+  const w = await world({ posts: [item('a', { qt: 'ひとこと' })] });
+  await w.run('2026-12-28T03:23');
   const r = await w.run('2027-01-03T04:41', 'metrics');
   assert.equal(r.code, 0, r.out);
-  assert.deepEqual([w.log().metrics[0].id, w.log().metrics[0].impression_count], ['a', 500]);
-  w.close();
-});
-
-test('ほかの人の伸びた投稿は、いいね順の番号だけを残す', async () => {
-  const w = await world({});
-  const r = await w.run('2027-01-03T04:41', 'research');
-  assert.equal(r.code, 0, r.out);
-  assert.deepEqual(w.queries, Object.values(CFG.research.queries));
-  assert.deepEqual(Object.values(w.log().research.found)[0], ['52', '51']);
-  assert.doesNotMatch(JSON.stringify(w.log()), /ひみつの文|like_count/);
-  assert.equal(w.log().costs['2027-01'], 0.03);
+  assert.deepEqual([w.log().metrics[0].id, w.log().metrics[0].reactions], ['a', 7]);
+  assert.match(w.file('qt.md'), /intent\/post\?text=.*status%2F1000/);
   w.close();
 });
 
@@ -241,5 +215,6 @@ test('決まりを破ったストックを見つける', () => {
   assert.match(bad({ text: 'aです @someone' }), /@/);
   assert.match(bad({ text: 'aです' + 'あ'.repeat(140) }), /文字数/);
   assert.match(bad({ audience: 'fan' }), /新規向け/);
+  assert.match(bad({ poll: ['a', 'b'] }), /投票/);
   assert.match(bad({ media: '../secret.mp4' }), /がない/);
 });
