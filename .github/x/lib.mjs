@@ -68,20 +68,56 @@ export const stockLeft = (posts, log) => {
   return posts.filter(p => !used.has(p.id) && !p.only).length;
 };
 
+/** 自分の投稿を引用する枠を、早い順に返す */
+export const quoteSlots = (now, cfg, days = cfg.lookaheadDays) =>
+  nextSlots(now, { ...cfg, slots: cfg.quote.slots, lookaheadDays: days }).filter(s => s.day >= cfg.quote.from);
+
+/** 次に引用する自分の投稿。qt（ひとこと）があり、出してから minAgeHours〜maxAgeDays で、まだ引用していないものを古い順に選ぶ */
+export function pickQuote(sent, log, at, cfg) {
+  const used = new Set([...(log.quotes || []).map(q => q.of), ...log.failed.map(f => f.id)]);
+  return sent.filter(p => p.qt && p.link && !used.has(p.id) && !used.has(`qt:${p.id}`)
+    && at - p.at >= cfg.quote.minAgeHours * 3600e3 && at - p.at <= cfg.quote.maxAgeDays * DAY)
+    .sort((a, b) => a.at - b.at)[0] || null;
+}
+
+/** 記録の投稿に、いまのストックのひとことを合わせる。ひとことは、投稿が出たあとからでも足せる */
+export function quotable(posts, log) {
+  const by = new Map(posts.map(p => [p.id, p]));
+  return log.posts.map(p => ({ id: p.id, at: Date.parse(p.at), link: p.link, text: p.text, qt: by.has(p.id) ? by.get(p.id).qt : p.qt }));
+}
+
 /** これから出る投稿の一覧（Markdown）。前半は Buffer にある予約、後半はストックを順に当てはめた見込み。 */
 export function schedulePage(posts, log, scheduled, now, cfg) {
   const names = new Map(log.posts.map(p => [p.bufferId, p]));
-  const rows = scheduled.filter(p => p.dueAt).map(p => ({ at: Date.parse(p.dueAt), text: p.text, media: names.get(p.id)?.media, booked: true }));
-  const times = rows.map(r => r.at);
+  const quotes = new Map((log.quotes || []).map(q => [q.bufferId, q]));
+  const first = t => t.split('\n')[0];
+  const rows = scheduled.filter(p => p.dueAt).map(p => ({
+    at: Date.parse(p.dueAt), text: p.text, media: names.get(p.id)?.media, booked: true, quoted: quotes.has(p.id) ? first(quotes.get(p.id).ofText) : null,
+  }));
+  const times = rows.filter(r => r.quoted === null).map(r => r.at);
   const taken = new Set(log.posts.map(p => p.slot));
   const plan = { posts: [...log.posts], failed: log.failed };
+  const later = [];
   for (const slot of nextSlots(now, { ...cfg, lookaheadDays: 60 })) {
     if (taken.has(slot.key) || !isFree(slot.at, times, cfg)) continue;
     const item = pickNext(posts, plan, slot);
     if (!item) break;
     plan.posts.push(item);
     times.push(slot.at);
-    rows.push({ at: slot.at, text: item.text, media: item.media });
+    rows.push({ at: slot.at, text: item.text, media: item.media, quoted: null });
+    later.push({ id: item.id, at: slot.at, link: '予定', text: item.text, qt: item.qt });
+  }
+  const last = Math.max(0, ...rows.map(r => r.at));
+  const done = { quotes: [...(log.quotes || [])], failed: log.failed };
+  const booked = new Set(done.quotes.map(q => q.slot));
+  const sources = [...quotable(posts, log).map(p => ({ ...p, link: p.link || '予定' })), ...later];
+  for (const slot of cfg.quote ? quoteSlots(now, cfg, 60) : []) {
+    if (slot.at > last) break;
+    if (booked.has(slot.key) || !isFree(slot.at, times, { minGapMinutes: cfg.quote.gapMinutes })) continue;
+    const src = pickQuote(sources, done, slot.at, cfg);
+    if (!src) continue;
+    done.quotes.push({ of: src.id });
+    rows.push({ at: slot.at, text: src.qt, quoted: first(src.text) });
   }
   rows.sort((a, b) => a.at - b.at);
   const out = ['# これから出る投稿', '', '何もしなければ、このまま出ます。変えたいものは「26日の19時のやつ、変えて」のように、プロジェクトのスレッドに書いてください。', ''];
@@ -91,7 +127,7 @@ export function schedulePage(posts, log, scheduled, now, cfg) {
     const d = `${t.getUTCMonth() + 1}月${t.getUTCDate()}日（${'日月火水木金土'[t.getUTCDay()]}）`;
     if (d !== day) out.push(`## ${day = d}`, '');
     const min = t.getUTCMinutes();
-    out.push(`**${t.getUTCHours()}時${min ? `${min}分` : ''}**${r.booked ? '　予約ずみ' : ''}${r.media ? '　動画つき' : ''}`, '', ...r.text.split('\n').map(l => (l ? `> ${l}  ` : '>')), '');
+    out.push(`**${t.getUTCHours()}時${min ? `${min}分` : ''}**${r.booked ? '　予約ずみ' : ''}${r.media ? '　動画つき' : ''}${r.quoted ? `　自分の投稿「${r.quoted}」を引用` : ''}`, '', ...r.text.split('\n').map(l => (l ? `> ${l}  ` : '>')), '');
   }
   return out.join('\n');
 }
@@ -124,7 +160,8 @@ export function check(posts, cfg, root) {
       else if (!/\.(mp4|jpe?g|png)$/i.test(p.media)) no('付けられるのは mp4・jpg・png');
       if (posts.slice(Math.max(0, i - cfg.rules.mediaReuseGap), i).some(q => q.media === p.media)) no(`${p.media} の使い回しが近すぎる`);
     }
-    if (p.qt && weight(p.qt) > 250) no('引用用のひとことが長い');
+    if (p.qt && weight(p.qt) > 280) no('引用のひとことが長い');
+    if (p.qt && /[@＠]/.test(p.qt)) no('引用のひとことに、ほかの人への @ は入れない');
     for (const q of posts.slice(0, i)) if (similarity(p.text, q.text) > 0.5) no(`${q.id} とほぼ同じ文`);
   });
   for (let s = 0; s < posts.length; s += 35) {
@@ -135,13 +172,4 @@ export function check(posts, cfg, root) {
     if (urls > cfg.rules.maxUrlPostsPer35) bad.push(`${s + 1}本目からの週: リンク付きが${urls}本（${cfg.rules.maxUrlPostsPer35}本まで）`);
   }
   return bad;
-}
-
-/** 引用ポストの候補ページ（Markdown）。リンクを押すとXの投稿画面が開く。 */
-export function qtPage(log, extra) {
-  const one = q => `- [引用する](https://x.com/intent/post?text=${encodeURIComponent(q.text)}&url=${encodeURIComponent(q.link)})　${q.text.replace(/\n/g, ' ')}\n  （元の投稿：${q.of}）`;
-  const recent = log.posts.filter(p => p.qt && p.link).slice(-6).reverse().map(p => ({ link: p.link, text: p.qt, of: p.text.split('\n')[0] }));
-  return ['# 今日の引用ポスト', '', '1日2回、下から選んで押してください。Xの投稿画面が開くので、そのまま投稿できます。', '',
-    '## 新しい投稿から', '', recent.map(one).join('\n') || 'まだありません。', '',
-    '## 伸びた投稿をもう一度', '', (extra || []).map(one).join('\n') || '数字が集まると、ここに出ます。', ''].join('\n');
 }

@@ -113,9 +113,11 @@ async function asset(ch, file) {
   return { [/\.mp4$/i.test(file) ? 'video' : 'image']: { id: a.id } };
 }
 
-async function schedule(ch, item, at) {
+/** quote があれば、その番号の自分の投稿を引用する */
+async function schedule(ch, item, at, quote) {
   const input = {
     channelId: ch.id, text: item.text, schedulingType: e('automatic'), mode: e('customScheduled'), dueAt: new Date(at).toISOString(),
+    ...(quote ? { metadata: { twitter: { retweet: { id: quote } } } } : {}),
     ...(item.media ? { assets: [await asset(ch, item.media)] } : {}),
   };
   const { createPost: r } = await gql(`mutation { createPost(input: ${lit(input)}) {
@@ -159,11 +161,6 @@ async function loadLog() {
   return t ? JSON.parse(t) : { pending: null, posts: [], failed: [], tries: {}, metrics: [] };
 }
 const saveLog = (log, msg) => writeFile('log.json', JSON.stringify(log, null, 1) + '\n', msg);
-async function saveQt(log) {
-  await readFile('qt.md');
-  await writeFile('qt.md', L.qtPage(log, queue.extraQt), '引用ポストの候補を新しくする');
-}
-
 async function saveSchedule(log, scheduled) {
   await readFile('yotei.md');
   await writeFile('yotei.md', L.schedulePage(queue.posts, log, scheduled, now(), cfg), 'これから出る投稿の一覧を新しくする');
@@ -177,7 +174,7 @@ const record = (item, bufferId, slot, at) => ({
 /** 投稿が出たものに、Xでのリンクを付ける */
 function addLinks(log, sent) {
   const by = new Map(sent.map(p => [p.id, p]));
-  for (const p of log.posts) p.link ||= by.get(p.bufferId)?.externalLink || null;
+  for (const p of [...log.posts, ...log.quotes]) p.link ||= by.get(p.bufferId)?.externalLink || null;
 }
 
 /** Buffer で文を差し替えた予約を、記録に合わせる。ストックの別の1本に替えたときは、その1本を出したことにする */
@@ -191,11 +188,44 @@ function followEdits(log, live) {
   }
 }
 
+/** 自分の投稿を引用する予約を入れて、入れた本数を返す。だめでも、ふだんの予約は止めない */
+async function fillQuotes(ch, log, times, room, added, errors) {
+  if (!cfg.quote) return 0;
+  const taken = new Set(log.quotes.map(q => q.slot));
+  let n = 0;
+  for (const slot of L.quoteSlots(now(), cfg)) {
+    if (n >= room || slot.at > now() + cfg.quote.aheadHours * 3600e3) break;
+    if (taken.has(slot.key) || !L.isFree(slot.at, times, { minGapMinutes: cfg.quote.gapMinutes })) continue;
+    const src = L.pickQuote(L.quotable(queue.posts, log), log, slot.at, cfg);
+    const target = src?.link.match(/status\/(\d+)/)?.[1];
+    if (!target) continue;
+    const id = `qt:${src.id}`;
+    const quote = { of: src.id, slot: slot.key, at: new Date(slot.at).toISOString(), link: null, text: src.qt, ofText: src.text };
+    log.pending = { id, slot: slot.key, at: quote.at, quote };
+    await saveLog(log, `これから引用を予約: ${src.id}`);
+    try {
+      log.quotes.push({ ...quote, bufferId: await schedule(ch, quote, slot.at, target) });
+      n++;
+      added.push(`${slot.key}　引用：${src.qt.split('\n')[0]}`);
+    } catch (e) {
+      if (!(e instanceof Refused)) throw e;
+      log.tries[id] = (log.tries[id] || 0) + 1;
+      if (log.tries[id] >= 2) log.failed.push({ id, at: new Date(now()).toISOString(), error: e.message });
+      errors.push(`${id}: ${e.message}`);
+    }
+    log.pending = null;
+    await saveLog(log, `引用の予約: ${src.id}`);
+    if (errors.length) break;
+  }
+  return n;
+}
+
 async function fill() {
   if (!cfg.enabled) return say('config.json の enabled が false なので、新しい予約は入れません。');
   const t = now();
   const ch = await findChannel();
   const log = await loadLog();
+  log.quotes ||= [];
   const scheduled = await listPosts(ch, 'scheduled');
   const sent = await listPosts(ch, 'sent');
   addLinks(log, sent);
@@ -203,19 +233,22 @@ async function fill() {
 
   // 前の回が「予約したのに記録できなかった」ときは、同じ時刻と文の予約を探して記録する
   if (log.pending) {
-    const { id, slot, at } = log.pending;
-    const item = queue.posts.find(p => p.id === id);
-    const known = new Set(log.posts.map(p => p.bufferId));
+    const { id, slot, at, quote } = log.pending;
+    const item = quote || queue.posts.find(p => p.id === id);
+    const known = new Set([...log.posts, ...log.quotes].map(p => p.bufferId));
     const hit = [...scheduled, ...sent].find(p => !known.has(p.id) && p.text === item?.text && Date.parse(p.dueAt) === Date.parse(at));
-    if (hit) log.posts.push(record(item, hit.id, slot, at));
+    if (hit && quote) log.quotes.push({ ...quote, bufferId: hit.id });
+    else if (hit) log.posts.push(record(item, hit.id, slot, at));
     log.pending = null;
   }
 
-  const times = [...scheduled, ...sent].map(p => Date.parse(p.sentAt || p.dueAt)).filter(Boolean);
+  const quoteIds = new Set(log.quotes.map(q => q.bufferId)); // 引用は、4時間の間隔に数えない
+  const times = [...scheduled, ...sent].filter(p => !quoteIds.has(p.id)).map(p => Date.parse(p.sentAt || p.dueAt)).filter(Boolean);
   const taken = new Set(log.posts.map(p => p.slot)); // Buffer で本人が消した枠は、埋め直さない
   let room = cfg.maxQueued - scheduled.length;
   const added = [];
   const errors = [];
+  room -= await fillQuotes(ch, log, times, room, added, errors);
   for (const slot of L.nextSlots(t, cfg)) {
     if (room <= 0) break;
     if (taken.has(slot.key) || !L.isFree(slot.at, times, cfg)) continue;
@@ -242,7 +275,6 @@ async function fill() {
     }
   }
   await saveLog(log, '記録を新しくする');
-  await saveQt(log);
   await saveSchedule(log, await listPosts(ch, 'scheduled'));
   say(added.length ? `${added.length}本を予約しました。\n\n${added.map(a => `- ${a}`).join('\n')}` : '新しい予約はありません。');
   say(`残りのストック: ${L.stockLeft(queue.posts, log)}本`);
@@ -252,16 +284,16 @@ async function fill() {
 async function metrics() {
   const ch = await findChannel();
   const log = await loadLog();
+  log.quotes ||= [];
   const sent = await listPosts(ch, 'sent', { pages: 4, metrics: true });
   addLinks(log, sent);
-  const by = new Map(log.posts.map(p => [p.bufferId, p]));
+  const by = new Map([...log.posts, ...log.quotes.map(q => ({ ...q, id: `qt:${q.of}`, pattern: '引用' }))].map(p => [p.bufferId, p]));
   log.metrics = sent.map(p => ({
     id: by.get(p.id)?.id || null, pattern: by.get(p.id)?.pattern || null, at: p.sentAt || p.dueAt, link: p.externalLink, text: p.text,
     ...Object.fromEntries((p.metrics || []).map(m => [m.type, m.value])),
   }));
   log.metricsAt = new Date(now()).toISOString();
   await saveLog(log, '数字を集めた');
-  await saveQt(log);
   const top = [...log.metrics].sort((a, b) => (b.reactions || 0) - (a.reactions || 0)).slice(0, 5);
   say(`${sent.length}本の数字を集めました。\n\n${top.map(m => `- いいね${m.reactions ?? '?'}、リポスト${m.reposts ?? '?'}：${m.text.split('\n')[0]}`).join('\n')}`);
 }

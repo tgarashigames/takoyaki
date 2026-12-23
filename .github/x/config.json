@@ -2,6 +2,7 @@
   "enabled": true,
   "account": "tgarashigames",
   "slots": ["07:00", "11:00", "15:00", "19:00", "23:00"],
+  "quote": { "slots": ["13:00", "21:00"], "from": "2026-12-25", "minAgeHours": 20, "maxAgeDays": 14, "gapMinutes": 100, "aheadHours": 26 },
   "minGapMinutes": 240,
   "maxQueued": 9,
   "leadMinutes": 20,
