@@ -263,6 +263,7 @@ async function main(cmd) {
   if (cmd === 'metrics') return metrics();
   const ch = await findChannel();
   const n = (await listPosts(ch, 'scheduled')).length;
+  await listPosts(ch, 'sent', { metrics: true }); // 数字も読めるか
   return say(`鍵は正しく、Buffer の @${cfg.account} につながりました。いまの予約は${n}本です。新しい予約はしていません。`);
 }
 
