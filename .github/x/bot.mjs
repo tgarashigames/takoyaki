@@ -164,6 +164,11 @@ async function saveQt(log) {
   await writeFile('qt.md', L.qtPage(log, queue.extraQt), '引用ポストの候補を新しくする');
 }
 
+async function saveSchedule(log, scheduled) {
+  await readFile('yotei.md');
+  await writeFile('yotei.md', L.schedulePage(queue.posts, log, scheduled, now(), cfg), 'これから出る投稿の一覧を新しくする');
+}
+
 const record = (item, bufferId, slot, at) => ({
   id: item.id, bufferId, slot, at: new Date(at).toISOString(), link: null, text: item.text, pattern: item.pattern, audience: item.audience,
   game: item.game || null, media: item.media || null, hook: item.hooks[item.pick], qt: item.qt || null,
@@ -214,7 +219,7 @@ async function fill() {
   for (const slot of L.nextSlots(t, cfg)) {
     if (room <= 0) break;
     if (taken.has(slot.key) || !L.isFree(slot.at, times, cfg)) continue;
-    const item = L.pickNext(queue.posts, log, slot.day);
+    const item = L.pickNext(queue.posts, log, slot);
     if (!item) { errors.push('投稿ストックがなくなりました。queue.json に足してください'); break; }
     log.pending = { id: item.id, slot: slot.key, at: new Date(slot.at).toISOString() };
     await saveLog(log, `これから予約: ${item.id}`);
@@ -238,6 +243,7 @@ async function fill() {
   }
   await saveLog(log, '記録を新しくする');
   await saveQt(log);
+  await saveSchedule(log, await listPosts(ch, 'scheduled'));
   say(added.length ? `${added.length}本を予約しました。\n\n${added.map(a => `- ${a}`).join('\n')}` : '新しい予約はありません。');
   say(`残りのストック: ${L.stockLeft(queue.posts, log)}本`);
   if (errors.length) throw new Error(errors.join('\n'));
