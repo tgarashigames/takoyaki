@@ -5,9 +5,9 @@
    added は本番に出した日。ミニゲームは新しい順に並ぶ。
    icon はトップのカードに出す正方形のアイコン（img/icon-<id>.webp、400x400）。ゲームの見た目に合わせた背景・タイトル文字・絵を入れる。
    新しいゲームをトップに載せるときは、アイコンも作って icon を入れる（無いときは mark の1文字が出る）。
-   short はトップの台紙に出る短い説明（10文字くらいまで）。clip:true は img/play/<id>.mp4 と .webp（遊んでいる映像）があるゲームで、トップの「今日の1本」に出る。
+   short はトップの台紙に出る短い説明（10文字くらいまで）。clip:true は img/play/<id>.mp4 と .webp（遊んでいる映像）があるゲームで、トップのいちばん上に出せる。
    ゲーム集の items も、トップでは1本ずつほかのゲームと同じ大きさで並ぶ（ゲーム集のページを通らずに遊べる）。
-   いちばん下の TG_POPULAR は「よく遊ばれている」の3本。自動では変わらないので、アクセス解析の game_start を見て書き換える。
+   いちばん下の TG_POPULAR は遊ばれている順。先頭がトップのいちばん上に出て、2位からが「よく遊ばれてる」に並ぶ。自動では変わらないので、アクセス解析の game_start を見て書き換える。
    unlock:'hoshi' はひみつのゲーム。祭りばやしのひみつの屋台「星むすび」をクリアした端末（または前にそのゲームを遊んだ端末）のトップにだけ出る。 */
 window.TG_GAMES = [
  {id:'matsuri', kind:'collection', title:'祭りばやし', url:'matsuri/', live:true, added:'2026-12-15',
@@ -58,4 +58,4 @@ window.TG_GAMES = [
 ];
 
 /* よく遊ばれている3本。いまは、ランキングに載っている記録の多い順（12月23日に数えた） */
-window.TG_POPULAR = {ids:['coaster','takoyaki','kingyo'], note:'ランキングの記録が多い順'};
+window.TG_POPULAR = {ids:['coaster','takoyaki','kingyo','smartball'], note:'ランキングの記録が多い順'};
