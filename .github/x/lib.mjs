@@ -7,7 +7,7 @@ const DAY = 86400e3;
 export const URL_RE = /(?:https?:\/\/)?(?:[a-z0-9-]+\.)+(?:com|net|org|jp|io|dev|me|app)(?:\/[\w\-./?=&%#]*)?/gi;
 const TAG_RE = /[#＃][^\s#＃]+/g;
 
-export const PATTERNS = ['一文ゲーム', '静かに困る', '選ばせる', '中の人', '数字の落差', 'セリフ', '作りました', '季節'];
+export const PATTERNS = ['一文ゲーム', '静かに困る', '選ばせる', '中の人', '数字の落差', 'セリフ', '作りました', '季節', 'あるある', '作らないゲーム'];
 
 export const hasUrl = t => (t.match(URL_RE) || []).length > 0;
 
