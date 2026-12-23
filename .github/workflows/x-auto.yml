@@ -1,0 +1,50 @@
+# X（@tgarashigames）の自動投稿と、週1回の数字集め。
+# 投稿は日本時間の 7時・11時・15時・19時・23時。GitHub の定期実行は遅れたり抜けたりするので、
+# 枠のあと90分のあいだ15分おきに起きて、まだ出していなければ1本だけ出す。
+# 決まりと直し方は .github/x/playbook.md。止めるときは .github/x/config.json の enabled を false にする。
+#
+# 使う鍵：GitHub の Secrets にある X_API_KEY / X_API_SECRET / X_ACCESS_TOKEN / X_ACCESS_SECRET。
+# 鍵がないあいだは何もせずに終わる。
+
+name: Xの自動運用
+
+on:
+  schedule:
+    - cron: '3,18,33,48 22,2,6,10,14 * * *'
+    - cron: '3,18 23,3,7,11,15 * * *'
+    - cron: '41 19 * * 6' # 日曜 4:41（日本時間）に数字を集める
+  workflow_dispatch:
+    inputs:
+      cmd:
+        description: 'verify=鍵の確認だけ / post=枠の時間なら投稿 / metrics=数字集め'
+        type: choice
+        options: [verify, post, metrics]
+        default: verify
+
+permissions:
+  contents: write # 記録を x-log ブランチに書くため
+
+concurrency:
+  group: x-auto
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node .github/x/bot.mjs "$CMD"
+        env:
+          CMD: ${{ inputs.cmd || (github.event.schedule == '41 19 * * 6' && 'metrics' || 'post') }}
+          X_API_KEY: ${{ secrets.X_API_KEY }}
+          X_API_SECRET: ${{ secrets.X_API_SECRET }}
+          X_ACCESS_TOKEN: ${{ secrets.X_ACCESS_TOKEN }}
+          X_ACCESS_SECRET: ${{ secrets.X_ACCESS_SECRET }}
+          GITHUB_TOKEN: ${{ github.token }}
