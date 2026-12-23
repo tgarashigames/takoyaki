@@ -175,6 +175,17 @@ function addLinks(log, sent) {
   for (const p of log.posts) p.link ||= by.get(p.bufferId)?.externalLink || null;
 }
 
+/** Buffer で文を差し替えた予約を、記録に合わせる。ストックの別の1本に替えたときは、その1本を出したことにする */
+function followEdits(log, live) {
+  const by = new Map(live.map(p => [p.id, p]));
+  for (const [i, p] of log.posts.entries()) {
+    const text = by.get(p.bufferId)?.text;
+    if (!text || text === p.text) continue;
+    const item = queue.posts.find(q => q.text === text && !log.posts.some(o => o.id === q.id));
+    log.posts[i] = item ? { ...record(item, p.bufferId, p.slot, p.at), link: p.link } : { ...p, text };
+  }
+}
+
 async function fill() {
   if (!cfg.enabled) return say('config.json の enabled が false なので、新しい予約は入れません。');
   const t = now();
@@ -183,6 +194,7 @@ async function fill() {
   const scheduled = await listPosts(ch, 'scheduled');
   const sent = await listPosts(ch, 'sent');
   addLinks(log, sent);
+  followEdits(log, [...scheduled, ...sent]);
 
   // 前の回が「予約したのに記録できなかった」ときは、同じ時刻と文の予約を探して記録する
   if (log.pending) {

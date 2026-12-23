@@ -124,6 +124,21 @@ test('本人が Buffer に入れた予約の前後4時間は空け、消され�
   w.close();
 });
 
+test('Buffer で文を差し替えたら記録も合わせ、替えた1本は二度出さず、外した1本はあとで出す', async () => {
+  const w = await world({ posts: many(14) });
+  await w.run('2026-12-28T03:23');
+  w.posts[0].text = item('p12').text;
+  w.posts[1].text = '本人が直した文';
+  await w.run('2026-12-29T03:23');
+  await w.run('2026-12-30T03:23');
+  const log = w.log().posts;
+  assert.deepEqual([log[0].id, log[0].hook, log[0].slot], ['p12', 'p12です', '2026-12-28 07:00']);
+  assert.deepEqual([log[1].id, log[1].text], ['p01', '本人が直した文']);
+  assert.equal(log.filter(p => p.id === 'p12').length, 1);
+  assert.equal(log[9].id, 'p00');
+  w.close();
+});
+
 test('鍵がないときと、止めたときは、何もしないで終わる', async () => {
   const w = await world();
   assert.match((await w.run('2026-12-28T07:03', 'fill', { BUFFER_API_KEY: '' })).out, /鍵がまだ/);
