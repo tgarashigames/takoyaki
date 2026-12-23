@@ -5,37 +5,46 @@
    added は本番に出した日。ミニゲームは新しい順に並ぶ。
    icon はトップのカードに出す正方形のアイコン（img/icon-<id>.webp、400x400）。ゲームの見た目に合わせた背景・タイトル文字・絵を入れる。
    新しいゲームをトップに載せるときは、アイコンも作って icon を入れる（無いときは mark の1文字が出る）。
+   short はトップの台紙に出る短い説明（10文字くらいまで）。clip:true は img/play/<id>.mp4 と .webp（遊んでいる映像）があるゲームで、トップの「今日の1本」に出る。
+   ゲーム集の items も、トップでは1本ずつほかのゲームと同じ大きさで並ぶ（ゲーム集のページを通らずに遊べる）。
+   いちばん下の TG_POPULAR は「よく遊ばれている」の3本。自動では変わらないので、アクセス解析の game_start を見て書き換える。
    unlock:'hoshi' はひみつのゲーム。祭りばやしのひみつの屋台「星むすび」をクリアした端末（または前にそのゲームを遊んだ端末）のトップにだけ出る。 */
 window.TG_GAMES = [
  {id:'matsuri', kind:'collection', title:'祭りばやし', url:'matsuri/', live:true, added:'2026-12-15',
   thumb:'img/thumb-matsuri.webp',
   hook:'遊ぶほどにぎやかになる夜祭りのミニゲーム集。屋台で遊ぶと提灯がともり、花火があがり、神輿がやってきます。',
   items:[
-   {title:'たこ焼き屋台', url:'takoyaki/', color:'#d9381e'},
-   {title:'金魚すくい', url:'kingyo/', color:'#2f6fd0'},
-   {title:'射的', url:'shateki/', color:'#2f8a5a'},
-   {title:'スマートボール', url:'smartball/', color:'#2f5f8a'}]},
+   {id:'takoyaki', title:'たこ焼き屋台', url:'takoyaki/', added:'2026-12-15', icon:'img/icon-takoyaki.webp', short:'60秒で焼く', clip:true,
+    hook:'60秒でどれだけ売れるか勝負。焼いて、返して、焦がす前に舟へ。', color:'#d9381e'},
+   {id:'kingyo', title:'金魚すくい', url:'kingyo/', added:'2026-12-15', icon:'img/icon-kingyo.webp', short:'45秒ですくう', clip:true,
+    hook:'お題に合う金魚だけをすくう45秒。ポイはすぐ破れる。', color:'#2f6fd0'},
+   {id:'shateki', title:'射的', url:'shateki/', added:'2026-12-15', icon:'img/icon-shateki.webp', short:'覚えて撃つ', clip:true,
+    hook:'光った順番を覚えて、コルクで撃ち落とす。', color:'#2f8a5a'},
+   {id:'smartball', title:'スマートボール', url:'smartball/', added:'2026-12-15', icon:'img/icon-smartball.webp', short:'はじいて3つ',
+    hook:'玉をはじいて穴へ。光った穴が3つ並べば大当たり。', color:'#2f5f8a'}]},
 
  {id:'yuenchi', kind:'collection', title:'ゆうやけ遊園地', url:'yuenchi/', live:true, added:'2026-12-18',
   thumb:'img/thumb-yuenchi.webp',
   hook:'夕やけの遊園地のミニゲーム集。まずは、レールを描き足してジェットコースターを走らせる「つぎたしコースター」から。',
   items:[
-   {title:'つぎたしコースター', url:'coaster/', color:'#ef3b2d'},
-   {title:'#園長サボってる', url:'kanransha/', color:'#7b4fa8'}]},
+   {id:'coaster', title:'つぎたしコースター', url:'coaster/', added:'2026-12-18', icon:'img/icon-coaster.webp', short:'指でレール', clip:true,
+    hook:'走るコースターの先に、指でレールを描き足す。止めたら落ちる。', color:'#ef3b2d'},
+   {id:'kanransha', title:'#園長サボってる', url:'kanransha/', added:'2026-12-18', icon:'img/icon-kanransha.webp', short:'毎日さがす', clip:true,
+    hook:'観覧車1周のあいだに、サボっている園長を探して撮る。場所は毎日変わる。', color:'#7b4fa8'}]},
 
- {id:'dogeza', title:'土下座メテオ', url:'dogeza/', live:true, added:'2026-12-16', mark:'土', color:'#e0a21b', icon:'img/icon-dogeza.webp',
+ {id:'dogeza', title:'土下座メテオ', url:'dogeza/', live:true, added:'2026-12-16', mark:'土', color:'#e0a21b', icon:'img/icon-dogeza.webp', short:'長押しで謝る', clip:true,
   hook:'長押しで会社員を空へ打ち上げ、土下座の姿勢で隕石のように落とす。地面に当たる瞬間にもう一度押して、ギリギリで許してもらう。',
   tags:['長押し','タイミング']},
 
- {id:'batsu', title:'閉じろ！ニセ広告', url:'batsu/', live:true, added:'2026-12-16', mark:'×', color:'#3a86c8', icon:'img/icon-batsu.webp',
+ {id:'batsu', title:'閉じろ！ニセ広告', url:'batsu/', live:true, added:'2026-12-16', mark:'×', color:'#3a86c8', icon:'img/icon-batsu.webp', short:'×を押すだけ', clip:true,
   hook:'×で広告を閉じつづける。広告そのものを押すと増えて、画面が埋まったら終わり。',
   tags:['タップ','反射']},
 
- {id:'chartsurf', title:'チャートサーフィン', url:'chartsurf/', live:true, added:'2026-12-21', mark:'株', color:'#ff4d6d', icon:'img/icon-chartsurf.webp',
+ {id:'chartsurf', title:'チャートサーフィン', url:'chartsurf/', live:true, added:'2026-12-21', mark:'株', color:'#ff4d6d', icon:'img/icon-chartsurf.webp', short:'30秒で株', clip:true,
   hook:'株価のグラフに乗って走る30秒。最初に好きなだけ株を買って走り出し、谷で買い増して山で売る。10秒ごとの決算で配当、穴に落ちたら持ち株は紙くず。',
   tags:['ジャンプ','売り買い']},
 
- {id:'jinja', title:'神社からの脱出', url:'jinja/', live:true, added:'2026-12-17', unlock:'hoshi', mark:'社', color:'#c8321e', icon:'img/icon-jinja.webp',
+ {id:'jinja', title:'神社からの脱出', url:'jinja/', live:true, added:'2026-12-17', unlock:'hoshi', mark:'社', color:'#c8321e', icon:'img/icon-jinja.webp', short:'3Dで脱出',
   hook:'祭りばやしの夜、誰もいない神社に閉じ込められた。立体の境内を歩いて屋台の景品を集め、伏線をたどって木戸を開ける。',
   tags:['謎解き','3D']},
 
@@ -47,3 +56,6 @@ window.TG_GAMES = [
   hook:'連打で茶碗に米を盛る。米は雲をつきぬけて月まで届く。',
   tags:['連打']}
 ];
+
+/* よく遊ばれている3本。いまは、ランキングに載っている記録の多い順（12月23日に数えた） */
+window.TG_POPULAR = {ids:['coaster','takoyaki','kingyo'], note:'ランキングの記録が多い順'};
