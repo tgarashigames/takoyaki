@@ -1,0 +1,11 @@
+{
+  "enabled": true,
+  "account": "tgarashigames",
+  "slots": ["07:00", "11:00", "15:00", "19:00", "23:00"],
+  "minGapMinutes": 240,
+  "maxQueued": 9,
+  "leadMinutes": 20,
+  "lookaheadDays": 3,
+  "mediaBase": "https://tgarashigames.com/",
+  "rules": { "newShare": 0.7, "maxUrlPostsPer35": 8, "maxHashtags": 2, "mediaReuseGap": 5 }
+}

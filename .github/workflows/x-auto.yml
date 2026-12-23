@@ -1,0 +1,45 @@
+# X（@tgarashigames）の予約投稿と、週1回の数字集め。お金のかかるXのAPIは使わず、Buffer の無料プランを使う。
+# 投稿は日本時間の 7時・11時・15時・19時・23時。時刻どおりに出すのは Buffer の役目で、
+# ここでは1日4回、予約が減った分を .github/x/queue.json から足す（無料で予約しておけるのは10本まで）。
+# 決まりと直し方は .github/x/playbook.md。止めかたもそこに書いてある。
+#
+# 使う鍵：GitHub の Secrets にある BUFFER_API_KEY。ないあいだは何もせずに終わる。
+
+name: Xの自動運用
+
+on:
+  schedule:
+    - cron: '23 1,7,13,18 * * *' # 日本時間 10:23、16:23、22:23、3:23
+    - cron: '41 19 * * 6' # 日曜 4:41（日本時間）に数字を集める
+  workflow_dispatch:
+    inputs:
+      cmd:
+        description: 'verify=つながりの確認だけ / fill=予約を足す / metrics=数字集め'
+        type: choice
+        options: [verify, fill, metrics]
+        default: verify
+
+permissions:
+  contents: write # 記録を x-log ブランチに書くため
+
+concurrency:
+  group: x-auto
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node .github/x/bot.mjs "$CMD"
+        env:
+          CMD: ${{ inputs.cmd || (github.event.schedule == '41 19 * * 6' && 'metrics' || 'fill') }}
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+          GITHUB_TOKEN: ${{ github.token }}
