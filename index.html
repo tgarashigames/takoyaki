@@ -383,7 +383,7 @@ $('bags').innerHTML=games.map(g=>{const b=mine(g),
 const LVN=['ひっそり宵宮','提灯ともる','屋台ずらり','花火あがる','神輿がくる','盆踊りの大祭り','伝説の夜祭り'];
 const lv=Math.max(0,Math.min(6,+((jget('tg-fest')||{}).seenLv)||0));
 const WORLD={matsuri:{img:lv?`img/bg-lv${lv+1}.webp`:'img/thumb-matsuri.webp',txt:lv?`いまの祭りは「${LVN[lv]}」。${lv<6?'もっと遊ぶと、もっとにぎやかに。':'ついに伝説になった。'}`:'屋台で遊ぶたびに提灯がともり、花火があがり、神輿がやってくる。',go:'お祭りを見に行く'},
- yuenchi:{img:'img/thumb-yuenchi.webp',txt:'のりものが、ひとつずつ増えていく。工事中の場所もある。',go:'遊園地を歩く'}};
+ yuenchi:{img:'img/thumb-yuenchi.webp',txt:'のりものが、ひとつずつ増えていく。',go:'遊園地を歩く'}};
 $('worlds').innerHTML=colls.map(g=>{const w=WORLD[g.id]||{img:g.thumb,txt:g.hook,go:'見に行く'};return `<a class="world" href="${esc(link(g.url))}"${ext} data-g="${esc(g.id)}" data-w="world" style="background-image:url('${esc(w.img)}')"><b>${esc(g.title)}</b><span>${esc(w.txt)}</span><u>${esc(w.go)}</u></a>`}).join('');
 
 /* どこから遊び始めたかを数える */
