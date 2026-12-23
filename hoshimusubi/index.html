@@ -384,6 +384,7 @@ function tick(now){
 
 /* ---------- 画面の流れ ---------- */
 function start(){
+ window.tgEvent&&tgEvent('game_start',{game_id:'hoshimusubi'});
  audio();S.plays++;persist();
  run=true;paused=false;left=LEN;score=0;streak=0;fever=0;q=0;ST={clears:0,wrong:0,maxN:0,maxStreak:0,ops:{},done:[]};
  document.body.classList.remove('fever');$('score').textContent='0';setStreak();$('tipl').textContent='星から星へ、指でなぞってむすんでね';
@@ -435,6 +436,7 @@ function msHoshi(d){
 }
 
 function end(){
+ window.tgEvent&&tgEvent('game_end',{game_id:'hoshimusubi',play_sec:Math.round(LEN-Math.max(0,left))});
  run=false;Q=null;mine=new Set();btns();$('pz').hidden=true;document.body.classList.remove('fever');setOdai();$('odaiBar').style.width='0%';
  const nb=score>S.best;if(nb)S.best=score;
  const unlock=ST.clears>0&&!S.jinja;if(unlock)S.jinja=new Date().toISOString().slice(0,10);persist();

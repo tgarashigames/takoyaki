@@ -567,6 +567,7 @@ let emptyT=0;
 /* ---------- 開始・終了 ---------- */
 function start(){
  if(!S.tut){howTo(true);return}
+ window.tgEvent&&tgEvent('game_start',{game_id:'smartball'});
  cfg={...CFG0};
  for(const o of optOn()){if(o.id==='sukuna')cfg.balls=12;if(o.id==='kugi')cfg.tight=true;if(o.id==='kaze')cfg.wild=true;if(o.id==='isogi'){cfg.len=40;cfg.holeMul=2}}
  cfg.scoreMul=optMul();cfg.optN=optOn().length;PINS=makePins(cfg.tight);bg=null;
@@ -615,6 +616,7 @@ function msSma(d){
 }
 
 function end(why){
+ window.tgEvent&&tgEvent('game_end',{game_id:'smartball',play_sec:Math.round(gt),new_best:score>S.best});
  const msShot=msSnap(),msTama=tama;
  run=false;paused=false;charging=false;bgmStop();$('pz').hidden=true;wbtn.disabled=true;wbtn.classList.remove('on');fever=0;document.body.classList.remove('fever');
  const raw=score,bonus=tama*5;score=Math.round((raw+bonus)*cfg.scoreMul);
@@ -734,9 +736,9 @@ const NGMSG='その名前はあかんて。別の名前にしてちょー';
 const esc=v=>String(v).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const getPosted=()=>{try{return JSON.parse(localStorage.getItem('smartball-posted')||'{}')||{}}catch(e){return{}}};
 function setPosted(m,sc){const p=getPosted();if(!(p[m]>=sc)){p[m]=sc;try{localStorage.setItem('smartball-posted',JSON.stringify(p))}catch(e){}}}
-let afterName=false,postTok=0;
-function nameCard(next){
- afterName=!!next;const cur=getName();
+let postTok=0;
+function nameCard(){
+ const cur=getName();
  card.innerHTML=`<h1>${cur?'名前を変える':'名前を決めてちょー'}</h1><p>ランキングに載るときの名前だで。10文字まで、あとで変えれるでよ</p>
  <div class="olf"><div class="olrow"><input id="nmin" maxlength="10" placeholder="名前（10文字まで）" value="${esc(cur)}" autocomplete="nickname" enterkeyhint="done"><button class="buy" data-act="setname">決定</button></div><p class="olmsg" id="nmmsg"></p></div>
  <div class="nav"><button class="sm" data-act="home">もどる</button></div>`;
@@ -746,8 +748,7 @@ function setName(){
  const v=cleanName($('nmin').value);
  if(!v){$('nmmsg').textContent='名前を入れてちょー';$('nmin').focus();return}
  if(badName(v)){$('nmmsg').textContent=NGMSG;$('nmin').focus();return}
- saveName(v);const n=afterName;afterName=false;
- if(n)start();else home();
+ saveName(v);home();
 }
 function autoBox(sc,m){
  if(!BOARD[m]||sc<=0||sc>MAXSC)return'';
@@ -779,17 +780,12 @@ function rankForm(sc,m){
  <div class="olrow"><input id="olname" maxlength="10" placeholder="名前（10文字まで）" value="${esc(getName())}" autocomplete="nickname" enterkeyhint="send"><button class="buy" data-act="send" data-sc="${sc}">登録</button></div>
  <p class="olmsg" id="olmsg"></p></div>`;
 }
-async function sendScore(btn){
+function sendScore(btn){
  const m='normal',sc=+btn.dataset.sc,inp=$('olname'),msg=$('olmsg'),name=cleanName(inp.value);
  if(!name){msg.textContent='名前を入れてちょー';inp.focus();return}
  if(badName(name)){msg.textContent=NGMSG;inp.focus();return}
- saveName(name);btn.disabled=true;inp.disabled=true;msg.textContent='送信中…';
- try{
-  const {F,db}=await fb();
-  const r=await F.addDoc(F.collection(db,BOARD[m]),{name,score:sc,at:F.serverTimestamp()});
-  sentId=r.id;setPosted(m,sc);
-  $('olf').innerHTML=`<p class="new">順位表に載せたがや！</p><button class="sm" data-act="board">順位表を見る</button>`;
- }catch(e){btn.disabled=false;inp.disabled=false;msg.textContent=OFFLINE}
+ saveName(name);$('olf').innerHTML='<p class="olmsg">ランキングを確かめ中…</p>';
+ autoPost(sc,m);
 }
 async function board(){
  card.innerHTML=`<h1>ランキング</h1><p class="olmsg" id="olst">読み込み中…</p><ol class="olb" id="olb"></ol>
@@ -869,14 +865,14 @@ function dex(){
 }
 card.addEventListener('click',e=>{
  const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act;
- if(a==='play'){if(!getName())nameCard(true);else start()}
+ if(a==='play'){start()}
  else if(a==='gotit'){S.tut=true;persist();start()}
  else if(a==='how')howTo(false);
  else if(a==='home')home();else if(a==='resume')resume();
  else if(a==='quit')quit();else if(a==='dex')dex();
  else if(a==='snd'){S.mute=!S.mute;persist();home()}
  else if(a==='shop')shop();
- else if(a==='name')nameCard(false);else if(a==='setname')setName();
+ else if(a==='name')nameCard();else if(a==='setname')setName();
  else if(a==='ad2x')watchAd(b);else if(a==='repost')autoPost(+b.dataset.sc,'normal');
  else if(a==='send')sendScore(b);else if(a==='board')board();
  else if(a==='buy'){const o=OPTS.find(x=>x.id===b.dataset.id);

@@ -380,6 +380,8 @@ const done=ok=>{lab.textContent=ok?'コピーしました':'コピーできま�
 const old=()=>{const a=document.createElement('textarea');a.value=URL_;a.setAttribute('readonly','');a.style.cssText='position:fixed;opacity:0;top:0';document.body.appendChild(a);a.select();
  let ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();done(ok)};
 cp.addEventListener('click',()=>{if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(URL_).then(()=>done(true),old);else old()});
+const track=method=>{window.tgEvent&&tgEvent('share',{game_id:'top',method,result:'tap'})};
+[['shX','x'],['shLine','line'],['shCopy','copy'],['shMore','sheet']].forEach(([id,m])=>document.getElementById(id).addEventListener('click',()=>track(m)));
 const more=document.getElementById('shMore');
 if(navigator.share){more.hidden=false;more.addEventListener('click',()=>{navigator.share({title:'とうがらしGAMES',text:TEXT,url:URL_}).catch(()=>{})})}
 })();

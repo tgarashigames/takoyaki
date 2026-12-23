@@ -402,6 +402,7 @@ function finish(){
   go('end');const r=rec.finish(G.score);G.newbest=r.isNew&&r.plays>1;G.best=r.best;
   G.rank=TITLES.filter(t=>G.score>=t[0]).pop();
   G.line=G.miss>=8?`誤タップ${G.miss}回。ストアに行きかけた`:G.bosses?`「あと○秒」を${G.bosses}回スキップした`:G.max>=8?`最大${G.max}コンボ。×が泣いていた`:pick(['記事『ねこ、しゃべる』はまだ読めていない','×は今日もどこかで逃げている','広告は、また明日も来る']);
+  G.card={head:`閉じた広告 ${G.closed}枚`,big:`${G.score.toLocaleString('ja-JP')}点`,sub:`称号「${G.rank[1]}」`,bg:PINK};
   G.txt=`閉じろ！ニセ広告：ニセ広告を${G.closed}枚閉じて「${G.rank[1]}」。${G.score.toLocaleString('ja-JP')}点`;
   say.textContent=`広告に埋もれました。${G.closed}枚閉じて${G.score}点。称号は${G.rank[1]}。`;
   [0,-3,-7,-12].forEach((k,i)=>tone(330*2**(k/12),.3,'sawtooth',.15,undefined,i*.16));noise(.6,.6,900,60);buzz(120);
@@ -651,7 +652,7 @@ cv.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
 addEventListener('keydown',e=>{if((e.code==='Space'||e.code==='Enter')&&!(e.target instanceof HTMLButtonElement)&&(G.st==='title'||G.st==='end'||G.st==='op')){e.preventDefault();if(!e.repeat)tap(cx,H*.9)}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)ac&&ac.suspend();else ac&&ac.resume().catch(()=>{})});
 snd.onclick=()=>{on=!on;audio();if(out)out.gain.value=on?.55:0;snd.textContent=on?'音 あり':'音 なし';snd.setAttribute('aria-pressed',on);snd.blur()};
-cp.onclick=async()=>{const r=await rec.share(G.txt);cp.textContent={shared:'シェアした！',copied:'コピーした！',cancel:'結果をシェア',fail:'できなかった'}[r];cp.blur()};
+cp.onclick=async()=>{const r=await rec.share(G.txt,{canvas:cv,...G.card});cp.textContent={saved:'画像を保存した！',shared:'シェアした！',copied:'コピーした！',cancel:'結果をシェア',fail:'できなかった'}[r];cp.blur()};
 rk.onclick=()=>{rk.blur();TG.ui.ranking(rec)};
 
 if(opWant()){G.st='op';G.q=0;G.opi=0;G.opT=0}

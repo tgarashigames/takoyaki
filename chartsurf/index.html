@@ -244,6 +244,7 @@ function over(why,end){if(G.st!=='play')return;G.why=why;G.end=end;go('over');tr
   const sc=floor(G.bank);const r=rec.finish(sc>=1?sc:0);G.newbest=!!(r&&r.isNew&&r.plays>1&&sc>0);
   if(end==='time'){[523,659,784,1046,1318].forEach((f,i)=>tone(f,.18,'square',.14,undefined,i*.07))}else{tone(200,.6,'sawtooth',.3,40);noise(.6,.5,2000,60);buzz([60,40,120])}
   homeBtn(true);cp.hidden=false;rk.hidden=LOCAL||!TG.ui;
+  G.card={head:'30秒の利益',big:`${sc>=0?'+':'−'}${fmtS(abs(sc))}`,ng:sc<=0,sub:end==='gap'?'最後は穴に落ちた':end==='stuck'?'最後は止まった':`売り買い${G.trades}回・${G.wins}勝`,bg:sc>0?'#2f6fd0':'#26305c',rays:'rgba(255,255,255,.1)'};
   G.txt=`チャートサーフィン：30秒で${sc>=0?'+':'−'}${fmtS(abs(sc))}。${G.trades}回売り買いして${G.wins}勝。`+(end==='gap'?'最後は穴に落ちてゲームオーバー。':end==='stuck'?'最後は止まってゲームオーバー。':'');
   say.textContent=`${why}。確定利益${fmtS(sc)}。`}
 function step(dt){G.t+=dt;G.q+=dt;G.flash=max(0,G.flash-dt*3);G.hit=max(0,G.hit-dt);beat();
@@ -426,7 +427,7 @@ addEventListener('keydown',e=>{if(e.repeat)return;const m={KeyZ:'b1',KeyX:'bm',K
 addEventListener('keydown',e=>{if(key(e)){e.preventDefault();if(!e.repeat)jumpDown()}});addEventListener('keyup',e=>{if(key(e))jumpUp()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){ac&&ac.suspend();release()}else ac&&ac.resume().catch(()=>{})});
 snd.onclick=()=>{on=!on;audio();if(out)out.gain.value=on?.5:0;snd.textContent=on?'音 あり':'音 なし';snd.setAttribute('aria-pressed',on);snd.blur()};
-cp.onclick=async()=>{const r=await rec.share(G.txt);cp.textContent={shared:'シェアした！',copied:'コピーした！',cancel:'結果をシェア',fail:'できなかった'}[r]||'結果をシェア';cp.blur()};
+cp.onclick=async()=>{const r=await rec.share(G.txt,{canvas:cv,...G.card});cp.textContent={saved:'画像を保存した！',shared:'シェアした！',copied:'コピーした！',cancel:'結果をシェア',fail:'できなかった'}[r]||'結果をシェア';cp.blur()};
 rk.onclick=()=>{rk.blur();if(!LOCAL&&TG.ui)TG.ui.ranking(rec)};
 if(window.__csTest)window.__csTest({G,step,draw,press,release,jumpDown,jumpUp,hAt,slopeAt,items:()=>items,trade,price,unreal,shares,heavy,NW:()=>NW});
 
