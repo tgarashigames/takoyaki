@@ -169,12 +169,11 @@ section.blk{position:relative;padding:58px 0 0}
 
 /* いちばん下：長押しで土下座する屋号 */
 .end{background:var(--kuro);color:#c9bcb7;font-size:14px;overflow-x:clip;position:relative;z-index:3}
-.ground{background:var(--aka);padding:64px 0 0;margin-top:56px;clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}
+.ground{background:var(--aka);padding:64px 0 34px;margin-top:56px;clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}
 .ground.fly{clip-path:none}
 .mark{display:block;width:100%;max-width:1080px;margin:0 auto;padding:0 10px;border:0;background:none;color:var(--kuro);text-align:center;font:clamp(44px,16.6vw,176px)/.95 var(--fude);letter-spacing:-.04em;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .mark span{display:block;transform-origin:50% 100%;white-space:nowrap}
 .mark .en{color:var(--shiro)}
-.sei{height:40px;text-align:center;font:18px/38px var(--fude);color:var(--kuro)}
 .end .in{padding-top:26px;padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}
 .end nav{display:flex;flex-wrap:wrap;gap:0 18px;margin:12px 0}
 .end nav a{display:inline-flex;align-items:center;min-height:44px;color:var(--shiro)}
@@ -311,7 +310,7 @@ if(!still&&(force||!seen))play();
 </main>
 
 <footer class="end">
- <div class="ground"><button class="mark" id="mark" type="button" aria-label="とうがらしGAMES"><span>とうがらし</span><span class="en">GAMES</span></button><div class="sei" id="sei" aria-live="polite"></div></div>
+ <div class="ground"><button class="mark" id="mark" type="button" aria-label="とうがらしGAMES"><span>とうがらし</span><span class="en">GAMES</span></button></div>
  <div class="wrap in">
   <div class="cnt"><span>あなたの来店</span><button class="ctr" id="ctr" type="button" aria-label="来店カウンター"></button><span>回目</span></div>
   <p>とうがらしGAMESは、スマホやパソコンのブラウザで、アプリのインストールや会員登録をせずにすぐ遊べるミニゲームを作って公開している個人のゲームサイトです。遊んだ記録は、お使いの端末のブラウザの中に保存されます。</p>
@@ -538,14 +537,14 @@ window.tgFound=found;window.tgAllFound=()=>NETA.every(k=>got[k]);
   t=setInterval(()=>{k++;show([...goal].map((g,i)=>k>8+i*5?g:Math.random()*10|0).join(''));if(k>34){clearInterval(t);setTimeout(()=>{show(real);t=0},1500)}},50)}}
 
 /* 屋号：長押しで縮んで、離すと飛んで、土下座で落ちる */
-{const m=$('mark'),[a,b]=m.children,out=$('sei');let t0=0,raf=0,busy=false;
+{const m=$('mark'),[a,b]=m.children;let t0=0,raf=0,busy=false;
  const set=(s,y,r)=>{a.style.transform=`translateY(${y}px) scaleY(${s}) rotate(${r}deg)`;b.style.transform=`translateY(${y*.72}px) scaleY(${s}) rotate(${-r*.6}deg)`};
- const pull=()=>{const p=Math.min(1,(performance.now()-t0)/1300);set(1-p*.55,0,0);out.textContent=p<1?'ためている…':'いつでもどうぞ';raf=requestAnimationFrame(pull)};
+ const pull=()=>{const p=Math.min(1,(performance.now()-t0)/1300);set(1-p*.55,0,0);raf=requestAnimationFrame(pull)};
  const down=e=>{if(busy||t0)return;e.preventDefault&&e.preventDefault();t0=performance.now();if(e.pointerId!=null)try{m.setPointerCapture(e.pointerId)}catch(x){}pull()};
- const up=()=>{if(!t0)return;cancelAnimationFrame(raf);const p=Math.min(1,(performance.now()-t0)/1300);t0=0;if(p<.2){set(1,0,0);out.textContent='それは会釈です';return}
+ const up=()=>{if(!t0)return;cancelAnimationFrame(raf);const p=Math.min(1,(performance.now()-t0)/1300);t0=0;if(p<.2){set(1,0,0);return}
   busy=true;m.parentNode.classList.add('fly');const H=still?0:80+p*Math.min(innerHeight*.5,420),D=still?1:500+p*500,s=performance.now();
   const fly=t=>{const k=Math.min(1,(t-s)/D),y=-H*4*k*(1-k);set(k<.1?1.25:1,y,k*360*(p>.6?1:0));if(k<1){requestAnimationFrame(fly);return}
-   set(.34,0,0);out.textContent=`誠意 ${(p*p*28+.3).toFixed(1)}m。許された`;found('dogeza');if(!still){document.body.classList.remove('burn');void document.body.offsetWidth;document.body.classList.add('burn')}
+   set(.34,0,0);found('dogeza');if(!still){document.body.classList.remove('burn');void document.body.offsetWidth;document.body.classList.add('burn')}
    setTimeout(()=>{a.style.transition=b.style.transition='transform .4s cubic-bezier(.3,1.7,.5,1)';set(1,0,0);document.body.classList.remove('burn');setTimeout(()=>{a.style.transition=b.style.transition='';busy=false},420)},1100)};requestAnimationFrame(fly)};
  m.addEventListener('pointerdown',down);m.addEventListener('pointerup',up);m.addEventListener('pointercancel',up);m.addEventListener('contextmenu',e=>e.preventDefault());
  m.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat)down(e)});m.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter')up()})}
