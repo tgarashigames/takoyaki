@@ -5,11 +5,12 @@
    貼り紙 = {r:ルール, h:そのルールの手, p:効く人, at:貼られた戦, live:効いているか}
    損するルールの手は、負けた手に勝つ手（グーで負けたら、相手のパーが弱くなる）。
    貼り紙どうしがぶつかったら、新しいほうが勝つ。
-   あいこが3回つづいた戦は流れる（どちらの勝ちにもならず、貼り紙も増えない）。
+   相手がもう持っているのと同じルールをもらうと、ぶつかって両方とも消える（同じ手を出しあって止まるのを防ぐ）。
+   1つの戦で2回目のあいこは、負けているほうの勝ち。同点なら、前の戦で負けたほうの勝ち。1戦目だけは、決まるまでくり返す。
    5戦で同点なら、貼り紙をぜんぶはがして、ただのじゃんけんで決める。 */
 (function (root) {
   'use strict';
-  const HANDS = ['グー', 'チョキ', 'パー'], LAST = 5, DRAWS = 3;
+  const HANDS = ['グー', 'チョキ', 'パー'], LAST = 5, DRAWS = 2;
 
   /* to: me=負けた人に効く（得） foe=勝った人に効く（損）
      life: ever=ずっと next=次の戦だけ now=その場で1回
@@ -42,6 +43,9 @@
     return out;
   }
 
+  /* 2回目のあいこで勝ちになる人。勝ち数の少ないほう、同じなら前の戦で負けたほう。いなければ -1 */
+  const under = st => (st.s[0] !== st.s[1] ? (st.s[0] < st.s[1] ? 0 : 1) : st.won === 0 || st.won === 1 ? 1 - st.won : -1);
+
   /* 2つの手から、勝った人（あいこは -1）、もらえる勝ち数、効いた貼り紙を出す */
   function judge(st, a, b) {
     const L = live(st), why = [];
@@ -59,16 +63,21 @@
       }
       if (to >= 0) { w = to; why.push(n); break; }
     }
+    let third = false;
+    if (w < 0 && (st.d || 0) >= DRAWS - 1 && st.round <= LAST) { w = under(st); third = w >= 0; }
     if (w < 0) return { w, pts: 0, why };
     let pts = 1;
     const wh = w ? b : a;
     for (const n of L) if (n.p === w && ((n.r === 'power' && n.h === wh) || n.r === 'next2' || (n.r === 'last2' && st.round === LAST))) { pts++; why.push(n); }
-    return { w, pts, why };
+    return { w, pts, why, third };
   }
 
   /* 勝負がついた戦を進める。新しい st と、貼られた貼り紙を返す（貼り紙の補充はしない） */
+  const facing = (st, note) => note.live && st.notes.find(x => x.live && x.r === note.r && x.p !== note.p && (x.h === note.h || /last2|nosame|next2/.test(x.r)));
+  /* p が h で負けてもらうルールは、いま相手のルールとぶつかって消えるか */
+  const clash = (st, p, h) => { const r = st.cards[p][h]; return !!r && !!facing({ notes: st.notes.filter(n => RULES[n.r].life !== 'next') }, { r, h: handOf(r, h), p: RULES[r].to === 'foe' ? 1 - p : p, live: RULES[r].life !== 'now' }); };
   function settle(st, a, b, j) {
-    const n = { round: st.round + 1, d: 0, s: st.s.slice(), last: [a, b], cards: st.cards.map(c => c.slice()), notes: st.notes.map(x => (x.live && RULES[x.r].life === 'next' ? { ...x, live: false } : x)) };
+    const n = { round: st.round + 1, d: 0, won: j.w, s: st.s.slice(), last: [a, b], cards: st.cards.map(c => c.slice()), notes: st.notes.map(x => (x.live && RULES[x.r].life === 'next' ? { ...x, live: false } : x)) };
     const l = 1 - j.w, h = l ? b : a, r = st.cards[l][h];
     let note = null;
     if (r !== 'cancel') n.s[j.w] += j.pts;
@@ -76,15 +85,13 @@
       const R = RULES[r];
       note = { r, h: handOf(r, h), p: R.to === 'foe' ? j.w : l, at: st.round, live: R.life !== 'now' };
       if (r === 'swap') n.s.reverse();
+      /* 手までまったく同じルールが向かいあったら、両方消える */
+      const twin = facing(n, note);
+      if (twin) { note.live = false; note.clash = n.notes.indexOf(twin); n.notes[note.clash] = { ...twin, live: false }; }
       n.notes.push(note);
       n.cards[l][h] = null;
     }
     return { st: n, note };
-  }
-
-  /* あいこが3回つづいた戦を流す */
-  function drift(st, a, b) {
-    return { ...st, round: st.round + 1, d: 0, s: st.s.slice(), last: [a, b], cards: st.cards.map(c => c.slice()), notes: st.notes.map(x => (x.live && RULES[x.r].life === 'next' ? { ...x, live: false } : x)) };
   }
 
   /* rnd(人, 手) は 0〜1 の数。オンラインでは2台で同じ数になるものを渡す
@@ -152,20 +159,18 @@
     const wn = winner(st);
     if (wn >= 0) return { v: wn ? 0 : 1 };
     if (st.round > LAST) return { v: .5, A: [0, 1, 2], B: [0, 1, 2], x: [1 / 3, 1 / 3, 1 / 3], y: [1 / 3, 1 / 3, 1 / 3], cell: [[.5, 1, 0], [0, .5, 1], [1, 0, .5]] };
-    const key = [st.round, st.d || 0, st.s, live(st).filter(n => n.r === 'nosame').map(n => n.p + ':' + st.last[n.p]), st.cards, live(st).map(n => n.r + n.h + n.p)].join('|');
+    const key = [st.round, st.d || 0, st.s, st.s[0] === st.s[1] ? st.won : '', live(st).filter(n => n.r === 'nosame').map(n => n.p + ':' + st.last[n.p]), st.cards, live(st).map(n => n.r + n.h + n.p)].join('|');
     if (memo.has(key)) return memo.get(key);
     const A = legal(st, 0), B = legal(st, 1);
-    const cell = A.map(a => B.map(b => {
-      const j = judge(st, a, b);
-      if (j.w < 0) return null;
-      const { st: n } = settle(st, a, b, j);
-      if (n.round === LAST) n.cards = none();
-      return think(n, memo).v;
+    const table = d => A.map(a => B.map(b => {
+      const at = { ...st, d }, j = judge(at, a, b);
+      return j.w < 0 ? null : think(settle(at, a, b, j).st, memo).v;
     }));
-    /* 3回目のあいこは流れるので、うしろから順に解く */
-    let full, g;
+    /* うしろのあいこから順に解く。2回目のあいこは、負けているほうの勝ちになる */
+    const cell = table(0);
+    let full, g = { v: .5 };
     for (let d = DRAWS - 1; d >= (st.d || 0); d--) {
-      full = cell.map((r, i) => r.map((q, k) => (q !== null ? q : d === DRAWS - 1 ? think(drift(st, A[i], B[k]), memo).v : g.v)));
+      full = (d === DRAWS - 1 ? table(d) : cell).map(r => r.map(q => (q === null ? g.v : q)));
       g = game(full);
     }
     const out = { v: g.v, A, B, x: g.x, y: g.y, cell: full };
@@ -213,6 +218,6 @@
   const rank = r => RANKS.filter(x => r >= x[0]).pop()[1];
   const nextRank = r => RANKS.find(x => x[0] > r) || null;
 
-  const JK = { HANDS, LAST, DRAWS, drift, RULES, say, handOf, RIVALS, RANKS, FIRST, legal, judge, settle, refill, start, winner, think, game, mix, pick, learn, guess, expect, delta, rank, nextRank, live };
+  const JK = { HANDS, LAST, DRAWS, RULES, under, clash, say, handOf, RIVALS, RANKS, FIRST, legal, judge, settle, refill, start, winner, think, game, mix, pick, learn, guess, expect, delta, rank, nextRank, live };
   if (typeof module !== 'undefined') module.exports = JK; else root.JK = JK;
 })(this);
