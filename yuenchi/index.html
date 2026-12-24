@@ -6,10 +6,10 @@
 <base href="../">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ゆうやけ遊園地｜お絵かきゲームの詰め合わせ｜とうがらしGAMES</title>
-<meta name="claude:search" content="ゆうやけ遊園地は、お絵かきアクションのミニゲーム集のページ。黄色い夕やけ空の絵に指で線を描くとコースターが走り、丸を描くと観覧車になり、押すと風船が飛ぶ。描いた馬が回るメリーゴーランドの試し描きもあり、レールを描き足すジェットコースターのゲームへ進める。">
-<meta name="description" content="ゆうやけ遊園地は、指で描いた線が動き出す、お絵かきアクションのミニゲーム集です。レールを描き足して走らせる「つぎたしコースター」などを、無料・登録なしで遊べます。">
+<meta name="claude:search" content="ゆうやけ遊園地は、お絵かきアクションのミニゲーム集のページ。黄色い夕やけ空の絵に指で線を描くとコースターが走り、丸を描くと観覧車になり、押すと風船が飛ぶ。描いた馬が回るメリーゴーランドもあり、レールを描き足す「つぎたしコースター」と、描いた馬で逃げる「らくがき木馬」へ進める。">
+<meta name="description" content="ゆうやけ遊園地は、指で描いた線が動き出す、お絵かきアクションのミニゲーム集です。レールを描き足す「つぎたしコースター」と、描いた馬で逃げる「らくがき木馬」を、無料・登録なしで遊べます。">
 <meta property="og:title" content="ゆうやけ遊園地｜とうがらしGAMES">
-<meta property="og:description" content="指で描いた線が動き出す、お絵かきアクションのミニゲーム集です。レールを描き足して走らせる「つぎたしコースター」などを、無料・登録なしで遊べます。">
+<meta property="og:description" content="指で描いた線が動き出す、お絵かきアクションのミニゲーム集です。レールを描き足す「つぎたしコースター」と、描いた馬で逃げる「らくがき木馬」を、無料・登録なしで遊べます。">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://tgarashigames.com/yuenchi/art/og.jpg">
 <meta property="og:image:width" content="1200">
@@ -59,10 +59,10 @@ h1,.say{width:fit-content;pointer-events:auto}
 .shot{position:relative;display:block;transform:rotate(-1.6deg);border:5px solid var(--pen);border-radius:var(--yugami);overflow:hidden;background:var(--pen);aspect-ratio:1/1.02}
 .shot video,.shot img{display:block;width:100%;height:100%;object-fit:cover}
 .go{display:flex;align-items:center;justify-content:center;min-height:64px;margin-top:20px;padding:0 26px;background:var(--pen);color:var(--kami);border-radius:var(--yugami);font:23px/1.2 var(--tegaki);text-decoration:none;transition:transform .15s,border-radius .3s}
+.shita .go{background:var(--sora);color:var(--pen)}
 .go:hover{border-radius:10px 28px 12px 30px/26px 11px 28px 10px;transform:rotate(-1deg)}.go:active{transform:scale(.97)}
 .more{display:inline-flex;align-items:center;min-height:44px;margin-top:8px;font-weight:700}
 .shita{background:var(--murasaki);color:var(--kami)}
-.shita .tag{display:inline-block;margin-bottom:12px;padding:3px 14px;border:3px solid var(--kami);border-radius:var(--yugami);font:15px/1.5 var(--tegaki);transform:rotate(-2deg)}
 .toy{position:relative}
 #merry{display:block;width:100%;height:clamp(260px,72vw,340px)}
 .padbox{position:relative;width:min(100%,420px);margin:-6px auto 0}
@@ -114,10 +114,12 @@ footer p{font-size:13px;margin-top:8px}
 <section class="ride shita">
  <div class="in">
   <div>
-   <span class="tag">いま描いているところ</span>
    <h2>らくがき<br>木馬</h2>
    <p class="copy">下手なほど、いい走り。</p>
-   <p>描いた馬が、そのままメリーゴーランドで走り出します。馬に見えなくても、足は勝手に生えます。まずは試し描きをどうぞ。</p>
+   <p>描いた馬が逃げ出して、園長が追ってきます。走りながら足を描き直して、壁をまたぎ、低い門をくぐり、ぬかるみを抜けよう。馬に見えなくても走ります。</p>
+   <p class="best" id="best2" hidden></p>
+   <a class="go" href="mokuba/" id="goMokuba">木馬と逃げる</a>
+   <a class="more" href="guide-mokuba.html">遊び方と攻略</a>
   </div>
   <div class="toy">
    <canvas id="merry" role="img" aria-label="描いた馬が回るメリーゴーランド"></canvas>
@@ -207,7 +209,7 @@ function land(){const sx=W*.74,sr=min(150,W*.3);c.fillStyle=HI;c.beginPath();c.a
 let tm=0,seen=true,mseen=false,last=0;
 function sky(dt){c.clearRect(0,0,W,H);land();things=things.filter(t=>t.k==='fusen'?fusen(t,dt):(t.k==='wheel'?wheel(t,dt):track(t,dt),true));if(now&&now.length>1)stroke(c,now,6)}
 
-/* ---------- らくがき木馬（試し描き） ---------- */
+/* ---------- らくがき木馬（試し描き）。描いた馬は、そのままゲームに連れていける（mokuba-ink） ---------- */
 const merry=$('merry'),pad=$('pad'),hint=$('padHint'),word=$('word');let m,MW,MH,d,PW,PH,ink=[],cur=null,sendT=0,rot=0,horses=[];
 /* 紙の線を、大きさ1の馬にする。足は胴の下に4本、勝手に生える */
 function toHorse(st){const a=st.flat(),x0=min(...a.map(q=>q[0])),x1=max(...a.map(q=>q[0])),y0=min(...a.map(q=>q[1])),y1=max(...a.map(q=>q[1])),w=max(8,x1-x0),h=max(8,y1-y0),s=1/max(w,h*1.15);
@@ -218,7 +220,7 @@ function padDraw(){d.clearRect(0,0,PW,PH);ink.concat(cur?[cur]:[]).forEach(l=>st
 pad.addEventListener('pointerdown',e=>{if(!e.isPrimary)return;pad.setPointerCapture(e.pointerId);cur=[at(e,pad)];hint.hidden=true;sendT=0;padDraw()});
 pad.addEventListener('pointermove',e=>{if(cur&&e.isPrimary){cur.push(at(e,pad));padDraw()}});
 const pup=e=>{if(!cur||!e.isPrimary)return;ink.push(cur);cur=null;sendT=1.1;padDraw()};pad.addEventListener('pointerup',pup);pad.addEventListener('pointercancel',pup);
-function send(){const h=toHorse(ink);ink=[];padDraw();hint.hidden=false;horses.push(h);if(horses.length>6)horses.splice(horses[0].sample?1:0,1);rot=PI/2-(horses.length-1)/max(1,horses.length)*TAU;const w=WORDS(h);word.textContent=w[random()*w.length|0]}
+function send(){const h=toHorse(ink);try{localStorage.setItem('mokuba-ink',JSON.stringify(ink.map(l=>l.map(q=>q.map(Math.round)))))}catch(e){}$('goMokuba').textContent='この馬と逃げる';ink=[];padDraw();hint.hidden=false;horses.push(h);if(horses.length>6)horses.splice(horses[0].sample?1:0,1);rot=PI/2-(horses.length-1)/max(1,horses.length)*TAU;const w=WORDS(h);word.textContent=w[random()*w.length|0]}
 function merryDraw(dt){rot+=dt*(calm?0:.55);if(sendT&&(sendT-=dt)<=0){sendT=0;send()}
  m.clearRect(0,0,MW,MH);amp=.8;const cx=MW/2,R=min(MW*.4,210),top=MH*.27,fy=MH*.83,ry=R*.16;
  stroke(m,ring(cx,fy+10,R*1.12,ry*1.5,40),4,PEN,HI,1);stroke(m,ring(cx,fy,R*1.12,ry*1.5,40),4,PEN,SORA,1);
@@ -242,7 +244,7 @@ function frame(t){const dt=min(.04,(t-(last||t))/1000);last=t;tm+=dt;if(!calm)bo
 /* 遊んでいる映像は、見えているあいだだけ流す */
 const v=document.querySelector('.shot video');if(!calm)new IntersectionObserver(([e])=>{e.isIntersecting?v.play().catch(()=>{}):v.pause()},{threshold:.3}).observe(v);
 /* 自己ベストは共通の記録部品（tg-records）から */
-try{const g=JSON.parse(localStorage.getItem('tg-records')).games.coaster;if(g&&g.best!=null){$('best').textContent=`自己ベスト ${Math.round(g.best).toLocaleString('ja-JP')}点`;$('best').hidden=false}}catch(e){}
+try{const g=JSON.parse(localStorage.getItem('tg-records')).games;for(const[id,el,u]of[['coaster','best','点'],['mokuba','best2','m']])if(g[id]&&g[id].best!=null){$(el).textContent=`自己ベスト ${Math.round(g[id].best).toLocaleString('ja-JP')}${u}`;$(el).hidden=false}}catch(e){}
 }
 </script>
 </body>

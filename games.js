@@ -23,14 +23,18 @@ window.TG_GAMES = [
    {id:'smartball', title:'スマートボール', url:'smartball/', added:'2026-12-15', icon:'img/icon-smartball.webp', short:'はじいて3つ',
     hook:'玉をはじいて穴へ。光った穴が3つ並べば大当たり。', color:'#2f5f8a'}]},
 
- {id:'yuenchi', kind:'collection', title:'ゆうやけ遊園地', url:'yuenchi/', live:true, added:'2026-12-18',
+ {id:'yuenchi', kind:'collection', title:'ゆうやけ遊園地', pack:'お絵かきゲームの詰め合わせ', url:'yuenchi/', live:true, added:'2026-12-18',
   thumb:'img/thumb-yuenchi.webp',
-  hook:'夕やけの遊園地のミニゲーム集。まずは、レールを描き足してジェットコースターを走らせる「つぎたしコースター」から。',
+  hook:'描いたものが動き出す、お絵かきアクションのミニゲーム集。描いたレールをコースターが走り、描いた馬が逃げ出す。',
   items:[
-   {id:'coaster', big:['つぎたし','コースター'], title:'つぎたしコースター', url:'coaster/', added:'2026-12-18', icon:'img/icon-coaster.webp', short:'指でレール', clip:true,
-    hook:'走るコースターの先に、指でレールを描き足す。止めたら落ちる。', color:'#ef3b2d'},
-   {id:'kanransha', big:['#園長','サボってる'], title:'#園長サボってる', url:'kanransha/', added:'2026-12-18', icon:'img/icon-kanransha.webp', short:'毎日さがす', clip:true,
-    hook:'観覧車1周のあいだに、サボっている園長を探して撮る。場所は毎日変わる。', color:'#7b4fa8'}]},
+   {id:'mokuba', big:['らくがき','木馬'], title:'らくがき木馬', url:'mokuba/', added:'2026-12-24', icon:'img/icon-mokuba.webp', short:'描いた馬で逃げる', power:'馬を描く', clip:true,
+    hook:'描いた馬が、描いた足で走り出す。足を描き直しながら、園長から逃げろ。', color:'#6a3fb5'},
+   {id:'coaster', big:['つぎたし','コースター'], title:'つぎたしコースター', url:'coaster/', added:'2026-12-18', icon:'img/icon-coaster.webp', short:'指でレール', power:'レールを描く', clip:true,
+    hook:'走るコースターの先に、指でレールを描き足す。止めたら落ちる。', color:'#ef3b2d'}]},
+
+ {id:'kanransha', big:['#園長','サボってる'], title:'#園長サボってる', url:'kanransha/', live:true, added:'2026-12-18', mark:'園', color:'#7b4fa8', icon:'img/icon-kanransha.webp', short:'毎日さがす', clip:true,
+  hook:'観覧車1周のあいだに、サボっている園長を探して撮る。場所は毎日変わる。',
+  tags:['さがす','写真']},
 
  {id:'dogeza', big:['土下座','メテオ'], lead:'長押しで打ち上げて、土下座で落とす。ギリギリほど許される。', title:'土下座メテオ', url:'dogeza/', live:true, added:'2026-12-16', mark:'土', color:'#e0a21b', icon:'img/icon-dogeza.webp', short:'長押しで謝る', clip:true,
   hook:'長押しで会社員を空へ打ち上げ、土下座の姿勢で隕石のように落とす。地面に当たる瞬間にもう一度押して、ギリギリで許してもらう。',
