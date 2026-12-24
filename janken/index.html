@@ -213,7 +213,7 @@ const speak=t=>{$('say2').innerHTML=t?`<span>${esc(t)}</span>`:''};
 
 function turn(){ // 手を選ぶ場面
   busy=false;$('arena').hidden=true;head();tray();$('tray').style.transform='';
-  if(st.d){const u=st.round<=J.LAST?J.under(st):-1;speak(u<0?'あいこ。もう一回':`つぎもあいこなら、${u?'相手':'自分'}の勝ち`)}
+  if(st.d)speak(st.round<=J.LAST&&st.d===J.DRAWS-1?'つぎもあいこなら、この戦は引き分け':'あいこ。もう一回')
   else speak(st.round===J.LAST?'最終戦':M.rumor?'うわさ：'+M.rumor:st.round===1?'上が相手のもらうルール、下が自分のもらうルール':'');
   if(M.mode==='cpu'){sv.m={st,id:M.id};save()}
   else{let left=20;clearInterval(clock);const say=$('say2').textContent;
@@ -248,7 +248,12 @@ async function throwHand(h){
   const j=J.judge(st,h,b),d0=st.d||0;
   if(j.w<0){
     call.textContent='あいこ';se('draw');
-    st={...st,d:Math.min(d0+1,J.DRAWS-1)};
+    st={...st,d:d0+1};
+    if(st.d>=J.DRAWS&&st.round<=J.LAST){
+      call.textContent='引き分け';
+      $('why').innerHTML='<span>あいこが3回。勝ち数もルールも増えません</span>';
+      await wait(1700);const S=J.drift(st,h,b);await leave();return next(S)}
+    if(st.round>J.LAST)st.d=1;
     await wait(620);await leave();return turn();
   }
   const win=j.w===0;
@@ -257,11 +262,11 @@ async function throwHand(h){
   anim($(win?'g0':'g1'),[{transform:'none'},{transform:'translateY(-9%) scale(1.07)'},{transform:'translateY(-4%) scale(1.03)'}],{duration:300,fill:'forwards'});
   anim($(win?'g1':'g0'),[{transform:'none'},{transform:'translateY(14%) rotate(-7deg)'},{transform:'translateY(18%) rotate(5deg)'},{transform:'translateY(24%) rotate(-3deg)'}],{duration:420,fill:'forwards'});
   call.className=win?'w':'l';call.textContent=win?'勝ち':'負け';se(win?'win':'lose');
-  $('why').innerHTML=(j.third?`<span>あいこ2回。${st.s[0]!==st.s[1]?'負けている':'前の戦で負けた'}ほうの勝ち</span>`:'')+(j.pts>1?`<span>+${j.pts}勝</span>`:'')+j.why.map(n=>`<span class="r">${n.p?'相手':'自分'}の${/^前|^次|^5/.test(J.say(n.r,n.h))?'「'+J.say(n.r,n.h)+'」':J.say(n.r,n.h)}</span>`).join('');
+  $('why').innerHTML=(j.pts>1?`<span>+${j.pts}勝</span>`:'')+j.why.map(n=>`<span class="r">${n.p?'相手':'自分'}の${/^前|^次|^5/.test(J.say(n.r,n.h))?'「'+J.say(n.r,n.h)+'」':J.say(n.r,n.h)}</span>`).join('');
   $('say').textContent=`自分は${H[h]}、相手は${H[b]}。${win?'勝ち':'負け'}`;
   const mid=st.s.slice();mid[j.w]+=j.pts;head(mid);anim($('s'+j.w),[{transform:'scale(1.9)'},{transform:'none'}],{duration:330});
-  await wait(j.why.length||j.third?1700:850);
-  const {st:S,note}=J.settle(st,h,b,j);S.won=j.w;
+  await wait(j.why.length?1700:850);
+  const {st:S,note}=J.settle(st,h,b,j);
   await leave();
   if(note){ // 負けた人のところから紙が飛んで、効く人の欄に貼られる
     st={...S,round:st.round};wall(note);
