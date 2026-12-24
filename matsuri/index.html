@@ -39,7 +39,7 @@ h1,h2,h3,p{margin:0}
 .snd{position:fixed;z-index:30;right:10px;top:6px;min-height:36px;padding:0 13px;border:2px solid var(--kami);border-radius:18px;background:rgba(14,23,43,.86);color:var(--kami);font:700 13px/1 var(--hon);cursor:pointer}
 
 /* はじめの画面：題字の提灯、夜祭りの絵、お囃子の台 */
-.hero{position:relative;overflow:hidden;background:var(--sora)}
+.hero{position:relative;overflow:hidden;overflow:clip;background:var(--sora)}
 .hero .in{position:relative;padding:50px 0 0}
 .title{display:flex;justify-content:center;gap:1px;margin:0 auto;padding:0 8px;max-width:440px;position:relative;z-index:2;pointer-events:none}
 .title::before{content:"";position:absolute;left:-60vw;right:-60vw;top:1px;height:2px;background:#2a1a14}
@@ -63,6 +63,11 @@ h1,h2,h3,p{margin:0}
 .dai .ins small{display:block;font:700 12px/1.3 var(--hon)}
 .dai .ins.on span{background:var(--akari)}
 .dai .ins.ok span::after{content:"当";position:absolute;right:-9px;top:-13px;width:25px;height:25px;display:grid;place-items:center;border-radius:50%;background:var(--aka);color:#fff;font:14px/1 var(--dai);transform:rotate(12deg)}
+.dai.itsu .ins span{padding:4px 5px 3px;font-size:clamp(13px,3.7vw,17px)}.dai.itsu .ins small{font-size:clamp(10.5px,2.9vw,12px)}
+.dai .hoshi{animation:pop 1s ease-out}
+/* 5つ重なった夜だけ、7つの星に線がむすばれる */
+.musubi{fill:none;stroke:#fff3c0;stroke-width:1.3;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;opacity:0;filter:drop-shadow(0 0 3px #ffe08a)}
+.musubi.on{opacity:.9;stroke-dashoffset:0;transition:stroke-dashoffset 3s ease-in-out}
 .maku{height:58px;border-top:7px solid #7d4a28;background:repeating-linear-gradient(90deg,#c22c17 0 38px,#f8ecd4 38px 76px) 50% 0;box-shadow:inset 0 14px 14px -10px rgba(0,0,0,.5)}
 
 /* 屋台：左に使う頭、右にその場でためせる屋台 */
@@ -670,16 +675,16 @@ el('circle',{cx:226,cy:84,r:46,fill:'url(#moonsoft)'},secretFl);
 pic('sky-cart.webp',{x:192,y:44,width:66,height:73},secretFl);
 secretG.addEventListener('click',e=>{e.stopPropagation();secretVisit()});
 secretG.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();secretVisit()}});
-function showSecret(anim){secretG.classList.remove('off2');if(anim){secretG.classList.remove('pop');void secretG.getBBox();secretG.classList.add('pop')}}
+function showSecret(anim){document.dispatchEvent(new Event('hoshi'));secretG.classList.remove('off2');if(anim){secretG.classList.remove('pop');void secretG.getBBox();secretG.classList.add('pop')}}
 if(F.secret)showSecret(false);
 function secretVisit(){
- openModal(`<h2>ひみつの屋台</h2><p>星の順番を見つけた人だけが来られる、夜空に浮かぶ月うさぎの星座屋さん。一瞬光る星座を覚えて、夜空の星をむすびなおす遊びです。</p><p><button class="btn" id="secretGo">星むすびで遊ぶ</button></p><p><button class="btn ghost" data-close>閉じる</button></p>`);
+ openModal(`<h2>ひみつの屋台</h2><p>星の順番を見つけた人だけが来られる、夜空に浮かぶ月うさぎの星座屋さん。一瞬光る星座を覚えて、夜空の星をむすびなおす遊びです。使う頭は、形の記憶。</p><p>見つけたしるしに、お囃子の台に「鈴」が加わりました。</p><p><button class="btn" id="secretGo">星むすびで遊ぶ</button></p><p><button class="btn ghost" data-close>閉じる</button></p>`);
  const b=document.getElementById('secretGo');if(b)b.onclick=()=>{closeModal();go(SECRET_URL)}}
 function secretOpen(){
  keyStars.forEach((g,j)=>setTimeout(()=>flashStar(j,1100),j*90));
  if(F.snd)[523,659,784,1047,1319].forEach((f,j)=>tone(f,.5,'triangle',.05,j*.11));
  const first=!F.secret;F.secret=F.secret||today();saveF();
- setTimeout(()=>{showSecret(true);toast(first?'ひみつの屋台が現れた！':'ひみつの屋台が光った！')},900)}
+ setTimeout(()=>{showSecret(true);toast(first?'ひみつの屋台が現れた！ 台に鈴が加わった！':'ひみつの屋台が光った！')},900)}
 
 /* toast & modal */
 const toastEl=document.getElementById('toast');let tt=0;
@@ -807,12 +812,13 @@ function setupDemo(){
  const slot=document.getElementById('demoSlot');
  slot.innerHTML=`<div class="demo"><h3>試し版：遊んだ記録を変えてみる</h3><p class="small">この試し版は本物のたこ焼き屋台の記録を読めないので、ここで記録を変えてお祭りが育つ様子を確かめられます。本番のサイトにはこの枠は出ません。</p>
  ${SL.map(s=>`<label>${s[1]}<input type="range" min="${s[2]}" max="${s[3]}" step="${s[4]}" data-k="${s[0]}"><span class="v" data-v="${s[0]}"></span></label>`).join('')}
- <div class="row">${PRE.map((_,i)=>`<button type="button" data-pre="${i}">Lv${i+1}</button>`).join('')}<button type="button" data-reset>おみくじを戻す</button></div></div>`;
+ <div class="row">${PRE.map((_,i)=>`<button type="button" data-pre="${i}">Lv${i+1}</button>`).join('')}<button type="button" data-sec>ひみつを見つけた後</button><button type="button" data-reset>おみくじを戻す</button></div></div>`;
  const sync=(celebrate)=>{SL.forEach(s=>{slot.querySelector(`[data-k="${s[0]}"]`).value=st[s[0]];slot.querySelector(`[data-v="${s[0]}"]`).textContent=s[5](st[s[0]])});
   DEMO={best:st.best,total:st.total,plays:st.plays,playSec:st.min*60,ach:st.ach,days:st.days};ls.set('tg-demo',JSON.stringify(st));refresh(celebrate)};
  slot.addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;st[k]=+e.target.value;sync(true)});
  slot.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.pre!=null){st=Object.assign({},PRE[+b.dataset.pre]);sync(true)}
+  if(b.hasAttribute('data-sec')){F.secret=today();saveF();showSecret(true);toast('お囃子の台に、鈴が加わった！');scrollTo(0,0)}
   if(b.hasAttribute('data-reset')){F.omi=null;F.days=[];saveF();sync(false);toast('おみくじを引く前に戻しました')}});
  sync(false);
 }
@@ -836,12 +842,13 @@ const $=(s,r=document)=>r.querySelector(s),pick=a=>a[Math.random()*a.length|0],s
 const wait=ms=>new Promise(r=>setTimeout(r,ms)),NSV='http://www.w3.org/2000/svg';
 const IDS=['takoyaki','kingyo','shateki','smartball'];
 /* ---------- お囃子：4つの楽器が、同じ4小節をくり返す。押した楽器だけが鳴る ---------- */
-const PART={shime:'締太鼓',kane:'かね',odaiko:'大太鼓',fue:'笛'},ON=new Set(),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const PART={shime:'締太鼓',kane:'かね',odaiko:'大太鼓',fue:'笛',suzu:'鈴'},ON=new Set(),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const STEP=.114,LEN=64,BAR=(...b)=>b.join('');   /* 1文字が16分音符。大文字は強く */
 const SCORE={
  shime:BAR('T.ttT.ttT.T.T.tt','T.ttT.ttT.T.T...','T.ttT.ttT.T.T.tt','T.T.tttt'+'T.T.T...'),
  kane:BAR('c.kkN...c.kkN...','c.kkc.kkN...N...','c.kkN...c.kkN...','c.kkc.kkN.......'),
- odaiko:BAR('D.....D.D.......','D.....D.D...D...','D.....D.D.......','D..DD...D.D.D...')};
+ odaiko:BAR('D.....D.D.......','D.....D.D...D...','D.....D.D.......','D..DD...D.D.D...'),
+ suzu:BAR('S.......S...s.s.','S.......S...s.s.','S.......S...s.s.','S...S...S.......')};
 /* 笛の節：[始まり, 長さ, 音の高さ（A5=0の半音）]。ミ・ソ・ラ・シ・レの五音 */
 const FUE=[[0,5,7],[5,1,5],[6,2,2],[8,2,5],[10,2,2],[12,4,0],[16,2,2],[18,2,5],[20,2,2],[22,2,0],[24,6,-2],[32,2,0],[34,2,2],[36,4,5],[40,2,7],[42,2,5],[44,4,2],[48,2,0],[50,2,2],[52,2,0],[54,2,-2],[56,7,-5]];
 let bus=null,hiss=null;
@@ -849,6 +856,7 @@ function out(){const a=audio();if(!a)return null;if(!bus){bus=a.createDynamicsCo
 function osc(a,t,f0,f1,d,v,type='sine'){const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);if(f1!==f0)o.frequency.exponentialRampToValueAtTime(f1,t+d*.35);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(bus);o.start(t);o.stop(t+d+.02)}
 function puff(a,t,d,f,q,v,type='bandpass'){const s=a.createBufferSource(),b=a.createBiquadFilter(),g=a.createGain();s.buffer=hiss;b.type=type;b.frequency.value=f;b.Q.value=q;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(b).connect(g).connect(bus);s.start(t,Math.random()*.5);s.stop(t+d+.02)}
 const VOICE={
+ suzu:(a,t,c)=>{const v=c==='S'?.022:.011;for(let n=0;n<(c==='S'?7:3);n++)for(const f of[5230,6480,7910])osc(a,t+n*.028+Math.random()*.012,f*(1+Math.random()*.02),f,.22,v*(1-n*.09))},
  odaiko:(a,t)=>{osc(a,t,150,62,.7,.75);osc(a,t,240,120,.16,.25);puff(a,t,.05,900,.7,.35)},
  shime:(a,t,c)=>{const v=c==='T'?1:.45;osc(a,t,560,430,.11,.26*v,'triangle');puff(a,t,.05,2300,1.2,.5*v)},
  kane:(a,t,c)=>{const n=c==='N',v=n?.075:.05;[2130,3190,4410,5720].forEach((f,i)=>osc(a,t,c==='c'?f*1.06:f,c==='c'?f*1.06:f,(n?.75:.09)/(1+i*.35),v/(1+i*.5)))},
@@ -858,10 +866,10 @@ const VOICE={
   g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.15,t+.03);g.gain.setValueAtTime(.13,t+Math.max(.04,d-.05));g.gain.linearRampToValueAtTime(.0001,t+d);
   o.connect(g);o2.connect(g2).connect(g);g.connect(bus);[o,o2,l].forEach(q=>{q.start(t);q.stop(t+d+.02)});puff(a,t,Math.min(.12,d),f*2,1.5,.05)}};
 /* 音に合わせて、楽器と題字の提灯がゆれる */
-const LANT=[...document.querySelectorAll('.title i')],TO={shime:[0],kane:[4],odaiko:[2],fue:[1,3]};
-function beat(k,hard){if(calm)return;document.querySelectorAll(`[data-part="${k}"].on svg`).forEach(e=>e.animate([{transform:hard?'scale(1.13)':'scale(1.05)'},{transform:'none'}],{duration:170,easing:'ease-out'}));
+const LANT=[...document.querySelectorAll('.title i')],TO={shime:[0],kane:[4],odaiko:[2],fue:[1,3],suzu:[]};
+function beat(k,hard){if(calm)return;if(k==='suzu'&&hard)flashStar(Math.random()*7|0,260);document.querySelectorAll(`[data-part="${k}"].on svg`).forEach(e=>e.animate([{transform:hard?'scale(1.13)':'scale(1.05)'},{transform:'none'}],{duration:170,easing:'ease-out'}));
  if(hard)TO[k].forEach(i=>LANT[i].animate([{transform:'rotate(0)'},{transform:`rotate(${i%2?-7:7}deg)`},{transform:'rotate(0)'}],{duration:380,easing:'ease-out'}))}
-function hit(k,c,at,len){const a=out();if(a)VOICE[k](a,a.currentTime+Math.max(0,at),c,len);setTimeout(beat,Math.max(0,at*1000),k,/[TNDk]/.test(c)&&c!=='k'||k==='fue'&&len>3)}
+function hit(k,c,at,len){const a=out();if(a)VOICE[k](a,a.currentTime+Math.max(0,at),c,len);setTimeout(beat,Math.max(0,at*1000),k,/[TNDS]/.test(c)||k==='fue'&&len>3)}
 let timer=0,pos=0,next=0;
 function roll(){const now=performance.now()/1000;if(next<now-.3)next=now+.02;   /* 裏に回って遅れたら、追いかけずに今から続ける */
  while(next<now+.16){const i=pos%LEN,at=next-now+(i%2?STEP*.22:0);
@@ -873,11 +881,18 @@ const MSG=['楽器を押すと、お囃子が始まります','ひとつ目の�
 function part(k,on){if(on===ON.has(k))return;used();on?ON.add(k):ON.delete(k);
  if(on&&!F.snd&&!sndCut){F.snd=true;saveF();drawSnd()}
  document.querySelectorAll(`[data-part="${k}"]`).forEach(b=>{b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
- const tent=$(`[data-tent="${k}"]`);tent.classList.toggle('on',on);tent.querySelectorAll('img').forEach(i=>i.src=`img/lan-${on?'red':'off'}.webp`);
- $('#msg').textContent=MSG[ON.size];boost=[0,1,2,4,6][ON.size];paintNight();
- if(on){if(ON.size===1&&!timer);else hit(k,k==='fue'?7:{shime:'T',kane:'N',odaiko:'D'}[k],0,4);if(ON.size===4)[0,350,700].forEach((d,i)=>setTimeout(launch,d,[90,270,180][i],[90,70,50][i],true,true))}
+ const tent=$(`[data-tent="${k}"]`);if(tent){tent.classList.toggle('on',on);tent.querySelectorAll('img').forEach(i=>i.src=`img/lan-${on?'red':'off'}.webp`)}
+ const s=ON.has('suzu'),n=ON.size-s,all=n===4;   /* 鈴はひみつの音。通りのにぎわいは、もとの4つで決まる */
+ $('#msg').textContent=s&&all?'いつつの音が、星までとどいた':s&&!n?'しゃらん。星の音がする':MSG[n];
+ boost=[0,1,2,4,6][n];paintNight();musubi.classList.toggle('on',s&&all);if(s&&all)keyStars.forEach((_,i)=>setTimeout(flashStar,i*430,i,900));
+ if(on){if(ON.size===1&&!timer);else hit(k,k==='fue'?7:{shime:'T',kane:'N',odaiko:'D',suzu:'S'}[k],0,4);if(all)[0,350,700].forEach((d,i)=>setTimeout(launch,d,[90,270,180][i],[90,70,50][i],true,true))}
  run()}
-document.querySelectorAll('.ins').forEach(b=>b.addEventListener('click',()=>part(b.dataset.part,!ON.has(b.dataset.part))));
+const bindIns=b=>b.addEventListener('click',()=>part(b.dataset.part,!ON.has(b.dataset.part)));
+document.querySelectorAll('.ins').forEach(bindIns);
+/* ひみつの5つ目：星むすびの屋台を見つけた端末にだけ、台に鈴が増える */
+const musubi=el('path',{class:'musubi',pathLength:1,d:'M'+STAR_Y.map((y,i)=>`${(360*(i+.5)/7).toFixed(1)} ${y}`).join('L'),'pointer-events':'none'});
+function addSuzu(){if($('.dai .hoshi'))return;$('.dai').insertAdjacentHTML('beforeend',`<button class="ins hoshi" type="button" data-part="suzu" aria-pressed="false"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M44 84C34 92 30 84 20 96M56 84C66 92 70 84 80 96" fill="none" stroke="#7a86e0" stroke-width="5" stroke-linecap="round"/><path d="M50 8V95" stroke="#2a1510" stroke-width="11" stroke-linecap="round"/><path d="M50 8V62" stroke="#d9b983" stroke-width="5" stroke-linecap="round"/><path d="M50 66V95" stroke="#e2402b" stroke-width="6" stroke-linecap="round"/><path d="M22 52H78M31 31H69" stroke="#2a1510" stroke-width="6" stroke-linecap="round"/><circle cx="50" cy="12" r="9.5" fill="#f2bf45" stroke="#2a1510" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M45 15h10M50 15v4" stroke="#2a1510" stroke-width="2.4" stroke-linecap="round"/><path d="M45 9a6 6 0 0 1 4-3" fill="none" stroke="#fff3c4" stroke-width="2.6" stroke-linecap="round"/><circle cx="33" cy="34" r="9.5" fill="#f2bf45" stroke="#2a1510" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M28 37h10M33 37v4" stroke="#2a1510" stroke-width="2.4" stroke-linecap="round"/><path d="M28 31a6 6 0 0 1 4-3" fill="none" stroke="#fff3c4" stroke-width="2.6" stroke-linecap="round"/><circle cx="50" cy="34" r="9.5" fill="#f2bf45" stroke="#2a1510" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M45 37h10M50 37v4" stroke="#2a1510" stroke-width="2.4" stroke-linecap="round"/><path d="M45 31a6 6 0 0 1 4-3" fill="none" stroke="#fff3c4" stroke-width="2.6" stroke-linecap="round"/><circle cx="67" cy="34" r="9.5" fill="#f2bf45" stroke="#2a1510" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M62 37h10M67 37v4" stroke="#2a1510" stroke-width="2.4" stroke-linecap="round"/><path d="M62 31a6 6 0 0 1 4-3" fill="none" stroke="#fff3c4" stroke-width="2.6" stroke-linecap="round"/><circle cx="20" cy="56" r="9.5" fill="#f2bf45" stroke="#2a1510" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M15 59h10M20 59v4" stroke="#2a1510" stroke-width="2.4" stroke-linecap="round"/><path d="M15 53a6 6 0 0 1 4-3" fill="none" stroke="#fff3c4" stroke-width="2.6" stroke-linecap="round"/><circle cx="40" cy="57" r="9.5" fill="#f2bf45" stroke="#2a1510" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M35 60h10M40 60v4" stroke="#2a1510" stroke-width="2.4" stroke-linecap="round"/><path d="M35 54a6 6 0 0 1 4-3" fill="none" stroke="#fff3c4" stroke-width="2.6" stroke-linecap="round"/><circle cx="60" cy="57" r="9.5" fill="#f2bf45" stroke="#2a1510" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M55 60h10M60 60v4" stroke="#2a1510" stroke-width="2.4" stroke-linecap="round"/><path d="M55 54a6 6 0 0 1 4-3" fill="none" stroke="#fff3c4" stroke-width="2.6" stroke-linecap="round"/><circle cx="80" cy="56" r="9.5" fill="#f2bf45" stroke="#2a1510" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M75 59h10M80 59v4" stroke="#2a1510" stroke-width="2.4" stroke-linecap="round"/><path d="M75 53a6 6 0 0 1 4-3" fill="none" stroke="#fff3c4" stroke-width="2.6" stroke-linecap="round"/></svg><span>鈴<small>形の記憶</small></span></button>`);$('.dai').classList.add('itsu');bindIns($('.dai .hoshi'))}
+document.addEventListener('hoshi',addSuzu);if(F.secret)addSuzu();
 LANT.forEach((e,i)=>e.addEventListener('click',()=>{sfx('chime');if(!calm)e.animate([{transform:'rotate(0)'},{transform:'rotate(16deg)'},{transform:'rotate(-10deg)'},{transform:'rotate(4deg)'},{transform:'rotate(0)'}],{duration:900,easing:'ease-out'})}));
 
 /* ためしを当てた屋台には、台の札に「当」が付く。日ごとに消える */
@@ -885,7 +900,7 @@ const KEY={takoyaki:'shime',kingyo:'kane',shateki:'odaiko',smartball:'fue'};
 const warm=()=>{if(!F.warm||F.warm.d!==today())F.warm={d:today(),k:[]};return F.warm.k};
 const marks=()=>{const w=warm();IDS.forEach(k=>$(`.dai [data-id="${k}"]`).classList.toggle('ok',w.includes(k)))};
 function won(k){const w=warm(),p=KEY[k],had=ON.has(p);part(p,true);if(!w.includes(k)){w.push(k);saveF();marks()}
- if(w.length===4&&ON.size===4)toast('4つの頭で、祭りばやしがそろった！');else if(!had)toast(`${PART[p]}が鳴りだした！`)}
+ if(w.length===4&&['shime','kane','odaiko','fue'].every(q=>ON.has(q)))toast('4つの頭で、祭りばやしがそろった！');else if(!had)toast(`${PART[p]}が鳴りだした！`)}
 marks();
 
 /* ひとつの「ためし」。play(ui) は、当たれば true、はずれなら false を返す */
