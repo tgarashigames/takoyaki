@@ -42,7 +42,7 @@ window.TG_GAMES = [
   tags:['長押し','タイミング']},
 
  {id:'batsu', big:['閉じろ！','ニセ広告'], title:'閉じろ！ニセ広告', url:'batsu/', live:true, added:'2026-12-16', mark:'×', color:'#3a86c8', icon:'img/icon-batsu.webp', short:'×を押すだけ', clip:true,
-  hook:'×で広告を閉じつづける。広告そのものを押すと増えて、画面が埋まったら終わり。',
+  hook:'おばけになったニセ広告の×を押して、閉じつづける。ほかを押すと増えて、埋もれたら終わり。',
   tags:['タップ','反射']},
 
  {id:'chartsurf', big:['チャート','サーフィン'], lead:'株価の波に乗って30秒。谷で買って、山で売る。', title:'チャートサーフィン', url:'chartsurf/', live:true, added:'2026-12-21', mark:'株', color:'#ff4d6d', icon:'img/icon-chartsurf.webp', short:'30秒で株', clip:true,
