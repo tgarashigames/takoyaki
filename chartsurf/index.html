@@ -206,7 +206,7 @@ const shares=()=>G.pos?G.pos.n:0;
 const bonus=()=>(1+min(G.streak,10)*.1)*(G.mk.mul||1);
 const unreal=()=>{if(!G.pos)return 0;const g=(lineP()-G.pos.buy)*G.pos.n;return g>0?g*bonus():g};
 const CASH0=10000,DIVR=.05; // はじめの現金。決算の配当は 持ち株数×株価×5%
-function kessan(){if(!G.pos)return;const dv=round(G.pos.n*lineP()*DIVR);G.bank+=dv;G.cash+=dv;G.divs+=dv;G.bump=1;pop(`配当もらった +${fmtS(dv)}`,PX+70,-134,18,GOLD,{k:'G',d:1.6});
+function kessan(){if(!G.pos)return;const dv=round(G.pos.n*lineP()*DIVR);G.bank+=dv;G.cash+=dv;G.divs+=dv;G.bump=1;pop(`配当もらった +${fmtS(dv)}`,PX+70,-150,18,GOLD,{k:'G',d:1.6});
   [880,1175,1568].forEach((f,i)=>tone(f,.1,'square',.12,undefined,i*.07));spray(G.x,G.y+20,16,[GOLD,'#fff'],240)}
 /* 売り買いはボタン1つ。押した瞬間の値段で、ぜんぶ買う／ぜんぶ売る */
 let trT='';
@@ -219,11 +219,11 @@ function height(){let lo=1e9,hi=-1e9;for(let x=G.x-200;x<=G.x+260;x+=DX){const h
 function trade(){audio();if(G.st!=='play')return;if(G.taught<3&&G.lesson!==(G.pos?'sell':'buy'))return;if(G.t-G.lastTr<.15)return;G.lastTr=G.t;
   if(G.pos){sell();learned('sell')}else{buy();learned('buy')}}
 function buy(){const p=lineP(),k=height();G.pos={buy:p,n:G.cash/p};G.cash=0;G.idle=0;
-  pop(k<.2?'底で買えた！':k>.8?'高いときに買っちゃった…':'買った！',PX+60,-134,k<.2?22:18,k>.8?'#aab':BUY,{k:'T',d:1.1});tone(520,.08,'square',.14,780);if(k<.2)tone(1040,.1,'square',.1,undefined,.08);spray(G.x,G.y+20,8,[BUY,'#fff'],180);
+  pop(k<.2?'底で買えた！':k>.8?'高いときに買っちゃった…':'買った！',PX+60,-156,k<.2?22:18,k>.8?'#aab':BUY,{k:'T',d:1.1});tone(520,.08,'square',.14,780);if(k<.2)tone(1040,.1,'square',.1,undefined,.08);spray(G.x,G.y+20,8,[BUY,'#fff'],180);
   say.textContent='買った。';trBtn()}
 function sell(){const g=unreal(),k=height(),inv=G.pos.buy*G.pos.n,st0=G.streak;G.bank+=g;G.cash+=inv+g;if(g<0)G.streak=0;else if(g>=inv*.05){G.streak++;G.bestStreak=max(G.bestStreak,G.streak)}G.trades++;if(g>0)G.wins++;G.bestTrade=max(G.bestTrade,g);G.pos=null;G.idle=0;G.bump=1;
-  pop(sgn(g),PX+60,-108,g>=0?28:22,g>=0?GOLD:UP,{k:'T',d:1.4});if(g>=0&&k>.8)pop('てっぺんで売れた！',PX+60,-146,17,'#fff',{k:'W',d:1.4});
-  if(g<0&&st0>1)pop(`${st0}連勝ストップ`,PX+60,-140,17,'#aab',{k:'W',d:1.4});
+  pop(sgn(g),PX+60,-124,g>=0?28:22,g>=0?GOLD:UP,{k:'T',d:1.4});if(g>=0&&k>.8)pop('てっぺんで売れた！',PX+60,-162,17,'#fff',{k:'W',d:1.4});
+  if(g<0&&st0>1)pop(`${st0}連勝ストップ`,PX+60,-154,17,'#aab',{k:'W',d:1.4});
   if(g>=0){const u=1+min(G.streak,10)*.06;[784,988,1318].forEach((f,i)=>tone(f*u,.12,'square',.13,undefined,i*.06));spray(G.x,G.y+20,14+min(24,floor(g/200)),[GOLD,'#fff'],280);G.flash=min(.5,.1+g/6000)}else tone(300,.25,'sawtooth',.15,120);
   say.textContent=`売った。${g>=0?'もうけ':'損'}${fmtS(abs(g))}。`;trBtn()}
 tr.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();trade()});tr.onclick=e=>{if(e.detail===0)trade();tr.blur()};
@@ -240,7 +240,7 @@ function release(){jumpUp()}
 jp.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();jumpDown()});jp.addEventListener('pointerup',jumpUp);jp.addEventListener('pointerleave',jumpUp);jp.onclick=e=>{if(e.detail===0){jumpDown();setTimeout(jumpUp,120)}jp.blur()};
 
 /* ---------- 進行 ---------- */
-function land(){if(G.jhold&&G.tt-(G.buf||-9)<.12){G.buf=-9;setTimeout(()=>{if(G.jhold&&G.gr)jumpDown()},0)}const s=slopeAt(G.x),f=G.vy/G.v,dd=f-s;G.gr=true;G.jumped=false;
+function land(){if(G.jhold&&G.tt-(G.buf||-9)<.12){G.buf=-9;setTimeout(()=>{if(G.jhold&&G.gr)jumpDown()},0)}const s=slopeAt(G.x),f=G.vy/G.v,dd=f-s;G.gr=true;G.jumped=false;G.sqz=1;
   if(s<-.15&&dd>-2.2){ // 下り坂にそって着地：加速、コンボ
     G.combo++;G.bestCombo=max(G.bestCombo,G.combo);G.v=min(900,G.v+45+min(G.combo,10)*6);
     const w=G.combo>=8?'神着地！':G.combo>=4?'すごい着地！':'ナイス着地';pop(`${w} ×${G.combo}`,PX+40,52,15+min(G.combo,8),G.combo>=4?GOLD:'#fff',{k:'L',vy:0});
@@ -291,7 +291,7 @@ function step(dt){G.t+=dt;G.q+=dt;G.flash=max(0,G.flash-dt*3);G.hit=max(0,G.hit-
       // 悪材料
       for(const o of items){if(!o.on)continue;const yy=o.h+sin(G.t*2+o.b)*6;
         if(abs(o.x-G.x)<30&&abs(yy-(G.y+18))<20){o.on=0;
-          G.v=max(170,G.v*.6);G.combo=0;G.hit=.5;pop(`悪材料「${o.s}」`,PX+40,-90,18,UP,{k:'H'});tone(140,.25,'sawtooth',.35,60);noise(.2,.4,1200,90);buzz([30,30])}}
+          G.v=max(170,G.v*.6);G.combo=0;G.hit=.5;pop(`悪材料「${o.s}」`,PX+40,-112,18,UP,{k:'H'});tone(140,.25,'sawtooth',.35,60);noise(.2,.4,1200,90);buzz([30,30])}}
     }
   }
   for(const p of parts){p.t+=dt;p.vy-=p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt}parts=parts.filter(p=>p.t<p.d);
@@ -337,31 +337,67 @@ const ceil2=Math.ceil;
 function drawItems(){for(const o of items){if(!o.on)continue;const X=sx(o.x);if(X<-60||X>W+60)continue;
   {const Y=sy(o.h+sin(G.t*2+o.b)*6);c.font='13px '+FONT;const w=c.measureText(o.s).width+20;R(X-w/2,Y-14,w,28,'#ff2d55',7,2.5,'#fff');T(o.s,X,Y+1,13,'#fff',{w:0});
     c.beginPath();c.moveTo(X-6,Y+14);c.lineTo(X,Y+22);c.lineTo(X+6,Y+14);c.fillStyle='#ff2d55';c.fill()}}}
-/* とうがらしのサーファー */
-function surfer(){const X=PX,Y=sy(G.y),sq=G.gr?0:clamp(-G.vy/1200,-.15,.15);
-  at(X,Y,()=>{c.rotate(-G.rot);
-    // 板
-    c.beginPath();c.ellipse(0,-3,30,6,0,0,TAU);c.fillStyle='#2fd6c8';c.fill();c.lineWidth=2.5;c.strokeStyle=INK;c.stroke();Ln([-24,-3,24,-3],1.5,'rgba(255,255,255,.6)');
-    // からだ
-    c.save();c.translate(0,-8);c.scale(1-sq,1+sq);
-    c.beginPath();c.moveTo(-9,-2);c.quadraticCurveTo(-16,-26,-4,-44);c.quadraticCurveTo(10,-50,13,-34);c.quadraticCurveTo(16,-14,7,-2);c.closePath();
-    const g=c.createLinearGradient(-14,-44,14,0);g.addColorStop(0,'#ff8a7a');g.addColorStop(.5,'#e8112d');g.addColorStop(1,'#9c0a1e');c.fillStyle=g;c.fill();c.lineWidth=2.5;c.strokeStyle=INK;c.stroke();
-    // へた
-    Ln([2,-46,-2,-56,6,-60],7,INK);Ln([2,-46,-2,-56,6,-60],3.5,'#3fcf5f');
-    // 顔
-    const hurt=G.hit>0||G.st==='over',g0=G.st==='play'?unreal():0;
-    if(hurt){Ln([-5,-32,-1,-28],2,INK);Ln([-1,-32,-5,-28],2,INK);Ln([5,-32,9,-28],2,INK);Ln([9,-32,5,-28],2,INK)}
-    else{C(-2,-30,2.2,INK);C(7,-30,2.2,INK);C(-1.4,-30.8,.8,'#fff');C(7.6,-30.8,.8,'#fff')}
-    c.beginPath();if(hurt)c.ellipse(3,-21,3,2.5,0,0,TAU);else if(g0<-150)c.arc(3,-18,4,PI+.2,-.2);else if(g0>600){c.arc(3,-24,5,0,PI);c.closePath();c.fillStyle='#5a0010';c.fill()}else c.arc(3,-23,4,.2,PI-.2);c.lineWidth=2;c.strokeStyle=INK;c.stroke();
-    // うで
-    const sw=sin(G.t*8)*.2;Ln([-8,-22,-20,-28+sw*10],3,INK);Ln([10,-22,22,-30-sw*10],3,INK);
-    if(G.st==='play'&&G.pos){R(15,-50-sw*10,20,24,'#fff6d0',3,2);T('株',25,-38-sw*10,13,'#c0143c',{w:0})}
-    // マフラー（速いとたなびく）
-    const k=clamp((G.v-250)/400);c.beginPath();c.moveTo(-6,-14);for(let i=1;i<=5;i++)c.lineTo(-6-i*7*(.4+k),-14+sin(G.t*14+i)*3*k+i*1.5*(1-k));c.lineWidth=4;c.strokeStyle=GOLD;c.stroke();
-    c.restore()});
-  if(G.v>520&&!calm)for(let i=0;i<5;i++){const yy=Y-10-hash(i+floor(G.t*10))*40;c.globalAlpha=.35;Ln([X-40-hash(i)*40,yy,X-90-hash(i)*60,yy],2,'#fff');c.globalAlpha=1}}
+/* とうがらしのサーファー：ネクタイをした相場師。足もと（板の上）が原点で、右が前 */
+const BODY=new Path2D('M-14-57C-22-43-16-27-13-19C-11-12-17-8-28-13C-23-1-5-1 5-9C17-19 25-38 19-54C15-67-8-69-14-57Z'),
+  SHINE=new Path2D('M-10-54C-15-44-13-34-10-27C-9-33-9-44-5-54C-6-58-9-57-10-54Z'),
+  SHADE=new Path2D('M19-54C25-38 17-19 5-9C-2-3-12-1-19-5C-6-6 3-13 9-24C15-35 17-46 14-59Z'),
+  CAP=new Path2D('M-16-55C-13-67-4-70 3-70C12-70 19-65 21-54C17-56 14-57 12-59C11-55 9-53 6-51C4-54 2-57 0-59C-2-55-4-53-7-51C-8-55-9-57-10-59C-12-58-14-57-16-55Z'),
+  BOARD=new Path2D('M-42-3Q-22-10 16-9Q36-10 50-19Q46-3 24 1Q-18 4-42-3Z'),STRIPE=new Path2D('M-32-4Q-10-7 18-6Q36-7 45-13Q38-4 20-3Q-10-1-32-4Z'),FIN=new Path2D('M-30-1Q-32 8-40 11Q-26 12-19 0Z');
+const limb=(p,w,f)=>{Ln(p,w+4.5,INK);Ln(p,w,f)};
+/* o：mood＝ok|cool|worry|hurt|yay、cool＝サングラスの下り具合(0〜1)、air、hold＝株を持つ、wind＝風の強さ、fire＝連勝、sq＝つぶれ、lean＝からだの起こし */
+function chili(o,t){const {mood='ok',cool=0,air=false,hold=false,wind=.3,fire=false,sq=0,lean=0}=o,sw=sin(t*7)*2;c.lineJoin=c.lineCap='round';
+  // 白いふち（ステッカーふう）
+  const bob=air?0:abs(sin(t*7))*1.2,b=wind*9,stem=[4,-70,2-b*.3,-79,8-b,-87],pose=()=>{c.translate(0,-7);c.rotate(lean);c.scale(1+sq*.5,1-sq)},UPY=-6;
+  c.lineWidth=9;c.strokeStyle='#fff';c.stroke(BOARD);c.stroke(FIN);c.save();pose();c.translate(0,bob+UPY);Ln(stem,14,'#fff');c.lineWidth=9;c.strokeStyle='#fff';c.stroke(BODY);c.restore();
+  c.fillStyle='#ff9f2e';c.fill(FIN);c.lineWidth=2.5;c.strokeStyle=INK;c.stroke(FIN);
+  c.fillStyle=fire?'#ffb52e':'#25cfc0';c.fill(BOARD);c.stroke(BOARD);c.fillStyle=fire?'#fff3b0':'#eafffb';c.fill(STRIPE);Ln([4,-8.4,8,-1],3,'#ff4d6d');Ln([11,-8.4,15,-1.4],3,'#ff4d6d');
+  c.save();pose();
+  // 足とくつ
+  const leg=(a)=>{limb(a,5,'#c30f27')};if(air){leg([-8,-17,-18,-15,-14,-5]);leg([5,-17,18,-16,15,-6])}else{leg([-8,-17+bob,-19,-11,-14,-3]);leg([5,-17+bob,18,-12,15,-3])}
+  for(const x of [-12,17]){c.beginPath();c.ellipse(x,-2,7,4,0,0,TAU);c.fillStyle='#fff';c.fill();c.lineWidth=2.3;c.strokeStyle=INK;c.stroke();Ln([x-4,-.4,x+5,-.4],1.4,'#ff4d6d')}
+  c.translate(0,bob+UPY);
+  // うしろの手
+  const glove=(x,y,q=4.8)=>{C(x,y,q,'#fff',2.3)};
+  const bh=mood==='worry'?[-22,-30,-13,-37]:air||mood==='hurt'?[-25,-44,-29,-60+sw]:[-24,-32,-33,-42+sw];
+  if(mood!=='worry'){limb([-13,-34,...bh],4.5,'#d3142c');glove(bh[2],bh[3])}
+  // へた・くき（風でうしろへしなる）
+  Ln(stem,9.5,INK);Ln(stem,5,'#2f9e4a');Ln([3,-72,1-b*.3,-79],1.6,'#8be39a');
+  // からだ：つやと影
+  const g=c.createLinearGradient(-18,-60,16,-8);g.addColorStop(0,'#ff5a45');g.addColorStop(.45,'#ea1b2f');g.addColorStop(1,'#c20d28');c.fillStyle=g;c.fill(BODY);
+  c.fillStyle='rgba(110,0,30,.38)';c.fill(SHADE);c.fillStyle='rgba(255,255,255,.72)';c.fill(SHINE);C(-10.5,-22.5,1.6,'rgba(255,255,255,.7)');c.lineWidth=2.8;c.strokeStyle=INK;c.stroke(BODY);
+  const cg=c.createLinearGradient(0,-70,0,-51);cg.addColorStop(0,'#58c46b');cg.addColorStop(1,'#1f8a3d');c.save();c.translate(0,-3.5);c.fillStyle=cg;c.fill(CAP);c.lineWidth=2.4;c.stroke(CAP);c.restore();
+  // ネクタイ：速いほどうしろへたなびく
+  c.save();c.translate(0,3);{const fl=k=>sin(t*13-k*1.3)*2.4*wind*k*.5,x1=mix(4,-9,wind),y1=mix(-14,-23,wind),x2=mix(5,-25,wind),y2=mix(-5,-24,wind)+fl(3);
+    c.beginPath();c.moveTo(3,-31);c.quadraticCurveTo(x1-1,y1-4+fl(1),x2,y2-3);c.lineTo(x2-4,y2+3);c.lineTo(x2+3,y2+4);c.quadraticCurveTo(x1+3,y1+4+fl(1),8,-28);c.closePath();c.fillStyle=fire?'#ff7a1a':GOLD;c.fill();c.lineWidth=2.2;c.strokeStyle=INK;c.stroke();
+    c.beginPath();c.moveTo(2,-34);c.lineTo(10,-34);c.lineTo(8,-28);c.lineTo(3,-28);c.closePath();c.fillStyle=fire?'#ff9d3c':'#ffe88a';c.fill();c.stroke()}c.restore();
+  // 顔
+  if(mood==='hurt'){for(const x of [-1,12]){Ln([x-3,-52,x+3,-46],2.6,INK);Ln([x+3,-52,x-3,-46],2.6,INK)}c.beginPath();c.ellipse(6,-39,4.5,3.6,0,0,TAU);c.fillStyle='#5a0010';c.fill();c.lineWidth=2;c.stroke()}
+  else{const bl=cool<.5&&(t%3.4)<.11;for(const x of [-1,12]){if(bl){Ln([x-3,-48,x+3,-48],2.4,INK);continue}c.beginPath();c.ellipse(x,-49,4.1,5.2,0,0,TAU);c.fillStyle='#fff';c.fill();c.lineWidth=1.8;c.strokeStyle=INK;c.stroke();C(x+(mood==='worry'?0:1.3),-48.4+(air?-1:0),2.3,INK);C(x+2,-49.6,.8,'#fff')}
+    if(mood==='worry'){Ln([-6,-54,1,-57],2.4,INK);Ln([10,-57,17,-54],2.4,INK);c.beginPath();c.moveTo(1,-38);c.quadraticCurveTo(3.5,-41,6,-38);c.quadraticCurveTo(8.5,-35.5,11,-38);c.lineWidth=2.4;c.stroke();
+      const d=(t*1.4)%1;at(-19,-60+d*14,()=>{c.beginPath();c.moveTo(0,-5);c.quadraticCurveTo(5,2,0,4);c.quadraticCurveTo(-5,2,0,-5);c.fillStyle='#8fdcff';c.fill();c.lineWidth=1.6;c.strokeStyle=INK;c.stroke()},1,0,1-d)}
+    else{if(!bl&&cool<.5){Ln([-5,-56,1,-56.5],2.4,INK);Ln([10,-56.5,16,-55.5],2.4,INK)}
+      const w=mood==='yay'||mood==='cool';c.beginPath();if(w){c.moveTo(-1,-41.5);c.quadraticCurveTo(6,-40,13,-42);c.quadraticCurveTo(11,-34.5,5.5,-35);c.quadraticCurveTo(0,-35.5,-1,-41.5);c.closePath();c.fillStyle='#7a0a1c';c.fill();c.save();c.clip();c.fillStyle='#fff';c.fillRect(-3,-43,20,4);C(6,-34,3.4,'#ff7f8f');c.restore();c.lineWidth=2;c.strokeStyle=INK;c.stroke()}
+      else{c.moveTo(1,-40);c.quadraticCurveTo(6,-36,12,-40.5);c.lineWidth=2.5;c.strokeStyle=INK;c.stroke()}
+      if(cool<.5){c.fillStyle='rgba(255,190,150,.55)';c.beginPath();c.ellipse(-6,-43,2.6,1.6,0,0,TAU);c.fill()}}
+    if(cool>.02){const y=mix(-24,0,cool);c.save();c.globalAlpha*=min(1,cool*2);c.translate(0,y);Ln([-15,-52,-7,-51.5],2.6,INK);
+      for(const x of [-7.5,6.5]){c.beginPath();c.roundRect(x,-54,12.5,9.5,[2,2,5,5]);c.fillStyle='#12162c';c.fill();c.lineWidth=2;c.strokeStyle='#05070f';c.stroke();Ln([x+3,-47,x+6.5,-52],1.8,'rgba(150,215,255,.9)')}Ln([5,-52.5,6.5,-52.5],2.6,INK);
+      const k=(t*.6)%1;if(cool>.95&&k<.22){const q=sin(k/.22*PI);Ln([18,-54-6*q,18,-54+6*q],1.6,'#fff');Ln([18-6*q,-54,18+6*q,-54],1.6,'#fff')}c.restore()}}
+  // 前の手（株を持つ／ほおに手／バランス）
+  if(mood==='worry'){limb([-13,-32,-19,-36,-10,-41],4.5,'#d3142c');glove(-9,-41);limb([18,-32,25,-36,19,-41],4.5,'#d3142c');glove(18,-41)}
+  const fh=mood==='worry'?null:hold?[26,-34,30,-46-sw]:air||mood==='hurt'?[27,-42,32,-58-sw]:[26,-32,35,-36-sw];
+  if(hold){const [hx,hy]=fh?[fh[2],fh[3]]:[30,-30];if(!fh)limb([18,-32,24,-26,30,-28],4.5,'#d3142c');at(hx+3,hy-12,()=>{R(-10,-13,21,25,'#fffbe6',2.5,2.3);c.strokeStyle='#d9a400';c.lineWidth=1.2;c.strokeRect(-7,-10,15,19);T('株',.5,0,13,'#c0143c',{w:0})},1,.12+sin(t*7)*.05)}
+  if(fh){limb([18,-34,...fh],4.5,'#d3142c');glove(fh[2],fh[3])}
+  c.restore()}
+/* 板のうしろに上がる水しぶき。連勝中は金色 */
+function wake(){if(G.st==='over'||!G.gr)return;const k=clamp((G.v-200)/450),fire=G.streak>=5;c.save();
+  for(let i=0;i<9;i++){const x=-26-i*mix(6,11,k),h=hAt(G.x+x);if(h==null)continue;const q=hash(i+floor(G.t*14)*(calm?0:1)),y=sy(h)-3-q*mix(5,17,k)*(1-i/11);c.globalAlpha=(1-i/9)*.9;C(PX+x+q*5,y,mix(4.6,1.6,i/9)*(.7+k*.6),i%3?(fire?GOLD:'#dff6ff'):(fire?'#ff8a2a':'#6fd6ff'))}c.restore()}
+function surfer(){const X=PX,Y=sy(G.y),g=G.st==='play'?unreal():0,inv=G.pos?G.pos.buy*G.pos.n:1,play=G.st==='play',dt=clamp(G.t-(G.pt||0),0,.05);G.pt=G.t;
+  const rich=play&&G.pos&&g>inv*.12,bad=play&&G.pos&&g<-inv*.03;G.cool=clamp((G.cool||0)+(rich?dt*5:-dt*4));G.sqz=max(0,(G.sqz||0)-dt*4);
+  const mood=G.hit>0||G.st==='over'?'hurt':bad?'worry':rich?'cool':!G.gr||G.bump>0?'yay':'ok',w=calm?.3:clamp((G.v-190)/330,.12,1);wake();
+  at(X,Y,()=>{c.rotate(-G.rot);chili({mood,cool:G.cool,air:!G.gr,hold:play&&!!G.pos,wind:w,fire:play&&G.streak>=5,sq:G.gr?sin(G.sqz*PI)*.2:clamp(-G.vy/1600,-.12,.1),lean:G.rot*.45+(G.gr?.06:0)},calm?.5:G.t)});
+  if(G.v>520&&!calm)for(let i=0;i<5;i++){const yy=Y-10-hash(i+floor(G.t*10))*56;c.globalAlpha=.35;Ln([X-52-hash(i)*40,yy,X-102-hash(i)*60,yy],2,'#fff');c.globalAlpha=1}}
 /* いま売るといくらか、頭の上に出す */
-function bubble(){if(!G.pos)return;const g=unreal(),y=max(118,sy(G.y)-92),z=clamp(17+abs(g)/900,17,26);c.font=z+'px '+FONT;const s=sgn(g),w=c.measureText(s).width+24,h=z+15,x=max(PX,w/2+8),col=g>=0?GOLD:UP;
+function bubble(){if(!G.pos)return;const g=unreal(),y=max(118,sy(G.y)-122),z=clamp(17+abs(g)/900,17,26);c.font=z+'px '+FONT;const s=sgn(g),w=c.measureText(s).width+24,h=z+15,x=max(PX,w/2+8),col=g>=0?GOLD:UP;
   R(x-w/2,y-h/2,w,h,col,h/2,3);c.beginPath();c.moveTo(PX-7,y+h/2-1);c.lineTo(PX,y+h/2+9);c.lineTo(PX+7,y+h/2-1);c.fillStyle=col;c.fill();T(s,x,y+1,z,g>=0?INK:'#fff',{w:0})}
 function hud(){const lk=G.left/30;R(0,0,W,8,'rgba(255,255,255,.1)');R(0,0,W*lk,8,G.left<=5?UP:GOLD);
   T(`残り ${ceil(G.left)}秒`,W-12,32,18,G.left<=5?UP:'#fff',{a:'right',w:4,s:INK});
@@ -401,7 +437,7 @@ function howto(y0){const w=356,h=214,x=W/2-w/2;R(x,y0,w,h,'rgba(10,16,40,.92)',1
   const tag=(e,yy,s,col,ink,on)=>at(X(e),Y(yy),()=>{R(-34,-15,68,30,col,15,2.5,'#fff');T(s,0,1,16,ink,{w:0,mw:62})},on?1.15:1);
   tag(.3,78,'買う','#2f7fe0','#fff',abs(u-.3)<.05);tag(.62,-84,'売る',GOLD,INK,abs(u-.62)<.05);tag(.815,32,'ジャンプ','#fff6d0',INK,abs(u-.81)<.07);
   T('安い',X(.3)-52,Y(78),14,'#fff',{w:0});T('高い',X(.62)-54,Y(-84),14,'#fff',{w:0});if(u>.62&&u<.95)T('+もうけ',X(.62)+76,Y(-84),16,GOLD,{w:0});
-  c.save();c.globalAlpha*=clamp((1.1-u)*10);C(X(q),Y(v)-9,9,UP,2.5);Ln([X(q),Y(v)-18,X(q)+3,Y(v)-24],3.5,'#3fcf5f');if(held)T('株',X(q)+17,Y(v)-15,13,'#fff',{w:4});c.restore();
+  c.save();c.globalAlpha*=clamp((1.1-u)*10);at(X(q),Y(v),()=>chili({mood:held&&u>.42?'cool':u>.76&&u<.87?'yay':'ok',cool:held?clamp((u-.42)*12):0,hold:held,air:u>.76&&u<.87,wind:.5},G.t),.5);c.restore();
   T('株を持ったまま穴に落ちたら、紙くず',W/2,y0+h+20,13,'#ff9db0',{w:0})}
 function result(){const k=clamp(G.q/.25),sc=G.bank,win=sc>0;c.fillStyle=`rgba(5,7,15,${.78*k})`;c.fillRect(0,0,W,H);
   if(win&&!calm)for(let i=0;i<18;i++){const x=(hash(i)*W+sin(G.t+i)*20),y=((G.q*120*(1+hash(i+4))+hash(i+9)*H)%H);at(x,y,()=>{R(-12,-6,24,12,'#7fd08a',2,1.5,'#2f6b3a');T('億',0,1,8,'#2f6b3a',{w:0})},1,sin(G.t*3+i)*.5)}
