@@ -62,6 +62,9 @@ window.TG_GAMES = [
     tags:['謎解き','3D']}]},
 
  /* ここから下は作っているところ。本番に出すときに live:true と added を入れる */
+ {id:'nebou', big:['寝坊で','バレる性格'], title:'寝坊でバレる性格', url:'nebou/', live:false, mark:'寝', color:'#7b8cf0', short:'30秒で性格診断',
+  hook:'目が覚めたら、もう遅刻。家を出るまでの30秒の行動で、性格がバレる。',
+  tags:['診断','タップ']},
  {id:'kaigihe', title:'会議中の屁', url:'kaigihe/', live:false, mark:'屁', color:'#7a5bc4',
   hook:'物音にまぎれて、こっそり放つ。溜めすぎると自爆。会議の最後に上司がマッチを擦る。',
   tags:['長押し','チキンレース']},
