@@ -5,7 +5,7 @@
 <script async src="/lib/tg-ga.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>とうがらしGAMES｜ブラウザですぐ遊べるミニゲーム</title>
-<meta name="description" content="とうがらしGAMESは、スマホやパソコンのブラウザで、登録なし・無料ですぐ遊べるミニゲームのサイトです。遊ぶほど夜祭りがにぎやかになるお祭りの脳トレ詰め合わせ「祭りばやし」などを公開しています。">
+<meta name="description" content="とうがらしGAMESは、スマホやパソコンのブラウザで、登録なし・無料ですぐ遊べるミニゲームのサイトです。脳トレの詰め合わせ「祭りばやし」、お絵かきゲームの詰め合わせ「ゆうやけ遊園地」、3Dの脱出ゲーム集「真夜中の非常口」などを公開しています。">
 <meta property="og:title" content="とうがらしGAMES">
 <meta property="og:description" content="ブラウザですぐ遊べる、ちょっと辛口のミニゲーム。">
 <meta property="og:type" content="website">
@@ -21,6 +21,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@800&family=Jost:wght@500&text=%E7%9C%9F%E5%A4%9C%E4%B8%AD%E3%81%AE%E9%9D%9E%E5%B8%B8%E5%8F%A3MIDNGHTEX%20&display=swap" rel="stylesheet">
 <style>
 /* とうがらしGAMES の入り口。赤い地に、黒で締める。色は、赤・黒・白と、唐辛子のヘタの緑だけ。
    主役はゲームの映像。小ネタと、各ゲームから借りてきた仕掛けは、何も言わずに置いてある */
@@ -136,19 +137,31 @@ section.blk{position:relative;padding:58px 0 0}
 .batsu{position:absolute;right:4px;bottom:6px;z-index:3;width:46px;height:50px;padding:0;border:0;background:none;transition:transform .35s cubic-bezier(.3,1.4,.6,1)}
 .batsu svg{width:100%;height:100%;display:block;overflow:visible}
 
-/* ゲーム集 */
-.worlds{margin:22px calc(var(--m)*-1) 0}
-.world{position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-height:350px;padding:80px var(--m) 74px;background:#222 center/cover;color:var(--shiro);text-decoration:none;clip-path:polygon(0 9vw,100% 0,100% calc(100% - 9vw),0 100%)}
-.world+.world{margin-top:calc(-9vw + 8px);padding-bottom:64px}
-.world::before{content:"";position:absolute;inset:0;background:linear-gradient(transparent 25%,rgba(13,8,7,.88) 84%)}
+/* 気分でえらぶ：ゲーム集を横に送って選ぶ。札を押しても切り替わる */
+.tabs{display:flex;gap:8px;margin-top:16px}
+.tabs button{flex:1;min-height:48px;padding:0 4px;border:3px solid var(--kuro);background:none;color:var(--kuro);font:17px/1 var(--fude);letter-spacing:-.02em;white-space:nowrap}
+.tabs .now{background:var(--kuro);color:var(--shiro)}
+.worlds{position:relative;display:flex;gap:10px;margin:14px calc(var(--m)*-1) 0;padding:0 var(--m);overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 var(--m);scrollbar-width:none}
+.worlds::-webkit-scrollbar{display:none}
+.world{position:relative;flex:0 0 calc(100% - 26px);min-width:0;display:flex;flex-direction:column;scroll-snap-align:start;padding:34px 18px 32px;background:#222 center/cover;color:var(--shiro);clip-path:polygon(0 18px,100% 0,100% calc(100% - 18px),0 100%)}
+.world::before{content:"";position:absolute;inset:0;background:linear-gradient(rgba(13,8,7,.12),rgba(13,8,7,.8) 46%,rgba(13,8,7,.9))}
+.world[data-w=yuenchi]::before{background:linear-gradient(rgba(74,33,120,0) 6%,rgba(74,33,120,.93) 50%,#3a1a62)}
+.world[data-w=dasshutsu]{background:radial-gradient(90% 46% at 40% 12%,#4f8a6c,transparent),linear-gradient(#2f4a3e 62%,#1c2e26 62%)}.world[data-w=dasshutsu]::before{content:none}
 .world>*{position:relative}
-.world b{font:clamp(34px,10vw,46px)/1.1 var(--fude);letter-spacing:-.03em;white-space:nowrap}
-.world i{align-self:flex-start;margin-bottom:8px;padding:5px 10px 6px;background:var(--shiro);color:var(--kuro);font:14px/1.2 var(--fude);transform:rotate(-2deg)}
-.world ul{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;margin:12px 0 0;padding:0;list-style:none;max-width:26em}
-.world li{padding:7px 0 6px;border-top:1px solid rgba(255,255,255,.35);font-size:12px;line-height:1.4}
-.world li strong{display:block;font:17px/1.3 var(--fude)}
-.world span{margin-top:6px;font-size:14px;font-weight:500;line-height:1.6;max-width:26em}
-.world u{align-self:flex-start;margin-top:12px;padding:12px 18px 13px;background:var(--aka);color:var(--kuro);text-decoration:none;font:15px/1.2 var(--fude)}
+.world i{align-self:flex-start;height:40px;display:flex;align-items:center;padding:0 12px 2px;background:var(--shiro);color:var(--kuro);font:18px/1.2 var(--fude);transform:rotate(-2deg)}
+.world .lamp{height:44px;padding:0 14px 0 0;gap:12px;background:#f3fff6;border:3px solid var(--kuro);color:#0b7d47;font:800 18px/1 "Shippori Mincho B1",serif;letter-spacing:.06em;transform:none;box-shadow:0 0 26px rgba(120,255,180,.5)}
+.lamp svg{height:38px;width:auto;background:#0c9a57}
+.world b{margin-top:12px;font:clamp(38px,11.6vw,52px)/1.06 var(--fude);letter-spacing:-.05em;filter:drop-shadow(0 3px 0 var(--kuro)) drop-shadow(3px 0 0 var(--kuro))}
+.world b span{display:block;white-space:nowrap}
+.world p{margin:8px 0 0;font-size:14.5px;font-weight:700;line-height:1.5}
+.world ul{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 14px;padding:0;list-style:none}
+.world li a{display:flex;flex-direction:column;height:100%;text-decoration:none;font-size:12.5px;line-height:1.4}
+.world li img{display:block;flex:1;width:100%;height:auto;min-height:0;aspect-ratio:1.7;object-fit:cover;object-position:50% 60%;border:3px solid var(--kuro);margin-bottom:5px}
+.world li img[src*=saikoubi]{object-position:50% 0}
+.world li strong{display:block;font:16px/1.3 var(--fude);letter-spacing:-.03em;white-space:nowrap}
+.world li a:active img{border-color:var(--shiro)}
+.world u{display:flex;align-items:center;justify-content:center;min-height:50px;background:var(--aka);color:var(--kuro);text-decoration:none;font:16px/1.2 var(--fude)}
+.world .all{text-decoration:none}
 
 /* 赤と黒の境目は、株価。唐辛子が乗っている */
 .kabu{position:relative;display:block;width:100%;height:150px;margin:20px 0 -1px;padding:0;border:0;background:none;overflow-x:clip}
@@ -200,7 +213,7 @@ body.burn main,body.burn .today{animation:shake .5s linear 2}
  :root{--m:32px}
  #feed{height:640px}.sl{flex-basis:440px}.sl .mv{clip-path:polygon(0 0,100% 0,100% calc(100% - 84px),0 100%)}
  .pop{gap:26px}.bags{grid-template-columns:repeat(5,minmax(0,1fr))}.pk .nm{font-size:14.5px}
- .worlds{display:grid;grid-template-columns:1fr 1fr}.world,.world+.world{margin:0;padding:80px 32px 74px;clip-path:polygon(0 44px,100% 0,100% calc(100% - 44px),0 100%)}
+ .tabs{display:none}.worlds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;overflow:visible}.world{padding:44px 24px 40px}
  .rail{height:220px}.two{grid-template-columns:1fr 1fr}.two .blk+.blk{padding-top:22px}
 }
 @media (max-width:350px){.pk .nm{font-size:13.5px}.plate button{width:34px}}
@@ -294,16 +307,15 @@ if(!still&&(force||!seen))play();
  </div>
  <svg class="rail" data-dir="1" aria-hidden="true"></svg>
  <div class="wrap">
+ <section class="blk"><h2>気分でえらぶ</h2><p class="sub">ひとつの遊びでそろえた、3つの詰め合わせ</p>
+  <div class="tabs" id="tabs"></div><div class="worlds" id="worlds" tabindex="-1"></div></section>
+ </div>
+ <div class="wrap">
  <section class="blk"><h2>ぜんぶ、<br>すぐ始まる</h2><p class="sub">登録なし、無料、1回1分くらい</p>
   <div class="board" id="board"><ul class="bags" id="bags"></ul><div class="floor"></div>
    <button class="ball" id="ball" type="button" aria-label="白い玉"></button>
    <button class="batsu" id="batsu" type="button" aria-label="歩いているバツ"><svg viewBox="0 0 48 52" aria-hidden="true"><path d="M17 40v9m14-9v9" stroke="#1b1411" stroke-width="4" stroke-linecap="round"/><circle cx="24" cy="23" r="20" fill="#e62e1e" stroke="#1b1411" stroke-width="3.5"/><path d="M15 14l18 18M33 14L15 32" stroke="#fff" stroke-width="6" stroke-linecap="round"/><circle cx="15" cy="9" r="5.5" fill="#fff" stroke="#1b1411" stroke-width="2.5"/><circle cx="33" cy="9" r="5.5" fill="#fff" stroke="#1b1411" stroke-width="2.5"/><circle cx="16" cy="10" r="2"/><circle cx="34" cy="10" r="2"/></svg></button>
   </div></section>
- </div>
- <svg class="rail" data-dir="-1" aria-hidden="true"></svg>
- <div class="wrap">
- <section class="blk" style="padding-top:34px"><h2>遊ぶほど、<br>育つ場所</h2><p class="sub">いくつか遊ぶと、景色が変わっていく</p>
-  <div class="worlds" id="worlds"></div></section>
  </div>
  <button class="kabu" id="kabu" type="button" aria-label="株価の波"></button>
  <div class="sumi" id="sumi"><div class="wrap two">
@@ -338,21 +350,20 @@ const jget=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){r
 const still=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 const track=(n,p)=>{window.tgEvent&&tgEvent(n,p)};
 
-/* ひみつのゲーム（unlock）は、ひらいた端末にだけ出す。
-   hoshi：祭りばやしのひみつの屋台「星むすび」をクリアすると hoshi-save.jinja に日付が入る。前にそのゲームを遊んだ人もそのまま出す */
 const recs=(jget('tg-records')||{}).games||{};
-const UNLOCK={hoshi:g=>{const h=jget('hoshi-save'),x=recs[g.id];return !!((h&&h.jinja)||(x&&((x.plays||0)>0||x.best!=null)))}};
-const opened=g=>!g.unlock||!!(UNLOCK[g.unlock]&&UNLOCK[g.unlock](g));
 const all=(window.TG_GAMES||[]).filter(g=>g.live||COMING);
-const colls=all.filter(g=>g.kind==='collection'),minis=all.filter(g=>g.kind!=='collection'&&opened(g));
+/* 脱出ゲームは1回が長いので、「すぐ始まる」の台紙やゲーム集とは分けて、専用の欄に並べる */
+const esca=all.find(g=>g.id==='dasshutsu')||{items:[]};
+const colls=all.filter(g=>g.kind==='collection'&&g!==esca),minis=all.filter(g=>g.kind!=='collection');
 /* ゲーム集の中のゲームも、1本ずつ同じ大きさで並べる */
-const games=[...minis.filter(g=>g.live&&!g.unlock),...colls.slice().reverse().flatMap(g=>g.items||[]).map(g=>({live:true,...g})),...minis.filter(g=>!g.live||g.unlock)];
+const games=[...minis.filter(g=>g.live),...[esca,...colls.slice().reverse()].flatMap(g=>g.items||[]).map(g=>({live:true,...g})),...minis.filter(g=>!g.live)];
 const by=id=>games.find(g=>g.id===id);
+const isEsc=g=>esca.items.some(x=>x.id===g.id);
 
 /* ---------- いちばん上：プレイ映像を横に送って選ぶ。遊ばれている順（games.js の TG_POPULAR）が先 ---------- */
 const now=new Date(),dayNo=Math.floor((now-now.getTimezoneOffset()*6e4)/864e5);
 const rank=(window.TG_POPULAR||{ids:[]}).ids,pool=[...rank.map(by).filter(Boolean),...games.filter(g=>!rank.includes(g.id))].filter(g=>g.clip);
-const shot=g=>g.unlock?g.icon:'img/play/'+g.id+'.webp';
+const shot=g=>'img/play/'+g.id+'.webp';
 {const f=$('feed'),pl=$('plate');
  f.innerHTML=pool.map((g,i)=>`<a class="sl" href="${esc(link(g.url))}"${ext} data-g="${esc(g.id)}" data-w="${i?'top_other':'top'}"><span class="mv"><img src="${esc(shot(g))}" alt=""${i>1?' loading="lazy"':''}><video muted playsinline loop preload="none" aria-hidden="true"></video></span><small${i?' style="visibility:hidden"':''}>いちばん遊ばれてる</small><b aria-label="${esc(g.title)}">${(g.big||[g.title]).map(t=>`<span>${esc(t)}</span>`).join('')}</b><p>${esc(g.lead||g.hook)}</p><span class="go">いますぐ遊ぶ</span></a>`).join('');
  pl.innerHTML=pool.map(g=>`<button type="button" aria-label="${esc(g.title)}の映像へ"><i></i></button>`).join('');
@@ -378,29 +389,33 @@ const num=n=>Math.round(n).toLocaleString('ja-JP');
 const SAVE={takoyaki:['tako-save','円'],kingyo:['kingyo-save','点'],shateki:['shateki-save','点'],smartball:['smartball-save','点']},UNIT={batsu:'点',coaster:'点',chartsurf:'億'};
 function mine(g){const s=SAVE[g.id];if(s){const b=+((jget(s[0])||{}).best)||0;return b?`ベスト${num(b)}${s[1]}`:''}
  const r=recs[g.id];if(!r||!r.plays)return'';return UNIT[g.id]&&r.best>0?`ベスト${num(r.best)}${UNIT[g.id]}`:`${r.plays}回遊んだ`}
-const newest=games.filter(g=>g.live&&!g.unlock).map(g=>g.added||'').sort().pop(),fresh=newest&&(now-new Date(newest+'T00:00:00+09:00'))<14*864e5;
-$('bags').innerHTML=games.map(g=>{const b=mine(g),
+const newest=games.filter(g=>g.live).map(g=>g.added||'').sort().pop(),fresh=newest&&(now-new Date(newest+'T00:00:00+09:00'))<14*864e5;
+$('bags').innerHTML=games.filter(g=>!isEsc(g)).map(g=>{const b=mine(g),
  pk=`<span class="pk">${g.live?`<img src="${esc(shot(g))}" alt="" width="480" height="500" loading="lazy">`:`<span style="display:grid;place-items:center;aspect-ratio:1/1.04;font:64px/1 var(--fude);color:var(--aka)">${esc(g.mark||g.title[0])}</span>`}<span class="nm">${esc(g.title)}</span><em>${esc(g.live?g.short||'':'準備中')}${b?`<i>${esc(b)}</i>`:''}</em></span>${fresh&&g.added===newest&&g.live?'<span class="new">新作</span>':''}`;
  return `<li class="bag"><span class="str"></span>${g.live?`<a href="${esc(link(g.url))}"${ext} data-g="${esc(g.id)}" data-w="board">${pk}</a>`:`<a>${pk}</a>`}</li>`}).join('');
 
-/* ---------- ゲーム集：通り道ではなく、育っていく場所として見せる ---------- */
-const LVN=['ひっそり宵宮','提灯ともる','屋台ずらり','花火あがる','神輿がくる','盆踊りの大祭り','伝説の夜祭り'];
-const lv=Math.max(0,Math.min(6,+((jget('tg-fest')||{}).seenLv)||0));
-const WORLD={matsuri:{img:lv?`img/bg-lv${lv+1}.webp`:'img/thumb-matsuri.webp',txt:lv?`いまの祭りは「${LVN[lv]}」。${lv<6?'もっと遊ぶと、もっとにぎやかに。':'ついに伝説になった。'}`:'屋台ごとに、使う頭がちがう。遊ぶたびに提灯がともり、花火があがる。',go:'お祭りを見に行く'},
- yuenchi:{img:'img/thumb-yuenchi.webp',txt:'のりものが、ひとつずつ増えていく。',go:'遊園地を歩く'}};
-$('worlds').innerHTML=colls.map(g=>{const w=WORLD[g.id]||{img:g.thumb,txt:g.hook,go:'見に行く'};return `<a class="world" href="${esc(link(g.url))}"${ext} data-g="${esc(g.id)}" data-w="world" style="background-image:url('${esc(w.img)}')">${g.pack?`<i>${esc(g.pack)}</i>`:''}<b>${esc(g.title)}</b><span>${esc(w.txt)}</span>${g.pack?`<ul>${(g.items||[]).filter(x=>x.power).map(x=>`<li><strong>${esc(x.power)}</strong>${esc(x.title)}</li>`).join('')}</ul>`:''}<u>${esc(w.go)}</u></a>`}).join('');
+/* ---------- 気分でえらぶ：ゲーム集は、それぞれひとつの遊びでそろえてある。tab が札、big がそのテーマ。中のゲームは power（無ければゲーム名）と写真で出す ---------- */
+const WORLD={dasshutsu:{tab:'脱出',big:['ぜんぶ、','脱出。'],txt:'じっくり解く、3Dの謎解き。',go:'扉の並ぶ廊下へ'},
+ matsuri:{tab:'脳トレ',big:['ぜんぶ、','脳トレ。'],txt:'屋台ごとに、使う頭がちがう。',go:'祭りばやしへ行く'},
+ yuenchi:{tab:'お絵かき',big:['ぜんぶ、','お絵かき。'],txt:'指で描いたものが、そのまま動き出す。',go:'ゆうやけ遊園地へ行く'}};
+const LAMP='<svg viewBox="0 0 200 150" aria-hidden="true"><path d="M118 14h64v122h-64z" fill="#f3fff6"/><g class="run" fill="none" stroke="#f3fff6" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"><circle cx="78" cy="30" r="12" fill="#f3fff6" stroke="none"/><path d="M69 54 58 86" stroke-width="19"/><path d="M70 54 92 66 106 54M66 52 44 58 34 76"/><path d="M59 88 82 100 78 128M57 88 44 112 18 114"/></g></svg>';
+{const list=[...(esca.id?[esca]:[]),...colls],W=g=>WORLD[g.id]||{tab:g.title,big:[g.title],txt:g.hook,go:'見に行く'},box=$('worlds');
+ box.innerHTML=list.map(g=>{const w=W(g);return `<div class="world" data-w="${esc(g.id)}"${g===esca?'':` style="background-image:url('${esc(g.thumb)}')"`}>${g===esca?`<i class="lamp">${LAMP}${esc(g.title)}</i>`:`<i>${esc(g.title)}</i>`}<b>${w.big.map(t=>`<span>${esc(t)}</span>`).join('')}</b><p>${esc(w.txt)}</p><ul>${(g.items||[]).map(x=>`<li><a href="${esc(link(x.url))}"${ext} data-g="${esc(x.id)}" data-w="world"><img src="${esc(shot(x))}" alt="" width="480" height="542" loading="lazy"><strong>${esc(x.power||x.title)}</strong>${esc(x.power?x.title:(x.facts||[])[0]||x.short||'')}</a></li>`).join('')}</ul><a class="all" href="${esc(link(g.url))}"${ext} data-g="${esc(g.id)}" data-w="world"><u>${esc(w.go)}</u></a></div>`}).join('');
+ $('tabs').innerHTML=list.map((g,i)=>`<button type="button"${i?'':' class="now"'} aria-pressed="${!i}">${esc(W(g).tab)}</button>`).join('');
+ const tb=[...$('tabs').children],cd=[...box.children],at=c=>c.offsetLeft-cd[0].offsetLeft;
+ tb.forEach((b,i)=>b.onclick=()=>box.scrollTo({left:at(cd[i]),behavior:still?'auto':'smooth'}));
+ box.addEventListener('scroll',()=>{const end=box.scrollLeft>=box.scrollWidth-box.clientWidth-4,n=end?cd.length-1:cd.reduce((m,c,i)=>Math.abs(at(c)-box.scrollLeft)<Math.abs(at(cd[m])-box.scrollLeft)?i:m,0);tb.forEach((b,i)=>{b.classList.toggle('now',i===n);b.setAttribute('aria-pressed',i===n)})},{passive:true})}
 
 /* どこから遊び始めたかを数える */
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[data-g]');if(a)track('select_game',{game_id:a.dataset.g,from:a.dataset.w})});
 
 /* ---------- お知らせ：更新履歴（updates.html）から新しい3件 ---------- */
-const ul=$('news'),hid=all.filter(g=>g.unlock&&!opened(g)).map(g=>g.title);
+const ul=$('news');
 fetch('updates.html',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{
  const d=new DOMParser().parseFromString(t,'text/html'),items=[];
  d.querySelectorAll('main h2').forEach(h=>{let u=h.nextElementSibling;while(u&&u.tagName!=='UL'&&u.tagName!=='H2')u=u.nextElementSibling;
   if(u&&u.tagName==='UL')u.querySelectorAll(':scope>li').forEach(li=>items.push([h.textContent.trim(),li.textContent.trim()]))});
- /* まだひらいていないひみつのゲームは、名前を出さずに入り口だけ伝える */
- items.slice(0,3).forEach(([day,x])=>{const li=document.createElement('li'),tm=document.createElement('time');tm.textContent=day;li.append(tm,hid.some(n=>x.includes(n))?'ひみつのゲームがひとつ増えました。祭りばやしのどこかに、入り口があるらしい。':x);ul.appendChild(li)});
+ items.slice(0,3).forEach(([day,x])=>{const li=document.createElement('li'),tm=document.createElement('time');tm.textContent=day;li.append(tm,x);ul.appendChild(li)});
  if(!items.length)throw 0}).catch(()=>{ul.hidden=true});
 
 /* =========================================================
@@ -416,7 +431,7 @@ window.tgFound=found;window.tgAllFound=()=>NETA.every(k=>got[k]);
 /* 帯：いつもはゆっくり。触ると速くなって、変なことを言いだす */
 {const box=$('tape'),el=$('tapeIn'),h=now.getHours(),md=(now.getMonth()+1)*100+now.getDate();
  const hello=md>=101&&md<=103?'あけまして激辛':md===1224||md===1225?'メリー激辛クリスマス':md===1231?'年越しは唐辛子で':h<5?'まだ起きてるの？':h<11?'朝から辛口':h<17?'仕事中？ 音は出ないから大丈夫':'おつかれさま。1本だけ遊んでいこう';
- const calm=[hello,...games.filter(g=>!g.unlock).map(g=>g.title)],mad=['止まらない','だれか止めて','店長に怒られる','目が回る','帯なのに','もう読めないでしょ','園長は今日もサボってる','あと1回だけ、を信じるな'];
+ const calm=[hello,...games.map(g=>g.title)],mad=['止まらない','だれか止めて','店長に怒られる','目が回る','帯なのに','もう読めないでしょ','園長は今日もサボってる','あと1回だけ、を信じるな'];
  const set=a=>{const s=a.map(esc).join('<i>●</i>')+'<i>●</i>';el.innerHTML=s+s+(a===mad?s+s:'')};
  let x=0,v=still?0:46,run=0,w=0,last=0,wild=false;set(calm);
  const loop=t=>{const dt=Math.min(.05,(t-(last||t))/1000);last=t;v+=((wild?v:46)-v)*Math.min(1,dt*2);if(wild)v=Math.max(46,v-dt*260);
