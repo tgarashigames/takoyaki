@@ -11,35 +11,35 @@
   const HANDS = ['グー', 'チョキ', 'パー'], LAST = 5, DRAWS = 3, SIZE = 3;
 
   /* ---------- カード ----------
-     1つずつ [名前, 種類, 絵, 文, 中身]。種類: field=場 gain=得 harm=損
+     1つずつ [名前, 種類, 文, 中身]。種類: field=場 gain=得 harm=損
      文: X=そのカードの手 L=それに負ける手 W=それに勝つ手 M=出した人 O=その相手
        中身の (c, h) は c=効く人から見た場面、h=そのカードの手
        c.m 出した手 c.o 相手の手 c.s 自分の勝ち数 c.os 相手の勝ち数 c.last 前に出した手
      life next=次の戦だけ now=その場で1回（なければずっと）
      out(c,h,w)  勝ち負けを変える。w と返す値は 1=勝ち 0=あいこ -1=負け。変えないなら undefined
-     bon(c,h)    勝ったときに足す数   rob 勝ったときに相手からへらす数   zero(c,h) true なら勝っても0勝
+     bon(c,h)    勝ったときに足す数   rob 勝ったときに相手から1勝もらう   zero(c,h) true なら勝っても0勝
      ban(c,h,k)  true なら手 k を出せない   run(s,p) その場で起きること。s=勝ち数 p=出した人 */
   const LIST = [
-    ['rev', 'field', '🙃', '勝ち負けが、あべこべ', { flip: 1 }],
-    ['dbl', 'field', '💰', '勝つと2勝', { bon: () => 1 }],
-    ['fes', 'field', '🎉', 'Xで勝つと+3勝', { bon: (c, h) => (c.m === h ? 3 : 0) }],
-    ['under', 'field', '🪜', 'あいこは、負けている人の勝ち', { out: (c, h, w) => (w === 0 && c.s !== c.os ? (c.s < c.os ? 1 : -1) : undefined) }],
-    ['steal', 'field', '🦝', '勝つと、相手から1勝うばう', { rob: 1 }],
+    ['rev', 'field', '勝ち負けが、あべこべ', { flip: 1 }],
+    ['dbl', 'field', '勝つと2勝', { bon: () => 1 }],
+    ['fes', 'field', 'Xで勝つと+3勝', { bon: (c, h) => (c.m === h ? 3 : 0) }],
+    ['under', 'field', 'あいこは、負けている人の勝ち', { out: (c, h, w) => (w === 0 && c.s !== c.os ? (c.s < c.os ? 1 : -1) : undefined) }],
+    ['steal', 'field', '勝つと、相手から1勝うばう', { rob: 1 }],
 
-    ['mirror', 'gain', '🪞', 'MのXは、あいこでも勝ち', { out: (c, h, w) => (w === 0 && c.m === h ? 1 : undefined) }],
-    ['power', 'gain', '👊', 'Mは、Xで勝つと+3勝', { bon: (c, h) => (c.m === h ? 3 : 0) }],
-    ['block', 'gain', '🛡️', 'MのXは、Wに負けない', { out: (c, h, w) => (w < 0 && c.m === h && c.o === (h + 2) % 3 ? 0 : undefined) }],
-    ['strong', 'gain', '💪', '次の戦、MのXはWにも勝つ', { life: 'next', out: (c, h) => (c.m === h && c.o === (h + 2) % 3 ? 1 : undefined) }],
-    ['plus', 'gain', '🎁', 'Mに、すぐ+1勝', { life: 'now', run: (s, p) => { s[p]++; } }],
+    ['mirror', 'gain', 'MのXは、あいこでも勝ち', { out: (c, h, w) => (w === 0 && c.m === h ? 1 : undefined) }],
+    ['power', 'gain', 'Mは、Xで勝つと+3勝', { bon: (c, h) => (c.m === h ? 3 : 0) }],
+    ['block', 'gain', 'MのXは、Wに負けない', { out: (c, h, w) => (w < 0 && c.m === h && c.o === (h + 2) % 3 ? 0 : undefined) }],
+    ['strong', 'gain', '次の戦、MのXはWにも勝つ', { life: 'next', out: (c, h) => (c.m === h && c.o === (h + 2) % 3 ? 1 : undefined) }],
+    ['plus', 'gain', 'Mに、すぐ+1勝', { life: 'now', run: (s, p) => { s[p]++; } }],
 
-    ['mlose', 'harm', '😵', 'OのXは、あいこなら負け', { out: (c, h, w) => (w === 0 && c.m === h ? -1 : undefined) }],
-    ['dull', 'harm', '🧊', 'OのXは、Lに勝てない', { out: (c, h, w) => (w > 0 && c.m === h && c.o === (h + 1) % 3 ? 0 : undefined) }],
-    ['null', 'harm', '🗑️', 'Oは、Xで勝っても0勝', { zero: (c, h) => c.m === h }],
-    ['ban', 'harm', '🚫', '次の戦、OはXを出せない', { life: 'next', ban: (c, h, k) => k === h }],
-    ['nosame', 'harm', '🙅', '次の戦、Oは同じ手を出せない', { life: 'next', ban: (c, h, k) => k === c.last, mem: 1 }]
+    ['mlose', 'harm', 'OのXは、あいこなら負け', { out: (c, h, w) => (w === 0 && c.m === h ? -1 : undefined) }],
+    ['dull', 'harm', 'OのXは、Lに勝てない', { out: (c, h, w) => (w > 0 && c.m === h && c.o === (h + 1) % 3 ? 0 : undefined) }],
+    ['null', 'harm', 'Oは、Xで勝っても0勝', { zero: (c, h) => c.m === h }],
+    ['ban', 'harm', '次の戦、OはXを出せない', { life: 'next', ban: (c, h, k) => k === h }],
+    ['nosame', 'harm', '次の戦、Oは同じ手を出せない', { life: 'next', ban: (c, h, k) => k === c.last, mem: 1 }]
   ];
   const RULES = {};
-  for (const [id, kind, pic, t, o] of LIST) RULES[id] = { kind, pic, t, life: 'ever', ...o };
+  for (const [id, kind, t, o] of LIST) RULES[id] = { kind, t, life: 'ever', ...o };
   /* p は出した人。文の「自分」「相手」は、いつもあなたから見た言い方にする */
   const say = (r, h, p = 0) => RULES[r].t.replace(/[XLW]/g, k => HANDS[(h + { X: 0, L: 1, W: 2 }[k]) % 3]).replace(/[MO]/g, k => ((k === 'M') === (p === 0) ? '自分' : '相手'));
   const beats = (a, b) => (b - a + 3) % 3 === 1;
@@ -83,7 +83,7 @@
       else {
         pts = 1;
         for (const n of mine) { const x = RULES[n.r].bon ? RULES[n.r].bon(V[w], n.h) : 0; if (x) { pts += x; use(n); } }
-        for (const n of mine) if (RULES[n.r].rob && st.s[1 - w]) { d[1 - w] -= RULES[n.r].rob; use(n); }
+        for (const n of mine) if (RULES[n.r].rob && st.s[1 - w]) { d[1 - w]--; d[w]++; use(n); }
       }
       d[w] += pts;
     }
@@ -176,7 +176,7 @@
   const won = (st, p) => st.last[p] >= 0 && beats(st.last[p], st.last[1 - p]);
   const winsOver = (st, h) => [0, 1, 2].filter(b => judge(st, h, b).w === 1);
   /* 強さの目安。相手どうしの対戦で、デッキに入れたときに上がる勝率（%） */
-  const POWER = { block: 8, null: 7, plus: 4, dull: 4, ban: 3, strong: 2, nosame: -1, mirror: -1, under: -2, steal: -2, mlose: -2, fes: -3, power: -4, dbl: -4, rev: -5 };
+  const POWER = { block: 8, null: 7, plus: 4, dull: 4, ban: 3, strong: 2, nosame: -1, mirror: -1, under: -2, steal: 3, mlose: -2, fes: -3, power: -4, dbl: -4, rev: -5 };
   const RIVALS = {
     minami: { lv: 1, like: 'gain', name: '新人の南', call: '南', w: .62, rumor: '迷うと、ついグーを出す。', quirk: (st, B) => only(B, h => h === 0) },
     sato: { lv: 2, like: 'harm', name: '経理の佐藤', call: '佐藤', w: .75, rumor: '負けたときに、いちばん得な手を選びがち。', quirk: (st, B, t) => {
