@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>連戦じゃんけん</title>
 <meta name="robots" content="noindex">
-<meta name="claude:search" content="連戦じゃんけんは、5戦つづけてじゃんけんをするブラウザゲーム。負けた人が、2人共通の2枚のカードから1枚を選んで使う。カードは、場のルールが変わるもの、自分が得するもの、勝ったときに得するものなど40種類。コンピューター、友だち、レート戦で遊べる。">
+<meta name="claude:search" content="連戦じゃんけんは、5戦つづけてじゃんけんをするブラウザゲーム。はじめに15枚のカードから3枚を選んでデッキにし、負けた人が1枚出せる。カードは、場が変わるもの、自分が得するもの、相手が損するものが5枚ずつ。コンピューター、友だち、レート戦で遊べる。">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yusei+Magic&family=BIZ+UDPGothic:wght@400;700&display=swap">
 <style>
@@ -46,23 +46,20 @@ button:focus-visible{outline:4px solid var(--blue);outline-offset:2px;border-rad
 #opp>b{position:absolute;left:8px;top:-9px;background:var(--ink);color:#fff;font:700 13px/1 var(--ui);padding:4px 7px;border-radius:3px}
 #opp em{font:normal 27px/1 var(--ui);margin-right:7px}
 /* 壁。上が相手のルール、下が自分のルール */
-#wall{flex:1;min-height:0;display:grid;grid-template-rows:auto auto;padding:9px 10px 17px;gap:7px;z-index:1}
-.sd{position:relative;display:flex;flex-direction:column;justify-content:center;border-radius:8px;padding:20px 8px 7px}
+#wall{flex:1;min-height:0;display:grid;grid-template-rows:1fr 1fr;padding:12px 10px 19px;gap:13px;z-index:1}
+.sd{position:relative;border-radius:8px;padding:17px 6px 6px;min-height:0}
 #w1{background:#c8202f26;box-shadow:inset 0 0 0 2px #c8202f80}#w0{background:#1c5fae26;box-shadow:inset 0 0 0 2px #1c5fae80}
-.sd>.tp{position:absolute;left:8px;top:-5px;color:#fff}.lg{position:absolute;right:6px;top:2px;font-size:12px;line-height:1.3;background:#ffffffb8;border-radius:3px;padding:0 5px}.lg b{color:var(--blue)}.lg b+b{color:var(--red)}
+.sd>.tp{position:absolute;left:8px;top:-8px;color:#fff;z-index:2}
 #w1>.tp{background:var(--red)}#w0>.tp{background:var(--blue)}
-.sd .g{display:grid;grid-template-columns:1fr 1fr;gap:7px}
-.sd .pp{font-size:15px;padding:8px 5px 6px;min-height:35px;display:grid;place-items:center;line-height:1.2}
-.sd .pp::before{height:9px;top:-4px}
-.sd .pp:nth-child(odd){rotate:-1deg}.sd .pp:nth-child(even){rotate:.9deg}.sd .pp:only-child{grid-column:1/-1;justify-self:center;min-width:62%}
-.sd .pp em{font:normal 18px/1 var(--ui);margin-right:3px}
-.sd .no{font:15px/1.3 var(--pen);align-self:center;color:var(--ink);background:#ffffffb8;border-radius:4px;padding:4px 12px}
-/* 相手の3つの手。勝つ手と負ける手を絵で出す */
-#fh{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px}
-#fh>div{position:relative;display:flex;align-items:center;gap:3px;background:#fffffff0;border-radius:6px;padding:2px 3px;min-height:46px}
-#fh .te{flex:none;width:27px}#fh .mt{margin:0;padding:0;background:none;font-size:15px;line-height:1.4;letter-spacing:0}#fh .mt b{font-size:13px}#fh .w b{color:var(--red)}#fh .l b{color:var(--blue)}
-#fh .x{filter:grayscale(1)}#fh .x .te{opacity:.35}#fh .x span{flex:1;text-align:center;font:17px/1 var(--pen)}
-@media(max-height:640px){#say2{margin-top:3px}#opp{min-height:42px}.sd{padding:17px 7px 5px}#fh{margin-bottom:6px}#fh>div{min-height:42px}.sd .pp{min-height:31px;padding:6px 4px 4px;font-size:14px}}
+.sd .g{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;height:100%}
+/* カード。青は自分に有利、赤は相手に有利、黄は場 */
+.cd{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:var(--me);border:2px solid #fff;border-radius:8px;box-shadow:0 2px 4px #0005;padding:15px 4px 4px;font:14px/1.2 var(--pen);text-align:center;word-break:auto-phrase;overflow:hidden}
+.cd.bad{background:var(--foe)}.cd.field{background:var(--all)}
+.cd em{font:normal 21px/1.1 var(--ui);flex:none}
+.cd b{position:absolute;left:0;top:0;color:#fff;background:var(--blue);font:700 11px/1 var(--ui);padding:3px 6px;border-radius:0 0 6px 0}.cd.bad b{background:var(--red)}.cd.field b{background:#8a6400}
+.cd i{position:absolute;right:0;top:0;font:700 11px/1 var(--ui);padding:3px 5px;border-radius:0 0 0 6px;background:var(--ink);color:#fff}
+.cd.u1{border-color:#ffd800;box-shadow:0 0 0 3px #ffd800,0 2px 6px #0006}.cd.u1 i{background:#ffd800;color:var(--ink)}
+.cd.u2{filter:grayscale(1);opacity:.5}
 /* 流し台 */
 #tray{position:relative;z-index:2;flex:none;background:url(img/sink.webp) top/100% 100%;padding:20px 8px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -5px 12px #0004}
 #cap{position:absolute;left:0;right:0;top:-13px;text-align:center}
@@ -78,16 +75,20 @@ button:focus-visible{outline:4px solid var(--blue);outline-offset:2px;border-rad
 .hd .ct{top:-3px;right:2px}.ct.z{background:var(--red)}
 .hd[disabled]{cursor:not-allowed}.hd[disabled] .te,.hd[disabled] .pp,.hd[disabled] .mt{opacity:.32;filter:grayscale(1)}
 .hd .ng{position:absolute;top:20px;z-index:2;color:var(--red);border:4px solid var(--red);background:#fffd;font:21px/1 var(--pen);padding:7px 9px;border-radius:6px;transform:rotate(-9deg)}
-#pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:9px}
-.cd{position:relative;display:flex;align-items:center;gap:6px;min-height:58px;background:#fffdf4;border:3px solid #fff;border-radius:9px;box-shadow:0 2px 4px #0005;padding:12px 6px 5px;font:15px/1.22 var(--pen);text-align:left;word-break:auto-phrase}
-.cd.field{background:var(--all)}
-.cd em{font:normal 29px/1 var(--ui);flex:none}
-.cd b{position:absolute;left:-3px;top:-6px;color:#fff;background:var(--blue);font:700 12px/1 var(--ui);padding:3px 6px;border-radius:3px}.cd.field b{background:#8a6400}.cd.win b{background:var(--red)}
-#pair.big .cd{flex-direction:column;justify-content:center;text-align:center;min-height:176px;font-size:20px;gap:10px;padding:16px 8px 10px}
-#pair.big .cd em{font-size:60px}#pair.big .cd b{font-size:14px;padding:5px 9px}
-#pair.go .cd{box-shadow:0 0 0 4px #ffe100,0 5px 9px #0006}#pair .cd[disabled]{cursor:default}
+#pair{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#pair .cd,#fly{font-size:17px;min-height:150px;gap:8px;padding:22px 5px 8px}#pair .cd em{font-size:42px}#pair .cd b,#pair .cd i,#fly b{font-size:12px;padding:4px 7px}
+#pair .cd[disabled]{cursor:default}#pair .cd.u1{border-color:#fff;box-shadow:none;opacity:.55}#pair.go .cd:not([disabled]){box-shadow:0 0 0 4px #ffe100,0 5px 9px #0006}
 #pair .cd.sel{transform:translateY(-10px);box-shadow:0 0 0 5px #ffe100}#pair .cd.no{opacity:.4}
-#fly{position:absolute;z-index:9;left:50%;top:40%;width:200px;margin-left:-100px;flex-direction:column;justify-content:center;text-align:center;min-height:150px;font-size:20px;gap:9px;padding:16px 8px 10px}#fly em{font-size:56px}
+#skip{grid-column:1/-1;justify-self:center;min-height:44px;padding:0 24px;background:var(--tape);border-radius:5px;font-weight:700;font-size:15px;box-shadow:0 2px 3px #0005}#skip.sel{box-shadow:0 0 0 4px #ffe100}#skip.no{opacity:.4}
+/* はじめに3枚選ぶ */
+#home.pk{padding:calc(env(safe-area-inset-top) + 8px) 8px 0}
+#pk{flex:1 0 auto;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:auto repeat(5,minmax(74px,1fr));grid-auto-flow:column;gap:6px}
+#home.pk .hh{margin-bottom:4px}#pk .cd{padding:4px}#pk .cd em{font-size:20px}@media(min-height:760px){.sd .cd,#pk .cd{font-size:16px}.sd .cd em,#pk .cd em{font-size:30px}}
+#pk .kd{justify-self:center;font-size:13px}
+#pk .cd.sel{border-color:var(--ink);box-shadow:0 0 0 3px var(--ink)}#pk .cd.sel::after{content:"✓";position:absolute;right:3px;top:3px;width:22px;height:22px;border-radius:50%;background:var(--ink);color:#fff;font:700 14px/22px var(--ui)}
+#pk.full .cd:not(.sel){opacity:.5}
+#pf{position:sticky;bottom:0;z-index:2;flex:none;margin:7px -8px 0;padding:0 14px calc(10px + env(safe-area-inset-bottom));background:url(img/sink.webp) top/100% 100%;box-shadow:0 -5px 12px #0004}#pf .sp{padding:15px 12px 10px;font-size:22px}
+#fly{position:absolute;z-index:9;left:50%;top:36%;width:190px;margin-left:-95px;font-size:21px;min-height:170px}#fly em{font-size:56px}
 
 /* 対決 */
 #arena{position:absolute;inset:0;z-index:5;pointer-events:none}
@@ -139,7 +140,7 @@ button[disabled]{cursor:not-allowed}.sub button[disabled],.sp[disabled]{filter:g
 .top{margin:12px 0 0;padding:0;list-style:none;counter-reset:n;text-align:left;font:15px/1.9 var(--ui)}.top li{display:flex;gap:8px;border-top:1px solid #20242b22;counter-increment:n}.top li::before{content:counter(n) "位";width:2.8em}.top span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #wt{min-height:44px;text-decoration:underline;font-weight:700}
 #say{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-@media(max-height:620px){.sd .pp{font-size:13px;min-height:29px;padding:6px 4px 4px}.sd{padding-top:17px}#tray{padding-top:17px}#sc{font-size:36px}.cd{min-height:52px;font-size:14px}#pair{margin-bottom:6px}#home{padding-top:16px}#deco{min-height:96px}#home .poster{padding:14px 12px 12px}#home h1{font-size:12.5vw}#home .poster p{font-size:16px}}
+@media(max-height:620px){#tray{padding-top:17px}#sc{font-size:36px}.cd{font-size:13px}#home{padding-top:16px}#deco{min-height:96px}#home .poster{padding:14px 12px 12px}#home h1{font-size:12.5vw}#home .poster p{font-size:16px}}
 </style>
 </head>
 <body>
@@ -151,7 +152,7 @@ button[disabled]{cursor:not-allowed}.sub button[disabled],.sp[disabled]{filter:g
   </div>
   <div id="say2"></div>
   <div id="opp"></div>
-  <div id="wall"><div class="sd" id="w1"><span class="tp">相手の手とルール</span><span class="lg"><b>青</b>は自分に有利、<b>赤</b>は相手に有利</span><div id="fh"></div><div class="g"></div></div><div class="sd" id="w0"><span class="tp">自分のルール</span><div class="g"></div></div></div>
+  <div id="wall"><div class="sd" id="w1"><span class="tp">相手のデッキ</span><div class="g"></div></div><div class="sd" id="w0"><span class="tp">自分のデッキ</span><div class="g"></div></div></div>
   <div id="tray"><div id="cap"><span class="tp"></span></div><div id="pair"></div><div id="hands"></div><div id="res" hidden></div></div>
   <div id="arena" hidden><div class="te" id="g1"></div><div class="te" id="g0"></div><div id="call"></div><div id="why"></div></div>
   <div id="fly" class="cd" hidden></div>
@@ -161,7 +162,7 @@ button[disabled]{cursor:not-allowed}.sub button[disabled],.sp[disabled]{filter:g
 </div>
 <script src="../lib/tg-record.js" data-home="off"></script>
 <script src="../lib/tg-room.js?v=2"></script>
-<script src="rules.js?v=7"></script>
+<script src="rules.js?v=8"></script>
 <script>
 {
 const $=i=>document.getElementById(i),J=JK,H=J.HANDS,rnd=Math.random;
@@ -196,57 +197,47 @@ const se=n=>{if(sv.snd)SE[n]()};
 addEventListener('pointerdown',()=>{try{ac=ac||new (window.AudioContext||webkitAudioContext)();if(ac.state!=='running')ac.resume()}catch(e){}},true);
 
 /* ---------- 対戦 ----------
-   M = {mode:'cpu'|'link'|'rank', name, glove, hand(出した手, 何回目)→相手の手(いなくなったら null), told(自分が選んだカード), wait()→相手が選んだカード(0か1), rnd, room, ...} */
+   M = {mode:'cpu'|'link'|'rank', name, glove, hand(出した手, 何回目)→相手の手(いなくなったら null), deck(15枚, 自分の3枚)→相手の3枚, told(自分が出したカード), wait()→相手が出したカードの番号, rnd, room, ...} */
 let st,M=null,busy=false,nth=0,clock=0;
 /* 2台で同じになる数。k は何の数か、i は何番め */
 const both=k=>{const f=M.rnd(k);return i=>(f(0,i)+f(1,i))%1};
-const KIND={field:'場',base:'基本',win:'勝ち'};
-const face=c=>{const R=J.RULES[c.r];return `<b>${KIND[R.kind]}</b><em>${R.pic}</em><span>${J.say(c.r,c.h)}</span>`};
-/* 持ち主が見出しで分かるところでは、「自分の」「相手は」をはぶく */
-const short=n=>J.say(n.r,n.h).replace(/自分の|相手の|相手は、?/,'');
+/* カードの見出しと色。p は持ち主 */
+const label=(c,p)=>{const k=J.RULES[c.r].kind;return k==='field'?'場':(k==='gain')===(p===0)?(p?'自分が損':'自分が得'):p?'相手が得':'相手が損'};
+const tint=(c,p)=>J.RULES[c.r].kind==='field'?'field':p?'bad':'';
+const face=(c,p)=>`<b>${label(c,p)}</b><em>${J.RULES[c.r].pic}</em><span>${J.say(c.r,c.h,p)}</span>${c.u?`<i>${c.u===1?'効果中':'使った'}</i>`:''}`;
 
 function wall(){
-  foeHands();
-  const f=st.field;$('opp').className=f?'on':'';
+  const f=J.field(st);$('opp').className=f?'on':'';
   $('opp').innerHTML='<b>場</b>'+(f?`<em>${J.RULES[f.r].pic}</em><span>${J.say(f.r,f.h)}</span>`:'ふつうのじゃんけん');
-  for(const p of[0,1]){const N=st.notes.filter(n=>n.p===p&&n.live);
-    $('w'+p).querySelector('.g').innerHTML=N.map(n=>`<div class="pp ${(J.RULES[n.r].to!=='foe')===(p===0)?'me':'foe'}" data-i="${st.notes.indexOf(n)}"><span><em>${J.RULES[n.r].pic}</em>${short(n)}</span></div>`).join('');
-    $('w'+p).querySelectorAll('.no').forEach(x=>x.remove());if(!N.length)$('w'+p).insertAdjacentHTML('beforeend','<div class="no">なし</div>')}
+  for(const p of[0,1])$('w'+p).querySelector('.g').innerHTML=st.deck[p].map(c=>`<div class="cd ${tint(c,p)} u${c.u}">${face(c,p)}</div>`).join('');
 }
-const EMO=['✊','✌️','✋'];
-function matchup(h,p=0){ // p の人がその手を出したとき、どの手に勝ち、どの手に負けるか。相手の分は絵で出す
-  const W=[],L=[],nm=p?EMO:H,dot=p?'':'・';
-  for(const o of J.legal(st,1-p)){const j=p?J.judge(st,o,h):J.judge(st,h,o);if(j.w>=0)(j.w===p?W:L).push([o,j.d[j.w]])}
-  const line=(c,t,a,std)=>{const same=a.every(x=>x[1]===a[0][1]),pt=v=>v===1?'':v>0?'+'+v:v?'−'+-v:'±0',s=(same&&a.length?a.map(x=>nm[x[0]]).join(dot)+pt(a[0][1]):a.map(x=>nm[x[0]]+pt(x[1])).join(dot))||'なし';return `<div class="${c}"><b>${t}</b><span class="${s===nm[std]?'':'ch'}">${s}</span></div>`};
+function matchup(h){ // その手で、相手のどの手に勝ち、どの手に負けるか
+  const W=[],L=[];
+  for(const b of J.legal(st,1)){const j=J.judge(st,h,b);if(j.w>=0)(j.w?L:W).push([b,j.d[j.w]])}
+  const line=(c,t,a,std)=>{const same=a.every(x=>x[1]===a[0][1]),pt=v=>v===1?'':v?'+'+v:'±0',s=(same&&a.length?a.map(x=>H[x[0]]).join('・')+pt(a[0][1]):a.map(x=>H[x[0]]+pt(x[1])).join('・'))||'なし';return `<div class="${c}"><b>${t}</b><span class="${s===H[std]?'':'ch'}">${s}</span></div>`};
   return line('w','勝',W,(h+1)%3)+line('l','負',L,(h+2)%3);
 }
-function foeHands(){
-  const ok=J.legal(st,1);
-  $('fh').innerHTML=[0,1,2].map(h=>ok.includes(h)?`<div role="img" aria-label="相手の${H[h]}">${glove(M.glove,FR[h][3])}<div class="mt">${matchup(h,1)}</div></div>`:`<div class="x">${glove(M.glove,FR[h][3])}<span>禁止</span></div>`).join('');
-}
 function tray(){
-  foeHands();
   const ok=J.legal(st,0);
-  $('hands').hidden=false;$('opp').hidden=false;$('res').hidden=true;$('cap').hidden=false;$('pair').hidden=!st.pair;$('pair').className='';
-  $('cap').firstChild.textContent=st.pair?'負けた人が、どちらか1枚えらぶ':J.over(st)?'カードなしの、一発勝負':'最終戦。カードは、もうない';
-  $('pair').innerHTML=(st.pair||[]).map((c,i)=>`<button class="cd ${J.RULES[c.r].kind}" data-c="${i}" disabled>${face(c)}</button>`).join('');
+  $('hands').hidden=false;$('opp').hidden=false;$('res').hidden=true;$('cap').hidden=false;$('pair').hidden=true;
+  $('cap').firstChild.textContent=J.over(st)?'カードなしの、一発勝負':st.round===J.LAST?'最終戦。もうカードは出せない':'負けたら、デッキから1枚出せる';
   $('hands').innerHTML=[0,1,2].map(h=>{const no=!ok.includes(h);
     return `<button class="hd" data-h="${h}" ${no?'disabled':''} aria-label="${H[h]}を出す">${glove('me',FR[h][3])}<span class="nm">${H[h]}</span>${no?'<span class="ng">禁止</span>':''}<div class="mt">${matchup(h)}</div></button>`}).join('');
 }
-/* 負けた人がカードを選ぶ。返すのは 0 か 1、相手がいなくなったら null */
+/* 負けた人 l がデッキから出す。返すのはカードの番号か J.SIZE（出さない）、相手がいなくなったら null */
 let chose=null;
-async function choose(l,S,j){
-  const m=M;$('hands').hidden=true;$('pair').hidden=false;$('pair').className='big'+(l?'':' go');$('cap').hidden=false;
-  $('cap').firstChild.textContent=l?`${m.name}が、選んでいる`:'負けた。どちらを使う？';
-  const B=[...$('pair').children];B.forEach(b=>{b.disabled=!!l;b.className=b.className.replace(/ (sel|no)/g,'')});
+async function choose(l,S){
+  const m=M;$('hands').hidden=true;$('pair').hidden=false;$('pair').className=l?'':'go';$('cap').hidden=false;
+  $('cap').firstChild.textContent=l?`${m.name}が、選んでいる`:'負けた。どれを出す？';
+  $('pair').innerHTML=S.deck[l].map((c,i)=>`<button class="cd ${tint(c,l)} u${c.u}" data-c="${i}" ${l||c.u?'disabled':''}>${face(c,l)}</button>`).join('')+(l?'':`<button id="skip" data-c="${J.SIZE}">出さずに、とっておく</button>`);
   $('tray').style.transform='';anim($('tray'),[{transform:'translateY(100%)'},{transform:'none'}],{duration:230,easing:'cubic-bezier(.2,.9,.3,1)'});
   let i;
-  if(l){const w=m.wait(st.round,S,j);await wait(700);i=await w}
+  if(l){const w=m.wait(st.round,S);await wait(700);i=await w;if(M===m&&!J.hold(S,1).concat(J.SIZE).includes(i))return null}
   else{
-    i=await new Promise(ok=>{chose=ok;if(m.mode!=='cpu'){let left=15;clearInterval(clock);clock=setInterval(()=>{left--;if(left<=8)speak(`あと${left}秒`);if(left<=0)ok(Math.floor(rnd()*2))},1000)}});
+    i=await new Promise(ok=>{chose=ok;if(m.mode!=='cpu'){let left=20;clearInterval(clock);clock=setInterval(()=>{left--;if(left<=8)speak(`あと${left}秒`);if(left<=0)ok(J.SIZE)},1000)}});
     chose=null;clearInterval(clock);speak('');m.told(st.round,i)}
-  if(M!==m||i===null)return i;
-  B.forEach((b,k)=>{b.disabled=true;b.classList.add(k===i?'sel':'no')});se('tick');await wait(l?650:250);
+  if(M!==m)return i;
+  [...$('pair').children].forEach(b=>{const k=+b.dataset.c;b.disabled=true;b.classList.add(k===i?'sel':'no')});se('tick');await wait(l&&i<J.SIZE?650:250);
   return i;
 }
 function head(s=st.s){$('s0').textContent=s[0];$('s1').textContent=s[1];$('rd').textContent=st.round>J.LAST?'延長':st.round+'戦目'}
@@ -254,9 +245,9 @@ const speak=t=>{$('say2').innerHTML=t?`<span>${esc(t)}</span>`:''};
 
 function turn(){ // 手を選ぶ場面
   busy=false;$('arena').hidden=true;head();tray();$('tray').style.transform='';
-  if(st.d)speak(!J.over(st)&&st.d===J.limit(st)-1?'つぎもあいこなら、この戦は引き分け':'あいこ。もう一回');
+  if(st.d)speak(!J.over(st)&&st.d===J.DRAWS-1?'つぎもあいこなら、この戦は引き分け':'あいこ。もう一回');
   else speak(M.rumor?'うわさ：'+M.rumor:st.round===J.LAST?'最終戦':'');
-  if(M.mode==='cpu'){sv.m={v:VER,st,id:M.id};save()}
+  if(M.mode==='cpu'){sv.m={v:VER,st,id:M.id};save();const s=st;setTimeout(()=>{if(st===s&&!busy)J.plan(s)},450)}
   else{let left=20;clearInterval(clock);const say=$('say2').textContent;
     clock=setInterval(()=>{left--;if(left<=10&&left>=0){speak(`あと${left}秒`+(say?`　${say}`:''));if(left<=5)se('tick')}
       if(left<=0){const a=J.legal(st,0);throwHand(a[Math.floor(rnd()*a.length)])}},1000)}
@@ -286,8 +277,8 @@ async function throwHand(h){
   await word(re?'あい':'じゃん');await word(re?'こで':'けん');await word(re?'しょ':'ぽん',1);
   await wait(330);
 
-  const j=J.judge(st,h,b,both('d'+n)(0)),mid=st.s.map((x,p)=>Math.max(0,x+j.d[p]));
-  const why=(j.w>=0&&j.pts>1?`<span>+${j.pts}勝</span>`:'')+j.why.map(n=>`<span class="r">${n.f?'場':n.p?'相手':'自分'}「${n.f?J.say(n.r,n.h):short(n)}」</span>`).join('');
+  const j=J.judge(st,h,b),mid=st.s.map((x,p)=>Math.max(0,x+j.d[p]));
+  const why=(j.w>=0&&j.pts>1?`<span>+${j.pts}勝</span>`:'')+j.why.map(n=>`<span class="r">${n.f?'場':''}「${J.say(n.r,n.h,n.by)}」</span>`).join('');
   const pop=()=>{if(J.over(st))return;head(mid);for(const p of[0,1])if(mid[p]!==st.s[p])anim($('s'+p),[{transform:'scale(1.9)'},{transform:'none'}],{duration:330})};
   if(M.mode==='cpu'&&!J.over(st))J.learn(sv.me,st,h);
   if(j.w<0){
@@ -310,21 +301,26 @@ async function throwHand(h){
   pop();await wait(why?1700:900);
   let S=J.score(st,h,b,j);
   await leave();if(M!==m)return;
-  if(st.pair){
-    const l=win?1:0,i=await choose(l,S,j);if(M!==m)return;if(i===null)return gone();
-    const c=st.pair[i],R=J.RULES[c.r],was=S.s;S=J.play(S,c,l,st,j);
-    /* 選んだカードが飛んで、効く場所におさまる */
-    const fly=$('fly');fly.className='cd '+R.kind;fly.innerHTML=face(c);fly.hidden=false;
-    anim($('tray'),[{transform:'none'},{transform:'translateY(105%)'}],{duration:190,easing:'ease-in'});$('tray').style.transform='translateY(105%)';
-    speak(`${l?'相手':'自分'}が使った`);se('peel');
-    const A=$('app').getBoundingClientRect(),F=fly.getBoundingClientRect(),to=R.kind==='field'?$('opp'):R.life==='now'?null:$('w'+(R.to==='foe'?1-l:l));
-    await anim(fly,[{transform:`translateY(${l?-A.height*.5:A.height*.5}px) scale(.5) rotate(-14deg)`,opacity:.4},{transform:'rotate(2deg)',opacity:1}],{duration:330,easing:'cubic-bezier(.2,.9,.3,1)'});
-    await wait(850);
-    if(to){const B=to.getBoundingClientRect();await anim(fly,[{transform:'rotate(2deg)'},{transform:`translate(${B.left+B.width/2-F.left-F.width/2}px,${B.top+B.height/2-F.top-F.height/2}px) scale(.45)`}],{duration:260,easing:'ease-in'})}
-    fly.hidden=true;se('slap');anim($('app'),[{transform:'translateY(5px)'},{transform:'translateY(-3px)'},{transform:'none'}],{duration:130});
-    st={...st,field:S.field,notes:S.notes};wall();
-    if(was.join()!==S.s.join()){head(S.s);for(const p of[0,1])if(was[p]!==S.s[p])anim($('s'+p),[{transform:'scale(2.1) rotate(-14deg)'},{transform:'none'}],{duration:450});await wait(450)}
-    await wait(400);
+  const l=win?1:0;
+  if(J.hold(S,l).length){
+    const i=await choose(l,S);if(M!==m)return;if(i===null)return gone();
+    if(i===J.SIZE){
+      speak(`${l?'相手':'自分'}は、出さなかった`);await anim($('tray'),[{transform:'none'},{transform:'translateY(105%)'}],{duration:190,easing:'ease-in'});$('tray').style.transform='translateY(105%)';await wait(l?700:200);
+    }else{
+      const c=S.deck[l][i],was=S.s;S=J.play(S,i,l);
+      /* 出したカードが飛んで、場かデッキの元の場所におさまる */
+      const fly=$('fly');fly.className='cd '+tint(c,l);fly.innerHTML=face(c,l);fly.hidden=false;
+      anim($('tray'),[{transform:'none'},{transform:'translateY(105%)'}],{duration:190,easing:'ease-in'});$('tray').style.transform='translateY(105%)';
+      speak(`${l?'相手':'自分'}が出した`);se('peel');
+      const A=$('app').getBoundingClientRect(),F=fly.getBoundingClientRect(),to=J.RULES[c.r].kind==='field'?$('opp'):$('w'+l).querySelector('.g').children[i];
+      await anim(fly,[{transform:`translateY(${l?-A.height*.5:A.height*.5}px) scale(.5) rotate(-14deg)`,opacity:.4},{transform:'rotate(2deg)',opacity:1}],{duration:330,easing:'cubic-bezier(.2,.9,.3,1)'});
+      await wait(850);
+      const B=to.getBoundingClientRect();await anim(fly,[{transform:'rotate(2deg)'},{transform:`translate(${B.left+B.width/2-F.left-F.width/2}px,${B.top+B.height/2-F.top-F.height/2}px) scale(.5)`}],{duration:260,easing:'ease-in'});
+      fly.hidden=true;se('slap');anim($('app'),[{transform:'translateY(5px)'},{transform:'translateY(-3px)'},{transform:'none'}],{duration:130});
+      st={...st,deck:S.deck};wall();
+      if(was.join()!==S.s.join()){head(S.s);for(const p of[0,1])if(was[p]!==S.s[p])anim($('s'+p),[{transform:'scale(2.1) rotate(-14deg)'},{transform:'none'}],{duration:450});await wait(450)}
+      await wait(400);
+    }
   }
   if(M===m)next(S);
 }
@@ -336,7 +332,6 @@ async function leave(){const o={duration:190,easing:'ease-in',fill:'forwards'};
 async function next(S){
   const w=J.winner(S),m=M;
   if(w>=0){st=S;return finish(w)}
-  S=J.deal(S,both('r'+S.round));
   if(J.over(S)){st=S;$('tray').style.transform='translateY(105%)';
     await banner('同点！ カードをぜんぶはずして、ただのじゃんけんで決着','all',1700);se('peel')}
   if(M!==m)return;
@@ -382,18 +377,39 @@ async function finish(w,left){
 }
 
 /* ---------- 対戦のはじめ ---------- */
-function begin(m,s){
-  M=m;nth=m.nth||0;st=s||J.start(both('r1'));$('home').hidden=true;
+async function begin(m,s){
+  M=m;nth=0;busy=true;
+  if(!s){
+    const T=J.table(both('deck')),a=await deckPick(T,m);if(M!==m)return;
+    s=J.start(T,a,a);const b=await m.deck(T,a);if(M!==m)return;
+    if(b)s=J.start(T,a,b);else{st=s;$('home').hidden=true;return gone()}
+  }
+  st=s;$('home').hidden=true;
   $('n1').textContent=m.name;$('r1').textContent=m.foeRate?`${m.foeRate} ${J.rank(m.foeRate)}`:'';$('r1p').hidden=!m.foeRate;
   $('r0').textContent=m.rate?`${m.rate} ${J.rank(m.rate)}`:'';$('r0p').hidden=!m.rate;
   if(window.tgEvent)tgEvent('game_start',{game_id:'janken',mode:m.mode});
   wall();turn();
 }
+/* 15枚から3枚選ぶ。返すのは番号3つ */
+function deckPick(T,m){
+  return new Promise(ok=>{
+    const on=new Set(),KD=[['field','場'],['gain','自分が得'],['harm','相手が損']];
+    show(`<div class="hh"><span class="tp">${esc(m.name)}と勝負。3枚選ぶ</span>${m.mode==='cpu'?back:'<span class="tp" id="pt"></span>'}</div><div id="pk">${KD.map(([k,t])=>`<span class="tp kd">${t}</span>`+T.map((c,i)=>J.RULES[c.r].kind===k?`<button class="cd ${tint(c,0)}" data-i="${i}" aria-pressed="false"><em>${J.RULES[c.r].pic}</em><span>${J.say(c.r,c.h)}</span></button>`:'').join('')).join('')}</div><div id="pf"><button class="sp" id="pg" disabled></button></div>`);
+    $('home').classList.add('pk');
+    const go=$('pg'),k=seek,draw=()=>{const n=J.SIZE-on.size;go.disabled=n>0;go.textContent=n?`あと${n}枚`:'この3枚で勝負';$('pk').classList.toggle('full',!n)};draw();
+    const done=()=>{clearInterval(clock);const L=[...on].sort((a,b)=>a-b);$('pk').style.pointerEvents='none';go.disabled=true;go.textContent=m.mode==='cpu'?'勝負':'相手が選ぶのを待っている';ok(L)};
+    $('pk').onclick=e=>{const b=e.target.closest('.cd');if(!b)return;const i=+b.dataset.i;if(!on.delete(i)&&on.size<J.SIZE)on.add(i);b.classList.toggle('sel',on.has(i));b.setAttribute('aria-pressed',on.has(i));se('tick');draw()};
+    go.onclick=done;
+    if($('bk'))$('bk').onclick=()=>{M=null;cpuList()};
+    else{let left=60;const tick=()=>{if(k!==seek||M!==m)return clearInterval(clock);$('pt').textContent=`あと${left}秒`;if(left--<=0){while(on.size<J.SIZE)on.add(Math.floor(rnd()*T.length));done()}};clearInterval(clock);clock=setInterval(tick,1000);tick()}
+  });
+}
 function cpu(id,s){
   const R=J.RIVALS[id];
   begin({mode:'cpu',id,name:R.name,glove:id,rumor:R.rumor,rnd:()=>rnd,hand:async()=>{const a=J.mix(id,st,sv.me);return J.pick(a.B,a.p,rnd)},told(){},
     /* 弱い相手ほど、カードを気まぐれに選ぶ */
-    wait:async(k,S,j)=>{const v=J.weigh(S,st.pair,1,st,j);return rnd()<[0,.6,.3,0][R.lv]?Math.floor(rnd()*2):v[1]>v[0]?1:0}},s);
+    deck:async T=>J.choose(id,T,rnd),
+    wait:async(k,S)=>{const L=J.hold(S,1);return rnd()<[0,.6,.3,0][R.lv]?L[Math.floor(rnd()*L.length)]:J.weigh(S,1).reduce((a,b)=>b[1]>a[1]?b:a)[0]}},s);
 }
 /* 2台で同じ数を出す。どちらから見ても同じになるよう、部屋での番号（0/1）で数える */
 function shared(seed,role){return round=>(p,h)=>{let x=2166136261;for(const c of `${seed}/${round}/${p^role}/${h}`)x=Math.imul(x^c.charCodeAt(0),16777619);x^=x>>>15;x=Math.imul(x,2246822507);x^=x>>>13;x=Math.imul(x,3266489909);return((x^x>>>16)>>>0)/4294967296}}
@@ -401,7 +417,8 @@ function versus(mode,room,extra={}){
   const f=room.foe,g=ids[[...f.uid].reduce((a,c)=>a+c.charCodeAt(0),0)%ids.length];
   const m={mode,room,name:String(f.name||'相手').slice(0,10),glove:g,score:[0,0],game:0,rnd:shared(room.seed+'.0',room.role),
     hand:async(h,n)=>{try{const o=await room.swap(`g${m.game}t${n}`,h,45000);return o!==null&&/^[012]$/.test(o)?+o:null}catch(e){return null}},
-    told(k,i){room.send(`g${m.game}p${k}`,i).catch(()=>{})},wait:async k=>{const o=await room.wait(`g${m.game}p${k}`,45000);return /^[01]$/.test(o)?+o:null},...extra};
+    told(k,i){room.send(`g${m.game}p${k}`,i).catch(()=>{})},wait:async k=>{const o=await room.wait(`g${m.game}p${k}`,45000);return /^[0-3]$/.test(o)?+o:null},
+    async deck(T,a){try{const o=await room.swap(`g${m.game}deck`,a.join('.'),90000),b=String(o).split('.').map(Number);return b.length===J.SIZE&&new Set(b).size===J.SIZE&&b.every(i=>T[i])?b:null}catch(e){return null}},...extra};
   return m;
 }
 async function rematch(m){
@@ -413,8 +430,8 @@ async function rematch(m){
 
 /* ---------- はじめの画面 ---------- */
 let R=null,seek=0;
-/* 手札制より前の画面をひらいたままの相手とは、ルールが合わない */
-const VER=7,OLD='どちらかの画面が古いままです。2人とも読み込みなおしてから、新しいリンクで始めてください。'; // 遊び方を変えたら VER と、上の ?v= を上げる
+/* 古い画面をひらいたままの相手とは、ルールが合わない */
+const VER=8,OLD='どちらかの画面が古いままです。2人とも読み込みなおしてから、新しいリンクで始めてください。'; // 遊び方を変えたら VER と、上の ?v= を上げる
 const fits=room=>room.foe.v===VER||(room.close(),false);
 const net=async()=>{await fresh();return R=R||await TGRoom.open('janken')};
 /* スマホに残った古い画面のままつながないよう、サイトの版を見て、古ければ読み込みなおす */
@@ -424,11 +441,11 @@ async function fresh(){
   const h=await fetch(location.pathname,{cache:'no-cache'}).then(r=>r.text()).catch(()=>''),v=+(h.match(/const VER=(\d+)/)||[])[1];
   if(v>VER&&sessionStorage.jkv!==String(v)){sessionStorage.jkv=v;location.reload();await new Promise(()=>{})}
   seen=1}
-const show=h=>{seek++;$('home').hidden=false;$('home').innerHTML=h;$('home').scrollTop=0};
+const show=h=>{seek++;$('home').classList.remove('pk');$('home').hidden=false;$('home').innerHTML=h;$('home').scrollTop=0};
 const oops=e=>({none:'その部屋は見つかりません。',full:'この部屋には、もう2人入っています。LINEなどの中で一度開いたなら、そちらの画面で続けるか、新しいリンクを送ってもらってください。',used:'その部屋の勝負は、もう終わっています。',old:OLD,away:'相手が画面にもどりませんでした。'})[e&&e.message]||`つながりませんでした。電波を確かめて、もう一度押してください。（${esc(String(e&&(e.code||e.message)||'').slice(0,60))}）`;
 function home(){
   const off=ONLINE?'':'disabled',won=ids.filter(i=>(sv.cpu[i]||[0])[0]).length;
-  show(`<div class="pp poster"><h1>連戦<br>じゃんけん</h1><p>5戦して、勝ちの多いほうが勝ち。<br>負けた人は、カードを1枚えらべる。</p></div>
+  show(`<div class="pp poster"><h1>連戦<br>じゃんけん</h1><p>5戦して、勝ちの多いほうが勝ち。<br>3枚のデッキから、負けた人が1枚出せる。</p></div>
   <div id="deco">${glove('me',3,'left:9%;rotate:-7deg')}${glove('sato',6,'right:7%;rotate:6deg')}</div>
   <div id="modes"><button class="sp" id="m2" ${off}>レート戦<small>${ONLINE?'知らない人と自動で対戦':'サイトに出すと遊べます'}</small></button>
   <div class="sub"><button id="m0">コンピューター<small>${won}/${ids.length}人に勝った</small></button><button id="m1" ${off}>友だちと<small>${ONLINE?'リンクを送って対戦':'サイトに出すと遊べます'}</small></button></div>
