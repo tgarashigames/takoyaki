@@ -47,7 +47,18 @@ button:disabled{opacity:.5}
 .row{display:flex;gap:8px}.row .main{flex:1}
 label.r{display:grid;gap:2px;font-size:14px;color:var(--sen)}label.r span{display:flex;justify-content:space-between}label.r output{font:700 20px/1.2 var(--insatsu);font-variant-numeric:tabular-nums}
 input[type=range]{width:100%;height:36px;margin:0;accent-color:var(--sen);touch-action:none}
-#foot{text-align:center;padding-block:12px calc(14px + env(safe-area-inset-bottom))}
+/* 名札：次にさわる物を指す */
+#tags{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+#tags button{position:absolute;left:0;top:0;min-height:0;padding:5px 10px;font-size:15px;line-height:1.3;white-space:nowrap;pointer-events:auto;filter:drop-shadow(0 2px 3px rgba(80,30,10,.35))}
+#tags button::before{content:"";position:absolute;inset:-9px -4px}
+#tags button::after{content:"";position:absolute;left:50%;top:100%;margin-left:-7px;border:7px solid transparent;border-top-color:var(--sen);border-bottom:0}
+#tags .go{background:var(--shu);border-color:var(--shu);color:#fff;animation:tag 1.1s ease-in-out infinite}#tags .go::after{border-top-color:var(--shu)}
+#tags .under::after{top:auto;bottom:100%;border:7px solid transparent;border-bottom-color:var(--sen);border-top:0}
+@keyframes tag{50%{margin-top:-8px}}
+#sheet:not(.done) #sI{animation:nudge 1.6s ease-in-out infinite}@keyframes nudge{0%,100%{transform:translateX(-4px)}50%{transform:translateX(4px)}}
+#sheet #sI:active{animation:none}
+#fN{flex:none;font:700 17px/1 var(--insatsu);background:var(--sen);color:#fff;padding:8px 9px;border-radius:2px}
+#foot{display:flex;align-items:center;gap:12px;text-align:left;padding-block:12px calc(14px + env(safe-area-inset-bottom))}
 
 /* 残す物 */
 #place{gap:8px;padding-top:10px}#pK{font:700 17px/1.4 var(--insatsu);color:var(--shu)}#place small{font-size:14px;line-height:1.5}
@@ -92,6 +103,7 @@ dialog .col{display:grid;gap:8px;margin-top:14px}
 <canvas id="view" aria-label="下宿の一間。さわって調べる"></canvas>
 <div id="load">部屋を開けています</div>
 <div id="hud" hidden><div id="dep"><span>敷金</span><b id="yen"></b></div><button id="hint" type="button">ヒント</button><button id="rule" type="button">きまり</button><button id="snd" type="button" aria-pressed="false">音あり</button></div>
+<div id="tags"></div>
 <nav id="keys" aria-label="調べる物"></nav>
 <section id="title"><h1><span>前の人が</span><span>残した部屋</span></h1>
 <div id="tBox" class="paper"><p id="tag">前に出ていった誰かが、物をひとつだけ残している。親切か、いじわるか。</p><p id="after" hidden></p>
@@ -99,9 +111,9 @@ dialog .col{display:grid;gap:8px;margin-top:14px}
 <form id="code"><label for="num">部屋番号</label><input id="num" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="友だちの番号があれば"><button>入る</button></form><p id="cE" role="alert"></p>
 <p class="memo">試作です。いまの「前の人」は、作り物の置き方です。</p></div></section>
 <section id="sheet" class="paper" aria-live="polite" hidden><h2><span id="sT"></span><span id="sC"></span></h2><p id="sP"></p><label class="r" id="sR"><span><span id="sL"></span><output id="sO"></output></span><input id="sI" type="range"></label><p id="sN" hidden></p><div class="row"><button id="sX" type="button">もどる</button><button id="sB" class="main" type="button"></button></div></section>
-<div id="foot" class="paper" hidden><p id="fT"></p></div>
-<section id="place" class="paper" hidden><p id="pK"></p><small>残す物をひとつ選んで、置く場所をさわる。</small><div id="tray"></div><div id="poses"><button type="button">立てる</button><button type="button">たおす</button><button type="button">さかさま</button></div><label class="r"><span>向き</span><input id="rot" type="range" min="0" max="15"></label><button id="leave" class="main" type="button">これを残して出る</button></section>
-<dialog id="ruleD"><h2>退去のきまり</h2><ol><li>鍵は、9つの物のどれかに入っています。</li><li>はずれを開けるたび、敷金8万円から1万円いただきます。</li><li>前の人が、物をひとつ残しています。本当とは限りません。</li><li>出る前に、次の人へ物をひとつ残すこと。書き置きは禁止です。</li></ol><div class="col"><button class="main" type="button" data-close>わかりました</button></div></dialog>
+<div id="foot" class="paper" hidden><b id="fN"></b><p id="fT"></p></div>
+<section id="place" class="paper" hidden><p id="pK"></p><small>物を1つ選び、部屋の中で指で動かして置きます。本当の場所を教えても、うそでもかまいません。</small><div id="tray"></div><div id="poses"><button type="button">立てる</button><button type="button">たおす</button><button type="button">さかさま</button></div><label class="r" id="turn"><span>回す</span><input id="rot" type="range" min="0" max="15"></label><button id="leave" class="main" type="button">これを残して出る</button></section>
+<dialog id="ruleD"><h2>退去のきまり</h2><ol><li>鍵は、9つの物のどれかに入っています。赤い名札が、次にさわる所です。</li><li>はずれを開けるたび、敷金8万円から1万円いただきます。</li><li>前の人が、物をひとつ残しています。本当とは限りません。</li><li>出る前に、次の人へ物をひとつ残すこと。書き置きは禁止です。</li></ol><div class="col"><button class="main" type="button" data-close>わかりました</button></div></dialog>
 <dialog id="hintD"><h2>大家さん</h2><p id="hT"></p><div class="col"><button class="main" type="button" data-close>もどる</button></div></dialog>
 <dialog id="settle"><h2>前の人の答え</h2><p id="vT"></p><p style="margin-top:10px">前の人に、判子をひとつ。次の人にも、この判子が見えます。</p><div id="stamps"><button type="button" data-r="1"><i>謝</i>ありがとう</button><button type="button" data-r="2"><i>恨</i>うらみます</button><button type="button" data-r="3"><i>？</i>意味不明</button></div></dialog>
 <dialog id="end"><h2>退去証明</h2><p class="k">返ってきた敷金</p><p id="eY"></p><dl><dt>はずれ</dt><dd id="eM"></dd><dt>かかった時間</dt><dd id="eT"></dd><dt>前の人の物</dt><dd id="eV"></dd><dt>あなたが残した物</dt><dd id="eL"></dd><dt>その部屋の番号</dt><dd id="eC"></dd></dl><div class="col"><button id="share" class="main" type="button">結果をシェアする</button><button id="again" type="button">別の部屋に入る</button><button id="own" type="button">自分が残した部屋に入ってみる</button><div class="row"><button id="copy" type="button" style="flex:1">番号をコピー</button><button id="toTitle" type="button" style="flex:1">表紙へ</button></div></div><p id="toast" role="status"></p></dialog>
