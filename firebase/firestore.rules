@@ -93,6 +93,7 @@ service cloud.firestore {
         || (only(['rate', 'w', 'l', 'open', 'at']) && resource.data.open == true && new().open == false
           && new().rate is int && new().rate > resource.data.rate && new().rate <= resource.data.rate + 96
           && new().w == resource.data.w + 1 && new().l == resource.data.l - 1 && won(room(new().room))));
+    }
 
     // 上位20人のまとめ：tops/<board> = {top:[{i:記録のid, n:名前, s:点数}...], p:最後に入った位置, asc:小さいほど良いか}
     // ランキングを見るときはこれを1件読むだけで済む。
