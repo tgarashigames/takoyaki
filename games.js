@@ -7,8 +7,7 @@
    新しいゲームをトップに載せるときは、アイコンも作って icon を入れる（無いときは mark の1文字が出る）。
    short はトップの台紙に出る短い説明（10文字くらいまで）。big はトップの映像に重ねる題字（行ごとに分ける）、lead は映像の下の短い説明（なければ hook）。clip:true は img/play/<id>.mp4 と .webp（遊んでいる映像）があるゲームで、トップのいちばん上に出せる。
    ゲーム集の items も、トップでは1本ずつほかのゲームと同じ大きさで並ぶ（ゲーム集のページを通らずに遊べる）。
-   いちばん下の TG_POPULAR は遊ばれている順。先頭がトップのいちばん上に出て、2位からが「よく遊ばれてる」に並ぶ。自動では変わらないので、アクセス解析の game_start を見て書き換える。
-   unlock:'hoshi' はひみつのゲーム。祭りばやしのひみつの屋台「星むすび」をクリアした端末（または前にそのゲームを遊んだ端末）のトップにだけ出る。 */
+   いちばん下の TG_POPULAR は遊ばれている順。先頭がトップのいちばん上に出て、2位からが「よく遊ばれてる」に並ぶ。自動では変わらないので、アクセス解析の game_start を見て書き換える。 */
 window.TG_GAMES = [
  {id:'matsuri', kind:'collection', title:'祭りばやし', url:'matsuri/', live:true, added:'2026-12-15',
   thumb:'img/thumb-matsuri.webp',
@@ -44,13 +43,18 @@ window.TG_GAMES = [
   hook:'株価のグラフに乗って走る30秒。最初に好きなだけ株を買って走り出し、谷で買い増して山で売る。10秒ごとの決算で配当、穴に落ちたら持ち株は紙くず。',
   tags:['ジャンプ','売り買い']},
 
- {id:'kage', big:['影だけの','美術館'], lead:'閉館後の美術館。影をつないで、扉を開ける。', title:'影だけの美術館', url:'kage/', live:true, added:'2026-12-24', mark:'影', color:'#4a4f9c', icon:'img/icon-kage.webp', short:'影の3D脱出',
-  hook:'閉館後の美術館に、影だけが残っている。物に触れて動かし、影をつないで扉を開ける。静かに怖い、全5室の3D脱出ゲーム。',
-  tags:['謎解き','3D']},
-
- {id:'jinja', title:'神社からの脱出', url:'jinja/', live:true, added:'2026-12-17', unlock:'hoshi', mark:'社', color:'#c8321e', icon:'img/icon-jinja.webp', short:'3Dで脱出',
-  hook:'祭りばやしの夜、誰もいない神社に閉じ込められた。立体の境内を歩いて屋台の景品を集め、伏線をたどって木戸を開ける。',
-  tags:['謎解き','3D']},
+ /* 脱出ゲームのまとめ。items に1つ足すと、dasshutsu/ のページに扉が増え、トップの脱出ゲームの欄にも出る。
+    img/play/<id>.webp（480x542、題字なしの場面の絵）が要る。facts は遊ぶ前に知りたいこと（長さなど）を短く2つまで */
+ {id:'dasshutsu', kind:'collection', title:'出口はどこだ', url:'dasshutsu/', live:true, added:'2026-12-24',
+  thumb:'img/og/dasshutsu.jpg',
+  hook:'扉の向こうは、ぜんぶ別の場所。じっくり解く、3Dの脱出ゲーム集。',
+  items:[
+   {id:'kage', big:['影だけの','美術館'], lead:'閉館後の美術館。影をつないで、扉を開ける。', title:'影だけの美術館', url:'kage/', added:'2026-12-24', mark:'影', color:'#4a4f9c', icon:'img/icon-kage.webp', short:'影の3D脱出', facts:['静かに怖い、全5室','つづきから遊べる'],
+    hook:'閉館後の美術館に、影だけが残っている。物に触れて動かし、影をつないで扉を開ける。静かに怖い、全5室の3D脱出ゲーム。',
+    tags:['謎解き','3D']},
+   {id:'jinja', big:['神社からの','脱出'], lead:'狐がすねて、木戸を閉めた。夜祭りの境内から抜け出す。', title:'神社からの脱出', url:'jinja/', added:'2026-12-17', mark:'社', color:'#c8321e', icon:'img/icon-jinja.webp', short:'3Dで脱出', facts:['20分くらい','早さのランキングあり'],
+    hook:'祭りばやしの夜、誰もいない神社に閉じ込められた。立体の境内を歩いて屋台の景品を集め、伏線をたどって木戸を開ける。',
+    tags:['謎解き','3D']}]},
 
  /* ここから下は作っているところ。本番に出すときに live:true と added を入れる */
  {id:'kaigihe', title:'会議中の屁', url:'kaigihe/', live:false, mark:'屁', color:'#7a5bc4',

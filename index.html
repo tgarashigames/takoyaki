@@ -136,6 +136,18 @@ section.blk{position:relative;padding:58px 0 0}
 .batsu{position:absolute;right:4px;bottom:6px;z-index:3;width:46px;height:50px;padding:0;border:0;background:none;transition:transform .35s cubic-bezier(.3,1.4,.6,1)}
 .batsu svg{width:100%;height:100%;display:block;overflow:visible}
 
+/* 脱出ゲーム：黒い出入口と、床にもれる光 */
+.esc ul{list-style:none;margin:22px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 16px}
+.esc li a{display:block;text-decoration:none}
+.dw{position:relative;display:block;margin:0 9%;border:8px solid var(--kuro);border-bottom:0;background:var(--kuro)}
+.dw img{display:block;width:100%;height:auto;aspect-ratio:.72;object-fit:cover}
+.dw .new{position:absolute;right:-20px;top:10px;padding:3px 9px 4px;background:var(--shiro);color:var(--kuro);font:12.5px/1.2 var(--fude);transform:rotate(5deg)}
+.lt{display:block;padding:10px 4px 13px;background:var(--shiro);text-align:center;font-size:12.5px;font-weight:700;line-height:1.4;clip-path:polygon(9% 0,91% 0,100% 100%,0 100%)}
+.lt b{display:block;margin-bottom:3px;font:clamp(17px,5vw,24px)/1.2 var(--fude);letter-spacing:-.03em}.lt b span{display:block;white-space:nowrap}
+.esc li a:active .lt{background:var(--kuro);color:var(--shiro)}
+.esc li p{margin:9px 0 0;font-size:13.5px;font-weight:700;line-height:1.6}
+.esc .go{margin-top:22px;font-size:19px;text-decoration:none}.esc .go:active{background:var(--shiro);color:var(--kuro)}
+
 /* ゲーム集 */
 .worlds{margin:22px calc(var(--m)*-1) 0}
 .world{position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-height:350px;padding:80px var(--m) 74px;background:#222 center/cover;color:var(--shiro);text-decoration:none;clip-path:polygon(0 9vw,100% 0,100% calc(100% - 9vw),0 100%)}
@@ -197,6 +209,7 @@ body.burn main,body.burn .today{animation:shake .5s linear 2}
  #feed{height:640px}.sl{flex-basis:440px}.sl .mv{clip-path:polygon(0 0,100% 0,100% calc(100% - 84px),0 100%)}
  .pop{gap:26px}.bags{grid-template-columns:repeat(5,minmax(0,1fr))}.pk .nm{font-size:14.5px}
  .worlds{display:grid;grid-template-columns:1fr 1fr}.world,.world+.world{margin:0;padding:80px 32px 74px;clip-path:polygon(0 44px,100% 0,100% calc(100% - 44px),0 100%)}
+ .esc ul{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}.esc .go{max-width:420px}
  .rail{height:220px}.two{grid-template-columns:1fr 1fr}.two .blk+.blk{padding-top:22px}
 }
 @media (max-width:350px){.pk .nm{font-size:13.5px}.plate button{width:34px}}
@@ -290,6 +303,10 @@ if(!still&&(force||!seen))play();
  </div>
  <svg class="rail" data-dir="1" aria-hidden="true"></svg>
  <div class="wrap">
+ <section class="blk esc"><h2>出口は<br>どこだ</h2><p class="sub">じっくり解く、3Dの脱出ゲーム</p><ul id="esc"></ul>
+  <a class="go" href="dasshutsu/" data-g="dasshutsu" data-w="escape">脱出ゲームをまとめて見る</a></section>
+ </div>
+ <div class="wrap">
  <section class="blk"><h2>ぜんぶ、<br>すぐ始まる</h2><p class="sub">登録なし、無料、1回1分くらい</p>
   <div class="board" id="board"><ul class="bags" id="bags"></ul><div class="floor"></div>
    <button class="ball" id="ball" type="button" aria-label="白い玉"></button>
@@ -334,21 +351,20 @@ const jget=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){r
 const still=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 const track=(n,p)=>{window.tgEvent&&tgEvent(n,p)};
 
-/* ひみつのゲーム（unlock）は、ひらいた端末にだけ出す。
-   hoshi：祭りばやしのひみつの屋台「星むすび」をクリアすると hoshi-save.jinja に日付が入る。前にそのゲームを遊んだ人もそのまま出す */
 const recs=(jget('tg-records')||{}).games||{};
-const UNLOCK={hoshi:g=>{const h=jget('hoshi-save'),x=recs[g.id];return !!((h&&h.jinja)||(x&&((x.plays||0)>0||x.best!=null)))}};
-const opened=g=>!g.unlock||!!(UNLOCK[g.unlock]&&UNLOCK[g.unlock](g));
 const all=(window.TG_GAMES||[]).filter(g=>g.live||COMING);
-const colls=all.filter(g=>g.kind==='collection'),minis=all.filter(g=>g.kind!=='collection'&&opened(g));
+/* 脱出ゲームは1回が長いので、「すぐ始まる」の台紙やゲーム集とは分けて、専用の欄に並べる */
+const esca=all.find(g=>g.id==='dasshutsu')||{items:[]};
+const colls=all.filter(g=>g.kind==='collection'&&g!==esca),minis=all.filter(g=>g.kind!=='collection');
 /* ゲーム集の中のゲームも、1本ずつ同じ大きさで並べる */
-const games=[...minis.filter(g=>g.live&&!g.unlock),...colls.slice().reverse().flatMap(g=>g.items||[]).map(g=>({live:true,...g})),...minis.filter(g=>!g.live||g.unlock)];
+const games=[...minis.filter(g=>g.live),...[esca,...colls.slice().reverse()].flatMap(g=>g.items||[]).map(g=>({live:true,...g})),...minis.filter(g=>!g.live)];
 const by=id=>games.find(g=>g.id===id);
+const isEsc=g=>esca.items.some(x=>x.id===g.id);
 
 /* ---------- いちばん上：プレイ映像を横に送って選ぶ。遊ばれている順（games.js の TG_POPULAR）が先 ---------- */
 const now=new Date(),dayNo=Math.floor((now-now.getTimezoneOffset()*6e4)/864e5);
 const rank=(window.TG_POPULAR||{ids:[]}).ids,pool=[...rank.map(by).filter(Boolean),...games.filter(g=>!rank.includes(g.id))].filter(g=>g.clip);
-const shot=g=>g.unlock?g.icon:'img/play/'+g.id+'.webp';
+const shot=g=>'img/play/'+g.id+'.webp';
 {const f=$('feed'),pl=$('plate');
  f.innerHTML=pool.map((g,i)=>`<a class="sl" href="${esc(link(g.url))}"${ext} data-g="${esc(g.id)}" data-w="${i?'top_other':'top'}"><span class="mv"><img src="${esc(shot(g))}" alt=""${i>1?' loading="lazy"':''}><video muted playsinline loop preload="none" aria-hidden="true"></video></span><small${i?' style="visibility:hidden"':''}>いちばん遊ばれてる</small><b aria-label="${esc(g.title)}">${(g.big||[g.title]).map(t=>`<span>${esc(t)}</span>`).join('')}</b><p>${esc(g.lead||g.hook)}</p><span class="go">いますぐ遊ぶ</span></a>`).join('');
  pl.innerHTML=pool.map(g=>`<button type="button" aria-label="${esc(g.title)}の映像へ"><i></i></button>`).join('');
@@ -374,10 +390,13 @@ const num=n=>Math.round(n).toLocaleString('ja-JP');
 const SAVE={takoyaki:['tako-save','円'],kingyo:['kingyo-save','点'],shateki:['shateki-save','点'],smartball:['smartball-save','点']},UNIT={batsu:'点',coaster:'点',chartsurf:'億'};
 function mine(g){const s=SAVE[g.id];if(s){const b=+((jget(s[0])||{}).best)||0;return b?`ベスト${num(b)}${s[1]}`:''}
  const r=recs[g.id];if(!r||!r.plays)return'';return UNIT[g.id]&&r.best>0?`ベスト${num(r.best)}${UNIT[g.id]}`:`${r.plays}回遊んだ`}
-const newest=games.filter(g=>g.live&&!g.unlock).map(g=>g.added||'').sort().pop(),fresh=newest&&(now-new Date(newest+'T00:00:00+09:00'))<14*864e5;
-$('bags').innerHTML=games.map(g=>{const b=mine(g),
+const newest=games.filter(g=>g.live).map(g=>g.added||'').sort().pop(),fresh=newest&&(now-new Date(newest+'T00:00:00+09:00'))<14*864e5;
+$('bags').innerHTML=games.filter(g=>!isEsc(g)).map(g=>{const b=mine(g),
  pk=`<span class="pk">${g.live?`<img src="${esc(shot(g))}" alt="" width="480" height="500" loading="lazy">`:`<span style="display:grid;place-items:center;aspect-ratio:1/1.04;font:64px/1 var(--fude);color:var(--aka)">${esc(g.mark||g.title[0])}</span>`}<span class="nm">${esc(g.title)}</span><em>${esc(g.live?g.short||'':'準備中')}${b?`<i>${esc(b)}</i>`:''}</em></span>${fresh&&g.added===newest&&g.live?'<span class="new">新作</span>':''}`;
  return `<li class="bag"><span class="str"></span>${g.live?`<a href="${esc(link(g.url))}"${ext} data-g="${esc(g.id)}" data-w="board">${pk}</a>`:`<a>${pk}</a>`}</li>`}).join('');
+
+/* ---------- 脱出ゲーム：暗い出入口から、床に光がもれている ---------- */
+$('esc').innerHTML=esca.items.map(g=>`<li><a href="${esc(link(g.url))}"${ext} data-g="${esc(g.id)}" data-w="escape"><span class="dw"><img src="${esc(shot(g))}" alt="" width="480" height="542" loading="lazy">${fresh&&g.added===newest?'<span class="new">新作</span>':''}</span><span class="lt"><b>${(g.big||[g.title]).map(t=>`<span>${esc(t)}</span>`).join('')}</b>${esc((g.facts||[])[0]||g.short||'')}</span></a><p>${esc(g.lead||g.hook)}</p></li>`).join('');
 
 /* ---------- ゲーム集：通り道ではなく、育っていく場所として見せる ---------- */
 const LVN=['ひっそり宵宮','提灯ともる','屋台ずらり','花火あがる','神輿がくる','盆踊りの大祭り','伝説の夜祭り'];
@@ -390,13 +409,12 @@ $('worlds').innerHTML=colls.map(g=>{const w=WORLD[g.id]||{img:g.thumb,txt:g.hook
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[data-g]');if(a)track('select_game',{game_id:a.dataset.g,from:a.dataset.w})});
 
 /* ---------- お知らせ：更新履歴（updates.html）から新しい3件 ---------- */
-const ul=$('news'),hid=all.filter(g=>g.unlock&&!opened(g)).map(g=>g.title);
+const ul=$('news');
 fetch('updates.html',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{
  const d=new DOMParser().parseFromString(t,'text/html'),items=[];
  d.querySelectorAll('main h2').forEach(h=>{let u=h.nextElementSibling;while(u&&u.tagName!=='UL'&&u.tagName!=='H2')u=u.nextElementSibling;
   if(u&&u.tagName==='UL')u.querySelectorAll(':scope>li').forEach(li=>items.push([h.textContent.trim(),li.textContent.trim()]))});
- /* まだひらいていないひみつのゲームは、名前を出さずに入り口だけ伝える */
- items.slice(0,3).forEach(([day,x])=>{const li=document.createElement('li'),tm=document.createElement('time');tm.textContent=day;li.append(tm,hid.some(n=>x.includes(n))?'ひみつのゲームがひとつ増えました。祭りばやしのどこかに、入り口があるらしい。':x);ul.appendChild(li)});
+ items.slice(0,3).forEach(([day,x])=>{const li=document.createElement('li'),tm=document.createElement('time');tm.textContent=day;li.append(tm,x);ul.appendChild(li)});
  if(!items.length)throw 0}).catch(()=>{ul.hidden=true});
 
 /* =========================================================
@@ -412,7 +430,7 @@ window.tgFound=found;window.tgAllFound=()=>NETA.every(k=>got[k]);
 /* 帯：いつもはゆっくり。触ると速くなって、変なことを言いだす */
 {const box=$('tape'),el=$('tapeIn'),h=now.getHours(),md=(now.getMonth()+1)*100+now.getDate();
  const hello=md>=101&&md<=103?'あけまして激辛':md===1224||md===1225?'メリー激辛クリスマス':md===1231?'年越しは唐辛子で':h<5?'まだ起きてるの？':h<11?'朝から辛口':h<17?'仕事中？ 音は出ないから大丈夫':'おつかれさま。1本だけ遊んでいこう';
- const calm=[hello,...games.filter(g=>!g.unlock).map(g=>g.title)],mad=['止まらない','だれか止めて','店長に怒られる','目が回る','帯なのに','もう読めないでしょ','園長は今日もサボってる','あと1回だけ、を信じるな'];
+ const calm=[hello,...games.map(g=>g.title)],mad=['止まらない','だれか止めて','店長に怒られる','目が回る','帯なのに','もう読めないでしょ','園長は今日もサボってる','あと1回だけ、を信じるな'];
  const set=a=>{const s=a.map(esc).join('<i>●</i>')+'<i>●</i>';el.innerHTML=s+s+(a===mad?s+s:'')};
  let x=0,v=still?0:46,run=0,w=0,last=0,wild=false;set(calm);
  const loop=t=>{const dt=Math.min(.05,(t-(last||t))/1000);last=t;v+=((wild?v:46)-v)*Math.min(1,dt*2);if(wild)v=Math.max(46,v-dt*260);

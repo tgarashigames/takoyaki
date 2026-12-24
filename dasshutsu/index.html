@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<script async src="/lib/tg-ga.js"></script>
+<base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>出口はどこだ｜ブラウザで遊べる3D脱出ゲーム集｜とうがらしGAMES</title>
+<meta name="description" content="出口はどこだは、とうがらしGAMESの脱出ゲーム集です。閉館後の美術館や、夜祭りの神社から抜け出す3Dの謎解きを、スマホやパソコンのブラウザで遊べます。無料・登録なし。">
+<meta property="og:title" content="出口はどこだ｜とうがらしGAMESの脱出ゲーム集">
+<meta property="og:description" content="扉の向こうは、ぜんぶ別の場所。スマホのブラウザで遊べる3D脱出ゲーム集。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://tgarashigames.com/dasshutsu/">
+<meta property="og:site_name" content="とうがらしGAMES">
+<meta property="og:image" content="https://tgarashigames.com/img/og/dasshutsu.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@tgarashigames">
+<meta name="theme-color" content="#20352c">
+<link rel="icon" href="img/logo.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kiwi+Maru:wght@500&family=Dela+Gothic+One&family=Zen+Antique&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+/* 出口はどこだ だけの見た目（共通の帯・足もとは style.css）。夜の廊下に、別々の場所へつながる扉が並ぶ。
+   光っているのは、非常口の誘導灯と、扉のすき間だけ */
+:root{--midori:#0c9a57;--akari:#f3fff6;--kabe:#3d594c;--koshi:#263d33;--haba:#13211b;--yuka:#4a463b;--ji:#eef5ea}
+body{color:var(--ji);background:var(--kabe)}
+b,strong{color:#fff}
+a{color:var(--ji);text-decoration-color:#6fd39f}
+.top{background:linear-gradient(#24392f,#1a2b23);box-shadow:0 1px 0 #0c1511,0 6px 14px rgba(0,0,0,.4)}
+.top .brand{color:var(--ji)}
+.top .back{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-size:13px;padding:6px 10px;border:1px solid rgba(238,245,234,.45);border-radius:999px}.top .back img{height:14px;width:auto}
+@media (max-width:420px){.top .brand{font-size:18px}.top .back{font-size:12px;padding:5px 8px}}
+
+/* 天井から下がる誘導灯。これがページの題字 */
+.ceil{position:relative;padding:0 18px 34px;background:radial-gradient(75% 85% at 50% 38%,rgba(126,240,178,.34),transparent 72%),linear-gradient(#20342b,var(--kabe) 88%)}
+.sign{position:relative;max-width:520px;margin:0 auto;padding-top:34px}
+.sign::before,.sign::after{content:"";position:absolute;top:0;width:4px;height:36px;background:#0f1a15}
+.sign::before{left:18%}.sign::after{right:18%}
+.lamp{display:grid;grid-template-columns:42% 1fr;align-items:center;background:var(--akari);border:7px solid #dfe7e0;border-radius:5px;box-shadow:0 0 0 2px #0f1a15,0 0 60px rgba(120,255,180,.45)}
+.lamp svg{display:block;width:100%;height:auto;background:var(--midori)}
+.lamp h1{margin:0;padding:0 4px;text-align:center;color:var(--midori);font:clamp(27px,8.6vw,48px)/1.16 var(--fude);letter-spacing:-.01em}
+.lamp h1 span{display:block;white-space:nowrap}
+.run{transition:transform 1s cubic-bezier(.4,0,.3,1)}
+.lead{max-width:520px;margin:20px auto 0;text-align:center;font-size:16px;line-height:1.75}
+.lead b{display:block;margin-top:4px;color:#a9f0c8}
+
+/* 廊下：扉ひとつにつき、壁ひと区切り */
+.hall{list-style:none;margin:0;padding:0}
+.room{position:relative;overflow:hidden;background:linear-gradient(var(--kabe) 0 58%,var(--koshi) 58%)}
+.room .in{position:relative;max-width:720px;margin:0 auto;padding:26px 18px 0;display:grid;grid-template-columns:minmax(0,46%) minmax(0,1fr);gap:0 20px;align-items:end}
+.room::after{content:"";position:absolute;left:0;right:0;bottom:0;height:62px;background:linear-gradient(var(--haba) 0 12px,var(--yuka) 12px,#35322a)}
+.door{position:relative;z-index:2;display:block;margin-bottom:49px;aspect-ratio:.6;perspective:900px;border:9px solid #16241e;border-bottom:0;background:#000;text-decoration:none}
+.door .view{position:absolute;inset:0;overflow:hidden}
+.door .view img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .45s ease-in}
+.leaf{position:absolute;inset:0;transform-origin:0 50%;transform:rotateY(-73deg);transition:transform .45s cubic-bezier(.4,0,.3,1);backface-visibility:visible;box-shadow:inset 0 0 0 2px rgba(0,0,0,.35);
+ background:radial-gradient(circle at 90% 54%,#dfe5e0 0 5px,transparent 6px),linear-gradient(#9fd0b6,#d5eedd) 50% 14%/46% 24% no-repeat,linear-gradient(90deg,#6d7f76,#899b91)}
+.leaf.kage{background:radial-gradient(circle at 90% 54%,#f0c56d 0 5px,transparent 6px),
+ linear-gradient(#4a2413,#6b3620) 22% 10%/30% 32% no-repeat,linear-gradient(#4a2413,#6b3620) 76% 10%/30% 32% no-repeat,
+ linear-gradient(#4a2413,#6b3620) 22% 88%/30% 40% no-repeat,linear-gradient(#4a2413,#6b3620) 76% 88%/30% 40% no-repeat,linear-gradient(90deg,#7d4226,#944f2e)}
+.leaf.jinja{background:linear-gradient(#2a1710,#2a1710) 0 16%/100% 7% no-repeat,linear-gradient(#2a1710,#2a1710) 0 84%/100% 7% no-repeat,
+ repeating-linear-gradient(90deg,#a82a18 0 15%,#5b130a 15% 18%)}
+/* 扉から床へもれる光 */
+.spill{position:absolute;z-index:1;left:18px;bottom:0;width:46%;height:49px;background:linear-gradient(rgba(255,244,214,.62),rgba(255,244,214,.08));clip-path:polygon(9px 0,calc(100% - 9px) 0,100% 100%,0 100%)}
+@media (min-width:720px){.room .in{grid-template-columns:270px minmax(0,1fr);gap:0 34px}.spill{left:max(18px,calc(50% - 342px));width:270px}}
+.info{position:relative;z-index:1;padding-bottom:78px;align-self:center}
+/* 部屋の名札 */
+.plate{margin:0 0 12px;padding:10px 10px 11px;background:#f7f8f3;color:#17231d;border-radius:3px;box-shadow:0 3px 0 rgba(0,0,0,.35);font:clamp(18px,5.3vw,30px)/1.22 var(--fude);letter-spacing:-.02em}
+.plate span{display:block;white-space:nowrap}
+.info p{margin:0 0 10px;font-size:14.5px;line-height:1.7}
+.facts{list-style:none;margin:0 0 12px;padding:0;font-size:13.5px;line-height:1.6;color:#d3e3d6}
+.st{color:#a9f0c8!important}
+.enter{display:flex;align-items:center;justify-content:center;min-height:50px;padding:0 8px;background:var(--midori);background:#0a7f48;color:#fff;border-radius:4px;box-shadow:0 4px 0 #06482a;text-decoration:none;font:18px/1.2 var(--fude)}
+.enter:hover{color:#fff}.enter:active{transform:translateY(3px);box-shadow:0 1px 0 #06482a}
+.door:focus-visible,.enter:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@media (hover:hover){.room:hover .leaf{transform:rotateY(-79deg)}}
+.room.out .leaf{transform:rotateY(-85deg)}
+.room.go .leaf{transform:rotateY(-89deg)}.room.go .view img{transform:scale(1.35)}
+@media (min-width:720px){.info p{font-size:16px}.facts{font-size:15px}.enter{max-width:260px}}
+
+.floor{background:#35322a;padding:26px 0 12px}
+.floor h2{margin:0 0 8px;font:23px/1.35 var(--fude);color:#fff}
+.floor h2+p{margin-top:0}.floor p{font-size:15.5px;margin:0 0 14px}
+.floor h2:not(:first-child){margin-top:30px}
+footer.foot{margin-top:0;background:#26241e;border-image:linear-gradient(#1a2b23,#13211b) 1}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1055178121712040" crossorigin="anonymous"></script>
+</head>
+<body>
+<header class="top"><div class="wrap">
+ <a class="brand" href="dasshutsu/">脱出ゲーム</a>
+ <nav><a class="back" href="./"><img src="img/logo.webp" alt="" width="9" height="14">とうがらしGAMESへ戻る</a></nav>
+</div></header>
+
+<div class="ceil">
+ <div class="sign"><div class="lamp">
+  <svg viewBox="0 0 200 150" aria-hidden="true">
+   <path d="M118 14h64v122h-64z" fill="#f3fff6"/>
+   <g class="run" id="run" fill="none" stroke="#f3fff6" stroke-width="13" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="78" cy="30" r="12" fill="#f3fff6" stroke="none"/>
+    <path d="M69 54 58 86" stroke-width="19"/><path d="M70 54 92 66 106 54M66 52 44 58 34 76"/><path d="M59 88 82 100 78 128M57 88 44 112 18 114"/>
+   </g>
+  </svg>
+  <h1><span>出口は</span><span>どこだ</span></h1>
+ </div></div>
+ <p class="lead">脱出ゲームが並ぶ廊下です。<br>扉の向こうは、ぜんぶ別の場所。<b id="count"></b></p>
+</div>
+
+<main>
+ <ul class="hall" id="hall"></ul>
+ <div class="floor"><div class="wrap">
+  <h2>脱出ゲームの遊び方</h2>
+  <p>どの扉からでも始められます。まわりを見回して、気になるものをタップで調べ、手がかりを組み合わせて出口を開けてください。スマホでもパソコンでも、無料・登録なしで遊べます。</p>
+  <p>どれも立体の3Dゲームで、音が出ます。はじめの読み込みに少し時間がかかることがあります。腰をすえて遊べるときにどうぞ。</p>
+  <h2>脱出の記録</h2>
+  <p>外に出られた扉には「脱出ずみ」と、いちばん早かった時間が残ります。記録はお使いの端末のブラウザの中に保存されるので、別の端末やブラウザでは最初からになります。くわしくは<a href="privacy.html">プライバシーポリシー</a>をご覧ください。</p>
+  <p><a href="./">1分で遊べるほかのゲームを見る</a></p>
+ </div></div>
+</main>
+
+<footer class="foot"><div class="wrap">
+ <nav><a href="about.html">運営者情報</a><a href="privacy.html">プライバシーポリシー</a><a href="contact.html">お問い合わせ</a><a href="guide.html">遊び方</a><a href="updates.html">更新履歴</a></nav>
+ <div>&copy; 2026 とうがらしGAMES</div>
+</div></footer>
+
+<script src="games.js"></script>
+<script>
+/* 扉は games.js の dasshutsu の items から自動で並ぶ。新しい脱出ゲームは games.js に1つ足すだけで、ここにもトップにも出る。
+   絵は img/play/<id>.webp。扉の見た目を変えたいときは、上の .leaf.<id> に書き足す（無ければ鉄の扉になる） */
+(function(){
+ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ const items=((window.TG_GAMES||[]).find(g=>g.id==='dasshutsu')||{items:[]}).items;
+ let recs={};try{recs=(JSON.parse(localStorage.getItem('tg-records')||'null')||{}).games||{}}catch(e){}
+ const best=g=>{const r=recs[g.id];return r&&r.best!=null?+r.best:null};
+ const time=s=>{s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return (h?h+'時間':'')+(h||m?m+'分':'')+s%60+'秒'};
+ const hall=document.getElementById('hall');
+ hall.innerHTML=items.map(g=>{const b=best(g);
+  return `<li class="room${b!=null?' out':''}"><div class="in"><a class="door" href="${esc(g.url)}" data-g="${esc(g.id)}" tabindex="-1" aria-hidden="true"><span class="view"><img src="img/play/${esc(g.id)}.webp" alt="" width="480" height="542"></span><span class="leaf ${esc(g.id)}"></span></a>
+  <div class="info"><h2 class="plate">${(g.big||[g.title]).map(t=>`<span>${esc(t)}</span>`).join('')}</h2><p>${esc(g.lead||g.hook)}</p>
+  <ul class="facts">${(g.facts||[]).map(f=>`<li>${esc(f)}</li>`).join('')}<li class="st">${b!=null?`脱出ずみ　最短${time(b)}`:'まだ出られていない'}</li></ul>
+  <a class="enter" href="${esc(g.url)}" data-g="${esc(g.id)}" aria-label="${esc(g.title)}であそぶ">扉をあける</a></div></div><div class="spill"></div></li>`}).join('');
+ /* 誘導灯の人は、脱出した数だけ出口に近づく。ぜんぶ脱出すると、もういない */
+ const n=items.filter(g=>best(g)!=null).length,all=items.length;
+ document.getElementById('count').textContent=n===0?`${all}つの扉が、あなたを待っている`:n<all?`${all}つの扉のうち、${n}つから脱出した`:'ぜんぶの扉から脱出した';
+ const run=document.getElementById('run');
+ if(all&&n===all)run.style.display='none';else run.style.transform=`translateX(${-8+n/all*34}px)`;
+ /* 扉が開いてから、中へ入る */
+ const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ hall.addEventListener('click',e=>{const a=e.target.closest('a[data-g]');if(!a)return;
+  window.tgEvent&&tgEvent('select_game',{game_id:a.dataset.g,from:'dasshutsu'});
+  if(still||e.metaKey||e.ctrlKey||e.shiftKey||e.button)return;
+  e.preventDefault();a.closest('.room').classList.add('go');setTimeout(()=>{location.href=a.href},420)});
+ addEventListener('pageshow',()=>hall.querySelectorAll('.go').forEach(r=>r.classList.remove('go')));
+})();
+</script>
+</body>
+</html>
