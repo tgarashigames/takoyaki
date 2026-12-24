@@ -31,7 +31,7 @@ window.TG_GAMES = [
    {id:'saikoubi', big:['最後尾は','こちら'], title:'最後尾はこちら', url:'saikoubi/', added:'2026-12-24', icon:'img/icon-saikoubi.webp', short:'行列を描く', power:'行列を描く', clip:true,
     hook:'札を引っぱると、行列がのびる。すきまなく折りたたんで、何人並ばせられる？', color:'#6a3fb5'},
    {id:'coaster', big:['つぎたし','コースター'], title:'つぎたしコースター', url:'coaster/', added:'2026-12-18', icon:'img/icon-coaster.webp', short:'指でレール', power:'レールを描く', clip:true,
-    hook:'走るコースターの先に、指でレールを描き足す。止めたら落ちる。', color:'#ef3b2d'}]},
+    hook:'走るコースターの先に、指でレールを描き足す。遊園地を出て、海、雪山、宇宙まで。止めたら落ちる。', color:'#ef3b2d'}]},
 
  {id:'kanransha', big:['#園長','サボってる'], title:'#園長サボってる', url:'kanransha/', live:true, added:'2026-12-18', mark:'園', color:'#7b4fa8', icon:'img/icon-kanransha.webp', short:'現行犯で撮る', clip:true,
   hook:'観覧車から、サボる園長を現行犯で撮る。カメラに気づくと、働くフリをする。',
