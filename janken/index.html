@@ -144,8 +144,8 @@ button[disabled]{cursor:not-allowed}.sub button[disabled],.sp[disabled]{filter:g
   <div id="say" aria-live="polite"></div>
 </div>
 <script src="../lib/tg-record.js" data-home="off"></script>
-<script src="../lib/tg-room.js"></script>
-<script src="rules.js"></script>
+<script src="../lib/tg-room.js?v=2"></script>
+<script src="rules.js?v=5"></script>
 <script>
 {
 const $=i=>document.getElementById(i),J=JK,H=J.HANDS,rnd=Math.random;
@@ -216,7 +216,7 @@ function turn(){ // 手を選ぶ場面
   if(J.over(st))speak(st.d?'あいこ。もう一回':'')
   else if(st.pot)speak(`持ち越し中。この戦に勝つと${st.pot+1}勝`)
   else speak(st.round===J.LAST?'最終戦':st.round===1&&M.mode!=='cpu'?'もらえるルールは、この試合の最後まで同じ':M.rumor?'うわさ：'+M.rumor:'');
-  if(M.mode==='cpu'){sv.m={v:4,st,id:M.id};save()}
+  if(M.mode==='cpu'){sv.m={v:5,st,id:M.id};save()}
   else{let left=20;clearInterval(clock);const say=$('say2').textContent;
     clock=setInterval(()=>{left--;if(left<=10&&left>=0){speak(`あと${left}秒`+(say?`　${say}`:''));if(left<=5)se('tick')}
       if(left<=0){const a=J.legal(st,0);throwHand(a[Math.floor(rnd()*a.length)])}},1000)}
@@ -366,11 +366,18 @@ async function rematch(m){
 /* ---------- はじめの画面 ---------- */
 let R=null,seek=0;
 /* 手札制より前の画面をひらいたままの相手とは、ルールが合わない */
-const VER=4,OLD='どちらかの画面が古いままです。2人とも、読み込みなおしてください。';
+const VER=5,OLD='どちらかの画面が古いままです。2人とも読み込みなおしてから、新しいリンクで始めてください。'; // 遊び方を変えたら VER と、上の ?v= を上げる
 const fits=room=>room.foe.v===VER||(room.close(),false);
-const net=async()=>R=R||await TGRoom.open('janken');
+const net=async()=>{await fresh();return R=R||await TGRoom.open('janken')};
+/* スマホに残った古い画面のままつながないよう、サイトの版を見て、古ければ読み込みなおす */
+let seen=0;
+async function fresh(){
+  if(seen)return;
+  const h=await fetch(location.pathname,{cache:'no-cache'}).then(r=>r.text()).catch(()=>''),v=+(h.match(/const VER=(\d+)/)||[])[1];
+  if(v>VER&&sessionStorage.jkv!==String(v)){sessionStorage.jkv=v;location.reload();await new Promise(()=>{})}
+  seen=1}
 const show=h=>{seek++;$('home').hidden=false;$('home').innerHTML=h;$('home').scrollTop=0};
-const oops=e=>({none:'その部屋は見つかりません。',full:'その部屋は、もう2人そろっています。',used:'その部屋の勝負は、もう終わっています。',old:OLD})[e&&e.message]||'つながりませんでした。電波を確かめて、もう一度押してください。';
+const oops=e=>({none:'その部屋は見つかりません。',full:'この部屋には、もう2人入っています。LINEなどの中で一度開いたなら、そちらの画面で続けるか、新しいリンクを送ってもらってください。',used:'その部屋の勝負は、もう終わっています。',old:OLD,away:'相手が画面にもどりませんでした。'})[e&&e.message]||`つながりませんでした。電波を確かめて、もう一度押してください。（${esc(String(e&&(e.code||e.message)||'').slice(0,60))}）`;
 function home(){
   const off=ONLINE?'':'disabled',won=ids.filter(i=>(sv.cpu[i]||[0])[0]).length;
   show(`<div class="pp poster"><h1>連戦<br>じゃんけん</h1><p>手札は3種類を2枚ずつ。5戦して、勝ちの多いほうが勝ち。負けると、出した手のルールがもらえる。</p></div>
@@ -397,17 +404,36 @@ async function linkMake(){
   let k=note('友だちと対戦','<h2>部屋を作っている</h2>'),room;
   try{room=await(await net()).create({name:myName(),v:VER})}catch(e){if(k===seek)note('友だちと対戦',`<h2>つながらない</h2><p>${oops(e)}</p>`);return}
   if(k!==seek)return room.close();
+  linkWait(room);
+}
+/* 作った人の待つ画面。LINEなどに切りかえた間に閉じられても、ひらきなおせば同じ部屋にもどる */
+async function linkWait(room){
   const url=location.origin+location.pathname+'?r='+room.id;
-  k=note('友だちと対戦',`<h2>リンクを送って、待つ</h2><p>相手がひらくと、すぐ始まります。この画面は閉じないでください。</p><p class="url">${esc(url)}</p><button class="sp" id="sh">リンクを送る</button><p class="sm" id="sm"></p>`);
-  $('bk').onclick=()=>{room.close();home()};
+  sv.host=room.id;save();history.replaceState(null,'',url);
+  const k=note('友だちと対戦',`<h2>リンクを送って、待つ</h2><p>相手がひらいたら、この画面にもどると始まります。</p><p class="url">${esc(url)}</p><button class="sp" id="sh">リンクを送る</button><p class="sm" id="sm"></p>`);
+  $('bk').onclick=()=>{room.close();bare();home()};
   $('sh').onclick=async()=>{try{if(navigator.share)await navigator.share({text:`連戦じゃんけんで勝負。負けたら洗いもの当番。\n${url}`});else{await navigator.clipboard.writeText(url);$('sm').textContent='リンクをコピーしました。'}}catch(e){}};
-  await room.ready;if(k!==seek)return room.close();if(!fits(room))return note('友だちと対戦',`<h2>始められない</h2><p>${OLD}</p>`);begin(versus('link',room));
+  await room.ready;if(k!==seek)return room.close();
+  try{await meet(room,k)}catch(e){if(k===seek)note('友だちと対戦',`<h2>始められない</h2><p>${oops(e)}</p>`)}
+}
+const bare=()=>{sv.host='';save();history.replaceState(null,'',location.pathname)};
+/* 2人とも画面をひらいているのを確かめてから始める */
+async function meet(room,k){
+  if(!fits(room))throw Error('old');
+  $('home').querySelector('.sheet').innerHTML=`<h2>${esc(String(room.foe.name||'相手').slice(0,10))}を待っている</h2><p>相手がこのゲームの画面にもどると、始まります。</p>`;
+  await room.send('in','1').catch(()=>{});
+  const ok=await room.wait('in',300000);
+  if(k!==seek)return room.close();
+  if(ok===null){room.close();throw Error('away')}
+  bare();begin(versus('link',room));
 }
 function linkJoin(id){
-  const go=async()=>{const k=note('友だちと対戦','<h2>部屋に入っている</h2>');
-    try{const room=await(await net()).join(id,{name:myName(),v:VER});if(room.used)throw Error('used');await room.ready;if(!fits(room))throw Error('old');history.replaceState(null,'',location.pathname);if(k===seek)begin(versus('link',room));else room.close()}
-    catch(e){if(k===seek)note('友だちと対戦',`<h2>入れなかった</h2><p>${oops(e)}</p>`)}};
-  ask('勝負を申しこまれた','受けて立つ',go);
+  const go=async()=>{let k=note('友だちと対戦','<h2>部屋に入っている</h2>');
+    try{const room=await(await net()).join(id,{name:myName(),v:VER});if(k!==seek)return room.close();if(room.used)throw Error('used');
+      if(!room.role&&!room.foe)return linkWait(room);
+      await room.ready;await meet(room,k)}
+    catch(e){if(k===seek)note('友だちと対戦',`<h2>入れなかった</h2><p>${oops(e)}</p><button class="sp" id="rt">もう一度</button>`),$('rt').onclick=go}};
+  if(sv.host===id&&myName())go();else ask('勝負を申しこまれた','受けて立つ',go);
 }
 async function rankSeek(){
   if(!myName())return ask('レート戦','相手をさがす',rankSeek);
@@ -431,7 +457,7 @@ addEventListener('keydown',e=>{const h='123'.indexOf(e.key);if(h<0||e.repeat||!$
 const q=new URLSearchParams(location.search).get('r');
 /* コンピューター戦は、とちゅうで閉じても、つづきから */
 if(ONLINE&&q&&/^[a-z0-9]{10}$/.test(q))linkJoin(q);
-else if(sv.m&&sv.m.v===4&&J.RIVALS[sv.m.id])cpu(sv.m.id,sv.m.st);else home();
+else if(sv.m&&sv.m.v>=4&&J.RIVALS[sv.m.id])cpu(sv.m.id,sv.m.st);else home();
 }
 </script>
 </body>
