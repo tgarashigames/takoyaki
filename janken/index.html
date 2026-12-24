@@ -77,7 +77,7 @@ button:focus-visible{outline:4px solid var(--blue);outline-offset:2px;border-rad
 .cd b{position:absolute;z-index:1;left:0;top:0;color:#fff;background:var(--d);font:700 11px/1 var(--ui);padding:5px 7px 4px;border-radius:9px 0 7px 0}
 .cd i{position:absolute;z-index:1;right:0;top:0;font:700 11px/1 var(--ui);padding:5px 6px 4px;border-radius:0 9px 0 7px;background:var(--ink);color:#fff}
 .cd.u1{background:#ffd21f;box-shadow:0 0 0 2px #ffd21f,0 0 14px 3px #ffe98a}.cd.u1 .tx{background:var(--pg);border-radius:0 0 6px 6px}.cd.u1 i{background:#ffd21f;color:var(--ink)}
-.cd.u2{filter:grayscale(1) brightness(.8);opacity:.55}
+.cd.u2,.cd.u3{filter:grayscale(1) brightness(.8);opacity:.55}
 .cd.fz{filter:saturate(.45) brightness(1.08)}.cd.fz .ar::after{content:"";position:absolute;inset:0;background:linear-gradient(125deg,#fffc 0 9%,#bfe6ffb0 10% 32%,#ffffffd0 33% 37%,#a9dcffa8 38% 70%,#ffffffc0 71% 74%,#c9ebffb0 75%)}
 .cd::after{content:"";position:absolute;inset:-20% -60%;background:linear-gradient(105deg,transparent 44%,#fff9 50%,transparent 56%);transform:translateX(-60%);pointer-events:none}
 .cd.sh::after{transform:translateX(60%);transition:transform .7s ease-out}
@@ -199,7 +199,7 @@ button[disabled]{cursor:not-allowed}.sub button[disabled],.sp[disabled]{filter:g
 </div>
 <script src="../lib/tg-record.js" data-home="off"></script>
 <script src="../lib/tg-room.js?v=2"></script>
-<script src="rules.js?v=10"></script>
+<script src="rules.js?v=11"></script>
 <script>
 {
 const $=i=>document.getElementById(i),J=JK,H=J.HANDS,rnd=Math.random;
@@ -312,7 +312,7 @@ function matchup(h){ // その手で、相手のどの手に勝ち、どの手�
 function tray(){
   const ok=J.legal(st,0);
   $('hands').hidden=false;$('opp').hidden=false;$('res').hidden=true;$('cap').hidden=false;$('pair').hidden=true;
-  $('cap').firstChild.textContent=J.over(st)?'カードなしの、一発勝負':st.round===J.LAST?'最終戦。もうカードは出せない':'負けたら、デッキから1枚出せる';
+  $('cap').firstChild.textContent=J.over(st)?'カードなしの、一発勝負':st.round===J.LAST?'最終戦。もうカードは出せない':iced(0)?'この戦は負けても、カードを出せない':'負けたら、デッキから1枚出せる';
   $('hands').innerHTML=[0,1,2].map(h=>{const no=!ok.includes(h);
     return `<button class="hd" data-h="${h}" ${no?'disabled':''} aria-label="${H[h]}を出す">${glove('me',FR[h][3])}<span class="nm">${H[h]}</span>${no?'<span class="ng">禁止</span>':''}<div class="mt">${matchup(h)}</div></button>`}).join('');
 }
@@ -567,7 +567,7 @@ async function rematch(m){
 /* ---------- はじめの画面 ---------- */
 let R=null,seek=0;
 /* 古い画面をひらいたままの相手とは、ルールが合わない */
-const VER=10,OLD='どちらかの画面が古いままです。2人とも読み込みなおしてから、新しいリンクで始めてください。'; // 遊び方を変えたら VER と、上の ?v= を上げる
+const VER=11,OLD='どちらかの画面が古いままです。2人とも読み込みなおしてから、新しいリンクで始めてください。'; // 遊び方を変えたら VER と、上の ?v= を上げる
 const fits=room=>room.foe.v===VER||(room.close(),false);
 const net=async()=>{await fresh();return R=R||await TGRoom.open('janken')};
 /* スマホに残った古い画面のままつながないよう、サイトの版を見て、古ければ読み込みなおす */
