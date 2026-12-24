@@ -174,8 +174,8 @@ function endView(){back(res.m,R.x);const g=H*.93;c.fillStyle=PEN;c.fillRect(0,g,
  const q=`「${res.q}」`;text(c,q,W/2,g+(H-g)/2,min(17,H*.034)*1,KAMI,'center',W*.94)}
 
 /* シェアの絵にはる写真：描いた馬を大きく、うしろに園長 */
-function photo(){const cv=document.createElement('canvas'),o=[c,W,H];cv.width=800;cv.height=960;c=cv.getContext('2d');c.scale(2,2);W=400;H=480;back(res.m,0);c.fillStyle=PEN;c.fillRect(0,400,W,H);
- const k=1.75,y=400-(R.leg.r+body.ay)*k*.9;encho(c,92,400,.3,1.25,1);horse(c,238,y,-.12,body,R.leg,R.ph,k);text(c,`${res.m}m 逃げた馬`,W/2,440,34,KAMI);[c,W,H]=o;return cv}
+function photo(){const cv=document.createElement('canvas'),o=[c,W,H];cv.width=800;cv.height=960;c=cv.getContext('2d');c.scale(2,2);W=400;H=480;back(res.m,0);const g=336;c.fillStyle=PEN;c.fillRect(0,g,W,H); /* 写真は上から8割ほどが使われる */
+ const k=1.6,y=g-(R.leg.r+body.ay)*k*.92;encho(c,78,g,.3,1.25,1);horse(c,254,y,-.12,body,R.leg,R.ph,k);[c,W,H]=o;return cv}
 
 let last=0,acc=0,hoof=0;function frame(t){const dt=DT=min(.05,(t-(last||t))/1000);last=t;tm+=dt;if(!calm)boil=floor(tm*7);
  if(S==='run'){/* 描いているあいだは、まわりがゆっくりになる */slow+=((cur?.28:1)-slow)*min(1,dt*14);R.step(dt*slow);for(const p of dust){p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt}
