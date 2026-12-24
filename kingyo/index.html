@@ -84,7 +84,7 @@ body.fever .lan{animation-duration:.7s;box-shadow:0 0 34px 12px rgba(255,200,60,
 body.fever .tank{box-shadow:0 0 0 2px #1b0f08,0 0 30px 8px rgba(255,190,60,.6)}
 .pops{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .pop{position:absolute;transform:translate(-50%,-50%);font:21px var(--fude);white-space:nowrap;-webkit-text-stroke:5px rgba(20,10,5,.9);paint-order:stroke fill;text-shadow:0 3px 6px rgba(0,0,0,.6);pointer-events:none;animation:up .9s forwards;z-index:3}
-.pop.big{font-size:34px;animation-duration:1.3s}
+.pop.big{font:32px var(--fude);animation-duration:1.3s}
 @keyframes up{to{transform:translate(-50%,-160%);opacity:0}}
 
 /* 金魚すくい用：おわん（木の盆）とポイの紙 */
@@ -155,10 +155,12 @@ body.fever .tank{box-shadow:0 0 0 2px #1b0f08,0 0 30px 8px rgba(255,190,60,.6)}
 .lan::before,.lan::after{display:none}
 body.fever .lan{box-shadow:none;filter:drop-shadow(0 0 20px rgba(255,200,60,.85))}
 .lan.l1{top:4px}.lan.l2{top:10px}.lan.r1{top:4px}
-.kanban{top:0;width:168px;height:74px;padding:24px 0 0;text-align:center;background:url("img/kanban.png") center/100% 100% no-repeat;border:0;outline:0;box-shadow:none;filter:drop-shadow(0 5px 6px rgba(0,0,0,.45)) drop-shadow(0 0 18px rgba(255,140,60,.25));font-size:22px;letter-spacing:.06em;text-indent:.06em;line-height:1.3}
+.kanban{top:0;width:168px;height:74px;padding:33px 0 0;text-align:center;background:url("img/kanban.png") center/100% 100% no-repeat;border:0;outline:0;box-shadow:none;filter:drop-shadow(0 5px 6px rgba(0,0,0,.45)) drop-shadow(0 0 18px rgba(255,140,60,.25));font-size:22px;letter-spacing:.06em;text-indent:.06em;line-height:1.3}
 .kanban::before,.kanban::after{display:none}
 .bowl .bf{border-radius:2px;background:rgba(0,0,0,.32);box-shadow:inset 0 2px 4px rgba(0,0,0,.5)}
-.bowl .bf i{width:30px;height:18px}
+.bowl .bf i{width:30px;height:18px;animation:iru .2s .38s backwards}
+.bowl .bf i.e{animation:none}
+@keyframes iru{from{transform:scale(0)}}
 .fdot{background-size:contain;background-position:center}
 .howimg{position:relative;height:130px;max-width:300px;background:linear-gradient(#3d8fae,#1b4566);border:6px solid #6b4326;box-shadow:0 0 0 2px #160c05;overflow:hidden}
 .howimg i{position:absolute;background:center/contain no-repeat}
@@ -233,6 +235,7 @@ body.fever .lan{box-shadow:none;filter:drop-shadow(0 0 20px rgba(255,200,60,.85)
 <div id="toast"></div><div id="conf"></div>
 
 <script src="../lib/matsuri-share.js"></script>
+<script src="../lib/matsuri-feel.js"></script>
 <script>
 {
 'use strict';
@@ -323,7 +326,15 @@ const IMG_IDS=['koaka','kuro','sarasa','ryukin','ranchu','kin','tancho','sakura'
 const ICON=Object.fromEntries(IMG_IDS.map(id=>[id,`url("img/${id}.png")`]));
 const SPR={};
 function sprTint(im,col){try{const c=document.createElement('canvas');c.width=im.naturalWidth||im.width;c.height=im.naturalHeight||im.height;const x=c.getContext('2d');x.drawImage(im,0,0);x.globalCompositeOperation='source-in';x.fillStyle=col;x.fillRect(0,0,c.width,c.height);return c}catch(e){return null}}
-function sprReady(o){o.ok=true;o.w=o.im.naturalWidth||o.im.width;o.h=o.im.naturalHeight||o.im.height;o.sh=sprTint(o.im,'#06121e');if(o.rim)o.lt=sprTint(o.im,o.rim)}
+function sprReady(o){o.ok=true;o.w=o.im.naturalWidth||o.im.width;o.h=o.im.naturalHeight||o.im.height;o.big=null}
+/* 画面で使う大きさに先に描いておく（ふちと影も）。毎フレーム縮小しないぶん軽く、輪郭もなめらか */
+function sprBake(o,len){
+ const P=3,k=DPR,w=Math.ceil(len),h=Math.ceil(len*o.h/o.w),mk=()=>{const c=document.createElement('canvas');c.width=(w+P*2)*k;c.height=(h+P*2)*k;const x=c.getContext('2d');x.scale(k,k);x.imageSmoothingQuality='high';return[c,x]};
+ const[c,x]=mk(),d=1.3*U,lt=o.rim&&sprTint(o.im,o.rim);
+ /* くろは夜の水に沈まないよう、生成りのふちを細く */
+ if(lt){x.globalAlpha=.75;for(const[a,b]of[[d,0],[-d,0],[0,d],[0,-d]])x.drawImage(lt,P+a,P+b,w,h);x.globalAlpha=1}
+ x.drawImage(o.im,P,P,w,h);
+ o.big={len,k,c,sh:sprTint(c,'#06121e'),w:w+P*2,h:h+P*2}}
 function loadSprites(){for(const id of IMG_IDS){if(SPR[id])continue;const im=new Image();const o={im,ok:false,rim:id==='kuro'?'#f1e4c6':null};SPR[id]=o;im.onload=()=>sprReady(o);im.src=`img/${id}.png`}}
 loadSprites();
 /* 絵ごとの長さ（金魚の頭から尾まで、U=1 のときの px）。当たり判定は変えない */
@@ -353,7 +364,7 @@ function fanfare(){if(!ac)return;[0,4,7,12,16].forEach((s,k)=>tone(587.33*2**(s/
 const MEL=[0,2,4,7,9,7,4,2, 4,7,9,12,9,7,4,-1, 12,9,7,9,12,14,12,9, 7,4,2,4,7,-1,0,-1];
 let bgmT=0,nextT=0,step=0;
 function bgmStart(){if(!ac)return;clearInterval(bgmT);nextT=ac.currentTime+.05;step=0;
- bgmT=setInterval(()=>{if(!ac||S.mute){nextT=ac?ac.currentTime+.05:0;return}const spd=fever>0?.11:left<10?.12:.14;
+ bgmT=setInterval(()=>{if(!ac||S.mute||paused){nextT=ac?ac.currentTime+.05:0;return}const spd=fever>0?.11:left<10?.12:.14;
   while(nextT<ac.currentTime+.25){const i=step%MEL.length,m=MEL[i];
    if(m>=0)tone(587.33*2**(m/12)*2,spd*1.5,'triangle',.03,nextT);
    if(i%4===0)tone(65,.18,'sine',.13,nextT);
@@ -364,7 +375,8 @@ function bgmStop(){clearInterval(bgmT)}
 /* ---------- 画面の大きさ ---------- */
 let W=360,H=420,U=1,R=44,DPR=1,PAD=10,waterG=null;
 function resize(){
- const r=tankEl.getBoundingClientRect();W=Math.max(200,r.width||360);H=Math.max(200,r.height||420);
+ /* 木枠の内側の大きさ（枠こみで測ると、押した場所と絵がずれる） */
+ W=Math.max(200,tankEl.clientWidth||360);H=Math.max(200,tankEl.clientHeight||420);
  U=clamp(Math.min(W/360,H/360),.8,1.6);R=clamp(W*.13,40,64);DPR=Math.min(2,window.devicePixelRatio||1);
  cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
  if(ctx){ctx.setTransform(DPR,0,0,DPR,0,0);waterG=ctx.createLinearGradient(0,0,0,H);waterG.addColorStop(0,'#3d8fae');waterG.addColorStop(.55,'#2a6a8c');waterG.addColorStop(1,'#1b4566')}
@@ -432,7 +444,7 @@ function spawnSchool(k){
 }
 
 /* ---------- 演出 ---------- */
-function popAt(x,y,text,color,big=false){const e=document.createElement('div');e.className='pop'+(big?' big':'');e.style.left=clamp(x,40,W-40)+'px';e.style.top=clamp(y,24,H-10)+'px';e.style.color=color;e.textContent=text;$('pops').append(e);setTimeout(()=>e.remove(),1400)}
+function popAt(x,y,text,color,big=false){const e=document.createElement('div');e.className='pop'+(big?' big':'');e.style.top=clamp(y,24,H-10)+'px';e.style.color=color;e.textContent=text;$('pops').append(e);MFeel.fit(e,W,x);setTimeout(()=>e.remove(),1400)}
 function shake(){tankEl.classList.remove('shake');void tankEl.offsetWidth;tankEl.classList.add('shake')}
 function confetti(n=60){const c=$('conf'),cols=['#d9381e','#d9a83c','#f1e4c6','#ffb070','#ef5a2a','#ffcf7a'];
  for(let k=0;k<n;k++){const i=document.createElement('i');i.style.left=Math.random()*100+'vw';i.style.background=pick(cols);i.style.animationDuration=(1.6+Math.random()*1.6)+'s';i.style.animationDelay=Math.random()*.5+'s';c.append(i);setTimeout(()=>i.remove(),3800)}}
@@ -447,24 +459,44 @@ function splash(x,y,n=8){for(let i=0;i<n;i++){const a=rand(0,6.283),s=rand(60,17
 /* ---------- HUD ---------- */
 function setCombo(c){combo=c;$('combo').textContent=c;$('combo').classList.toggle('hi',c>=10);if(c>ST.maxCombo)ST.maxCombo=c;if(c>=30)ach('combo30')}
 function drawPaper(){const p=poi.cool>0?0:clamp(poi.hp/maxHp(),0,1),b=$('pbar');b.style.width=(p*100)+'%';b.className=p<.3?'low':p<.6?'mid':''}
-function addBowl(k){RC.push(FISH[k].id);const b=$('bowlF'),i=document.createElement('i');i.style.backgroundImage=ICON[FISH[k].id];b.prepend(i);while(b.children.length>12)b.lastChild.remove();$('bowlN').textContent=ST.n+'匹'}
+function addBowl(k){RC.push(FISH[k].id);const b=$('bowlF'),i=document.createElement('i');i.style.backgroundImage=ICON[FISH[k].id];b.prepend(i);while(b.children.length>12)b.lastChild.remove();$('bowlN').textContent=RC.length+'匹'}
 function clearBowl(){RC=[];$('bowlF').innerHTML='';$('bowlN').textContent='0匹'}
 function setBroke(){$('broke').textContent=ST.broke}
 
 /* ---------- 操作 ---------- */
 function pos(e){const r=cv.getBoundingClientRect();return[clamp(e.clientX-r.left,PAD,W-PAD),clamp(e.clientY-r.top,PAD,H-PAD)]}
-tankEl.addEventListener('pointerdown',e=>{e.preventDefault();if(!run||paused)return;const[x,y]=pos(e);scoop(x,y)});
+/* 2通りのすくい方。
+   トンと押す：押した場所をすくう。指をはなすまでに金魚が流れても、押した瞬間の場所で判定する。
+   押したまま：ポイが水に入り、動かしてねらえる。はなすとすくう。指で動かすと、ポイは指の少し上に出る（かくれないように） */
+const TAP=.2,DRAG=10;
+let hold=null;
+const lift=()=>hold.up*R*1.15;
+const holdY=()=>clamp(hold.y-lift(),PAD,H-PAD);
+tankEl.addEventListener('pointerdown',e=>{e.preventDefault();if(!run||paused||poi.cool>0)return;if(hold&&hold.id!==e.pointerId)letGo(false);
+ const[x,y]=pos(e);hold={id:e.pointerId,x,y,sx:x,sy:y,t:tAll,drag:false,up:0,touch:e.pointerType!=='mouse',at:new Map(fish.map(f=>[f,{x:f.x,y:f.y}]))};
+ try{tankEl.setPointerCapture(e.pointerId)}catch(_){}ripples.push({x,y,r:R*.5,l:.7})});
+tankEl.addEventListener('pointermove',e=>{if(!hold||hold.id!==e.pointerId)return;[hold.x,hold.y]=pos(e);if(Math.hypot(hold.x-hold.sx,hold.y-hold.sy)>DRAG)hold.drag=true});
+function letGo(aim){const h=hold;if(!h)return;const y=holdY();hold=null;if(!run||paused)return;
+ if(!h.drag&&(!aim||tAll-h.t<TAP))scoop(h.sx,h.sy,h.at);else scoop(h.x,y)}
+tankEl.addEventListener('pointerup',e=>{if(hold&&hold.id===e.pointerId)letGo(true)});
+tankEl.addEventListener('pointercancel',e=>{if(hold&&hold.id===e.pointerId)hold=null});
 tankEl.addEventListener('contextmenu',e=>e.preventDefault());
 
-function scoop(x,y){
+/* ポイの紙に入る範囲。お題に合う金魚がしっかり入っていれば、ふちにかすっただけの金魚とカメさんは逃げていく */
+const REACH=.95,EDGE=.6;
+function scoop(x,y,at){
  if(poi.cool>0||gt-poi.lastT<.1)return;
  poi.lastT=gt;poi.x=x;poi.y=y;
  const PR=poiR();
- const near=fish.filter(f=>f.x>0&&Math.hypot(f.x-x,f.y-y)<PR*.9);
+ const where=f=>at&&at.get(f)||f,dist=f=>Math.hypot(where(f).x-x,where(f).y-y);
+ let near=fish.filter(f=>where(f).x>0&&dist(f)<PR*REACH);
+ if(near.some(f=>okFish(f)&&dist(f)<PR*.8)){
+  const slip=near.filter(f=>!okFish(f)&&dist(f)>PR*EDGE);near=near.filter(f=>!slip.includes(f));
+  slip.forEach(f=>{f.vx*=1.5;f.y0+=(f.y<y?-1:1)*16*U})}
  const kame=near.find(f=>f.k<0);
  scoops.push({x,y,t:0,ok:near.length>0&&!kame});ripples.push({x,y,r:PR*.7,l:1});sSplash();
  if(kame){
-  popAt(x,y-R*.6,pick(LINES.kame),'#ff6b5b',true);breakPoi();return;
+  popAt(x,y-R*.6,pick(LINES.kame),'#ff6b5b',true);MFeel.buzz('bad');breakPoi();return;
  }
  if(!near.length){
   poi.hp-=MISS*cfg.wear*(fever>0?0:1);ST.miss++;if(combo>0)popAt(x,y-R*.5,pick(LINES.miss),'#bfe3ff');setCombo(0);
@@ -472,7 +504,7 @@ function scoop(x,y){
  }
  const bad=near.filter(f=>!okFish(f));
  if(bad.length){
-  ST.wrong++;poi.hp-=MISS*cfg.wear*(fever>0?0:1);setCombo(0);shake();tone(196,.18,'sawtooth',.05);
+  ST.wrong++;poi.hp-=MISS*cfg.wear*(fever>0?0:1);setCombo(0);shake();MFeel.buzz('bad');tone(196,.18,'sawtooth',.05);
   popAt(x,y-R*.6,pick(LINES.wrong),'#ff6b5b',true);
   bad.forEach(f=>{f.vx*=1.8;f.y0+=(f.y0<y?-1:1)*20*U});
   $('odai').classList.remove('nope');void $('odai').offsetWidth;$('odai').classList.add('nope');
@@ -484,7 +516,8 @@ function scoop(x,y){
  poi.hp-=w;
  const n=got.length;let pts=0;
  got.forEach(f=>{const T=FISH[f.k];pts+=T.v;S.caught[T.id]=(S.caught[T.id]||0)+1;addBowl(f.k);if(T.id==='kin'){ST.kin++;ach('kin')}if(T.id==='ranchu')ach('ranchu');if(T.rare)caughtRare(T,f)});
- fish=fish.filter(f=>!got.includes(f));
+ {const r=cv.getBoundingClientRect();got.slice(0,6).forEach((f,k)=>MFeel.fly({src:`img/${FISH[f.k].id}.png`,x:r.left+x+(where(f).x-x)*.7,y:r.top+y+(where(f).y-y)*.7,to:$('bowlF'),size:SLEN[FISH[f.k].id]*U*FISH[f.k].s,delay:k*45,ms:430}))}
+ MFeel.buzz(n0(got)?'big':'ok');fish=fish.filter(f=>!got.includes(f));
  const before=combo;setCombo(combo+n);lastCatch=gt;
  const mul=(1+.1*Math.min(combo,20))*(1+.5*(n-1))*(fever>0?2:1);
  const g=Math.round(pts*mul*cfg.scoreMul);score+=g;$('score').textContent=yen(score);
@@ -498,13 +531,14 @@ function scoop(x,y){
  odaiGot(n,x,y);
  drawPaper();
 }
+const n0=a=>a.length>=3||a.some(f=>FISH[f.k].rare||FISH[f.k].id==='kin');
 function caughtRare(T,f){
  ST.rare++;popAt(W/2,H*.22,T.n+'！','#ff9be0',true);setTimeout(()=>popAt(W/2,H*.32,pick(LINES.rare),'#fff6e6'),300);
  fanfare();confetti(T.rare*25);if(T.id==='tancho')ach('tancho');if(T.id==='niji')ach('niji');
  if(FISH.filter(x=>x.rare).every(x=>S.caught[x.id]))ach('rare3');
 }
 function breakPoi(){
- poi.hp=0;poi.cool=.6;ST.broke++;sTear();shake();setCombo(0);setBroke();drawPaper();
+ hold=null; poi.hp=0;poi.cool=.6;ST.broke++;sTear();shake();setCombo(0);setBroke();drawPaper();
 }
 function startFever(){fever=FEVER_LEN;ST.fevers++;if(ST.fevers>=3)ach('fever3');document.body.classList.add('fever');popAt(W/2,H*.4,'大漁フィーバー！','#ffe066',true);fanfare();spawnSchool(FI.kin)}
 
@@ -566,18 +600,20 @@ function fx(dt){
 function ell(x,y,rx,ry){ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,6.2832);ctx.fill()}
 function drawSprite(id,f,len,wob){
  const o=SPR[id];if(!o||!o.ok)return false;
- const sc=len/o.w,w=o.w*sc,h=o.h*sc;
- ctx.save();ctx.translate(f.x,f.y);ctx.rotate(f.a+wob*.07);ctx.scale(1+wob*.035,1-wob*.025);
- if(o.sh){ctx.globalAlpha=.22;ctx.drawImage(o.sh,-w/2+4*U,-h/2+7*U,w,h);ctx.globalAlpha=1}
- /* くろは夜の水に沈まないよう、生成りのふちを細く */
- if(o.lt){const d=1.4*U;ctx.globalAlpha=.75;for(const [dx,dy] of [[d,0],[-d,0],[0,d],[0,-d]])ctx.drawImage(o.lt,-w/2+dx,-h/2+dy,w,h);ctx.globalAlpha=1}
- ctx.drawImage(o.im,-w/2,-h/2,w,h);ctx.restore();return true
+ if(!o.big||o.big.len!==len||o.big.k!==DPR)sprBake(o,len);
+ const B=o.big,N=id==='kame'?1:7,sw=B.w/N,px=B.c.width/N;
+ /* 頭はまっすぐ、尾に近いほど大きく左右へ振る（たての短冊に分けて、ずらして描く） */
+ const swing=i=>{const q=1-(i+.5)/N;return N>1?Math.sin(wob+q*2.6)*q*q*B.h*.26:0};
+ ctx.save();ctx.translate(f.x,f.y);ctx.rotate(f.a+(N>1?0:Math.sin(wob)*.04));
+ const body=(im,dx,dy,lap)=>{for(let i=0;i<N;i++)ctx.drawImage(im,i*px,0,px,B.c.height,-B.w/2+i*sw+dx,-B.h/2+swing(i)+dy,sw+lap,B.h)};
+ if(B.sh){ctx.globalAlpha=.22;body(B.sh,4*U,7*U,0);ctx.globalAlpha=1}
+ body(B.c,0,0,.6);ctx.restore();return true
 }
-function drawKame(f){drawSprite('kame',f,SLEN.kame*U,Math.sin(tAll*5+f.ph)*.5)}
+function drawKame(f){drawSprite('kame',f,SLEN.kame*U,tAll*5+f.ph)}
 function drawFish(f){
  if(f.k<0)return drawKame(f);
  const T=FISH[f.k];
- drawSprite(T.id,f,SLEN[T.id]*U*T.s,Math.sin(tAll*(14*flow)+f.ph));
+ drawSprite(T.id,f,SLEN[T.id]*U*T.s,(f.sw=(f.sw??f.ph)+drawDt*9*flow*Math.sqrt(T.sp)));
  if(T.id==='kin'||T.rare){ctx.globalAlpha=.35+.25*Math.sin(tAll*8);ctx.strokeStyle=T.id==='kin'?'#ffe066':T.id==='niji'?`hsl(${(tAll*240)%360},95%,70%)`:'#ff9be0';ctx.lineWidth=T.rare?3:2;ctx.beginPath();ctx.arc(f.x,f.y,(T.rare?20:16)*U,0,6.2832);ctx.stroke();ctx.globalAlpha=1}
 }
 function rrect(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
@@ -594,8 +630,20 @@ function drawPoiAt(x,y,r,alpha,dmg,torn){
  if(torn){ctx.fillStyle=waterG;ctx.beginPath();const n=14;for(let i=0;i<n;i++){const a=i/n*6.2832,rr=r*(i%2?.62:.88);ctx.lineTo(x+Math.cos(a)*rr+r*.08,y+Math.sin(a)*rr-r*.04)}ctx.closePath();ctx.fill()}
  ctx.restore();
 }
+/* 水の中でねらっているポイ。入っている金魚に輪を付ける（お題に合うかどうかは教えない） */
+function drawHold(){
+ if(!hold||!run)return;
+ const want=hold.drag&&hold.touch?1:0;hold.up+=(want-hold.up)*Math.min(1,drawDt*12);
+ const y=holdY(),aim=hold.drag||tAll-hold.t>=TAP;
+ drawPoiAt(hold.x,y,R,aim?.95:.8,1-poi.hp/maxHp(),false);
+ if(!aim)return;
+ ctx.strokeStyle='rgba(255,250,230,.9)';ctx.lineWidth=2;
+ for(const f of fish)if(f.x>0&&Math.hypot(f.x-hold.x,f.y-y)<R*REACH){ctx.beginPath();ctx.arc(f.x,f.y,13*U,0,6.2832);ctx.stroke()}
+}
+let drawDt=0,drawT=0;
 function draw(){
  if(!ctx||!waterG)return;
+ drawDt=Math.min(.05,Math.max(0,tAll-drawT));drawT=tAll;
  ctx.clearRect(0,0,W,H);
  ctx.fillStyle=waterG;ctx.fillRect(0,0,W,H);
  /* 流れのすじ（右へ流れる） */
@@ -614,6 +662,7 @@ function draw(){
  fish.forEach(drawFish);
  for(const r of ripples){ctx.globalAlpha=r.l*.6;ctx.strokeStyle='#e6f4ff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(r.x,r.y,r.r,0,6.2832);ctx.stroke()}
  ctx.globalAlpha=1;
+ drawHold();
  for(const s of scoops){const k=s.t/.32,lift=k<.4?0:(k-.4)/.6;drawPoiAt(s.x,s.y-lift*18*U,poiR()*(1+lift*.08),1-Math.max(0,k-.6)*2.5,1-poi.hp/maxHp(),poi.cool>0&&!s.ok)}
  ctx.fillStyle='rgba(225,242,255,.9)';for(const d of drops){ctx.globalAlpha=clamp(d.l*2,0,1);ell(d.x,d.y,2.2*U,2.2*U)}
  ctx.globalAlpha=1;
@@ -635,7 +684,7 @@ function start(){
  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
  resize();fish=[];ripples=[];drops=[];scoops=[];
  score=0;left=lenSec();gt=0;fever=0;lastCatch=-9;paused=false;spawnT=0;schoolT=2.5;goldT=rand(6,10);kameT=rand(1,3);flow=1;
- ST={n:0,maxCombo:0,maxMulti:0,kin:0,broke:0,fevers:0,miss:0,wrong:0,odai:0,rare:0,rareSeen:0};od=null;rareT=-9;
+ ST={n:0,maxCombo:0,maxMulti:0,kin:0,broke:0,fevers:0,miss:0,wrong:0,odai:0,rare:0,rareSeen:0};od=null;rareT=-9;hold=null;
  Object.assign(poi,{hp:maxHp(),cool:0,n:0,lastT:-9});
  for(let i=0;i<5;i++){const f=newFish();f.x=rand(20,W*.6);fish.push(f)}
  setCombo(0);$('score').textContent=0;setBroke();clearBowl();drawPaper();document.body.classList.remove('fever');
@@ -737,13 +786,18 @@ function end(){
 
 /* ---------- 一時停止 ---------- */
 function pause(){
+ hold=null; if(MFeel.cancel())paused=false;
  if(!run||paused)return;paused=true;
  card.innerHTML=`<h1>ちょっと一服</h1><p>時間は止まってますえ。ええ頃合いで再開しよし</p>
  <button class="go" data-act="resume">再開する</button>
- <div class="nav"><button class="sm" data-act="quit">やめてメニューへ</button></div>`;
+ <div class="nav"><button class="sm" data-act="psnd">音：${S.mute?'OFF':'ON'}</button><button class="sm" data-act="quit">やめてメニューへ</button></div>`;
  $('ov').hidden=false;card.scrollTop=0;card.querySelector('.go').focus();
 }
-function resume(){if(!paused)return;paused=false;$('ov').hidden=true;last=performance.now();try{ac&&ac.resume()}catch(e){}}
+/* 3つ数えてから動きだす。数えているあいだにもう一度止めたら、休憩に戻る */
+function resume(){if(!paused)return;if(MFeel.cancel()){paused=false;pause();return}$('ov').hidden=true;try{ac&&ac.resume()}catch(e){}
+ MFeel.count(()=>{paused=false;last=performance.now()})}
+MFeel.fonts(LINES,FISH.map(f=>f.n),ACH.map(a=>a[1]),'大漁フィーバー新しいポイどす');
+MFeel.hud({score:$('score'),time:$('time'),onTick:()=>tone(1760,.05,'sine',.035)});
 function quit(){if(run||paused){S.playSec=(S.playSec||0)+Math.round(gt);persist()}run=false;od=null;paused=false;bgmStop();fever=0;document.body.classList.remove('fever');$('pz').hidden=true;home()}
 $('pz').addEventListener('click',pause);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
@@ -900,6 +954,7 @@ const HOW=`<div class="howimg" aria-hidden="true"><span class="hw-t">お題に�
 function howTo(thenPlay){
  card.innerHTML=`<h1>遊び方</h1>${HOW}
  <div class="list">
+ <div><span><b>トンと押すか、押したままねらう</b>押したところをすぐすくいます。押したまま動かすとポイでねらえて、はなすとすくいますえ</span></div>
  <div><span><b>お題に合う金魚だけすくう</b>上に出る「あかい金魚だけ」「くろ以外ぜんぶ」「上半分だけ」みたいなお題が、どんどん変わります。お題とちゃう金魚がいっぺんでも入ったら、まちがいどす</span></div>
  <div><span><b>数をそろえたらボーナス</b>「0/3」の数だけすくうとお題クリアで点がどんと入ります。金の金魚はいつでも正解え</span></div>
  <div><span><b>途中から文字の色がいけずになる</b>「くろ」が赤い字で出てきたりします。色にだまされんと、文字の意味で選びよし</span></div>
@@ -923,7 +978,7 @@ function home(){
  ${optRow()}
  <button class="go" data-act="play">すくう！<small>${lenSec()}秒、変わるお題に合う金魚だけをすくう</small></button>
  <div class="nav"><button class="sm" data-act="shop">オプション</button><button class="sm" data-act="dex">図鑑・実績</button><button class="sm" data-act="board">ランキング</button></div>
- <div class="nav"><button class="sm" data-act="how">遊び方</button><button class="sm" data-act="snd">音：${S.mute?'OFF':'ON'}</button><button class="sm" data-act="fest">お祭りにもどる</button></div>`;
+ <div class="nav"><button class="sm" data-act="how">遊び方</button><button class="sm" data-act="snd">音：${S.mute?'OFF':'ON'}</button><button class="sm" data-act="fest">お祭りへ</button></div>`;
  $('ov').hidden=false;card.scrollTop=0;
 }
 function shop(){
@@ -950,6 +1005,7 @@ card.addEventListener('click',e=>{
  else if(a==='ad2x')watchAd(b);else if(a==='repost')autoPost(+b.dataset.sc,'normal');
  else if(a==='home')home();else if(a==='resume')resume();else if(a==='send')sendScore(b);
  else if(a==='board')board();else if(a==='quit')quit();else if(a==='shop')shop();else if(a==='dex')dex();
+ else if(a==='psnd'){S.mute=!S.mute;persist();b.textContent='音：'+(S.mute?'OFF':'ON')}
  else if(a==='snd'){S.mute=!S.mute;persist();home()}
  else if(a==='fest')location.href='../matsuri/';
  else if(a==='buy'){const o=OPTS.find(x=>x.id===b.dataset.id);
