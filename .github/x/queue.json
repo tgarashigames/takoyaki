@@ -301,7 +301,7 @@
    "why": "最後の「働け」で落とす",
    "text": "サボってる園長を観覧車から探して、写真に撮るゲーム作った\n\n毎日どっかでサボってる。働け",
    "media": "img/play/kanransha.mp4",
-   "qt": "撮ると園長の言いわけが読めます。サボり方、20種類ある。そんなにあるな\n\ntgarashigames.com/kanransha/"
+   "qt": "撮ると、言いわけしてから逃げます。「降り方が、わからないんです」じゃないんだよ\n\ntgarashigames.com/kanransha/"
   },
   {
    "id": "k-19",
@@ -861,6 +861,12 @@
    "text": "スマートボール、玉をはじくのやめて、どこに落ちるか先に当てるやつにしました\n\nこの説明でルール分かります？ 分からんかったら「分からん」だけください\n\ntgarashigames.com/smartball/\n\n#個人開発 #個人開発者と繋がりたい",
    "only": "2026-12-28",
    "media": "img/play/smartball-rule.png"
+  },
+  {
+   "id": "r-18",
+   "text": "園長サボってる、作り直しました\n\nカメラ向けると急に「安全確認、ヨシ！」って働くフリします。見つけるのむずすぎないか、マジのレビューください\n\ntgarashigames.com/kanransha/",
+   "only": "2026-12-29",
+   "media": "img/play/kanransha-page.png"
   },
   {
    "id": "r-02",
