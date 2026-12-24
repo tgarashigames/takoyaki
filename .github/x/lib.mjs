@@ -82,7 +82,7 @@ export function pickExtra(slot, asks, sent, log, cfg) {
   }
   const used = new Set([...(log.quotes || []).map(q => q.of), ...log.failed.map(f => f.id)]);
   const ready = asks.filter(a => !used.has(a.id) && !used.has(`qt:${a.id}`) && (!a.only || a.only === slot.day))
-    .map(a => ({ of: a.id, text: a.text, only: a.only, wants: a.quote, src: a.quote ? sent.find(p => p.id === a.quote && p.link && p.at < slot.at - 20 * 3600e3) : null }))
+    .map(a => ({ of: a.id, text: a.text, media: a.media, only: a.only, wants: a.quote, src: a.quote ? sent.find(p => p.id === a.quote && p.link && p.at < slot.at - 20 * 3600e3) : null }))
     .filter(a => !a.wants || a.src);
   return ready.find(a => a.only) || ready[0] || null;
 }
@@ -107,7 +107,7 @@ export function schedulePage(posts, log, scheduled, now, cfg, asks = []) {
   const quotes = new Map((log.quotes || []).map(q => [q.bufferId, q]));
   const first = t => t.split('\n')[0];
   const rows = scheduled.filter(p => p.dueAt).map(p => ({
-    at: Date.parse(p.dueAt), text: p.text, media: names.get(p.id)?.media, booked: true, ask: quotes.get(p.id)?.kind === 'ask', quoted: quotes.has(p.id) ? first(quotes.get(p.id).ofText) : null,
+    at: Date.parse(p.dueAt), text: p.text, media: (names.get(p.id) || quotes.get(p.id))?.media, booked: true, ask: quotes.get(p.id)?.kind === 'ask', quoted: quotes.has(p.id) ? first(quotes.get(p.id).ofText) : null,
   }));
   const times = rows.filter(r => r.quoted === null).map(r => r.at);
   const taken = new Set(log.posts.map(p => p.slot));
@@ -132,7 +132,7 @@ export function schedulePage(posts, log, scheduled, now, cfg, asks = []) {
     const x = pickExtra(slot, asks, sources, done, cfg);
     if (!x) continue;
     done.quotes.push({ of: x.of });
-    rows.push({ at: slot.at, text: x.text, ask: slot.kind === 'ask', quoted: first(x.src?.text || '') });
+    rows.push({ at: slot.at, text: x.text, media: x.media, ask: slot.kind === 'ask', quoted: first(x.src?.text || '') });
   }
   rows.sort((a, b) => a.at - b.at);
   const out = ['# これから出る投稿', '', '何もしなければ、このまま出ます。変えたいものは「26日の19時のやつ、変えて」のように、プロジェクトのスレッドに書いてください。', ''];
@@ -142,7 +142,7 @@ export function schedulePage(posts, log, scheduled, now, cfg, asks = []) {
     const d = `${t.getUTCMonth() + 1}月${t.getUTCDate()}日（${'日月火水木金土'[t.getUTCDay()]}）`;
     if (d !== day) out.push(`## ${day = d}`, '');
     const min = t.getUTCMinutes();
-    out.push(`**${t.getUTCHours()}時${min ? `${min}分` : ''}**${r.booked ? '　予約ずみ' : ''}${r.media ? '　動画つき' : ''}${r.ask ? '　レビュー募集' : ''}${r.quoted ? `　自分の投稿「${r.quoted}」を引用` : ''}`, '', ...r.text.split('\n').map(l => (l ? `> ${l}  ` : '>')), '');
+    out.push(`**${t.getUTCHours()}時${min ? `${min}分` : ''}**${r.booked ? '　予約ずみ' : ''}${r.media ? (/\.mp4$/i.test(r.media) ? '　動画つき' : '　画像つき') : ''}${r.ask ? '　レビュー募集' : ''}${r.quoted ? `　自分の投稿「${r.quoted}」を引用` : ''}`, '', ...r.text.split('\n').map(l => (l ? `> ${l}  ` : '>')), '');
   }
   return out.join('\n');
 }
@@ -161,6 +161,8 @@ export function check(posts, cfg, root, asks = []) {
     if (/広告.{0,8}(押し|クリック|タップ)/.test(a.text)) no('広告を押すお願いは書かない');
     if ((a.text.match(TAG_RE) || []).length > cfg.rules.maxHashtags) no('ハッシュタグが多い');
     if (a.only && !/^\d{4}-\d\d-\d\d$/.test(a.only)) no('only は 2027-01-01 の形');
+    if (a.media && (!/^img\/.+\.(mp4|jpe?g|png)$/i.test(a.media) || !fs.existsSync(path.resolve(root, a.media)))) no(`${a.media} がないか、付けられない形`);
+    if (a.media && a.quote) no('引用に画像や動画は付けない');
     if (a.quote && !posts.some(p => p.id === a.quote)) no(`引用する ${a.quote} がストックにない`);
     for (const b of asks.slice(0, i)) if (similarity(a.text, b.text) > 0.5) no(`${b.id} とほぼ同じ文`);
   });
