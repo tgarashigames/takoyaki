@@ -33,9 +33,9 @@ window.TG_GAMES = [
    {id:'coaster', big:['つぎたし','コースター'], title:'つぎたしコースター', url:'coaster/', added:'2026-12-18', icon:'img/icon-coaster.webp', short:'指でレール', power:'レールを描く', clip:true,
     hook:'走るコースターの先に、指でレールを描き足す。止めたら落ちる。', color:'#ef3b2d'}]},
 
- {id:'kanransha', big:['#園長','サボってる'], title:'#園長サボってる', url:'kanransha/', live:true, added:'2026-12-18', mark:'園', color:'#7b4fa8', icon:'img/icon-kanransha.webp', short:'毎日さがす', clip:true,
-  hook:'観覧車1周のあいだに、サボっている園長を探して撮る。場所は毎日変わる。',
-  tags:['さがす','写真']},
+ {id:'kanransha', big:['#園長','サボってる'], title:'#園長サボってる', url:'kanransha/', live:true, added:'2026-12-18', mark:'園', color:'#7b4fa8', icon:'img/icon-kanransha.webp', short:'現行犯で撮る', clip:true,
+  hook:'観覧車から、サボる園長を現行犯で撮る。カメラに気づくと、働くフリをする。',
+  tags:['さがす','タイミング']},
 
  {id:'dogeza', big:['土下座','メテオ'], lead:'長押しで打ち上げて、土下座で落とす。ギリギリほど許される。', title:'土下座メテオ', url:'dogeza/', live:true, added:'2026-12-16', mark:'土', color:'#e0a21b', icon:'img/icon-dogeza.webp', short:'長押しで謝る', clip:true,
   hook:'長押しで会社員を空へ打ち上げ、土下座の姿勢で隕石のように落とす。地面に当たる瞬間にもう一度押して、ギリギリで許してもらう。',
