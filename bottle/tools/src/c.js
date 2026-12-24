@@ -12,8 +12,10 @@ async function unpack(){const u=url('room.bin');let b;if(u.startsWith('data:'))b
  const arr=([at,len,t])=>new A[t](b,o+at,len);
  for(const m of h.mesh){const g=new THREE.BufferGeometry(),q=arr(m.p),p=new Float32Array(m.n*3),u=arr(m.uv),uv=new Float32Array(m.n*2);for(let i=0;i<m.n;i++){for(let k=0;k<3;k++)p[i*3+k]=q[i*3+k]/65535*m.ex+m.lo[k];uv[i*2]=u[i*2]/65535*m.us+m.uo[0];uv[i*2+1]=u[i*2+1]/65535*m.us+m.uo[1]}
   const at=(n,a,s,norm=true)=>g.setAttribute(n,new THREE.BufferAttribute(a,s,norm));at('position',p,3,false);at('uv',uv,2,false);at('normal',arr(m.nr),4);if(m.u2)at('uv1',arr(m.u2),2);
-  at('color',m.c?arr(m.c):new Uint8Array(m.n*3).fill(255),3);if(m.j){at('skinIndex',arr(m.j),4,false);at('skinWeight',arr(m.w),4)}g.setIndex(new THREE.BufferAttribute(arr(m.i),1));g.computeBoundingSphere();m.geo=g}
+  at('color',m.c?arr(m.c):new Uint8Array(m.n*3).fill(255),3);if(m.j){at('skinIndex',arr(m.j),4,false);at('skinWeight',arr(m.w),4)}g.setIndex(new THREE.BufferAttribute(arr(m.i),1));g.computeBoundingSphere();m.geo=g;m.lod=light(g,arr(m.l))}
  return h}
+/* the same corners with fewer triangles (made by tools/lod.mjs): for the copy in the bottle, the shadows and the view through a porthole */
+function light(g,ix){const q=new THREE.BufferGeometry();for(const n in g.attributes)q.setAttribute(n,g.attributes[n]);q.setIndex(new THREE.BufferAttribute(ix,1));q.boundingSphere=g.boundingSphere;return q}
 
 /* ---------- light and surface, one shader for everything solid ---------- */
 const BULB=V(.70,2.045,-.55),FLAME=V(1.595,.985,-.07);
@@ -42,7 +44,7 @@ vR=(m*vec4(position,1.)).xyz;vN=mat3(m)*normal;vec4 w=modelMatrix*vec4(vR,1.);
 vec4 w=modelMatrix*vec4(position,1.);vR=(inv*w).xyz;vN=mat3(inv)*mat3(modelMatrix)*normal;
 #endif
 gl_Position=projectionMatrix*viewMatrix*w;}`;
-const FRAG=`precision highp sampler2DShadow;uniform mat4 inv;uniform sampler2D map,nr;uniform vec3 tint,dif,emi;uniform float metal,rgh,bump,hole,real,alphaT,head,uw;uniform vec3 bulb,flame;
+const FRAG=`precision highp sampler2DShadow;uniform mat4 inv;uniform sampler2D map,nr,mark;uniform vec3 tint,dif,emi;uniform float metal,rgh,bump,hole,real,alphaT,head,uw;uniform vec3 bulb,flame;
  varying vec3 vR,vN,vC,vO;varying vec2 vU;${ENV}${SURF}${CAUS}
 #ifdef LM
  uniform sampler2D lmL,lmC;varying vec2 vL;
@@ -52,7 +54,7 @@ const FRAG=`precision highp sampler2DShadow;uniform mat4 inv;uniform sampler2D m
  uniform sampler2DShadow shS,shD;uniform mat4 shM[5];
  float ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
  float shadow(vec3 p,vec3 N){vec3 d=p-bulb;float y=normalize(d).y;float cone=1.-smoothstep(-.17,-.07,y);if(cone<=0.)return 0.;p+=N*.012;d=p-bulb;vec3 a=abs(d);int f=(-d.y>a.x&&-d.y>a.z)?0:(a.x>a.z?(d.x>0.?1:2):(d.z>0.?3:4));vec4 q=shM[f]*vec4(p,1.);vec3 s=q.xyz/q.w;s.z-=.0012;vec2 lo=vec2(float(f%3)/3.,float(f/3)*.5)+.003,hi=lo+vec2(1./3.,.5)-.006;
-  float r=ign(gl_FragCoord.xy)*6.283,e=0.;for(int i=0;i<6;i++){float k=float(i),R_=sqrt((k+.5)/6.)*.0048,g=k*2.39996+r;vec3 c=vec3(clamp(s.xy+vec2(cos(g)*.667,sin(g))*R_,lo,hi),s.z);e+=min(texture(shS,c),texture(shD,c));}return e/6.*cone;}
+  float r=ign(gl_FragCoord.xy)*6.283,e=0.;for(int i=0;i<TAPS;i++){float k=float(i),R_=sqrt((k+.5)/float(TAPS))*.0048,g=k*2.39996+r;vec3 c=vec3(clamp(s.xy+vec2(cos(g)*.667,sin(g))*R_,lo,hi),s.z);e+=min(texture(shS,c),texture(shD,c));}return e/float(TAPS)*cone;}
 #ifndef LM
  vec3 irr(vec3 c[9],vec3 v){return max(c[0]*.282095+c[1]*.488603*v.y+c[2]*.488603*v.z+c[3]*.488603*v.x+c[4]*1.092548*v.x*v.y+c[5]*1.092548*v.y*v.z+c[6]*.315392*(3.*v.z*v.z-1.)+c[7]*1.092548*v.x*v.z+c[8]*.546274*(v.x*v.x-v.y*v.y),vec3(0.));}
 #endif
@@ -65,6 +67,9 @@ const FRAG=`precision highp sampler2DShadow;uniform mat4 inv;uniform sampler2D m
   if(head>.5&&vO.y>1.40)discard;
  #endif
   vec4 tx=texture2D(map,vU);
+ #ifdef SKIN
+  {vec2 q=vec2(vO.x/.090+.5,(vO.y-MARKY)/.030+.5);if(vO.z>.05&&q.x>0.&&q.x<1.&&q.y>0.&&q.y<1.)tx.rgb=mix(tx.rgb,vec3(.055,.012,.010),texture2D(mark,q).a*.88);}
+ #endif
  #ifdef CUT
   tx.a=(tx.a-alphaT)/max(fwidth(tx.a),1e-4)+.5;if(tx.a<=0.)discard;
  #endif
@@ -79,7 +84,7 @@ const FRAG=`precision highp sampler2DShadow;uniform mat4 inv;uniform sampler2D m
  #else
   float up=clamp(vR.y/1.2,.35,1.);vec3 amb=(irr(shL,N)*lit+irr(shC,N)*can)*mix(1.,up,.6);vec3 cL=flame-vR;float cr=dot(cL,cL);cL/=sqrt(cr);amb+=vec3(1.,.58,.24)*__KC__*can*max(dot(N,cL),0.)/max(cr,.02);float so=.75*up;
  #endif
-  vec3 L=bulb-vR;float r2_=dot(L,L);L/=sqrt(r2_);float nl=dot(N,L);float sh=real*lit>.001?shadow(vR,normalize(vN)*(gl_FrontFacing?1.:-1.)):0.;vec3 li=vec3(1.,.72,.42)*__KL__*lit*real*sh/max(r2_,.03);
+  vec3 L=bulb-vR;float r2_=dot(L,L);L/=sqrt(r2_);float nl=dot(N,L);float sh=real*lit>.001&&nl>NLMIN?shadow(vR,normalize(vN)*(gl_FrontFacing?1.:-1.)):0.;vec3 li=vec3(1.,.72,.42)*__KL__*lit*real*sh/max(r2_,.03);
  #ifdef SKIN
   vec3 df=vec3(max(nl,0.));vec3 wr=clamp((vec3(nl)+vec3(.34,.13,.08))/vec3(1.34,1.13,1.08),0.,1.);df=mix(df,wr*wr*.55+wr*.45,.85);
  #else
@@ -107,9 +112,9 @@ const P={/* name: colour, metal, roughness, bump, tint */
 const TX={};for(const k in P){const p=P[k];if(p[0]){TX[k]={map:tex(k+'_c',{srgb:true,clamp:p[0]>1&&p[0]!==4&&k!=='print'?false:false})};if(p[3])TX[k].nr=tex(k+'_n')}}
 const LMX={static:['lm_static_lamp','lm_static_candle'],mov:['lm_mov_lamp','lm_mov_candle']};for(const k in LMX)LMX[k]=LMX[k].map(n=>tex(n,{clamp:true,an:2}));
 let HD=null;
-function solid(name,inv,lm,o={}){const p=P[name],t=TX[name]||{},d={};if(lm)d.LM=1;if(t.nr)d.NR=1;if(p[0]===3)d.SKIN=1;if(p[0]===5)d.CUT=1;if(p[0]>=3)d.HEAD=1;if(o.mini&&(lm==='static'||o.north))d.MINI=o.north?2:1;
+function solid(name,inv,lm,o={}){const p=P[name],t=TX[name]||{},d={};if(lm)d.LM=1;if(t.nr)d.NR=1;d.TAPS=o.mini?2:5;d.NLMIN=p[0]===3?'-.35':'0.';if(p[0]===3){d.SKIN=1;d.MARKY='1.5575'}if(p[0]===5)d.CUT=1;if(p[0]>=3)d.HEAD=1;if(o.mini&&(lm==='static'||o.north))d.MINI=o.north?2:1;
  const u={...U,inv,map:{value:t.map||white},tint:{value:new THREE.Color(...(p[4]||[1,1,1]))},emi:{value:o.emi||V()},metal:{value:p[1]},rgh:{value:p[2]},bump:{value:p[3]||0},real:{value:o.real??1},alphaT:{value:name==='hair'?.35:.4},head:o.head||{value:0}};
- if(t.nr)u.nr={value:t.nr};if(lm){u.lmL={value:LMX[lm][0]};u.lmC={value:LMX[lm][1]}}
+ if(t.nr)u.nr={value:t.nr};if(p[0]===3)u.mark={value:markTex};if(lm){u.lmL={value:LMX[lm][0]};u.lmC={value:LMX[lm][1]}}
  const m=new THREE.ShaderMaterial({uniforms:u,defines:d,vertexShader:VERT,fragmentShader:fill(FRAG,HD),vertexColors:true,side:p[0]===5||name==='outfit'||o.two?THREE.DoubleSide:THREE.FrontSide});if(p[0]===5){m.alphaToCoverage=true}return m}
 
 /* ---------- water ---------- */

@@ -50,27 +50,29 @@ $('share').onclick=()=>{let c=null;try{render();c=document.createElement('canvas
  rec?.share(mine?`あなたは、${num(mine)}本目の瓶から出ました。`:'瓶の中から、出ました。',c&&{image:c})};
 
 /* ---------- leaving and coming back ---------- */
-const SAVE='bottle-room2';let saveT=0;function forget(){try{localStorage.removeItem(SAVE);localStorage.removeItem('bottle-room')}catch(e){}}
-const calmNow=()=>S.lit===1&&!S.fin&&!S.sunk&&!S.flip&&!S.over&&!itemA&&!corkBusy&&(S.lidO===0||S.lidO===1)&&S.jug!=='pour'&&(S.ins===0||S.ins===2&&S.door===1)&&(!S.key||S.key.lie>=1)&&S.lid===(S.cork?0:1);
+const SAVE='bottle-room3';let saveT=0;function forget(){try{localStorage.removeItem(SAVE);localStorage.removeItem('bottle-room');localStorage.removeItem('bottle-room2')}catch(e){}}
+const calmNow=()=>!busy&&!S.melt&&(S.lit===1||!S.lit&&S.lamp1)&&(!S.pp||S.pp.y<=.012)&&(!!S.cab===S.cab>=1)&&(!S.lever||S.shut>=1)&&S.ul.trunk===+(S.lidO===1)&&S.ul.desk===+(S.dr.desk===1)&&S.ul.bed===+(S.dr.bed===1)&&!S.fin&&!S.sunk&&!S.flip&&!S.over&&!itemA&&!corkBusy&&(S.lidO===0||S.lidO===1)&&S.jug!=='pour'&&(S.ins===0||S.ins===2&&S.door===1)&&(!S.key||S.key.lie>=1)&&S.lid===(S.cork?0:1);
 function keep(dt){if((saveT+=dt)<1.5)return;saveT=0;if(playing&&calmNow())try{localStorage.setItem(SAVE,JSON.stringify(S))}catch(e){}}
 let old=null;try{old=JSON.parse(localStorage.getItem(SAVE)||'null')}catch(e){}if(!(old&&old.trunk&&old.seen))old=null;
 
 /* ---------- loop ---------- */
-let lastT=0,acc=0,n=0;
-function frame(t){if(!manual)requestAnimationFrame(frame);const dt=Math.min(.05,(t-lastT)/1000||.016);const raw=t-lastT;lastT=t;if(document.hidden)return;let d=dt;while(d>0){update(Math.min(d,1/60));d-=1/60}render();keep(dt);
- if(raw<200){acc+=raw;if(++n===50){const a=acc/n;acc=n=0;if(a>22&&ratio>.8)ratio=Math.max(.8,ratio-.2)}}}
+let lastT=0,acc=0,n=0,slow=0,quick=0;
+function frame(t){if(!manual)requestAnimationFrame(frame);const dt=Math.min(.05,(t-lastT)/1000||.016);const raw=t-lastT;lastT=t;if(document.hidden)return;let d=dt;while(d>1e-4){const s=Math.min(d,1/60);d-=s;update(s,d<=1e-4)}render();keep(dt);
+ if(raw<200){acc+=raw;if(++n===30){const a=acc/n,lo=Math.min(DPR,fit(2.6e5));acc=n=0;if(a>19.5&&ratio>lo){ratio=Math.max(lo,ratio*(a>30?.72:.86));slow=1}else if(a<17.2&&!slow&&++quick>8&&ratio<DPR){quick=0;ratio=Math.min(DPR,ratio*1.12)}}}}
 document.addEventListener('visibilitychange',()=>{if(AC)document.hidden?AC.suspend():AC.resume()});
-const begin=()=>{audio();playing=true;rec?.start();$('title').classList.add('off');$('bar').classList.add('on');$('pad').classList.add('on');if(!old)later(()=>S.lit||say('暗い。何かが光って揺れている。',4),900)};
+const begin=()=>{audio();playing=true;rec?.start();$('title').classList.add('off');$('bar').classList.add('on');$('pad').classList.add('on');if(!old)later(()=>S.lit||say('暗い。何かが光って揺れている。触れてみよう。',5),900)};
 $('start').onclick=()=>{if(old){S=Object.assign(fresh(),old,{tr:0,tp:0,flash:0,shake:0,hTo:old.hTo||0});corkP=S.cork}begin()};$('fresh').onclick=()=>{old=null;forget();begin()};
 async function boot(){HD=await track(unpack());makeSkeleton();measure();shadowCams();
  {const c=[];for(const k of['lamp','candle'])c.push(HD.sh[k].map(v=>V(...v)));U.shL.value=c[0];U.shC.value=c[1]}
  A=room(0);B=room(1);C2=room(2);bA=bottleOf(0);bB=bottleOf(1);const inv={value:new THREE.Matrix4()};
  const part=(g,o={})=>{const q=new THREE.Group();for(const m of HD.mesh)if(m.g===g){const x=new THREE.Mesh(m.geo,solid(m.m,inv,null,{two:true,...o}));x.frustumCulled=false;q.add(x)}return q};
+ {const w=()=>new THREE.Mesh(dress(new THREE.LatheGeometry([[.0205,-.012],[.0222,-.006],[.0225,.0],[.0205,.006],[.0165,.010],[.0150,.012]].map(q=>new THREE.Vector2(...q)),40),[.36,.022,.018]),solid('wax',inv,null));for(const b of[bA,bB]){b.wax=w();b.wax.renderOrder=2;b.add(b.wax)}}
+ iPaper=new THREE.Mesh(sheet(.022,.030),solid('p_table',inv,null,{two:true}));items.add(iPaper);dialsAt();
  iKey=part('key');iJug=part('jug');cork=new THREE.Mesh(new THREE.CylinderGeometry(.0150,.0136,.052,28).translate(0,.026,0),solid('cork',inv,null));{const c=cork.geometry;c.setAttribute('color',new THREE.BufferAttribute(new Uint8Array(c.attributes.position.count*3).fill(255),3,true));const u=c.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,u.getX(i)*.25,u.getY(i)*.14)}cork.renderOrder=2;
  stream=new THREE.Mesh(new THREE.CylinderGeometry(.0045,.003,1,10,1,true).translate(0,-.5,0),fallMat());bead=new THREE.Mesh(new THREE.SphereGeometry(.004,10,8),new THREE.MeshBasicMaterial({color:'#9fc3c5'}));
  items.add(cork,iKey,iJug,stream,bead);scene.add(A.g,B.g,C2.g,bA,bB,items);makeEnd();
  await Promise.all(need);ready=true;$('start').disabled=false;$('start').textContent=old?'つづきから':'はじめる';$('fresh').hidden=!old;layout();
- window.__g={aim,get walk(){return walkTo},route,get T(){return T},get S(){return S},set S(v){S=v},update,render,scr,cA,cO,cE,A,B,C2,R,V,step,U,THINGS,tap,wq,finale,HD,body,sk,scene,set expo(v){expo=v},get P(){return{mB,btl,eyeP}}};
+ window.__g={aim,CODE,look,get focus(){return focus},get walk(){return walkTo},route,get T(){return T},get S(){return S},set S(v){S=v},update,render,scr,cA,cO,cE,A,B,C2,R,V,step,U,THINGS,tap,wq,finale,HD,body,sk,scene,set expo(v){expo=v},get P(){return{mB,btl,eyeP}}};
  if(manual){update(.016);render()}else requestAnimationFrame(frame)}
 const fail=e=>{console.error(e);$('start').disabled=false;$('start').textContent='もう一度読み込む';$('start').onclick=()=>location.reload()};
 let lost=false;cv.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true;location.reload()});

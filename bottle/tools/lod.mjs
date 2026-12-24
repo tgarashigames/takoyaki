@@ -1,0 +1,9 @@
+// adds a light triangle list ("l") to every shape in room.bin: node lod.mjs path/to/room.bin
+import fs from 'fs';import zlib from 'zlib';import {MeshoptSimplifier as M} from '/tmp/w/mo/node_modules/meshoptimizer/meshopt_simplifier.js';
+await M.ready;M.useExperimentalFeatures=true;const f=process.argv[2];let b=zlib.gunzipSync(fs.readFileSync(f));const n=b.readUInt32LE(0),h=JSON.parse(b.subarray(4,4+n)),A={uint8:Uint8Array,int8:Int8Array,uint16:Uint16Array,uint32:Uint32Array};
+let base=h.lod0??b.length-4-n;const data=Buffer.from(b.subarray(4+n,4+n+base)),add=[];let at=base,a0=0,a1=0;while(at%4){add.push(Buffer.alloc(1));at++}
+const arr=([o,l,t])=>{const q=data.subarray(o,o+l*A[t].BYTES_PER_ELEMENT);return new A[t](q.buffer.slice(q.byteOffset,q.byteOffset+q.length))};
+for(const m of h.mesh){const q=arr(m.p),p=new Float32Array(m.n*3);for(let i=0;i<m.n;i++)for(let k=0;k<3;k++)p[i*3+k]=q[i*3+k]/65535*m.ex+m.lo[k];const ix=new Uint32Array(arr(m.i)),me=m.g==='me',E=me?.0035:.011,nr=arr(m.nr),at_=new Float32Array(m.n*3);for(let i=0;i<m.n;i++)for(let k=0;k<3;k++)at_[i*3+k]=nr[i*4+k]/127;
+ let [o]=M.simplifyWithAttributes(ix,p,3,at_,3,[.02,.02,.02],null,0,E,['ErrorAbsolute','Prune']);if(!me&&!['pane','static'].includes(m.g)||m.m==='brass'||m.m==='rope'){const [z]=M.simplifySloppy(ix,p,3,null,0,.004,['ErrorAbsolute']);if(z.length&&z.length<o.length&&m.m!=='print')o=z}
+ a0+=ix.length/3;a1+=o.length/3;m.l=[at,o.length,'uint16'];if(m.n>65535)throw 1;const u=Buffer.from(new Uint16Array(o).buffer);add.push(u);at+=u.length;while(at%4){add.push(Buffer.alloc(1));at++}process.stdout.write(`${m.g}/${m.m} ${ix.length/3}>${o.length/3}; `)}
+h.lod0=base;let j=Buffer.from(JSON.stringify(h));while((j.length+4)%4)j=Buffer.concat([j,Buffer.from(' ')]);const L=Buffer.alloc(4);L.writeUInt32LE(j.length);const z=zlib.gzipSync(Buffer.concat([L,j,data,...add]),{level:9});fs.writeFileSync(f,z);console.log('\n',a0,'>',a1,z.length)

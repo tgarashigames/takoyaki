@@ -17,7 +17,7 @@ button:focus-visible{outline:2px solid #ffc978;outline-offset:2px}
 #bar.on{opacity:1}#bar.on button{pointer-events:auto}
 #bar button{font-size:14px;padding:4px 14px}
 #pad{position:fixed;inset:auto 0 0 0;padding:0 16px calc(18px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:flex-end;pointer-events:none;opacity:0;transition:opacity .8s}#pad.on{opacity:1}
-#stick{width:104px;height:104px;border-radius:50%;border:1px solid rgba(241,232,216,.30);background:rgba(12,14,18,.22);display:grid;place-items:center;flex:none}#knob{width:44px;height:44px;border-radius:50%;background:rgba(241,232,216,.34)}
+#turn{display:flex;gap:10px}#turn button{width:60px;height:60px;padding:0;font-size:20px;line-height:1}#pad.on #turn button{pointer-events:auto}
 #acts{display:flex;flex-direction:column;gap:8px;align-items:flex-end}#pad.on #acts button{pointer-events:auto}
 #say{position:fixed;left:50%;top:16%;transform:translate(-50%,-50%);width:max-content;max-width:88vw;text-align:center;padding:6px 16px;border-radius:8px;background:rgba(7,9,13,.72);opacity:0;transition:opacity .4s;pointer-events:none}
 #say.on{opacity:1}
@@ -33,7 +33,7 @@ p,h1{word-break:auto-phrase;text-wrap:balance}h1{font-size:clamp(28px,7.6vw,44px
 @media(max-height:700px){#end{background:linear-gradient(rgba(12,9,10,0) 44%,rgba(12,9,10,.9) 74%);padding-bottom:4vh}#eh{font-size:22px;margin-bottom:4px}}
 </style></head><body>
 <canvas id="view" tabindex="0" aria-label="船室の中。手に持った瓶の中にも、同じ船室がある"></canvas>
-<div id="pad"><div id="stick"><div id="knob"></div></div><div id="acts"><button id="useKey" hidden>小さな鍵を入れる</button><button id="useJug" hidden>水差しを注ぐ</button><button id="hold" class="main" hidden>瓶を見る</button></div></div>
+<div id="pad"><div id="turn"><button id="tl" aria-label="左の壁を向く">◀</button><button id="tr" aria-label="右の壁を向く">▶</button></div><div id="acts"><button id="useKey" hidden>小さな鍵を入れる</button><button id="usePaper" hidden>小さな紙を入れる</button><button id="useJug" hidden>水差しを注ぐ</button><button id="peer" hidden>上からのぞく</button><button id="hold" class="main" hidden>瓶を見る</button></div></div>
 <div id="bar"><button id="bhint">ヒント</button><button id="bmute" aria-pressed="false">音を消す</button><button id="bre">最初から</button></div>
 <div id="say" role="status" aria-live="polite"></div>
 <div id="title" class="veil"><div><h1>瓶の中の、<br>この部屋</h1><p>瓶にしたことは、この部屋にも起きる。</p><div class="row"><button id="start" class="main" disabled>読み込み中</button><button id="fresh" hidden>はじめから</button></div></div></div>

@@ -1,6 +1,6 @@
 # 「瓶の中の、この部屋」の作り方
 
-`game.js` は `src/a.js` から `src/f.js` を順につなげたものです。直すときは `src/` を直してから `build.sh` を動かします。
+`game.js` は `src/` の a, b, c, d, g, e, f を順につなげたものです。直すときは `src/` を直してから `build.sh` を動かします。
 `room.bin` と `tex/*.webp` は、下の Python が作ります（Blender の Python モジュール `bpy` 5.x、numpy、Pillow が必要。作業場所は `/tmp/w` と書いてあります）。
 
 1. `mh.py`, `char.py` 体。MakeHuman のデータを読み、服と骨組みをつける
@@ -9,8 +9,11 @@
 4. `bake.py lamp 64`, `bake.py candle 64` 光の回り込みの焼き込み（それぞれ約15分）
 5. `pano.py` 映り込み用の全周の絵
 6. `export.py`, `finalize.py` `room.bin` と `tex/` への書き出し（この順）
+7. `lod.mjs room.bin` 瓶の中の部屋や影に使う、粗い形を `room.bin` に足す（npm の `meshoptimizer` が必要。`finalize.py` のあとに毎回）
 
 確認は `play.cjs 幅 高さ 名前`。Playwright で最初から結末まで解きます。
+
+謎（ダイヤル錠、引き出し、紙、しるし）は `src/g.js` にあります。答えの数字は先頭の `CODE`、瓶を傾ける順番は `SEQ` です。
 
 ## 使っているデータ
 
