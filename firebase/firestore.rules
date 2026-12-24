@@ -3,12 +3,10 @@ service cloud.firestore {
   match /databases/{database}/documents {
     // 順位表：ゲームごとに1つのコレクション。どのゲームも mg_<id> を使う
     //   祭りばやし：mg_takoyaki / mg_kingyo / mg_shateki / mg_smartball2（2026-12-24 にリセットして作り直した）
-    //   （前の祭りばやしの順位表 scores_normal ほかは、切りかえが済むまでの間だけ残す）
     //   ミニゲーム（共通の記録部品 tg-record.js）：mg_<ゲームのid>。新しいゲームを足してもルールの書き換えはいらない
     // 点数の上限はなし（JavaScriptで正確に扱える整数 9007199254740991 まで）
     function isBoard(board) {
-      return board in ['scores_normal', 'scores_ura', 'kingyo_normal', 'shateki_normal', 'smartball_normal']
-             || board.matches('mg_[a-z0-9]{1,20}');
+      return board.matches('mg_[a-z0-9]{1,20}');
     }
     match /{board}/{entry} {
       allow get: if isBoard(board);
