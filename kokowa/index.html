@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>ここは私が（試作）</title>
-<meta name="claude:search" content="レジ前でおばちゃん2人が伝票を奪い合う3Dのミニゲームの試作。指で引っぱり、相手が踏んばったらゆるめて、よろけたところを一気に奪う。">
+<meta name="claude:search" content="レジ前でおばちゃんたちと伝票を奪い合う3Dのミニゲームの試作。引く、ゆるめる、千円をねじこむの3つで、くせの違う相手3人に勝ち抜く。">
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&display=swap">
@@ -19,10 +19,10 @@ button{font:inherit;color:var(--ink);background:var(--pap);border:3px solid var(
 button:focus-visible{outline:4px solid var(--red);outline-offset:2px}
 #snd{position:fixed;top:10px;left:10px;font-size:14px}
 #res{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);width:min(92vw,400px);background:var(--pap);border:4px solid var(--ink);border-radius:14px;padding:14px;text-align:center;animation:up .35s cubic-bezier(.2,1.5,.5,1)}
-#res dl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}
+#res dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 12px}
 #res div{background:#fff0c2;border:3px solid var(--ink);border-radius:10px;padding:6px 4px}
-#res dt{font-size:13px}#res dd{margin:0;font-size:26px;line-height:1.2;color:#c80f28}
-#res button{width:100%;min-height:54px;font-size:20px;background:var(--yel)}
+#res dt{font-size:13px}#res dd{margin:0;font-size:21px;line-height:1.2;color:#c80f28}
+#rank{margin:0 0 10px;font-size:19px}#res button{width:100%;min-height:54px;font-size:20px;background:var(--yel)}
 [hidden]{display:none!important}
 @keyframes up{from{transform:translate(-50%,120%)}}
 @media (prefers-reduced-motion:reduce){#res{animation:none}}
@@ -30,10 +30,10 @@ button:focus-visible{outline:4px solid var(--red);outline-offset:2px}
 </style>
 </head>
 <body>
-<canvas id="v" tabindex="0" role="img" aria-label="ここは私が。画面を押したまま左か下へ引くと伝票を引っぱる。離すとゆるむ。キーボードはスペースキー。"></canvas>
+<canvas id="v" tabindex="0" role="img" aria-label="ここは私が。画面を押したまま左か下へ引くと伝票を引っぱる。離すとゆるむ。右へはじくと千円をねじこむ。キーボードはスペースと右矢印。"></canvas>
 <canvas id="fx" aria-hidden="true"></canvas>
 <button id="snd" aria-pressed="true">音 あり</button>
-<div id="res" hidden><dl><div><dt id="k1">払うまで</dt><dd id="r1"></dd></div><div><dt>腕ののび</dt><dd id="r2"></dd></div></dl><button id="again">もう1回</button></div>
+<div id="res" hidden><p id="rank"></p><dl><div><dt id="k0"></dt><dd id="r0"></dd></div><div><dt id="k1"></dt><dd id="r1"></dd></div><div><dt id="k2"></dt><dd id="r2"></dd></div></dl><button id="again">もう1回</button></div>
 <div id="say" aria-live="polite"></div>
 <script type="module" src="game.js"></script>
 </body>
