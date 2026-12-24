@@ -46,7 +46,7 @@ window.TG_GAMES = [
   tags:['タップ','反射']},
 
  {id:'chartsurf', big:['チャート','サーフィン'], lead:'株価の波に乗って30秒。谷で買って、山で売る。', title:'チャートサーフィン', url:'chartsurf/', live:true, added:'2026-12-21', mark:'株', color:'#ff4d6d', icon:'img/icon-chartsurf.webp', short:'30秒で株', clip:true,
-  hook:'株価のグラフに乗って走る30秒。最初に好きなだけ株を買って走り出し、谷で買い増して山で売る。10秒ごとの決算で配当、穴に落ちたら持ち株は紙くず。',
+  hook:'株価のグラフに乗って走る30秒。ボタンは「ジャンプ」と「買う／売る」の2つだけ。谷で買って山で売る。穴に落ちたら持ち株は紙くず。',
   tags:['ジャンプ','売り買い']},
 
  {id:'kage', big:['影だけの','美術館'], lead:'閉館後の美術館。影をつないで、扉を開ける。', title:'影だけの美術館', url:'kage/', live:true, added:'2026-12-24', mark:'影', color:'#4a4f9c', icon:'img/icon-kage.webp', short:'影の3D脱出',
