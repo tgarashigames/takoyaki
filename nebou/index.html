@@ -5,8 +5,8 @@
 <!--site--><script async src="/lib/tg-ga.js"></script><!--/site-->
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>寝坊でバレる性格</title>
-<meta name="claude:search" content="寝坊でバレる性格は、30秒で終わる日本語の診断ゲーム。目が覚めたらもう遅刻で、スヌーズ、寝ぐせ、着がえ、食パン、猫、課長への返信など、部屋の物に自由にさわって家を出る。質問には答えず、とっさの行動を4つの軸で点数にして、4文字の性格とその理由が出て、そのときの姿が1枚の画像になる。">
-<meta name="description" content="目が覚めたら、もう遅刻。家を出るまでの30秒の行動で、性格がバレる診断ゲーム。">
+<meta name="claude:search" content="寝坊でバレる性格は、45秒で終わる日本語の診断ゲーム。目が覚めたらもう遅刻で、スヌーズ、寝ぐせ、着がえ、食パン、猫、課長への返信など、部屋の物に自由にさわって家を出る。質問には答えず、とっさの行動を4つの軸で点数にして、4文字の性格とその理由が出て、そのときの姿が1枚の画像になる。">
+<meta name="description" content="目が覚めたら、もう遅刻。家を出るまでの45秒の行動で、性格がバレる診断ゲーム。">
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@800;900&display=swap">
@@ -32,6 +32,8 @@ button:active,a.b:active{transform:translateY(3px)}
 #sc,#bgs{position:absolute;inset:0;width:100%;height:100%;overflow:visible;touch-action:none;display:block}
 #sc text,#bgs text{font-weight:900;fill:var(--ink)}
 [data-a]{cursor:pointer;outline:none}
+/* 絵はさわると描きかわる。指の相手は、消えない当たり判定の四角だけにする */
+[data-a]>*{pointer-events:none}[data-a]>rect:first-child{pointer-events:all}
 [data-a]:focus-visible{outline:4px solid var(--red)}
 .k{stroke:#20184a;stroke-width:4;stroke-linejoin:round;stroke-linecap:round}
 .tag rect{fill:var(--ink)}#sc .tag text{fill:#fff;font-size:15px;text-anchor:middle}
@@ -88,7 +90,7 @@ button.go{background:var(--red);color:#fff;font-weight:900;font-size:24px;min-he
 <div id="app">
  <div id="hud">
   <svg id="clock" viewBox="0 0 196 64" role="img" aria-label="時計"></svg>
-  <div id="left">あと<b>30</b></div>
+  <div id="left">あと<b>45</b></div>
   <div id="bar"><i></i></div>
  </div>
  <div id="stage">
@@ -100,7 +102,7 @@ button.go{background:var(--red);color:#fff;font-weight:900;font-size:24px;min-he
  <div class="full" id="top">
   <button class="snd" aria-pressed="true">音 あり</button>
   <h1>寝坊で<br>バレる性格</h1>
-  <p>目が覚めたら、もう遅刻。<br>30秒で家を出てください。<br>何をしてもいいです。</p>
+  <p>目が覚めたら、もう遅刻。<br>45秒で家を出てください。<br>何をしてもいいです。</p>
   <svg id="art" viewBox="0 0 390 420" preserveAspectRatio="xMidYMin slice" aria-hidden="true"></svg>
   <button class="go" id="start">目を覚ます</button>
  </div>
@@ -115,7 +117,7 @@ const clamp=(v,a=0,b=1)=>max(a,min(b,v)),pick=a=>a[floor(random()*a.length)];
 const INK='#20184a',WALL='#7b8cf0',SUN='#ffd84a',RED='#ff4326',FUTON='#ff7f95';
 const FONT='"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Noto Sans JP",sans-serif';
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const LIMIT=30;
+const LIMIT=45;
 
 /* ---------- 音 ---------- */
 let ac,out,on=true;
@@ -243,7 +245,7 @@ $('room').innerHTML=`${act('plant','植木に水をやる',126,92,48,64,'<g id="
  ${act('manga','漫画を読む',214,548,66,76,`<g id="o-manga" transform="translate(248 590) rotate(-10)"><ellipse cy="22" rx="36" ry="6" fill="${INK}" opacity=".25"/><path d="M0 -20Q-16 -30 -34 -22V18Q-16 10 0 20Q16 10 34 18V-22Q16 -30 0 -20Z" fill="#fff" class="k"/><path d="M0 -20V20" class="k" stroke-width="3"/><path d="M-28 -17q10-3 22 2v12q-12-5-22-2zM-28 0q5-2 9-1v11q-4-1-9 1zM-14 1q5 0 8 2v11q-4-2-8-3z" fill="#c9cef5" stroke="${INK}" stroke-width="2"/><path d="M7 -15q10-5 21-2v28q-11-3-21 2z" fill="#ffd84a" stroke="${INK}" stroke-width="2"/><path d="M11 -8l5 6-6 5 8 0 1 8 4-8 5 1-4-6 3-6-6 2-4-6z" fill="${RED}"/></g>${tag(248,626,'漫画')}`)}
  ${act('phone','課長からの連絡を開く',290,522,96,118,`<g id="o-phone"><g transform="translate(338 580) rotate(12)"><rect x="-30" y="-48" width="66" height="108" rx="13" fill="${INK}" opacity=".25"/><rect x="-33" y="-54" width="66" height="108" rx="13" fill="${INK}"/><rect x="-27" y="-47" width="54" height="94" rx="8" fill="url(#gwall)"/><circle cy="-12" r="17" fill="#fff"/><path d="M-9 -10q9 7 18 0M-7 -17h4M3 -17h4M-14 -20Q0 -36 14 -20" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/><text y="30" text-anchor="middle" font-size="18" style="fill:#fff">課長</text></g><g id="bdg" opacity="0"><circle cx="372" cy="534" r="17" fill="${RED}" class="k"/><text id="bdt" x="372" y="541" text-anchor="middle" font-size="19" style="fill:#fff">1</text></g></g>`)}
  <g id="bub" pointer-events="none" opacity="0"><path d="M186 504h188q12 0 12 -12v-26q0-12-12-12h-188q-12 0-12 12v26q0 12 12 12zM340 503l8 18 12-18z" fill="#fff" class="k"/><path d="M336 500h28" stroke="#fff" stroke-width="7"/><text id="but" x="280" y="485" text-anchor="middle" font-size="17"></text></g>
- <g id="tvb" pointer-events="none" opacity="0"><rect x="6" y="140" width="176" height="56" rx="14" fill="#fff" class="k"/><path d="M44 194l-4 14 18-14z" fill="#fff" class="k"/><path d="M42 192h20" stroke="#fff" stroke-width="7"/><text id="tv1" x="94" y="164" text-anchor="middle" font-size="16"></text><text id="tv2" x="94" y="186" text-anchor="middle" font-size="16"></text></g><g id="dust" fill="#fff" pointer-events="none"></g>`;
+ <g id="tvb" pointer-events="none" opacity="0"><rect x="6" y="140" width="176" height="56" rx="14" fill="#fff" class="k"/><path d="M44 194l-4 14 18-14z" fill="#fff" class="k"/><path d="M42 192h20" stroke="#fff" stroke-width="7"/><text id="tv1" x="94" y="164" text-anchor="middle" font-size="16"></text><text id="tv2" x="94" y="186" text-anchor="middle" font-size="16"></text></g><g id="hint" pointer-events="none"></g><g id="dust" fill="#fff" pointer-events="none"></g>`;
 $('art').innerHTML=`<path d="M0 60Q195 0 390 60V600H0Z" fill="url(#gwall)"/><path d="M0 60Q195 0 390 60V600H0Z" fill="url(#dot)" opacity=".12"/>${pillow(50,46,290,190)}<path d="M-40 -20H90L400 330V470L-40 40Z" fill="#fff6d0" opacity=".4"/><ellipse cx="195" cy="180" rx="112" ry="50" fill="#7b84d8" opacity=".4"/><g transform="translate(195 150) scale(1.55)">${head({eye:'sleep'})}</g>${quilt(268,900)}<g transform="translate(292 306) scale(1.15)">${cat(1)}</g>`;
 
 /* ---------- 課長 ---------- */
@@ -263,7 +265,7 @@ function diagnose(L){const e=[[],[],[],[]],p=(a,v,t)=>v&&e[a].push([v,t]);
  if(S)p(0,min(60,S*15),`スヌーズを${S}回押した`);else if(!L.doze&&!L.silent&&!L.inBed)p(0,-20,'スヌーズを押さなかった');
  p(0,L.silent*24,`アラームを止めて、${L.silent}回寝た`);p(0,L.doze*18,`鳴っているのに${L.doze}回寝た`);p(0,L.back*28,`ふとんに${L.back}回戻った`);
  if(L.rise){if(L.rise<3)p(0,-26,`${L.rise.toFixed(1)}秒でふとんを出た`);else if(L.rise<6)p(0,-12,`${L.rise.toFixed(1)}秒でふとんを出た`);else if(L.rise>11)p(0,14,`ふとんを出るまで${round(L.rise)}秒かかった`)}
- if(home)p(0,40,'最後まで家にいた');else if(L.forced)p(0,14,'時間切れまで出なかった');else if(L.time<16)p(0,-26,`${round(L.time)}秒で家を出た`);else if(L.time<24)p(0,-10,`${round(L.time)}秒で家を出た`);
+ if(home)p(0,40,'最後まで家にいた');else if(L.forced)p(0,14,'時間切れまで出なかった');else if(L.time<18)p(0,-26,`${round(L.time)}秒で家を出た`);else if(L.time<32)p(0,-10,`${round(L.time)}秒で家を出た`);
  if(L.stamp)p(1,-14,'言いわけせず、土下座スタンプ');else if(L.sent)p(1,[[-42,12,32,-10],[18,36,34,16],[14,30,30,24],[20,32,32,26]][L.a][L.b],`「${HEADS[L.a]+TAILS[L.b]}」と送った`);
  else if(L.opened)p(1,14,'読んで、返さなかった');else if(L.nag>1)p(1,12,`課長の通知${L.nag}件を見ないふりした`);
  if(L.call==='home')p(1,-34,'ビデオ通話で「家です」と言った');if(L.call==='eki')p(1,36,'ビデオ通話で、家から「駅です」と言った');if(L.call==='cut')p(1,18,'課長の電話を切った');if(L.call==='miss')p(1,9,'課長の電話に気づかないふりをした');
@@ -310,7 +312,7 @@ const kn=t=>t.n.join(''),nq=s=>'「'+s.replace(/「/g,'『').replace(/」/g,'』
 
 /* ---------- 進行 ---------- */
 let G,L,mode='top';
-const blank=()=>({snooze:0,silent:0,doze:0,back:0,cat:0,rub:0,hair:1,top:0,bottom:0,aloha:0,hat:0,teeth:0,shoes:0,gomi:0,manga:0,water:0,bite:0,bag:0,tv:0,a:-1,b:-1,stamp:0,sent:0,opened:0,nag:0,call:'',key:0,rise:0,forced:0,left:0,inBed:1,time:0});
+const blank=()=>({t:{},snooze:0,silent:0,doze:0,back:0,cat:0,rub:0,hair:1,top:0,bottom:0,aloha:0,hat:0,teeth:0,shoes:0,gomi:0,manga:0,water:0,bite:0,bag:0,tv:0,a:-1,b:-1,stamp:0,sent:0,opened:0,nag:0,call:'',key:0,rise:0,forced:0,left:0,inBed:1,time:0});
 const ITEMS=['top','bottom','aloha','hat','teeth','shoes','gomi','bag'];
 const vis=k=>$('o-'+k).setAttribute('opacity',L[k]?0:1);
 function reset(){if(G)G.fly.forEach(f=>f.e.remove());L=blank();G={t:0,min:8*60+40,add:0,where:'bed',bed:'ring',bt:0,lid:1,zt:'',next:0,rt:0,sp:SPIKES.map(()=>({k:1,v:0})),busy:0,tvT:0,catT:9,bubT:9,draw:1,drag:0,lean:0,lt:0,ln:0,ft:0,face:'',fly:[],callT:0,keyT:0,train:0,tick:99};ITEMS.forEach(vis);$('o-toast').setAttribute('opacity',1);$('o-plant').innerHTML=plant(0);$('o-cat').innerHTML=cat(0)}
@@ -332,7 +334,7 @@ function doAct(a){if(mode!=='play'||G.busy)return;
   if(a==='snooze'&&G.bed==='ring'){L.snooze++;FX.snooze();nap('あと5分…',5)}
   else if(a==='stop'&&G.bed==='ring'){FX.stop();G.bed='stopped';G.bt=0;say('止めた。ふとんを下に引っぱると起きます')}
   else if(a==='quiltkey')rise();return}
- const el=document.querySelector(`#room [data-a="${a}"]`),x=+el.dataset.x,y=+el.dataset.y;
+ const el=document.querySelector(`#room [data-a="${a}"]`),x=+el.dataset.x,y=+el.dataset.y;L.t[a]=1;
  if(a!=='head'&&a!=='door'){G.ln=clamp((x-200)*.34,-46,46);G.lt=.34}
  if(ITEMS.includes(a)){L[a]=L[a]?0:1;if(L[a])fly(a,x,y);vis(a);
   if(a==='top'&&L.top&&L.aloha){L.aloha=0;vis('aloha')}if(a==='aloha'&&L.aloha&&L.top){L.top=0;vis('top')}
@@ -349,7 +351,7 @@ function doAct(a){if(mode!=='play'||G.busy)return;
  G.draw=1}
 function rub(){L.rub++;FX.rub();kick(-7);L.hair=max(.12,L.hair*.86);if(L.rub%4===0){FX.boing();L.hair=min(1,L.hair+.16);kick(16);pop(200,280,'ぴょん')}}
 /* ドアの前で、鍵が気になる */
-function askKey(){G.busy=1;G.keyT=2.6;FX.tap();$('tel').hidden=false;$('tel').innerHTML='<div class="big">鍵、しめたっけ？</div><div class="ch"><button data-k="1">たしかめに戻る</button><button data-k="2">たぶん、しめた</button></div>'}
+function askKey(){closeTel();G.busy=1;G.keyT=2.6;FX.tap();$('tel').hidden=false;$('tel').innerHTML='<div class="big">鍵、しめたっけ？</div><div class="ch"><button data-k="1">たしかめに戻る</button><button data-k="2">たぶん、しめた</button></div>'}
 function leave(forced){G.busy=1;G.keyT=0;closeTel();L.left=1;L.time=G.t;G.out=.001;L.forced=forced?1:0;G.draw=1;FX.door();if(forced)pop(195,250,'もう出る！')}
 function finish(){L.time=L.time||G.t;L.min=G.min+G.t+G.add;mode='flash';closeTel();show('fl');FX.bare();buzz([30,40,120]);if(window.tgEvent)tgEvent('game_end',{game_id:'nebou',play_sec:round(G.t)});
  const wait=new Promise(r=>setTimeout(r,1000));Promise.all([card(),wait]).then(result)}
@@ -358,8 +360,9 @@ function finish(){L.time=L.time||G.t;L.min=G.min+G.t+G.add;mode='flash';closeTel
 let telT=0;
 const CHO=`<path d="M-48 70Q-46 40 0 40T48 70Z" fill="#6b6f8f" class="k"/><path d="M-10 42L0 64L10 42Z" fill="#fff" class="k" stroke-width="3"/><circle cy="0" r="40" fill="url(#gs)" class="k"/><path d="M-41 4Q-44 -18 -32 -26Q-34 -8 -36 6ZM41 4Q44 -18 32 -26Q34 -8 36 6Z" fill="#6b6f8f" class="k" stroke-width="3"/><path d="M-12 -34q10-12 24-4" fill="none" class="k" stroke-width="3"/><g fill="#fff" class="k" stroke-width="3"><circle cx="-15" cy="-2" r="11"/><circle cx="15" cy="-2" r="11"/></g><path d="M-4 -2h8" class="k" stroke-width="3"/><circle cx="-14" cy="-1" r="3.5" fill="${INK}"/><circle cx="16" cy="-1" r="3.5" fill="${INK}"/><path d="M-26 -20l16 4M26 -20l-16 4M-10 20q10-7 20 0" fill="none" class="k" stroke-width="4"/>`;
 const vid=()=>`<div class="vid"><svg viewBox="-62 -52 124 116">${CHO}</svg><svg viewBox="-80 -112 160 150" class="mine"><rect x="-90" y="-120" width="180" height="170" fill="url(#gwall)"/><path d="M-90 -40Q-40 -70 20 -44L90 -30V50H-90Z" fill="url(#gq)" class="k"/><g transform="translate(0 0) scale(.9)">${head({...L,toast:L.bite,bites:L.bite,eye:'open'})}</g></svg></div>`;
-function ringCall(){G.callT=4.6;L.call='ring';$('tel').hidden=false;$('tel').innerHTML=`<header><span>課長からビデオ通話</span></header><div class="ch"><button data-c="cut" style="background:var(--red);color:#fff">切る</button><button data-c="on" style="background:#48cf9b">出る</button></div>`;say('課長からビデオ通話')}
-function openTel(){L.opened=1;FX.tap();$('tel').hidden=false;clearTimeout(telT);$('bdg').setAttribute('opacity',0);
+function ringCall(){G.callT=7;L.call='ring';say('課長からビデオ通話')}
+function openTel(){if(L.call==='ring'){$('tel').hidden=false;$('tel').innerHTML=`<header><span>課長からビデオ通話</span></header><div class="ch"><button data-c="cut" style="background:var(--red);color:#fff">切る</button><button data-c="on" style="background:#48cf9b">出る</button></div>`;return}
+ L.opened=1;FX.tap();$('tel').hidden=false;clearTimeout(telT);$('bdg').setAttribute('opacity',0);
  if(L.sent){tel(`<div class="m me">${G.said}</div><div class="m">${G.rep}</div>`);return}
  const last=NAG.slice(max(0,L.nag-2),max(1,L.nag)).map(t=>`<div class="m">${t}</div>`).join('');
  tel(last+`<div class="ch">${HEADS.map((h,i)=>`<button data-h="${i}">${h}</button>`).join('')}<button class="w" data-h="s">土下座スタンプを送る</button></div>`)}
@@ -381,14 +384,14 @@ function send(me,rep){L.sent=1;G.said=me;G.rep=rep;FX.ping();tel(`<div class="m 
 /* ---------- 指 ---------- */
 let press=null;
 const sc=$('sc'),pt=e=>{const m=sc.getScreenCTM();return[(e.clientX-m.e)/m.a,(e.clientY-m.f)/m.d]};
-sc.addEventListener('pointerdown',e=>{if(e.button||mode!=='play'||press)return;e.preventDefault();audio();const g=e.target.closest('[data-a]');if(!g)return;const a=g.dataset.a,[x,y]=pt(e);press={id:e.pointerId,a,x,y,lx:x,ly:y,d:0,n:0};try{sc.setPointerCapture(e.pointerId)}catch(_){}
+sc.addEventListener('pointerdown',e=>{if(e.button||mode!=='play')return;/* 前の指の「離した」が届かないことがある。次のタップは必ず受ける */press=null;e.preventDefault();audio();const g=e.target.closest('[data-a]');if(!g)return;const a=g.dataset.a,[x,y]=pt(e);press={id:e.pointerId,a,x,y,lx:x,ly:y,d:0,n:0};try{sc.setPointerCapture(e.pointerId)}catch(_){}
  if(a==='quilt'||a==='head')return;doAct(a)});
 sc.addEventListener('pointermove',e=>{if(!press||press.id!==e.pointerId||mode!=='play')return;const[x,y]=pt(e);
  if(press.a==='quilt'&&G.where==='bed'&&G.bed!=='lids'){G.drag=max(0,y-press.y);if(G.drag>105){press=null;rise()}}
  else if(press.a==='head'&&G.where==='room'&&!G.busy){press.d+=hypot(x-press.lx,y-press.ly);if(press.d>58){press.d=0;press.n++;doAct('head')}}
  if(press){press.lx=x;press.ly=y}});
 const up=e=>{if(!press||press.id!==e.pointerId)return;if(press.a==='head'&&!press.n)doAct('head');if(press.a==='quilt')G.drag=0;press=null};
-sc.addEventListener('pointerup',up);sc.addEventListener('pointercancel',up);
+addEventListener('pointerup',up);addEventListener('pointercancel',up);
 sc.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const g=e.target.closest('[data-a]');if(g){e.preventDefault();doAct(g.dataset.a==='quilt'?'quiltkey':g.dataset.a)}});
 document.addEventListener('contextmenu',e=>{if(e.target.tagName!=='IMG')e.preventDefault()});
 
@@ -403,8 +406,8 @@ function step(dt){if(mode!=='play')return;
   else{const p=G.bt/G.dur;G.lid=p<.2?max(G.lid,p/.2):p>.78?1-(p-.78)/.22:1;if(p>=1)ring()}
  }else{G.rt+=dt;G.train+=dt;
   if(G.keyT){G.keyT-=dt;if(G.keyT<=0)leave()}
-  if(G.rt>1.2&&!L.sent&&!G.busy){const n=min(NAG.length,1+floor((G.rt-1.2)/3.2));if(n>L.nag&&$('tel').hidden){L.nag=n;G.bubT=0;FX.ping();buzz(40)}}
-  if(!L.call&&G.rt>6.5&&T<LIMIT-5&&$('tel').hidden&&!G.busy)ringCall();
+  if(G.rt>1.2&&!L.sent&&!G.busy){const n=min(NAG.length,1+floor((G.rt-1.2)/3.2));if(n>L.nag&&$('tel').hidden&&L.call!=='ring'){L.nag=n;G.bubT=0;FX.ping();buzz(40)}}
+  if(!L.call&&G.rt>10&&T<LIMIT-9&&$('tel').hidden&&!G.busy)ringCall();
   if(G.callT){const o=G.callT;G.callT-=dt;if(L.call==='ring'&&floor(o*1.6)!==floor(G.callT*1.6)){tone(740,.14,{w:'sine',v:.4});tone(988,.2,{w:'sine',v:.4,at:.15});buzz(60)}if(G.callT<=0){G.callT=0;closeTel()}}
   G.bubT+=dt;G.catT+=dt;if(G.catT>.6&&G.catT<9){$('o-cat').innerHTML=cat(0);G.catT=9}
   if(G.ft>0){G.ft-=dt;if(G.ft<=0){G.face='';G.draw=1}}
@@ -415,6 +418,8 @@ function step(dt){if(mode!=='play')return;
   if(G.out){G.out+=dt;if(G.out>.75)finish()}
  }
  if(rest<=0&&!G.out&&mode==='play'){if(G.where==='bed')finish();else leave(1)}}
+const THINGS=[...document.querySelectorAll('#room [data-a]')].map(g=>{const q=g.firstElementChild;return{a:g.dataset.a,x:+g.dataset.x,y:+q.getAttribute('y')+8}}).filter(t=>t.a!=='head');
+$('hint').innerHTML=THINGS.map(t=>`<g><circle r="8" fill="#ffd84a" stroke="${INK}" stroke-width="3"/><circle r="2.6" fill="${INK}"/></g>`).join('');const hints=[...$('hint').children];
 $('dust').innerHTML='<circle r="2"/>'.repeat(9);const motes=[...$('dust').children];
 function draw(){if(mode!=='play')return;const T=G.t,rest=max(0,LIMIT-T),now=T+G.rt*.001+(G.out||0);
  const goal=G.min+T+G.add;G.showMin=G.showMin==null||goal-G.showMin>60||goal<G.showMin?goal:G.showMin+(goal-G.showMin)*.14;
@@ -432,9 +437,10 @@ function draw(){if(mode!=='play')return;const T=G.t,rest=max(0,LIMIT-T),now=T+G.
  for(const f of G.fly){const k=f.t*f.t;f.e.setAttribute('transform',`translate(${f.dx*k} ${f.dy*k-sin(f.t*PI)*26}) ${f.b}`)}
  const s=T/LIMIT*60;$('sun').setAttribute('d',`M24 158H150L${236+s} 376L${350+s*2} 900H${30+s*2}L${70+s} 376Z`);
  $('train').setAttribute('transform',`translate(${G.train%7*78-130} 0)`);
+ hints.forEach((h,i)=>{const t=THINGS[i];h.setAttribute('opacity',L.t[t.a]||G.out?0:1);h.setAttribute('transform',`translate(${t.x} ${t.y+(calm?0:-abs(sin(T*4+i))*5)})`)});
  if(!calm){motes.forEach((m,i)=>{const p=(i*.37+T*.035*(1+i%3*.4))%1;m.setAttribute('cx',90+i*17+sin(T*.7+i*2)*12+p*60);m.setAttribute('cy',120+p*330);m.setAttribute('opacity',.75*sin(p*PI))});const t=$('o-cat').querySelector('.tail');t&&t.setAttribute('transform',`rotate(${sin(T*2.6)*9} 34 8)`)}
- const nag=!L.sent&&!L.opened&&L.nag>0||!L.sent&&G.bubT<1.7,bz=nag&&G.bubT<.7&&!calm?sin(T*80)*4:0;$('o-phone').setAttribute('transform',`translate(${bz} 0)`);$('bdg').setAttribute('opacity',nag?1:0);$('bdt').textContent=L.nag;
- const bo=nag&&G.bubT<1.5&&$('tel').hidden?1:0;$('bub').setAttribute('opacity',bo);if(bo)$('but').textContent='課長「'+NAG[max(0,L.nag-1)]+'」';
+ const rg=L.call==='ring',nag=rg||!L.sent&&!L.opened&&L.nag>0||!L.sent&&G.bubT<1.7,bz=(rg||nag&&G.bubT<.7)&&!calm?sin(T*80)*4:0;$('o-phone').setAttribute('transform',`translate(${bz} 0)`);$('bdg').setAttribute('opacity',nag?1:0);$('bdt').textContent=rg?'!':L.nag;
+ const bo=nag&&(rg||G.bubT<1.5)&&$('tel').hidden?1:0;$('bub').setAttribute('opacity',bo);if(bo)$('but').textContent=rg?'ビデオ通話がきた':'課長「'+NAG[max(0,L.nag-1)]+'」';
  $('tvb').setAttribute('opacity',G.tvT?1:0);if(G.tvT){const k=G.tvT,[p,q]=k<1.6?['今日の1位は','おとめ座！']:k<3.3?['11位は','かに座！']:k<5?['そして最下位は','………']:['最下位は、あなた','幸運のかぎ：早起き'];$('tv1').textContent=p;$('tv2').textContent=q}}
 let last=0;function loop(t){const dt=clamp((t-last)/1000,0,.05);last=t;if(!window.__nebou||!window.__nebou.hold){step(dt);if(mode==='play')draw()}requestAnimationFrame(loop)}
 
@@ -475,7 +481,7 @@ function result(){const D=G.D,t=D.t,isNew=!seen.includes(D.code);if(isNew){seen.
  <section><h2>なぜバレたか</h2>${D.ax.map((a,i)=>`<div class="ax"><h3>${AX[i].q}</h3><p class="po"><b${a.side?'':' class="on"'}>${AX[i].w[0]}</b><b${a.side?' class="on"':''}>${AX[i].w[1]}</b></p><div class="mt"><i style="left:${a.side?a.pct:100-a.pct}%;background:${CI[i]}"></i></div><ul>${a.list.slice(0,4).map(([v,s])=>`<li><span>${s}</span><em>${AX[i].w[v>0?0:1]} +${abs(v)}</em></li>`).join('')||'<li><span>手がかりが少なく、どちらとも言えない</span></li>'}</ul></div>`).join('')}</section>
  ${now.length?`<section><h2>今回のやらかし</h2><ul class="bd">${now.map(x=>`<li>${x[1]}${fresh.includes(x[0])?'<em>初</em>':''}</li>`).join('')}</ul></section>`:''}
  <section><h2>いっしょに住むなら</h2><dl><dt>うまくいく</dt><dd>${good}（${kn(KINDS[good])}）</dd><dt>終わる</dt><dd>${bad}（${kn(KINDS[bad])}）</dd></dl></section>
- <section><h2>見つけた性格 ${seen.length} / 16</h2><ul class="zu">${Object.keys(KINDS).map(k=>`<li class="${k===D.code?'now':seen.includes(k)?'':'q'}">${seen.includes(k)?k:'？'}</li>`).join('')}</ul><p>やらかしは ${got.length} / ${TITLES.length} 個見つけました。</p><p class="s">遊びの診断です。行動の点数は、とうがらしGAMESが決めました。</p></section><button class="snd"></button>`;sndText();
+ <section><h2>見つけた性格 ${seen.length} / 16</h2><ul class="zu">${Object.keys(KINDS).map(k=>`<li class="${k===D.code?'now':seen.includes(k)?'':'q'}">${seen.includes(k)?k:'？'}</li>`).join('')}</ul><p>今回さわった物は ${Object.keys(L.t).filter(a=>a!=='door').length} / ${THINGS.length}。やらかしは ${got.length} / ${TITLES.length} 個見つけました。</p><p class="s">遊びの診断です。行動の点数は、とうがらしGAMESが決めました。</p></section><button class="snd"></button>`;sndText();
  $('pic').src=G.url;$('xx').href='https://x.com/intent/post?text='+encodeURIComponent(txt);
  $('again').onclick=()=>{audio();start()};
  $('sh').onclick=()=>{const b=$('sh');const tip=s=>{b.textContent=s;setTimeout(()=>b.isConnected&&(b.textContent='画像をシェア'),3500)};
