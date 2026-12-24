@@ -439,9 +439,9 @@ const PARTS=[
  {name:'たこ焼きの累計売上',how:'5,000円ごとに1',cap:60,f:d=>Math.floor(d.total/5000),now:d=>yen(d.total)+'円'},
  {name:'遊んだ回数',how:'1回につき3',cap:150,f:d=>d.plays*3,now:d=>d.plays+'回'},
  {name:'遊んだ時間',how:'1分につき1',cap:180,f:d=>Math.floor(d.playSec/60),now:d=>Math.floor(d.playSec/60)+'分'},
- {name:'たこ焼きの実績',how:'1つにつき8',cap:112,f:d=>d.ach*8,now:d=>d.ach+'個'},
+ {name:'たこ焼きの実績',how:'1つにつき8',cap:96,f:d=>d.ach*8,now:d=>d.ach+'個'},
  {name:'金魚すくいの最高点',how:'250点ごとに1',cap:40,f:d=>Math.floor((d.kbest||0)/250),now:d=>yen(d.kbest||0)+'点'},
- {name:'金魚すくいの実績',how:'1つにつき5',cap:85,f:d=>(d.kach||0)*5,now:d=>(d.kach||0)+'個'},
+ {name:'金魚すくいの実績',how:'1つにつき5',cap:80,f:d=>(d.kach||0)*5,now:d=>(d.kach||0)+'個'},
  {name:'おみくじを引いた日',how:'1日につき2',cap:60,f:d=>d.days*2,now:d=>d.days+'日'}];
 function calc(){
  const d=readData();

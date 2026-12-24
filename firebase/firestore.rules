@@ -1,12 +1,12 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // 順位表：scores_normal（たこ焼き通常営業）、scores_ura（たこ焼きウラ屋台）、kingyo_normal（金魚すくい）、shateki_normal（射的）、smartball_normal（スマートボール）
+    // 順位表：ゲームごとに1つのコレクション。どのゲームも mg_<id> を使う
+    //   祭りばやし：mg_takoyaki / mg_kingyo / mg_shateki / mg_smartball2（2026-12-24 にリセットして作り直した）
+    //   ミニゲーム（共通の記録部品 tg-record.js）：mg_<ゲームのid>。新しいゲームを足してもルールの書き換えはいらない
     // 点数の上限はなし（JavaScriptで正確に扱える整数 9007199254740991 まで）
-    // ミニゲーム（共通の記録部品 tg-record.js）は mg_<id> を使う。新しいゲームを足してもルールの書き換えはいらない
     function isBoard(board) {
-      return board in ['scores_normal', 'scores_ura', 'kingyo_normal', 'shateki_normal', 'smartball_normal']
-             || board.matches('mg_[a-z0-9]{1,20}');
+      return board.matches('mg_[a-z0-9]{1,20}');
     }
     match /{board}/{entry} {
       allow get: if isBoard(board);
@@ -93,6 +93,43 @@ service cloud.firestore {
         || (only(['rate', 'w', 'l', 'open', 'at']) && resource.data.open == true && new().open == false
           && new().rate is int && new().rate > resource.data.rate && new().rate <= resource.data.rate + 96
           && new().w == resource.data.w + 1 && new().l == resource.data.l - 1 && won(room(new().room))));
+
+    // 上位20人のまとめ：tops/<board> = {top:[{i:記録のid, n:名前, s:点数}...], p:最後に入った位置, asc:小さいほど良いか}
+    // ランキングを見るときはこれを1件読むだけで済む。
+    // 書きかえは「今の並びに1人だけ、正しい位置に差しこむ」ときだけ許す。差しこむ1人は、
+    // 同じ書きこみで作った記録か、前からある記録（tops/<board> と同じ名前のコレクションの中）と名前・点数が一致していること。
+    match /tops/{board} {
+      allow get: if isBoard(board);
+      allow create: if isBoard(board)
+                    && request.resource.data.keys().hasOnly(['top', 'p', 'asc'])
+                    && request.resource.data.asc is bool
+                    && insertOk(board, [], request.resource.data);
+      allow update: if isBoard(board)
+                    && request.resource.data.keys().hasOnly(['top', 'p', 'asc'])
+                    && request.resource.data.asc == resource.data.asc
+                    && insertOk(board, resource.data.top, request.resource.data);
+      allow list, delete: if false;
+    }
+    // 空の切り出し（[0:0] など）はエラーになるので、空のときは比べない
+    function insertOk(board, o, d) {
+      let n = d.top;
+      let p = d.p;
+      let m = o.size();
+      let k = m < 20 ? m + 1 : 20;
+      return n is list && p is int && p >= 0 && p <= m && p < 20
+             && n.size() == k
+             && (p == 0 || n[0:p] == o[0:p])
+             && (p + 1 == k || n[p + 1:k] == o[p:k - 1])
+             && itemOk(board, n[p], d.asc, o, p, m);
+    }
+    function itemOk(board, x, asc, o, p, m) {
+      let e = getAfter(/databases/$(database)/documents/$(board)/$(x.i)).data;
+      return x is map
+             && x.keys().hasOnly(['i', 'n', 's']) && x.keys().hasAll(['i', 'n', 's'])
+             && x.i is string && x.n == e.name && x.s == e.score
+             && !(x in o)
+             && (p == 0 || (asc ? o[p - 1].s <= x.s : o[p - 1].s >= x.s))
+             && (p == m || (asc ? x.s < o[p].s : x.s > o[p].s));
     }
   }
 }
