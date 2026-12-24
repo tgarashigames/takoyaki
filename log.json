@@ -1,19 +1,5 @@
 {
- "pending": {
-  "id": "qt:r-15",
-  "slot": "2026-12-25 21:00",
-  "at": "2026-12-25T12:00:00.000Z",
-  "quote": {
-   "of": "r-15",
-   "kind": "ask",
-   "slot": "2026-12-25 21:00",
-   "at": "2026-12-25T12:00:00.000Z",
-   "link": null,
-   "text": "遊園地のページ、丸ごと作り直しました\n\nマジのレビューください。「どこ押せばいいか分からん」とかでいいです\n\ntgarashigames.com/yuenchi/\n\n#個人開発 #個人開発者と繋がりたい",
-   "media": "img/play/yuenchi-page.png",
-   "ofText": ""
-  }
- },
+ "pending": null,
  "posts": [
   {
    "id": "k-01d",
@@ -194,6 +180,17 @@
    "media": null,
    "ofText": "×押させる気ゼロの広告あるじゃん\n\nあれをゲームにした。もっとひどくしといた\n\n#個人開発 #個人開発者と繋がりたい",
    "bufferId": "6b2cb746a67e7d5caa742d09"
+  },
+  {
+   "of": "r-15",
+   "kind": "ask",
+   "slot": "2026-12-25 21:00",
+   "at": "2026-12-25T12:00:00.000Z",
+   "link": null,
+   "text": "遊園地のページ、丸ごと作り直しました\n\nマジのレビューください。「どこ押せばいいか分からん」とかでいいです\n\ntgarashigames.com/yuenchi/\n\n#個人開発 #個人開発者と繋がりたい",
+   "media": "img/play/yuenchi-page.png",
+   "ofText": "",
+   "bufferId": "6b2cf2b2f4651c6202eea91d"
   }
  ]
 }
