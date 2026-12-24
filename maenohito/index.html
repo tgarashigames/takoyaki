@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<script async src="/lib/tg-ga.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>前の人が残した部屋｜3D脱出ゲーム｜とうがらしGAMES</title>
+<meta name="claude:search" content="スマホで遊べる日本語の短い3D脱出ゲーム。昭和の下宿の一間で鍵をさがす。前に出ていった人がひとつだけ残した物が、鍵の場所を教えているのか、だましているのかを見抜く。テレビのアンテナとラジオで手がかりを集め、出る前に自分も次の人へ物をひとつ置いていく。夕方の光、砂壁と畳の箱庭のような部屋。escape room、asynchronous puzzle。">
+<meta name="description" content="前に出ていった人が、物をひとつだけ残している。親切か、いじわるか。見抜いて鍵をさがし、出る前に次の人へひとつだけ残していく、短い3D脱出ゲーム。">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#e58a5f">
+<link rel="icon" href="../img/logo.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPMincho:wght@400;700&family=Klee+One:wght@600&family=Dela+Gothic+One&display=swap">
+<style>
+/* 見た目の考え方：夕方の下宿の一間を箱庭にして、朱色の夕空に浮かべる。文字はぜんぶ大家さんの書類。
+   印刷の部分は青いカーボンの明朝、大家さんの手書きは Klee One、判子は朱 */
+:root{color-scheme:light;--sora:#e58a5f;--sora2:#f3b377;--kami:#fdfaf0;--kamis:rgba(253,250,240,.98);--sen:#3558a6;--usu:#c9d3ea;--sumi:#2a2430;--shu:#c92a1b;
+ --insatsu:"BIZ UDPMincho","Hiragino Mincho ProN",serif;--tegaki:"Klee One","Hiragino Kaku Gothic ProN",sans-serif}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:linear-gradient(var(--sora2),var(--sora) 62%);color:var(--sumi);font:600 16px/1.65 var(--tegaki);-webkit-user-select:none;user-select:none}
+[hidden]{display:none!important}
+h1,h2,p,dl,dd{margin:0}p{word-break:auto-phrase}
+button,input{font:inherit;color:inherit}
+button{min-height:46px;padding:6px 16px;border:2px solid var(--sen);background:var(--kami);color:var(--sen);border-radius:2px;cursor:pointer}
+button:active{transform:translateY(1px)}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--shu);outline-offset:2px}
+button:disabled{opacity:.5}
+.main{background:var(--sen);color:#fff;font:700 18px/1.3 var(--insatsu);min-height:54px}
+#view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#load{position:fixed;inset:0;display:grid;place-items:center;background:var(--sora);color:var(--kami);z-index:9}
+
+#hud{position:fixed;top:0;left:0;right:0;display:flex;gap:6px;align-items:center;padding:10px 12px;pointer-events:none}
+#hud>*{pointer-events:auto}
+#dep{margin-right:auto;flex:none;background:var(--kami);border:2px solid var(--sen);padding:3px 12px 4px;color:var(--sen);display:flex;align-items:baseline;gap:8px}
+#dep span{font-size:13px}#dep b{font:700 20px/1.5 var(--insatsu);font-variant-numeric:tabular-nums}
+#dep.hit{animation:hit .5s}@keyframes hit{20%{transform:translateX(-7px);background:var(--shu);color:#fff}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
+#hud *{white-space:nowrap}#hud button{padding:4px 9px;font-size:14px;min-height:44px}
+
+/* 下の紙 */
+.paper{position:fixed;left:0;right:0;bottom:0;margin:0 auto;width:min(100%,560px);background:var(--kamis);border-top:3px double var(--sen);padding:14px 18px calc(16px + env(safe-area-inset-bottom));display:grid;gap:10px}
+#sheet h2{font:700 21px/1.4 var(--insatsu);color:var(--sen);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#sC{font:600 14px/1 var(--tegaki);padding:5px 8px;border-radius:2px;color:#fff;background:#d2301f}#sC[data-c="1"]{background:#2b6cb8}#sC[data-c="2"]{background:#f2b90f;color:#3a2b00}
+#sP{min-height:3.3em}#sN{font-size:14px;color:var(--shu);text-align:right;margin:-8px 0 -4px}
+.row{display:flex;gap:8px}.row .main{flex:1}
+label.r{display:grid;gap:2px;font-size:14px;color:var(--sen)}label.r span{display:flex;justify-content:space-between}label.r output{font:700 20px/1.2 var(--insatsu);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:36px;margin:0;accent-color:var(--sen);touch-action:none}
+#foot{text-align:center;padding-block:12px calc(14px + env(safe-area-inset-bottom))}
+
+/* 残す物 */
+#place{gap:8px;padding-top:10px}#pK{font:700 17px/1.4 var(--insatsu);color:var(--shu)}#place small{font-size:14px;line-height:1.5}
+#tray{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}#tray button{padding:0;min-height:0;aspect-ratio:1;border-color:var(--usu)}#tray img{width:100%;height:100%;display:block;object-fit:contain}
+#tray [aria-pressed=true]{border:3px solid var(--shu)}
+#place label.r{display:flex;align-items:center;gap:12px;white-space:nowrap}#place input{flex:1}
+#poses{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}#poses button{min-height:44px;padding:2px;font-size:15px;border-color:var(--usu)}#poses [aria-pressed=true]{background:var(--sen);color:#fff;border-color:var(--sen)}
+
+/* 表紙 */
+#title{position:fixed;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between}
+#title h1{font:700 clamp(38px,11.4vw,64px)/1.12 var(--insatsu);color:var(--kami);padding:clamp(18px,4svh,44px) 20px 0;text-shadow:0 2px 0 #a8502f}
+#title h1 span{display:block}
+#tBox{pointer-events:auto;position:static;gap:9px}
+#code{display:flex;gap:8px;align-items:center;font-size:14px}#num{flex:1;min-height:44px;border:0;border-bottom:2px solid var(--sen);background:none;font-size:16px;padding:4px;border-radius:0}
+#num::placeholder{color:#6b6574}
+#after{border:2px solid var(--shu);color:var(--shu);padding:6px 10px;font-size:15px;line-height:1.5}
+#cE{color:var(--shu);font-size:14px}#cE:empty{display:none}
+.memo{font-size:13px;line-height:1.5;color:#5c5666}.memo a{color:var(--sen)}
+
+dialog{border:0;background:var(--kami);color:var(--sumi);width:min(92vw,400px);max-height:92svh;overflow:auto;padding:22px 20px;outline:3px double var(--sen);outline-offset:-9px}
+dialog::backdrop{background:rgba(120,52,28,.5)}
+dialog h2{font:700 24px/1.3 var(--insatsu);color:var(--sen);text-align:center;margin-bottom:12px}
+dialog .col{display:grid;gap:8px;margin-top:14px}
+#ruleD ol{margin:0;padding:0 0 0 1.5em}#ruleD li{padding:6px 0;border-bottom:1px solid var(--usu)}
+#stamps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+#stamps button{border:0;background:none;color:var(--sumi);padding:4px 0;font-size:14px;line-height:1.35;display:grid;justify-items:center;align-content:start;gap:6px}
+#stamps i{font:700 38px/76px var(--insatsu);width:82px;height:82px;border:3px solid var(--shu);border-radius:50%;color:var(--shu);text-align:center}
+#stamps .on i{background:var(--shu);color:#fff;transform:scale(.88) rotate(-9deg)}
+#end dl{display:grid;grid-template-columns:auto 1fr;border-top:1px solid var(--sen)}#end dt,#end dd{padding:6px 4px;border-bottom:1px solid var(--usu)}#end dt{color:var(--sen);font:400 15px/1.7 var(--insatsu);padding-right:14px}#end dd{text-align:right}
+#eY{font:700 40px/1.1 var(--insatsu);text-align:center;color:var(--shu);margin:2px 0 12px;font-variant-numeric:tabular-nums}
+#end .k{text-align:center;font-size:14px;color:var(--sen)}
+#eC{font-family:ui-monospace,monospace;font-size:16px;-webkit-user-select:all;user-select:all}
+#toast{min-height:1.5em;font-size:14px;text-align:center;color:var(--shu);margin-top:6px}
+#keys{position:fixed;top:64px;left:8px;display:grid}#keys button{position:absolute;opacity:0;pointer-events:none;white-space:nowrap}#keys button:focus-visible{opacity:1}
+@media(min-width:900px){#title{flex-direction:row;align-items:end}#title h1{padding:0 0 5vh 5vw;font-size:clamp(56px,6vw,92px)}#tBox{width:400px;margin:0 5vw 5vh 0;border:3px double var(--sen)}.paper:not(#tBox){bottom:18px;border:3px double var(--sen)}}
+@media(max-width:380px){#hud{padding-inline:8px;gap:4px}#dep{padding-inline:8px;gap:5px}#dep b{font-size:18px}#hud button{padding-inline:7px}#foot{font-size:15px}}
+@media(max-height:700px){#title h1{padding-top:12px;font-size:34px}#place .main{min-height:48px}#sP{min-height:0}.paper{padding-top:10px;gap:7px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="view" aria-label="下宿の一間。さわって調べる"></canvas>
+<div id="load">部屋を開けています</div>
+<div id="hud" hidden><div id="dep"><span>敷金</span><b id="yen"></b></div><button id="hint" type="button">ヒント</button><button id="rule" type="button">きまり</button><button id="snd" type="button" aria-pressed="false">音あり</button></div>
+<nav id="keys" aria-label="調べる物"></nav>
+<section id="title"><h1><span>前の人が</span><span>残した部屋</span></h1>
+<div id="tBox" class="paper"><p id="tag">前に出ていった誰かが、物をひとつだけ残している。親切か、いじわるか。</p><p id="after" hidden></p>
+<div class="row"><button id="go" class="main" type="button">部屋に入る</button><button id="rule0" type="button">きまり</button></div>
+<form id="code"><label for="num">部屋番号</label><input id="num" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="友だちの番号があれば"><button>入る</button></form><p id="cE" role="alert"></p>
+<p class="memo">試作です。いまの「前の人」は、作り物の置き方です。</p></div></section>
+<section id="sheet" class="paper" aria-live="polite" hidden><h2><span id="sT"></span><span id="sC"></span></h2><p id="sP"></p><label class="r" id="sR"><span><span id="sL"></span><output id="sO"></output></span><input id="sI" type="range"></label><p id="sN" hidden></p><div class="row"><button id="sX" type="button">もどる</button><button id="sB" class="main" type="button"></button></div></section>
+<div id="foot" class="paper" hidden><p id="fT"></p></div>
+<section id="place" class="paper" hidden><p id="pK"></p><small>残す物をひとつ選んで、置く場所をさわる。</small><div id="tray"></div><div id="poses"><button type="button">立てる</button><button type="button">たおす</button><button type="button">さかさま</button></div><label class="r"><span>向き</span><input id="rot" type="range" min="0" max="15"></label><button id="leave" class="main" type="button">これを残して出る</button></section>
+<dialog id="ruleD"><h2>退去のきまり</h2><ol><li>鍵は、9つの物のどれかに入っています。</li><li>はずれを開けるたび、敷金8万円から1万円いただきます。</li><li>前の人が、物をひとつ残しています。本当とは限りません。</li><li>出る前に、次の人へ物をひとつ残すこと。書き置きは禁止です。</li></ol><div class="col"><button class="main" type="button" data-close>わかりました</button></div></dialog>
+<dialog id="hintD"><h2>大家さん</h2><p id="hT"></p><div class="col"><button class="main" type="button" data-close>もどる</button></div></dialog>
+<dialog id="settle"><h2>前の人の答え</h2><p id="vT"></p><p style="margin-top:10px">前の人に、判子をひとつ。次の人にも、この判子が見えます。</p><div id="stamps"><button type="button" data-r="1"><i>謝</i>ありがとう</button><button type="button" data-r="2"><i>恨</i>うらみます</button><button type="button" data-r="3"><i>？</i>意味不明</button></div></dialog>
+<dialog id="end"><h2>退去証明</h2><p class="k">返ってきた敷金</p><p id="eY"></p><dl><dt>はずれ</dt><dd id="eM"></dd><dt>かかった時間</dt><dd id="eT"></dd><dt>前の人の物</dt><dd id="eV"></dd><dt>あなたが残した物</dt><dd id="eL"></dd><dt>その部屋の番号</dt><dd id="eC"></dd></dl><div class="col"><button id="share" class="main" type="button">結果をシェアする</button><button id="again" type="button">別の部屋に入る</button><button id="own" type="button">自分が残した部屋に入ってみる</button><div class="row"><button id="copy" type="button" style="flex:1">番号をコピー</button><button id="toTitle" type="button" style="flex:1">表紙へ</button></div></div><p id="toast" role="status"></p></dialog>
+<script src="../lib/tg-record.js" data-home="off"></script>
+<script type="module" src="game.js"></script>
+</body>
+</html>
