@@ -41,8 +41,8 @@
   ];
   const RULES = {};
   for (const [id, kind, t, o] of LIST) RULES[id] = { kind, t, life: 'ever', ...o };
-  /* p は出した人。文の「自分」「相手」は、いつもあなたから見た言い方にする */
-  const say = (r, h, p = 0) => RULES[r].t.replace(/[XLW]/g, k => HANDS[(h + { X: 0, L: 1, W: 2 }[k]) % 3]).replace(/[MO]/g, k => ((k === 'M') === (p === 0) ? '自分' : '相手'));
+  /* p は出した人。N は [あなたの呼び名, 相手の呼び名]。名前の中の X や M まで置きかえないよう、1回で見る */
+  const say = (r, h, p = 0, N = ['自分', '相手']) => RULES[r].t.replace(/[XLWMO]/g, k => (k === 'M' ? N[p] : k === 'O' ? N[1 - p] : HANDS[(h + { X: 0, L: 1, W: 2 }[k]) % 3]));
   const beats = (a, b) => (b - a + 3) % 3 === 1;
   const over = st => st.round > LAST || st.champ >= 0;
   const tied = st => st.round > LAST && st.champ < 0;
