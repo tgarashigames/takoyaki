@@ -44,6 +44,10 @@ window.TG_GAMES = [
   hook:'おばけになったニセ広告の×を押して、閉じつづける。ほかを押すと増えて、埋もれたら終わり。',
   tags:['タップ','反射']},
 
+ {id:'wrap', big:['ラップの端、','どこ'], lead:'消えたラップの端を、指でこすって探す。', title:'ラップの端、どこ', url:'wrap/', live:true, added:'2026-12-24', mark:'端', color:'#7d8ea3', icon:'img/icon-wrap.webp', short:'端をさがす', clip:true,
+  hook:'消えたラップの端を、指でこすって探す。見つけたら、裂けないようにゆっくりはがす。',
+  tags:['さがす','こする']},
+
  {id:'chartsurf', big:['チャート','サーフィン'], lead:'株価の波に乗って30秒。谷で買って、山で売る。', title:'チャートサーフィン', url:'chartsurf/', live:true, added:'2026-12-21', mark:'株', color:'#ff4d6d', icon:'img/icon-chartsurf.webp', short:'30秒で株', clip:true,
   hook:'株価のグラフに乗って走る30秒。ボタンは「ジャンプ」と「買う／売る」の2つだけ。谷で買って山で売る。穴に落ちたら持ち株は紙くず。',
   tags:['ジャンプ','売り買い']},
