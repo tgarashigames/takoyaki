@@ -68,9 +68,24 @@ export const stockLeft = (posts, log) => {
   return posts.filter(p => !used.has(p.id) && !p.only).length;
 };
 
-/** 自分の投稿を引用する枠を、早い順に返す */
-export const quoteSlots = (now, cfg, days = cfg.lookaheadDays) =>
-  nextSlots(now, { ...cfg, slots: cfg.quote.slots, lookaheadDays: days }).filter(s => s.day >= cfg.quote.from);
+/** 引用（quote）とレビュー募集（ask）の枠を、早い順に返す */
+export const quoteSlots = (now, cfg, days = cfg.lookaheadDays) => ['quote', 'ask']
+  .flatMap(kind => (cfg[kind] ? nextSlots(now, { ...cfg, slots: cfg[kind].slots, lookaheadDays: days })
+    .filter(s => s.day >= cfg[kind].from).map(s => ({ ...s, kind })) : []))
+  .sort((a, b) => a.at - b.at);
+
+/** その枠に出すもの。ask は募集の文を上から順に、quote は自分の投稿へのひとことを返す。src は引用する投稿（なければ、ふつうの投稿） */
+export function pickExtra(slot, asks, sent, log, cfg) {
+  if (slot.kind === 'quote') {
+    const src = pickQuote(sent, log, slot.at, cfg);
+    return src && { of: src.id, text: src.qt, src };
+  }
+  const used = new Set([...(log.quotes || []).map(q => q.of), ...log.failed.map(f => f.id)]);
+  const ready = asks.filter(a => !used.has(a.id) && !used.has(`qt:${a.id}`) && (!a.only || a.only === slot.day))
+    .map(a => ({ of: a.id, text: a.text, only: a.only, wants: a.quote, src: a.quote ? sent.find(p => p.id === a.quote && p.link && p.at < slot.at - 20 * 3600e3) : null }))
+    .filter(a => !a.wants || a.src);
+  return ready.find(a => a.only) || ready[0] || null;
+}
 
 /** 次に引用する自分の投稿。qt（ひとこと）があり、出してから minAgeHours〜maxAgeDays で、まだ引用していないものを古い順に選ぶ */
 export function pickQuote(sent, log, at, cfg) {
@@ -87,12 +102,12 @@ export function quotable(posts, log) {
 }
 
 /** これから出る投稿の一覧（Markdown）。前半は Buffer にある予約、後半はストックを順に当てはめた見込み。 */
-export function schedulePage(posts, log, scheduled, now, cfg) {
+export function schedulePage(posts, log, scheduled, now, cfg, asks = []) {
   const names = new Map(log.posts.map(p => [p.bufferId, p]));
   const quotes = new Map((log.quotes || []).map(q => [q.bufferId, q]));
   const first = t => t.split('\n')[0];
   const rows = scheduled.filter(p => p.dueAt).map(p => ({
-    at: Date.parse(p.dueAt), text: p.text, media: names.get(p.id)?.media, booked: true, quoted: quotes.has(p.id) ? first(quotes.get(p.id).ofText) : null,
+    at: Date.parse(p.dueAt), text: p.text, media: names.get(p.id)?.media, booked: true, ask: quotes.get(p.id)?.kind === 'ask', quoted: quotes.has(p.id) ? first(quotes.get(p.id).ofText) : null,
   }));
   const times = rows.filter(r => r.quoted === null).map(r => r.at);
   const taken = new Set(log.posts.map(p => p.slot));
@@ -111,13 +126,13 @@ export function schedulePage(posts, log, scheduled, now, cfg) {
   const done = { quotes: [...(log.quotes || [])], failed: log.failed };
   const booked = new Set(done.quotes.map(q => q.slot));
   const sources = [...quotable(posts, log).map(p => ({ ...p, link: p.link || '予定' })), ...later];
-  for (const slot of cfg.quote ? quoteSlots(now, cfg, 60) : []) {
+  for (const slot of quoteSlots(now, cfg, 60)) {
     if (slot.at > last) break;
     if (booked.has(slot.key) || !isFree(slot.at, times, { minGapMinutes: cfg.quote.gapMinutes })) continue;
-    const src = pickQuote(sources, done, slot.at, cfg);
-    if (!src) continue;
-    done.quotes.push({ of: src.id });
-    rows.push({ at: slot.at, text: src.qt, quoted: first(src.text) });
+    const x = pickExtra(slot, asks, sources, done, cfg);
+    if (!x) continue;
+    done.quotes.push({ of: x.of });
+    rows.push({ at: slot.at, text: x.text, ask: slot.kind === 'ask', quoted: first(x.src?.text || '') });
   }
   rows.sort((a, b) => a.at - b.at);
   const out = ['# これから出る投稿', '', '何もしなければ、このまま出ます。変えたいものは「26日の19時のやつ、変えて」のように、プロジェクトのスレッドに書いてください。', ''];
@@ -127,15 +142,28 @@ export function schedulePage(posts, log, scheduled, now, cfg) {
     const d = `${t.getUTCMonth() + 1}月${t.getUTCDate()}日（${'日月火水木金土'[t.getUTCDay()]}）`;
     if (d !== day) out.push(`## ${day = d}`, '');
     const min = t.getUTCMinutes();
-    out.push(`**${t.getUTCHours()}時${min ? `${min}分` : ''}**${r.booked ? '　予約ずみ' : ''}${r.media ? '　動画つき' : ''}${r.quoted ? `　自分の投稿「${r.quoted}」を引用` : ''}`, '', ...r.text.split('\n').map(l => (l ? `> ${l}  ` : '>')), '');
+    out.push(`**${t.getUTCHours()}時${min ? `${min}分` : ''}**${r.booked ? '　予約ずみ' : ''}${r.media ? '　動画つき' : ''}${r.ask ? '　レビュー募集' : ''}${r.quoted ? `　自分の投稿「${r.quoted}」を引用` : ''}`, '', ...r.text.split('\n').map(l => (l ? `> ${l}  ` : '>')), '');
   }
   return out.join('\n');
 }
 
 /** 投稿ストックが決まりを守っているか。だめな点を文の配列で返す。 */
-export function check(posts, cfg, root) {
+export function check(posts, cfg, root, asks = []) {
   const bad = [];
   const seen = new Set();
+  asks.forEach((a, i) => {
+    const no = msg => bad.push(`募集 ${a.id || i + 1}: ${msg}`);
+    if (!a.id || seen.has(a.id)) no('id がないか、重なっている');
+    seen.add(a.id);
+    const w = weight(a.text || '');
+    if (!w || w > 280) no(`文字数が ${w}/280`);
+    if (/[@＠]/.test(a.text)) no('ほかの人への @ は入れない');
+    if (/広告.{0,8}(押し|クリック|タップ)/.test(a.text)) no('広告を押すお願いは書かない');
+    if ((a.text.match(TAG_RE) || []).length > cfg.rules.maxHashtags) no('ハッシュタグが多い');
+    if (a.only && !/^\d{4}-\d\d-\d\d$/.test(a.only)) no('only は 2027-01-01 の形');
+    if (a.quote && !posts.some(p => p.id === a.quote)) no(`引用する ${a.quote} がストックにない`);
+    for (const b of asks.slice(0, i)) if (similarity(a.text, b.text) > 0.5) no(`${b.id} とほぼ同じ文`);
+  });
   posts.forEach((p, i) => {
     const no = msg => bad.push(`${p.id || `${i + 1}本目`}: ${msg}`);
     if (!p.id || seen.has(p.id)) no('id がないか、重なっている');

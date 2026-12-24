@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<script async src="/lib/tg-ga.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>最後尾はこちら｜ゆうやけ遊園地｜とうがらしGAMES</title>
+<meta name="claude:search" content="最後尾はこちらは、遊園地の行列を指で描く日本語のお絵かきアクションゲーム。最後尾の札を引っぱると線がのび、お客さんがその線の上に並ぶ。広場にすきまなく列を折りたたみ、団体客やパレードをさばいて、何人並ばせられるかを競う。黄色い夕やけ色の広場に、紺のペンで描いた小さな人たちがならぶ。">
+<meta name="description" content="最後尾はこちらは、「最後尾」の札を引っぱって遊園地の行列を描く無料のお絵かきアクションゲーム。描いた線にお客さんがどんどん並ぶ。広場が埋まるまで、何人並ばせられる？ 登録なしでブラウザですぐ遊べる。">
+<meta property="og:title" content="最後尾はこちら｜とうがらしGAMES">
+<meta property="og:description" content="札を引っぱると、行列がのびる。描いた線に、人が並ぶ。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://tgarashigames.com/saikoubi/">
+<meta property="og:site_name" content="とうがらしGAMES">
+<meta property="og:image" content="https://tgarashigames.com/img/og/saikoubi.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@tgarashigames">
+<meta name="theme-color" content="#ffc23d">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rampart+One&family=Yusei+Magic&family=Dela+Gothic+One&display=swap">
+<style>
+/* ゆうやけ遊園地（yuenchi/）と同じ、夕やけのべた塗りに紺のペン1本の見た目 */
+:root{--pen:#241645;--kami:#fff9ea;--hi:#ff6a4d;--yugami:26px 9px 30px 12px/11px 28px 10px 25px;--sb:env(safe-area-inset-bottom);--st:env(safe-area-inset-top)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#ffc23d;overscroll-behavior:none}
+body{color:var(--pen);font:17px/1.45 "Yusei Magic","Hiragino Maru Gothic ProN",sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button{min-height:52px;padding:0 15px;border:3px solid var(--kami);border-radius:var(--yugami);background:none;color:var(--kami);font:inherit;white-space:nowrap;cursor:pointer;touch-action:manipulation}
+button.main{background:var(--hi);border-color:var(--hi);font-size:22px}
+button:active{transform:scale(.97)}
+button:focus-visible{outline:4px solid #ffc23d;outline-offset:2px}
+.panel{position:fixed;left:0;right:0;bottom:0;padding:20px 18px calc(18px + var(--sb));background:var(--pen);color:var(--kami);text-align:center}
+.panel>*{max-width:480px;margin-left:auto;margin-right:auto}
+.panel p{margin-top:0;margin-bottom:14px}
+.panel .main{display:block;width:100%;min-height:62px}
+h1{margin:0 auto 8px;font:clamp(38px,12.4vw,62px)/1.15 "Rampart One","Yusei Magic",sans-serif;white-space:nowrap;-webkit-text-stroke:1px var(--kami)}
+#t1{font-size:min(19px,4.9vw)}
+#num{margin-bottom:0;font-size:58px;line-height:1.05}#num small{font-size:24px;margin-left:4px}
+#rank1{font-size:22px;margin:4px auto 2px}#sub{font-size:15px;color:#cfc2ec}
+.row{display:flex;gap:8px;margin-top:10px}.row button{flex:1}
+#snd{position:fixed;right:10px;bottom:calc(9px + var(--sb));min-height:42px;padding:0 12px;font-size:14px}
+[hidden]{display:none!important}
+#say{position:fixed;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+</style>
+<script src="../lib/tg-record.js" data-home="tl" data-home-url="../yuenchi/"></script>
+<script src="line.js"></script>
+</head>
+<body>
+<canvas id="view" role="img" aria-label="最後尾はこちら。最後尾の札を指で引っぱって、行列をのばす広場"></canvas>
+<button id="snd" type="button" aria-pressed="true" hidden>音 あり</button>
+<div class="panel" id="pTitle"><h1>最後尾はこちら</h1><p id="t1">「最後尾」の札を引っぱると、列がのびる。<br>描いた線に、お客さんが並びます。</p><button id="go" class="main" type="button">並ばせる</button></div>
+<div class="panel" id="pEnd" hidden><p id="num"></p><p id="rank1"></p><p id="sub"></p><button id="again" class="main" type="button">もう一回</button><div class="row"><button id="share" type="button">シェア</button><button id="rank" type="button">ランキング</button></div></div>
+<div id="say" aria-live="polite"></div>
+<script>
+{
+const {Plaza,HEAD,ROOM,MAD}=GYORETSU,$=i=>document.getElementById(i),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const PEN='#241645',HI='#ff6a4d',KAMI='#fff9ea',SORA='#ffc23d',MURA='#6a3fb5',DAI='#ff9440',HAND='"Yusei Magic","Hiragino Maru Gothic ProN",sans-serif',COL=[HI,MURA,KAMI];
+const {sin,cos,min,max,abs,hypot,floor,round,random,PI}=Math,TAU=PI*2,pick=a=>a[floor(random()*a.length)];
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const rec=TG.game('saikoubi',{title:'最後尾はこちら',format:s=>round(s).toLocaleString('ja-JP')+'人',tags:['最後尾はこちら','とうがらしGAMES']});
+const view=$('view');let c,VW,VH,W,H,OX,OY,dpr,boil=0,tm=0;
+
+/* ---------- ペン ---------- */
+const jit=(i,a)=>{const v=sin(i*127.1+boil*311.7)*43758.5;return(v-floor(v)-.5)*a};
+function stroke(p,w=4,col=PEN,fill,close,a=1.2){c.beginPath();for(let i=0;i<p.length;i++){const x=p[i][0]+jit(i,a),y=p[i][1]+jit(i+57,a);i?c.lineTo(x,y):c.moveTo(x,y)}if(close)c.closePath();if(fill){c.fillStyle=fill;c.fill()}if(w){c.strokeStyle=col;c.lineWidth=w;c.lineCap=c.lineJoin='round';c.stroke()}}
+const ring=(x,y,r,q=r,n=16)=>Array.from({length:n},(_,i)=>[x+cos(i/n*TAU)*r,y+sin(i/n*TAU)*q]);
+const text=(s,x,y,px,col=PEN,al='center',mw)=>{c.font=`${px}px ${HAND}`;c.textAlign=al;c.textBaseline='middle';c.fillStyle=col;mw?c.fillText(s,x,y,mw):c.fillText(s,x,y)};
+function tag(s,x,y,px,bg=KAMI,col=PEN){c.font=`${px}px ${HAND}`;const w=min(W-10,c.measureText(s).width+px*1.3),h=px*.95;x=max(w/2+3,min(W-w/2-3,x));stroke([[x-w/2,y-h],[x+w/2,y-h-2],[x+w/2-2,y+h],[x-w/2+3,y+h]],3,PEN,bg,1,1);text(s,x,y,px,col,'center',w-8)}
+
+/* ---------- 人：小さい絵を先に作っておいて、たくさん並べる ---------- */
+let SP={};
+function sprites(){SP={};const keep=c;for(let r=0;r<3;r++)for(let m=0;m<3;m++)for(let f=0;f<2;f++){const s=document.createElement('canvas');s.width=26*dpr;s.height=34*dpr;c=s.getContext('2d');c.scale(dpr,dpr);c.translate(13,30);const k=f?1:-1;
+ stroke([[-3,-6],[-3-k*1.5,0]],2.6,PEN,null,0,0);stroke([[3,-6],[3-k*1.5,0]],2.6,PEN,null,0,0);stroke([[-6,-5],[-5,-14],[5,-14],[6,-5]],2.2,PEN,m===2?HI:COL[r],1,0);
+ stroke(ring(0,-19,6,6,14),2.2,PEN,m===2?'#ff9a86':'#ffe9cf',1,0);
+ if(r===0)stroke([[-6,-21],[0,-27],[6,-21]],2.2,PEN,HI,1,0);if(r===1)stroke([[-7,-22],[7,-22],[4,-26],[-4,-26]],2.2,PEN,MURA,1,0);if(r===2)stroke([[-5,-23],[-3,-28],[0,-24],[3,-28],[5,-23]],2,PEN,KAMI,1,0);
+ c.fillStyle=PEN;c.fillRect(-3.2,-20,1.8,2.4);c.fillRect(1.6,-20,1.8,2.4);if(m===1)c.fillRect(-1.5,-16.2,3,1.4);if(m===2){stroke([[-4,-22.5],[-1.4,-21]],1.4,PEN,null,0,0);stroke([[4,-22.5],[1.4,-21]],1.4,PEN,null,0,0);c.fillRect(-2,-16,4,1.6)}SP[r+''+m+f]=s}c=keep}
+const man=(p,mood)=>{const f=(tm*(p.st==='line'?2:7)+p.ph|0)%2,hop=calm?0:p.st==='line'?abs(sin(tm*2+p.ph))*1.2:abs(sin(tm*12+p.ph))*3.5;c.drawImage(SP[p.ride.i+''+mood+f],p.x-13*p.tall,p.y-30*p.tall-hop+4,26*p.tall,34*p.tall)};
+
+/* ---------- 音 ---------- */
+let AC=null,sound=store.get('saikoubi-snd')!==false;const wake=()=>{try{AC=AC||new(window.AudioContext||webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}};
+function tone(a,b,l,v=.12,ty='triangle',at=0){if(!AC||!sound||S!=='play')return;const t=AC.currentTime+at,o=AC.createOscillator(),g=AC.createGain();o.type=ty;o.frequency.setValueAtTime(a,t);o.frequency.exponentialRampToValueAtTime(b,t+l);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+l);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+l)}
+const sndUI=()=>{$('snd').textContent=sound?'音 あり':'音 なし';$('snd').setAttribute('aria-pressed',sound)};$('snd').onclick=()=>{sound=!sound;store.set('saikoubi-snd',sound);sndUI();wake()};sndUI();
+
+/* ---------- 状態：title（見本がひとりでに動く）→ play → end ---------- */
+let S='title',G,hold=new Map(),fx=[],talk=null,talkT=3,news=null,snap=null,snapT=0,snapN=0,demo=0,res=null,pulled=false;
+const BAND=60;
+function size(){dpr=min(devicePixelRatio||1,2);VW=innerWidth;VH=innerHeight;view.width=VW*dpr;view.height=VH*dpr;c=view.getContext('2d');W=min(VW,560);OX=(VW-W)/2;OY=96;
+ const h=VH-OY-BAND;if(S==='play'&&G&&abs(W-G.w)<1){H=G.h}else{H=S==='play'&&G?G.h:h;if(S!=='play')newDemo()}sprites()}
+function newDemo(){H=max(300,VH-OY-BAND);if(S==='end')return;let s=5;G=new Plaza(W,H,()=>((s=(s*16807)%2147483647)/2147483647));demo=0;hold.clear()}
+/* 見本：札が、ひとりでにつづら折りをする */
+function demoStep(dt){demo+=dt;const q=G.rides[0];G.fence=[];G.bus=G.nextParade=1e9;G.claims=0;if(G.rides.length>1)G.rides.length=1;G.people=G.people.filter(p=>p.ride===q);G.debt+=dt*2.6;const k=floor(demo/2.1),y=34+k*24,lim=VH-OY-$('pTitle').offsetHeight-34;if(y<lim)G.drag(q,k%2?24:W-24,max(y,G.tail(q)[1]),max(1,round(230*dt/5)));if(demo>30)newDemo()}
+const say=s=>{$('say').textContent=s};
+function play(){wake();S='play';H=VH-OY-BAND;G=new Plaza(W,H);hold.clear();fx=[];news=null;talk=null;talkT=5;snap=null;snapN=0;pulled=false;$('pTitle').hidden=$('pEnd').hidden=true;$('snd').hidden=false;rec.start();tone(523,784,.2);say('最後尾の札を引っぱって、列をのばしてください')}
+const title=n=>n>=700?'行列の神':n>=450?'待ち時間の魔術師':n>=280?'つづら折りの達人':n>=150?'一人前の誘導係':n>=60?'声が出てきた新人':'札を持っただけの人';
+function finish(){const n=G.joined,m=G.most,w=G.maxWait||0;tone(400,90,.7,.2,'sawtooth');S='end';hold.clear();const t=title(n);document.fonts.load('40px "Dela Gothic One"',t+'称号「」並ばせた人数最長の列分待ち0123456789').catch(()=>{});const r=rec.finish(n);res={n,m,w,t};
+ $('num').innerHTML=`${n.toLocaleString('ja-JP')}<small>人、並ばせた</small>`;$('rank1').textContent=`「${t}」`;$("sub").innerHTML=`いちばん多いとき ${m}人・最長 ${w.toLocaleString('ja-JP')}分待ち<br>${r.isNew&&r.plays>1?'自己ベスト更新':'自己ベスト '+rec.format(r.best)}`;$('pEnd').hidden=false;$('snd').hidden=true;say(`苦情が5件で閉園。${n}人を並ばせました`)}
+$('go').onclick=play;$('again').onclick=play;$('rank').onclick=()=>TG.ui.ranking(rec);
+$('share').onclick=async()=>{const b=$('share'),r=await rec.share(`遊園地で${res.n}人を並ばせた。最長で${res.w}分待ち。称号は「${res.t}」。`,{canvas:snap||view,bg:'#ff9440',head:'並ばせた人数',big:`${res.n}人`,sub:`最長 ${res.w}分待ち`});b.textContent={saved:'保存した',shared:'シェアした',copied:'コピーした',cancel:'シェア',fail:'できなかった'}[r]||'シェア';setTimeout(()=>b.textContent='シェア',2500)};
+
+/* ---------- 指：いちばん近い札をつかむ。指を何本か使えば、同時に引っぱれる ---------- */
+const at=e=>[e.clientX-OX,e.clientY-OY];
+view.addEventListener('pointerdown',e=>{if(S!=='play')return;e.preventDefault();wake();const[x,y]=at(e);let b=null,bd=130;for(const q of G.rides){if([...hold.values()].some(h=>h.q===q))continue;const t=G.tail(q),d=min(hypot(t[0]-x,t[1]-y),hypot(t[0]-x,t[1]-34-y));if(d<bd){bd=d;b=q}}
+ if(b){const t=G.tail(b);hold.set(e.pointerId,{q:b,ox:t[0]-x,oy:t[1]-y,x:t[0],y:t[1]});try{view.setPointerCapture(e.pointerId)}catch(r){}tone(700,900,.05,.08)}});
+view.addEventListener('pointermove',e=>{const h=hold.get(e.pointerId);if(!h||S!=='play')return;const ev=e.getCoalescedEvents?e.getCoalescedEvents():[];for(const k of ev.length?ev:[e]){const[x,y]=at(k);h.x=x+h.ox;h.y=y+h.oy;if(G.drag(h.q,h.x,h.y))pulled=true}});
+for(const n of['pointerup','pointercancel'])view.addEventListener(n,e=>hold.delete(e.pointerId));
+addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target===document.body&&S!=='play')play()});
+
+/* ---------- 絵 ---------- */
+const TALK=['これ、何の列？','とりあえず並んだ','まだ？','トイレ行きたい','前の人、友だち？','あと何分？','足が痛い','さっき動いた','もう夕方だよ','並ぶのが好き','ここ、最後尾？','列の先が見えない','お弁当ある？','帰るなら今だ','抜けたら負け'];
+function rideArt(q){const x=q.x,y=-6,n=q.go/q.every;c.save();c.translate(x,y);
+ if(q.k==='coaster'){stroke([[-62,-6],[-46,-44],[-30,-62],[-12,-40],[2,-26],[20,-52],[38,-60],[56,-30],[62,-6]],5);for(const[a,b]of[[-46,-44],[-30,-62],[-12,-40],[20,-52],[38,-60],[56,-30]])stroke([[a,b],[a,-2]],2);const k=(1-n)*2%1,px=-46+k*92,py=k<.18?-44-k*100:k<.5?-62+(k-.18)*112:k<.8?-26-(k-.5)*113:-60+(k-.8)*150;stroke([[px-11,py-14],[px+11,py-14],[px+9,py-3],[px-9,py-3]],3,PEN,HI,1)}
+ if(q.k==='wheel'){const a=tm*.5;stroke([[-20,0],[0,-44],[20,0]],4);stroke(ring(0,-44,34,34,22),4.5,PEN,null,1);for(let i=0;i<8;i++){const u=a+i/8*TAU,X=cos(u)*34,Y=-44+sin(u)*34;stroke([[0,-44],[X,Y]],1.8);stroke([[X-5,Y+2],[X+5,Y+2],[X+4,Y+10],[X-4,Y+10]],2.4,PEN,i%2?KAMI:MURA,1)}}
+ if(q.k==='ghost'){stroke([[-34,0],[-36,-34],[-22,-48],[-16,-40],[0,-66],[16,-40],[22,-48],[36,-34],[34,0]],4.5,PEN,'#8b78b8',1);for(const k of[-1,1])stroke([[k*20-5,-22],[k*20,-32],[k*20+5,-22]],2.5,PEN,SORA,1);stroke([[-9,0],[-9,-20],[0,-28],[9,-20],[9,0]],3,PEN,PEN,1);const g=sin(tm*2)*3;stroke([[-5,-46+g],[-5,-54+g],[0,-59+g],[5,-54+g],[5,-46+g],[0,-49+g]],2.4,PEN,KAMI,1)}
+ c.restore();stroke([[x-17,2],[x-17,-15],[x+17,-15],[x+17,2]],4,PEN,KAMI,1);text(q.go<1.2?'どうぞ':ceil(q.go)+'秒',x,-6,12)}
+const ceil=Math.ceil;
+function signArt(q){const[x,y]=G.tail(q),full=q.full&&S!=='title',held=[...hold.values()].some(h=>h.q===q),w=held?1.12:1,sh=full&&!calm?sin(tm*34)*2:0;c.save();c.translate(x+sh,y);c.scale(w,w);
+ if(S==='play'&&!pulled){const r=26+sin(tm*5)*5;stroke(ring(0,-10,r+8,r+8,20),4,HI,null,1)}
+ stroke(ring(0,4,11,5,12),0,PEN,'rgba(36,22,69,.28)',1);stroke([[-6,4],[-5,-9],[5,-9],[6,4]],3,PEN,COL[q.i],1);stroke(ring(0,-14,6.5,6.5,12),3,PEN,'#ffe9cf',1);stroke([[-6,-18],[7,-18]],4,PEN);stroke([[8,3],[9,-30]],4);
+ /* 札は画面の端からはみ出さないように、棒に対してずらす */
+ c.translate(max(0,28-x/w)+min(0,(W-x)/w-46),0);
+ stroke([[-24,-56],[42,-58],[42,-29],[-23,-28]],3.5,PEN,full?HI:KAMI,1);text('最後尾',9,-48,16,full?KAMI:PEN);text(full?'いっぱい！':`${G.wait(q)}分待ち`,9,-35,11,full?KAMI:PEN,'center',60);c.restore()}
+function scene(){c.setTransform(dpr,0,0,dpr,0,0);c.fillStyle=SORA;c.fillRect(0,0,VW,VH);
+ /* 空と地面の境目 */
+ c.fillStyle=DAI;c.fillRect(0,0,VW,OY-4);c.fillStyle=HI;c.beginPath();c.arc(OX+W*.5,OY-4,46,PI,TAU);c.fill();c.save();c.translate(OX,OY);stroke(Array.from({length:20},(_,i)=>[-OX-5+i*(VW+10)/19,-3]),3.5);
+ for(const q of G.rides)rideArt(q);
+ for(const s of G.stones){if(s.k==='pond'){stroke(ring(s.x,s.y,s.r,s.r*.92,24),4,PEN,'#8fd6c4',1);stroke(ring(s.x,s.y,s.r*.35,s.r*.3,12),3,PEN,KAMI,1);for(const k of[-1,0,1])stroke([[s.x,s.y-2],[s.x+k*7,s.y-16-abs(sin(tm*3+k))*5],[s.x+k*13,s.y-4]],2.5,KAMI)}else{stroke([[s.x,s.y+8],[s.x,s.y-8]],6);stroke(ring(s.x,s.y-13,16,15,12),3.5,PEN,'#8fbf5a',1,2.5)}}
+ /* 工事中の囲い */
+ for(const f of G.fence){const x0=f.x0+4,x1=min(W-5,f.x1-4),y=f.y1-4,m=(x0+x1)/2,n=f.i===1?32:130;c.fillStyle='rgba(36,22,69,.13)';c.fillRect(x0,0,x1-x0,y);stroke([[x0,0],[x0,y],[x1,y],[x1,0]],3.5);for(let x=x0+8;x<x1-4;x+=17)stroke([[x,y+1],[x+8,y-9]],4,HI,null,0,.8);const nm=f.i===1?'観覧車':'おばけ屋敷';text('工事中',m,y*.5-13,17);text(nm,m,y*.5+7,12,PEN,'center',x1-x0-8);text(`${n}人で開く`,m,y*.5+23,12,PEN,'center',x1-x0-8)}
+ /* 描いた線。まだ空いているところは白く見える */
+ for(const q of G.rides){c.beginPath();q.pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.lineCap=c.lineJoin='round';c.strokeStyle='rgba(36,22,69,.16)';c.lineWidth=17;c.stroke();const f=min(q.pts.length-1,floor((HEAD+q.q.length*ROOM)/5));if(f<q.pts.length-1){c.beginPath();q.pts.slice(f).forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.strokeStyle=KAMI;c.lineWidth=13;c.stroke()}stroke(q.pts.filter((_,i)=>i%2===0||i===q.pts.length-1),2.6,PEN,null,0,.7)}
+ const P=G.parade;if(P&&P.wait>0){c.fillStyle='rgba(255,106,77,.28)';c.fillRect(0,P.y-P.h/2,W,P.h);c.setLineDash([10,8]);stroke([[0,P.y-P.h/2],[W,P.y-P.h/2]],3,HI);stroke([[0,P.y+P.h/2],[W,P.y+P.h/2]],3,HI);c.setLineDash([])}
+ const ps=G.people.slice().sort((a,b)=>a.y-b.y);for(const p of ps)man(p,p.st==='leave'||p.mad>MAD*.55?2:p.mad>1?1:0);
+ for(const p of G.people)if(p.mad>MAD*.55&&p.st==='walk'){c.beginPath();c.arc(p.x,p.y-33,5,-PI/2,-PI/2+TAU*(1-p.mad/MAD));c.strokeStyle=HI;c.lineWidth=4;c.stroke()}
+ if(P&&P.wait<=0)parade(P);else if(P)tag(`${ceil(P.wait)}秒後、ここをパレードが通ります`,W/2,P.y,15,HI,KAMI);
+ for(const q of G.rides)signArt(q);
+ if(talk&&talk.p.st==='line'){tag(talk.s,talk.p.x,talk.p.y-46,13)}
+ fx=fx.filter(f=>f.t<1.4);for(const f of fx){c.globalAlpha=min(1,(1.4-f.t)*2);text(f.s,max(40,min(W-40,f.x)),f.y-f.t*26,f.px||20,f.col||HI)}c.globalAlpha=1;
+ if(news&&news.t>0)tag(news.s,W/2,H-30+(calm?0:max(0,news.t-3.6)*120),18,news.bg||KAMI,news.col||PEN);
+ c.restore();
+ if(S==='play'){const y=VH-BAND;c.fillStyle=PEN;c.fillRect(0,y,VW,BAND);const n=G.joined.toLocaleString('ja-JP');text(n,OX+14,y+BAND/2,32,KAMI,'left');const w=c.measureText(n).width;text('人',OX+18+w,y+BAND/2+5,17,KAMI,'left');
+  c.save();c.translate(OX+W*.5-26,y+BAND/2+3);text('苦情',0,-18,12,'#cfc2ec');for(let i=0;i<5;i++){const x=(i-2)*21,on=i<G.claims;stroke(ring(x,2,8,8,12),2.5,on?KAMI:'#7a68a8',on?HI:null,1,.5);if(on){stroke([[x-4,-1],[x-1.5,1]],1.6,KAMI,null,0,0);stroke([[x+4,-1],[x+1.5,1]],1.6,KAMI,null,0,0);stroke([[x-3,6],[x,4.4],[x+3,6]],1.6,KAMI,null,0,0)}}c.restore()}}
+/* 園長を先頭に、太鼓の列 */
+function parade(P){for(let i=5;i>=0;i--){const x=P.x-i*27,y=P.y+10-abs(sin(tm*9+i))*5;if(x<-30||x>W+30)continue;if(i){stroke([[x-8,y+8],[x-6,y-10],[x+6,y-10],[x+8,y+8]],3,PEN,i%2?KAMI:MURA,1);stroke(ring(x,y-17,7,7,12),3,PEN,'#ffe9cf',1);stroke([[x-6,y-22],[x-5,y-33],[x+5,y-33],[x+6,y-22]],3,PEN,HI,1);stroke(ring(x+5,y,8,8,12),3,PEN,SORA,1)}
+  else{stroke([[x-10,y+9],[x-8,y-13],[x+8,y-13],[x+10,y+9]],3.5,PEN,HI,1);stroke(ring(x,y-22,9,9,12),3,PEN,'#f6c9a0',1);stroke([[x-8,y-30],[x-8,y-48],[x+8,y-48],[x+8,y-30]],3,PEN,PEN,1);stroke([[x-13,y-30],[x+13,y-30]],4);stroke([[x-1,y-18],[x+6,y-20],[x+10,y-17]],3.5,KAMI);stroke([[x+9,y-8],[x+22,y-30+sin(tm*9)*8]],4)}}
+ for(let i=0;i<14;i++){const x=P.x-((i*37+tm*60)%170),y=P.y-34+((i*53+tm*70)%60);if(x>0&&x<W){c.fillStyle=[HI,KAMI,MURA][i%3];c.fillRect(x,y,5,5)}}}
+
+function events(){for(const e of G.ev){if(S!=='play')continue;
+ if(e.k==='open'&&e.ride.i){news={s:`${e.ride.name}が運行開始。札が1本増えた`,t:4,bg:KAMI};tone(523,1046,.3);say(news.s)}
+ if(e.k==='bus'){news={s:`団体さま${e.n}名、${e.ride.name}へ`,t:4.2,bg:SORA};tone(330,330,.12,.14,'square');tone(330,330,.2,.14,'square',.18)}
+ if(e.k==='parade')tone(440,660,.4,.12);
+ if(e.k==='cut'){for(const p of e.at.filter((_,i)=>i%14===0).slice(0,6))fx.push({s:'×',x:p[0],y:p[1],t:0});if(e.n)fx.push({s:`${e.n}人、列をはなれた`,x:W/2,y:G.tail(e.ride)[1]+40,t:-.4});tone(260,120,.3,.16,'square')}
+ if(e.k==='go')tone(880,880,.12,.07);
+ if(e.k==='claim'){fx.push({s:'もう帰る！',x:e.x+(G.claims%3-1)*46,y:e.y-30-G.claims%2*22,t:0,px:22});tone(300,150,.35,.2,'sawtooth');if(navigator.vibrate)try{navigator.vibrate(60)}catch(r){}}}
+ G.ev.length=0}
+let last=0,joined=0;function frame(t){const dt=min(.05,(t-(last||t))/1000);last=t;tm+=dt;if(!calm)boil=floor(tm*6);
+ if(S!=='end'){if(S==='title')demoStep(dt);else for(const h of hold.values())if(G.drag(h.q,h.x,h.y,8))pulled=true;G.step(dt);
+  if(S==='play'){for(const q of G.rides)G.maxWait=max(G.maxWait||0,G.wait(q));if(G.joined>joined&&G.joined%2)tone(420+min(500,G.now*3),520+min(500,G.now*3),.05,.05);joined=G.joined}
+  events();for(const f of fx)f.t+=dt;if(news)news.t-=dt;
+  if((talkT-=dt)<=0){const l=G.rides.flatMap(q=>q.q.slice(1,-1));talk=l.length>5?{p:pick(l),s:pick(TALK)}:null;talkT=talk&&talkT>-9?2.4:1.5}
+  scene();
+  /* いちばん列が長いときの広場を、シェアの写真にとっておく */
+  if(S==='play'&&(snapT-=dt)<=0&&G.now>snapN){snapT=.6;snapN=G.now;if(!snap){snap=document.createElement('canvas')}const w=min(W,H*.95)|0,h=min(H+OY,w*1.2)|0;snap.width=w*dpr;snap.height=h*dpr;snap.getContext('2d').drawImage(view,OX*dpr,14*dpr,W*dpr,W*h/w*dpr,0,0,w*dpr,h*dpr)}
+  if(S==='play'&&G.over)finish()}
+ requestAnimationFrame(frame)}
+addEventListener('resize',size);document.addEventListener('visibilitychange',()=>{last=0;hold.clear()});
+size();
+addEventListener('DOMContentLoaded',()=>{const h=TG.home.el;if(h){h.textContent='ゆうえんちへ';h.setAttribute('aria-label','ゆうやけ遊園地へ戻る');TG.home.place()}});
+if(location.hostname==='localhost')window.__g={get S(){return S},get G(){return G},get OX(){return OX},get OY(){return OY}}; /* 動作確認用 */
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
