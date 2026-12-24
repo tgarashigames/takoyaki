@@ -5,9 +5,9 @@
 <script async src="/lib/tg-ga.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>チャートサーフィン</title>
-<meta name="description" content="チャートサーフィンは、架空の株価のグラフの上を走る30秒の無料ミニゲーム。谷で買って山で売り、10秒ごとの決算で配当をもらう。穴に落ちたら持ち株は紙くず。登録なしでブラウザですぐ遊べる。">
+<meta name="description" content="チャートサーフィンは、架空の株価のグラフの上を走る30秒の無料ミニゲーム。操作は「ジャンプ」と「買う／売る」の2つだけ。谷で買って、山で売る。穴に落ちたら持ち株は紙くず。登録なしでブラウザですぐ遊べる。">
 <meta property="og:title" content="チャートサーフィン｜とうがらしGAMES">
-<meta property="og:description" content="株価のグラフに乗って走る30秒。谷で買い増して山で売る。穴に落ちたら持ち株は紙くず。">
+<meta property="og:description" content="株価のグラフに乗って走る30秒。谷で買って、山で売る。穴に落ちたら持ち株は紙くず。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://tgarashigames.com/chartsurf/">
 <meta property="og:site_name" content="とうがらしGAMES">
@@ -16,7 +16,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@tgarashigames">
-<meta name="claude:search" content="チャートサーフィンは30秒で終わる日本語のバカゲー。架空の会社の株価グラフの線にとうがらしが乗って走り、ジャンプボタンで穴を跳び越えながら、10秒ごとの決算で持ち株数×株価の配当が入り、売り買いボタンで山で売って利益を競う。穴に落ちると大損でゲームオーバー、ストップ高の壁に止まると強制で利確。ニュース速報のあとグラフが大きく動く。">
+<meta name="claude:search" content="チャートサーフィンは30秒で終わる日本語のバカゲー。架空の会社の株価グラフの線にとうがらしが乗って走り、操作はジャンプと「買う／売る」の2つだけ。穴を跳び越えながら、谷で買って山で売り、利益を競う。株を持ったまま穴に落ちると大損でゲームオーバー。ニュース速報のあとグラフが大きく動く。">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&display=swap">
 <style>
@@ -31,10 +31,19 @@ button:focus-visible{outline:4px solid #ff4060;outline-offset:2px}
 #snd{top:10px;left:10px;font-size:12px;min-height:36px;padding:0 10px}
 #cp{bottom:14px;left:50%;transform:translateX(calc(-100% - 6px));white-space:nowrap}
 #rk{bottom:14px;left:50%;transform:translateX(6px);white-space:nowrap}
-#jp{left:12px;bottom:40px;width:130px;min-height:72px;border-radius:36px;font-size:22px;background:#fff6d0;box-shadow:0 4px 0 #0b1020}
-#jp.on{transform:translateY(3px);box-shadow:0 1px 0 #0b1020;background:#ffd84a}
-#trs{position:fixed;right:12px;bottom:40px;display:grid;grid-template-columns:1fr 1fr;gap:8px;width:196px}
-#trs[hidden]{display:none}
+#jp,#tr{bottom:calc(22px + env(safe-area-inset-bottom));width:min(44vw,250px);height:92px;padding:0 6px;border-radius:24px;font-size:26px;line-height:1.15;white-space:nowrap;box-shadow:0 5px 0 #0b1020;transition:opacity .15s}
+#jp{left:max(12px,calc(50% - 280px))}
+#tr{right:max(12px,calc(50% - 280px));background:#2f7fe0;color:#fff}
+#tr small{display:block;font-size:15px}
+#tr.sell{background:#ffd84a;color:#0b1020}
+#tr.sell.loss{background:#ff4d6d;color:#fff}
+#jp.on,#tr:active{transform:translateY(4px);box-shadow:0 1px 0 #0b1020}
+#jp.wait,#tr.wait{opacity:.25}
+#jp.go,#tr.go{animation:go .6s ease-in-out infinite alternate}
+@keyframes go{to{box-shadow:0 5px 0 #0b1020,0 0 0 7px #fff,0 0 34px 12px rgba(255,255,255,.6)}}
+@media (hover:hover) and (pointer:fine){#jp::after,#tr::after{display:block;font-size:12px;opacity:.7;content:'スペースキー'}#tr::after{content:'→キー'}}
+@media (max-height:480px){#jp,#tr{height:64px;font-size:20px;bottom:10px}}
+[hidden]{display:none}
 #trs button{position:static;min-height:54px;padding:0 4px;font-size:15px;border-radius:14px;box-shadow:0 3px 0 #0b1020;color:#fff;white-space:nowrap}
 #trs button[data-k^=b]{background:#2f7fe0}
 #trs button[data-k^=s]{background:#e0304f}
@@ -46,22 +55,23 @@ button:focus-visible{outline:4px solid #ff4060;outline-offset:2px}
 <script src="../lib/tg-record.js"></script>
 </head>
 <body>
-<canvas id="c" tabindex="0" role="img" aria-label="チャートサーフィン。左下のジャンプボタンかスペースキーでジャンプ、長押しで高く跳ぶ。右下の青のボタンで買う、赤のボタンで売る（Z・X・C・Vキーでも）。10秒ごとの決算で持ち株数×株価の配当が入り、山で売って30秒の利益を競う。"></canvas>
+<canvas id="c" tabindex="0" role="img" aria-label="チャートサーフィン。左のボタンかスペースキーでジャンプ、長押しで高く跳ぶ。右のボタンか右矢印キーで、株を買う、持っているときは売る。谷で買って山で売り、30秒の利益を競う。"></canvas>
 <button id="snd" aria-pressed="true">音 あり</button>
 <button id="cp" hidden>結果をシェア</button>
 <button id="rk" hidden>ランキング</button>
 <button id="jp" hidden>ジャンプ</button>
-<div id="trs" hidden><button data-k="b1">1株買う</button><button data-k="bm">買えるだけ</button><button data-k="s1">1株売る</button><button data-k="sa">全部売る</button></div>
+<button id="tr" hidden>買う</button>
 <div id="say" aria-live="polite"></div>
 <script>
 {
-const cv=document.getElementById('c'),c=cv.getContext('2d'),snd=document.getElementById('snd'),cp=document.getElementById('cp'),rk=document.getElementById('rk'),tr=document.getElementById('trs'),jp=document.getElementById('jp'),say=document.getElementById('say');
+const cv=document.getElementById('c'),c=cv.getContext('2d'),snd=document.getElementById('snd'),cp=document.getElementById('cp'),rk=document.getElementById('rk'),tr=document.getElementById('tr'),jp=document.getElementById('jp'),say=document.getElementById('say');
 const FONT='"Dela Gothic One","Hiragino Kaku Gothic StdN","Noto Sans JP",sans-serif';
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const TAU=Math.PI*2,{sin,cos,min,max,abs,floor,ceil,round,random,PI,sqrt,atan2,exp}=Math;
 const clamp=(v,a=0,b=1)=>max(a,min(b,v)),mix=(a,b,t)=>a+(b-a)*t,rnd=(a,b)=>a+random()*(b-a),pick=a=>a[floor(random()*a.length)];
 const hash=n=>{const s=sin(n*127.1)*43758.5453;return s-floor(s)};
-const UP='#ff4d6d',DN='#2fe0a8',PLUS='#4da3ff',MINUS='#ff4d6d',GOLD='#ffd84a',INK='#0b1020',BG='#0a1024';
+/* 色の意味：金＝もうけ、赤＝損・あぶない、青＝買う */
+const UP='#ff4d6d',DN='#2fe0a8',BUY='#6db8ff',LINE='#a9c4ff',GOLD='#ffd84a',INK='#0b1020',BG='#0a1024';
 
 /* ---------- 画面 ---------- */
 let W=400,H=700,S=1,DPR=1;
@@ -89,8 +99,8 @@ const buzz=n=>{try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}};
 /* 取引所っぽい、小さく刻むビート。勢いがあるほど速い */
 let nextBeat=0,beatN=0;
 function beat(){if(!ac||G.st!=='play'||ac.state!=='running')return;const now=ac.currentTime,sp=60/(120+clamp((G.v-250)/5,0,60))/2;if(nextBeat<now)nextBeat=now+.04;
-  while(nextBeat<now+.12){const d=nextBeat-now,k=beatN%8;if(k%4===0)tone(G.bub>0?98:82,.16,'triangle',.25,undefined,d);noise(.025,.04,9000,5000,d);
-    if(k===2||k===6)noise(.08,.1,2500,400,d);if(G.bub>0)tone([659,784,988,784][k%4],.06,'square',.04,undefined,d);nextBeat+=sp;beatN++}}
+  while(nextBeat<now+.12){const d=nextBeat-now,k=beatN%8;if(k%4===0)tone(82,.16,'triangle',.25,undefined,d);noise(.025,.04,9000,5000,d);
+    if(k===2||k===6)noise(.08,.1,2500,400,d);nextBeat+=sp;beatN++}}
 
 /* ---------- 記録（とうがらしGAMES共通の部品。読めなかったときはこの端末だけ） ---------- */
 const fmtS=x=>Math.round(x).toLocaleString('ja-JP')+'億';
@@ -111,14 +121,17 @@ const DX=6;
 let pts=[],x0=0,gen={};
 const HEADS=['不祥事','減益','赤字','炎上','社長が逃げた','リコール','下方修正','粉飾の疑い'];
 const NEWS=['とうがらし製菓、本日も乱高下','速報の4回に1回はガセとの声','専門家「速報の1秒後が勝負」','チャートに人が乗っている模様','30秒で億り人を目指す人が続出','激辛ソース、売り切れ続出'];
-const NEWS0=['とうがらし製菓、謎の急騰','激辛ソース、売り切れ続出','チャートに人が乗っている模様','専門家「理由はわからない」','ストップ高、本日3回目','ロスカットの線、加速中','とうがらし株、波乗りに最適との声','証券会社の電話が鳴りやまない'];
 const inKs=x=>ksR.some(r=>x>=r[0]&&x<=r[1]);
 function farH(x){for(let e=x;e<x+600;e+=DX){const h=hAt(e);if(h!=null)return h}return -1e9} // 穴の向こう岸の高さ
 function hAt(x){const i=(x-x0)/DX,j=floor(i);if(j<0||j+1>=pts.length)return null;const a=pts[j],b=pts[j+1];if(a==null||b==null)return null;return mix(a,b,i-j)}
 function slopeAt(x){const a=hAt(x-6),b=hAt(x+6);if(a==null||b==null)return 0;return(b-a)/12}
 function push(h){pts.push(h);gen.x+=DX}
-function genReset(safe){pts=[];x0=-200;gen={x:x0,h:0,base:0,safe,n:0,last:0};items=[];marks=[];ksR=[];NW=null;for(let x=x0;x<120;x+=DX)push(0)}
-let NW=null,ksR=[];
+function genReset(safe){pts=[];signs=[];x0=-200;gen={x:x0,h:0,base:0,safe,n:0,last:0};items=[];marks=[];ksR=[];NW=null;for(let x=x0;x<120;x+=DX)push(0);if(!safe)opening()}
+let NW=null,ksR=[],signs=[];
+/* 出だしはいつも同じ形：谷 → 山 → 穴。はじめての人には、ここで1つずつ止まって教える */
+function opening(){const to=(h1,L)=>{const h0=gen.h,m=round(L/DX);for(let i=1;i<=m;i++)push(mix(h0,h1,(1-cos(i/m*PI))/2));gen.h=h1};
+  to(-120,234);signs.push({k:'buy',x:gen.x-DX});to(110,330);signs.push({k:'sell',x:gen.x-DX});to(60,150);
+  for(let i=0;i<5;i++)push(60);signs.push({k:'jump',x:gen.x-34});marks.push({k:'gap',x:gen.x,w:14*DX,h:60});for(let i=0;i<14;i++)push(null);gen.h=50;for(let i=0;i<8;i++)push(50)}
 /* x から先の地形を delta だけずらす（rampコマかけて）。速報の急騰・急落に使う */
 function shiftFrom(x,delta,ramp){for(let e=x;e<=x+ramp+12;e+=DX){const i=floor((e-x0)/DX);if(i>=0&&i<pts.length&&pts[i]==null){let j=i;while(j>0&&pts[j-1]==null)j--;x=min(x,x0+j*DX-ramp-12);break}}{const i=floor((x-x0)/DX);if(i>=0&&i<pts.length&&pts[i]==null){let j=i;while(j>0&&pts[j-1]==null)j--;x=x0+j*DX-ramp-12}}
   for(let i=0;i<pts.length;i++){const X=x0+i*DX;if(X<x||pts[i]==null)continue;pts[i]+=delta*clamp((X-x)/ramp)}
@@ -128,17 +141,14 @@ function genChunk(){const d=diff(),h0=gen.h;gen.n++;
   // 山：コサインでなめらかに。少しだけギザギザ
   const L=rnd(150,300),dh=clamp(rnd(-150,150)-(h0-gen.base)*.25,-170,170),h1=h0+dh,m=floor(L/DX),kind=random();
   for(let i=1;i<=m;i++){const t=i/m,e=(1-cos(t*PI))/2;push(mix(h0,h1,e)+(kind<.5?sin(t*TAU*2)*14*(1-abs(t*2-1)):0))}gen.h=h1;
-  // 好材料：下り坂の上に3つ
   // 悪材料：浮いているニュース
-  if(!gen.safe&&d>.08&&random()<.18+d*.25){const x=gen.x-L*rnd(.3,.6);items.push({k:'bad',x,h:(hAt(x)??h1)+rnd(52,88),on:1,s:pick(HEADS),b:random()*6})}
+  if(!gen.safe&&d>.3&&random()<.18+d*.25){const x=gen.x-L*rnd(.3,.6);items.push({k:'bad',x,h:(hAt(x)??h1)+rnd(52,88),on:1,s:pick(HEADS),b:random()*6})}
   if(gen.safe||gen.n<3)return;
   if(random()>.62+d*.3)return;
   const r=random();
-  if(r<.58){ // 取引停止：穴（幅は今の速さで届くまで）
+  if(r<.7){ // 取引停止：穴（幅は今の速さで届くまで）
     const g=floor(min(mix(80,150,d),max(260,G.v)*.44)*rnd(.7,1)/DX);marks.push({k:'gap',x:gen.x,w:g*DX,h:gen.h});for(let i=0;i<g;i++)push(null);
     const nh=gen.h-rnd(10,60);gen.h=nh;push(nh);}
-  else if(r<.72){ // ストップ高の壁
-    const hh=rnd(40,mix(58,74,d));for(let i=1;i<=2;i++)push(gen.h+hh*i/2);gen.h+=hh;marks.push({k:'wall',x:gen.x,h:gen.h});for(let i=0;i<10;i++)push(gen.h)}
   else{ // 暴落：がくっと落ちる
     const hh=rnd(90,190);for(let i=1;i<=2;i++)push(gen.h-hh*i/2);gen.h-=hh;marks.push({k:'drop',x:gen.x,h:gen.h+hh})}
 }
@@ -148,12 +158,18 @@ function genTo(x){while(gen.x<x)genChunk();
 
 /* ---------- 状態 ---------- */
 let items=[],marks=[],parts=[],pops=[];
-const G={st:'title',t:0,q:0,x:0,y:0,v:300,vy:0,gr:true,dist:0,score:0,combo:0,bestCombo:0,goods:0,gauge:0,bub:0,bank:0,pos:null,ticket:0,trades:0,wins:0,bestTrade:0,left:30,lc:0,lcV:0,hold:false,dive:false,cx:0,cy:0,rot:0,tilt:0,hit:0,why:'',days:0,flash:0,newHigh:0,nh:0};
+const G={st:'title',t:0,q:0};
 const PX=120,GR=1650; // 画面上のとうがらしの位置
-function reset(safe){genReset(safe);Object.assign(G,{x:0,y:0,v:safe?230:300,vy:0,gr:true,dist:0,score:0,combo:0,bestCombo:0,goods:0,gauge:0,bub:0,bank:0,pos:null,ticket:0,trades:0,wins:0,bestTrade:0,left:30,tt:0,newsT:3,lostPos:null,lc:-460,lcV:0,dive:false,cx:-PX,cy:0,rot:0,hit:0,why:'',flash:0,nh:0,nhAt:200,tt:0,ly:0,ord:null,ords:[],divs:0,ks:[],nextK:10,sx:0,s0:0,cash:CASH0,pre:false,lostN:0});parts=[];pops=[];cmts=[];genTo(600)}
+function reset(safe){genReset(safe);Object.assign(G,{x:0,y:0,v:safe?230:300,vy:0,gr:true,combo:0,bestCombo:0,bank:0,pos:null,trades:0,wins:0,bestTrade:0,left:30,tt:0,newsT:5,lostPos:null,cx:-PX,cy:0,rot:0,hit:0,why:'',flash:0,ly:0,divs:0,nextK:10,cash:CASH0,lesson:null,taught:0,bump:0,lastTr:-9,idle:0,jhold:false,buf:-9,jumped:false,coy:0});parts=[];pops=[];cmts=[];genTo(900)}
 function go(s){G.st=s;G.q=0}
-function start(){reset(false);go('play');G.pre=true;G.ly=hAt(0)??0;rec.start();homeBtn(false);cp.hidden=rk.hidden=true;tr.hidden=jp.hidden=false;trBtn();tone(330,.1,'square',.15,660);say.textContent='止まっている間に、好きなだけ株を買おう。ジャンプで走り出す'}
-function run0(){G.pre=false;trBtn();tone(660,.1,'square',.15,990);pop('スタート！',PX+50,-110,24,GOLD,{k:'T',d:1});say.textContent='スタート'}
+const LKEY='chartsurf-lesson';
+function start(){reset(false);let done=false;try{done=!!localStorage.getItem(LKEY)}catch(e){}
+  G.taught=done?3:0;go('play');rec.start();homeBtn(false);cp.hidden=rk.hidden=true;tr.hidden=jp.hidden=false;trBtn();tone(660,.1,'square',.15,990);pop('スタート！',PX+50,-110,24,GOLD,{k:'T',d:1});say.textContent='スタート。谷で買って、山で売ろう'}
+/* はじめての人だけ：谷・山・穴の手前で時間を止めて、押すボタンを1つだけ光らせる。押したら続きが動く */
+const LESSON={buy:['谷＝いま安い！','「買う」をおす'],sell:['山＝いま高い！','「売る」をおす'],jump:['穴！ 落ちたら大損','「ジャンプ」をおす']},ORDER=['buy','sell','jump'];
+function lessonCheck(){if(G.taught>2)return;const n=signs.find(o=>o.k===ORDER[G.taught]);if(n&&G.x>=n.x){G.lesson=n.k;trBtn();tone(880,.12,'triangle',.2);say.textContent=LESSON[n.k].join('。')}}
+function learned(k){if(G.lesson!==k)return;G.lesson=null;G.taught++;
+  if(G.taught>2){try{localStorage.setItem(LKEY,'1')}catch(e){}pop('あとは自由にかせごう！',PX+80,-190,20,'#fff',{k:'W',d:1.8,vy:0})}trBtn()}
 function pop(s,x,y,z,f,o={}){pops.push({s,x,y,z,f,t:0,d:o.d||1,vy:o.vy??-40,s2:o.s2||INK,k:o.k});if(o.k){const same=pops.filter(p=>p.k===o.k);if(same.length>1)pops.splice(pops.indexOf(same[0]),1)}}
 function spray(x,y,n,cols,v=260,g=600){if(parts.length>260)parts.splice(0,n);for(let i=0;i<n;i++){const a=rnd(PI*1.05,PI*1.95),p=rnd(.3,1)*v;parts.push({x,y,vx:cos(a)*p,vy:-sin(a)*p,g,t:0,d:rnd(.4,.9),f:pick(cols),z:rnd(2,5)})}}
 
@@ -161,7 +177,7 @@ function spray(x,y,n,cols,v=260,g=600){if(parts.length>260)parts.splice(0,n);for
 const FLASH=[['とうがらし製菓、大手と提携か',1],['新作ソースが海外で大ヒット',1],['激辛ブーム再来、注文殺到',1],['とうがらし製菓に買収の噂',1],
   ['工場でボヤ騒ぎ',-1],['社長の失言が炎上',-1],['原材料のとうがらしが不作',-1],['ライバルが激安ソースを発売',-1]];
 function newFlash(){const n=pick(FLASH),fake=random()<.25,at=G.x+G.v*2.6+120;NW={s:n[0],dir:n[1],fake,x:at,big:rnd(150,240),t0:G.tt,done:0};
-  cmt(`【速報】${n[0]}`,n[1]>0?UP:DN,n[1]>0?'↑':'↓');tone(1318,.07,'square',.12);tone(1318,.07,'square',.12,undefined,.12);tone(1760,.1,'square',.12,undefined,.24)}
+  cmt(`【速報】${n[0]}`,n[1]>0?GOLD:UP,n[1]>0?'↑':'↓');tone(1318,.07,'square',.12);tone(1318,.07,'square',.12,undefined,.12);tone(1760,.1,'square',.12,undefined,.24)}
 function settleFlash(){const d=NW.fake?0:NW.dir*NW.big;NW.done=1;
   if(d){const sx=shiftFrom(NW.x,d,30);ksR.push([sx-6,sx+40]);marks.push({k:'nw',x:NW.x,h:hAt(NW.x-8)??0,up:d>0});G.flash=.3}
   else cmt('……さっきの速報、ガセだった','#c8cbe0','')}
@@ -173,97 +189,73 @@ function drawCmts(){const now=G.tt||0;c.save();c.font='26px '+FONT;
   c.restore()}
 
 /* ---------- 売り買い：谷で買って山で売る ---------- */
-/* 株数＝1＋買う前に取った好材料（最大3）＋持っている間に取った好材料＋コンボ3つごとに1 */
-const shares=()=>G.pos?G.pos.base:0;
 const lineP=()=>price(G.ly||0); // 値段はキャラの真下のチャートの高さ（穴の上では直前の値）
-const unreal=()=>G.pos?(lineP()-G.pos.buy)*shares():0;
-const LAG=1; // 売り買いは押して1秒後に成立
+const shares=()=>G.pos?G.pos.n:0;
+const unreal=()=>G.pos?(lineP()-G.pos.buy)*G.pos.n:0;
 const CASH0=10000,DIVR=.05; // はじめの現金。決算の配当は 持ち株数×株価×5%
-function kessan(){const n=shares(),p=lineP(),dv=round(n*p*DIVR);G.ks.push({t:round(G.tt),n,p,dv});
-  if(dv>0){G.bank+=dv;G.cash+=dv;G.divs+=dv;cmt(`【決算】配当 ${n}株×${p.toLocaleString('ja-JP')}×5% = +${dv.toLocaleString('ja-JP')}億`,GOLD,'');pop(`配当 +${fmtS(dv)}`,PX+40,-74,20,GOLD,{k:'G',d:1.4});
-    [880,1175,1568].forEach((f,i)=>tone(f,.1,'square',.12,undefined,i*.07));spray(G.x,G.y+20,10+min(20,n),[GOLD,'#fff'],240)}
-  else{cmt('【決算】株を持っていないので配当なし','#c8cbe0','');tone(330,.12,'square',.08)}}
- // 穴に落ちたときの大損
-const heavy=()=>0; // 重さはなし（操作性のため）
-/* 売り買いボタン4つ：1株買う／買えるだけ買う／1株売る／全部売る。走っている間は押して1秒後に成立（何回でも予約できる） */
-const ORD={b1:'1株買い',bm:'買えるだけ買い',s1:'1株売り',sa:'全部売り'};
-const tbs=[...tr.querySelectorAll('button')];
-function trBtn(){jp.textContent=G.pre?'スタート':'ジャンプ';const p=lineP(),n=shares(),q=G.ords||[];
-  for(const b of tbs){const k=b.dataset.k,w=q.filter(o=>o.k===k).length;
-    const ok=k[0]==='b'?G.cash>=p:n>0;b.classList.toggle('off',!ok);b.textContent={b1:'1株買う',bm:'買えるだけ',s1:'1株売る',sa:'全部売る'}[k]+(w?` …${w}`:'')}
-  G.ord=q[0]||null}
-function addShares(n,p){if(!G.pos)G.pos={buy:p,base:n};else{G.pos.buy=(G.pos.buy*G.pos.base+p*n)/(G.pos.base+n);G.pos.base+=n}G.cash-=p*n}
-function order(k){audio();if(G.st!=='play')return;
-  if(G.pre){doOrder(k,true);return}
-  G.ords=G.ords||[];const last=G.ords.length?G.ords[G.ords.length-1].t:0;G.ords.push({k,t:max(G.tt+LAG,last+.05),sell:k[0]==='s'});
-  tone(520,.06,'square',.1);pop(`${ORD[k]}注文… 1秒後`,PX+50,-96,14,'#cfd6ff',{k:'T',d:.9});trBtn()}
-const trade=()=>order(G.pos?'sa':'bm');
-function fill(){const o=G.ords.shift();doOrder(o.k,false);trBtn()}
-function doOrder(k,quick){const p=lineP(),n=shares();
-  if(k==='b1'||k==='bm'){const m=k==='b1'?(G.cash>=p?1:0):floor(G.cash/p);
-    if(m<1){pop('現金が足りない',PX+50,-96,15,'#aab',{k:'T',d:.8});tone(200,.08,'square',.08);trBtn();return}
-    addShares(m,p);pop(quick?`+${m}株（${shares()}株）`:`${p.toLocaleString('ja-JP')}で${m}株買えた`,PX+50,-96,quick?18:16,PLUS,{k:'T',d:quick?.7:1});tone(440+min(shares(),20)*25,.07,'square',.14,660+min(shares(),20)*25)}
-  else{if(n<1){pop('売る株がない',PX+50,-96,15,'#aab',{k:'T',d:.8});tone(200,.08,'square',.08);trBtn();return}
-    if(k==='sa'||n===1)sell('');else sellN(1)}
-  trBtn()}
-/* 何株か売る（全部でないとき） */
-function sellN(m){const p=lineP(),g=(p-G.pos.buy)*m;G.bank+=g;G.cash+=p*m;G.pos.base-=m;G.trades++;if(g>0)G.wins++;G.bestTrade=max(G.bestTrade,g);
-  pop(g>=0?`1株利確 ${sgn(g)}`:`1株損切り ${sgn(g)}`,PX+50,-100,18,g>=0?GOLD:'#aab',{k:'T',d:1.1});if(g>=0)tone(988,.1,'square',.12);else tone(300,.2,'sawtooth',.12,120);
-  say.textContent=`1株売った。${g>=0?'利益':'損'}${fmtS(abs(g))}。`}
-/* 持ち株を全部売る（ボタン、または壁で強制） */
-function sell(why){if(!G.pos)return;{const g=unreal(),n=shares();G.bank+=g;G.cash+=lineP()*n;G.trades++;if(g>0)G.wins++;G.bestTrade=max(G.bestTrade,g);
-    pop(g>=0?`利確！ ${sgn(g)}`:`損切り ${sgn(g)}`,PX+50,-100,g>=0?24:20,g>=0?GOLD:'#aab',{k:'T',d:1.4});
-    if(g>=0){[784,988,1318].forEach((f,i)=>tone(f,.12,'square',.13,undefined,i*.06));spray(G.x,G.y+20,14+min(20,n*2),[GOLD,'#fff'],260);G.flash=min(.5,.1+g/3000)}else tone(300,.25,'sawtooth',.15,120);
-    if(why)pop(why,PX+50,-128,16,'#fff',{k:'W',d:1.4});
-    say.textContent=`${n}株売った。${g>=0?'利益':'損'}${fmtS(abs(g))}。確定利益${fmtS(G.bank)}。`;G.pos=null}
-  trBtn()}
-for(const b of [...document.querySelectorAll('#trs button')]){b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();order(b.dataset.k)});b.onclick=e=>{if(e.detail===0)order(b.dataset.k);b.blur()}}
+function kessan(){if(!G.pos)return;const dv=round(G.pos.n*lineP()*DIVR);G.bank+=dv;G.cash+=dv;G.divs+=dv;G.bump=1;pop(`配当もらった +${fmtS(dv)}`,PX+70,-134,18,GOLD,{k:'G',d:1.6});
+  [880,1175,1568].forEach((f,i)=>tone(f,.1,'square',.12,undefined,i*.07));spray(G.x,G.y+20,16,[GOLD,'#fff'],240)}
+/* 売り買いはボタン1つ。押した瞬間の値段で、ぜんぶ買う／ぜんぶ売る */
+let trT='';
+function trBtn(){const g=unreal(),h=G.pos?`売る<small>${sgn(g)}</small>`:'買う<small>ぜんぶ</small>';if(h!==trT)tr.innerHTML=trT=h;
+  const L=G.lesson,early=G.taught<3&&!L;
+  tr.className=[G.pos?'sell':'',G.pos&&g<0?'loss':'',L==='jump'||early?'wait':'',L==='buy'||L==='sell'||!L&&!early&&G.idle>4?'go':''].join(' ').trim();
+  jp.classList.toggle('wait',L==='buy'||L==='sell'||early);jp.classList.toggle('go',L==='jump')}
+/* 前後のグラフとくらべて、いまがどのくらい高いか（0＝谷底、1＝てっぺん） */
+function height(){let lo=1e9,hi=-1e9;for(let x=G.x-200;x<=G.x+260;x+=DX){const h=hAt(x);if(h!=null){lo=min(lo,h);hi=max(hi,h)}}return hi-lo<30?.5:clamp((G.ly-lo)/(hi-lo))}
+function trade(){audio();if(G.st!=='play')return;if(G.taught<3&&G.lesson!==(G.pos?'sell':'buy'))return;if(G.t-G.lastTr<.15)return;G.lastTr=G.t;
+  if(G.pos){sell();learned('sell')}else{buy();learned('buy')}}
+function buy(){const p=lineP(),k=height();G.pos={buy:p,n:G.cash/p};G.cash=0;G.idle=0;
+  pop(k<.2?'底で買えた！':k>.8?'高いときに買っちゃった…':'買った！',PX+60,-134,k<.2?22:18,k>.8?'#aab':BUY,{k:'T',d:1.1});tone(520,.08,'square',.14,780);if(k<.2)tone(1040,.1,'square',.1,undefined,.08);spray(G.x,G.y+20,8,[BUY,'#fff'],180);
+  say.textContent='買った。';trBtn()}
+function sell(){const g=unreal(),k=height();G.bank+=g;G.cash+=lineP()*G.pos.n;G.trades++;if(g>0)G.wins++;G.bestTrade=max(G.bestTrade,g);G.pos=null;G.idle=0;G.bump=1;
+  pop(sgn(g),PX+60,-108,g>=0?28:22,g>=0?GOLD:UP,{k:'T',d:1.4});if(g>=0&&k>.8)pop('てっぺんで売れた！',PX+60,-146,17,'#fff',{k:'W',d:1.4});
+  if(g>=0){[784,988,1318].forEach((f,i)=>tone(f,.12,'square',.13,undefined,i*.06));spray(G.x,G.y+20,14+min(24,floor(g/200)),[GOLD,'#fff'],280);G.flash=min(.5,.1+g/6000)}else tone(300,.25,'sawtooth',.15,120);
+  say.textContent=`売った。${g>=0?'もうけ':'損'}${fmtS(abs(g))}。`;trBtn()}
+tr.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();trade()});tr.onclick=e=>{if(e.detail===0)trade();tr.blur()};
 
-/* ---------- 操作：タップでジャンプ、空中で長押しすると急降下 ---------- */
-let downAt=-9;
+/* ---------- 操作：左のボタンでジャンプ ---------- */
 function press(){audio();const st=G.st;
   if(st==='title'){if(G.q>.4)start();return}
   if(st==='over'){if(G.q>.9){start()}return}}
-/* ジャンプ：重いほど低い。押しているあいだは少し長く上がる */
-function jumpDown(){audio();if(G.st!=='play'){press();return}if(G.pre){run0();return}G.jhold=true;jp.className='on';
-  if(G.gr||G.coy>0||!G.jumped){if(!(G.gr||G.coy>0))G.jumped=true;G.gr=false;G.coy=0;G.vy=max(G.vy,0)+560*(1-heavy()*.22);G.jt=G.tt;tone(520-heavy()*160,.12,'square',.14,980-heavy()*300);noise(.08,.15,3000,800)}else G.buf=G.tt}
-function jumpUp(){G.jhold=false;jp.className=''}
+/* ジャンプ：押しているあいだは少し長く上がる。空中でもう1回 */
+function jumpDown(){audio();if(G.st!=='play'){press();return}if(G.taught<3&&G.lesson!=='jump')return;learned('jump');G.jhold=true;jp.classList.add('on');
+  if(G.gr||G.coy>0||!G.jumped){if(!(G.gr||G.coy>0))G.jumped=true;G.gr=false;G.coy=0;G.vy=max(G.vy,0)+560;G.jt=G.tt;tone(520,.12,'square',.14,980);noise(.08,.15,3000,800)}else G.buf=G.tt}
+function jumpUp(){G.jhold=false;jp.classList.remove('on')}
 function release(){jumpUp()}
 jp.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();jumpDown()});jp.addEventListener('pointerup',jumpUp);jp.addEventListener('pointerleave',jumpUp);jp.onclick=e=>{if(e.detail===0){jumpDown();setTimeout(jumpUp,120)}jp.blur()};
 
 /* ---------- 進行 ---------- */
 function land(){if(G.jhold&&G.tt-(G.buf||-9)<.12){G.buf=-9;setTimeout(()=>{if(G.jhold&&G.gr)jumpDown()},0)}const s=slopeAt(G.x),f=G.vy/G.v,dd=f-s;G.gr=true;G.jumped=false;
   if(s<-.15&&dd>-2.2){ // 下り坂にそって着地：加速、コンボ
-    G.combo++;G.bestCombo=max(G.bestCombo,G.combo);G.v=min(900,G.v+45+min(G.combo,10)*6);G.gauge=min(1,G.gauge+.07);
-    const w=G.combo>=8?'神着地！':G.combo>=4?'すごい着地！':'ナイス着地';pop(`${w} ×${G.combo}`,PX+40,-70,18+min(G.combo,8),G.combo>=4?GOLD:'#fff',{k:'L'});
+    G.combo++;G.bestCombo=max(G.bestCombo,G.combo);G.v=min(900,G.v+45+min(G.combo,10)*6);
+    const w=G.combo>=8?'神着地！':G.combo>=4?'すごい着地！':'ナイス着地';pop(`${w} ×${G.combo}`,PX+40,52,15+min(G.combo,8),G.combo>=4?GOLD:'#fff',{k:'L',vy:0});
     tone(660+min(G.combo,12)*60,.12,'triangle',.2);tone(990+min(G.combo,12)*60,.12,'triangle',.12,undefined,.05);spray(G.x,G.y,10,[DN,'#fff'])}
-  else if(s>.2||dd<-2.8){G.combo=0;G.v=max(170,G.v*.85);pop('ドスン',PX+30,-60,18,'#aab',{k:'L'});tone(90,.2,'sine',.5,50);noise(.15,.4,600,80);buzz(20);spray(G.x,G.y,8,['#889','#fff'])}
+  else if(s>.2||dd<-2.8){G.combo=0;G.v=max(170,G.v*.85);pop('ドスン',PX+30,52,16,'#aab',{k:'L'});tone(90,.2,'sine',.5,50);noise(.15,.4,600,80);buzz(20);spray(G.x,G.y,8,['#889','#fff'])}
   else{tone(330,.06,'triangle',.12)}}
-function bounce(why){if(G.pos&&G.st==='play')sell('ストップ高の壁で強制利確');G.x-=16;G.v=max(170,G.v*.5);G.vy=min(G.vy,0);G.gr=false;G.combo=0;G.hit=.6;pop(why,PX+30,-80,22,UP,{k:'H'});tone(120,.3,'sawtooth',.4,50);noise(.25,.5,1500,80);buzz([30,30,30])}
-function over(why,end){if(G.st!=='play')return;G.why=why;G.end=end;go('over');tr.hidden=jp.hidden=true;jp.className='';G.ord=null;G.ords=[];G.lostPos=null;G.closed=null;
-  if(G.pos){const g=unreal(),n=shares();if(end==='time'){G.bank+=g;G.cash+=lineP()*n;G.closed=g;G.trades++;if(g>0)G.wins++;G.bestTrade=max(G.bestTrade,g)}else{const lost=G.pos.buy*n;G.bank-=lost;G.lostPos=lost;G.lostN=n}G.pos=null}
+function over(why,end){if(G.st!=='play')return;G.why=why;G.end=end;go('over');tr.hidden=jp.hidden=true;jumpUp();G.lostPos=null;G.closed=null;
+  if(G.pos){const g=unreal(),n=G.pos.n;if(end==='time'){G.bank+=g;G.cash+=lineP()*n;G.closed=g;G.trades++;if(g>0)G.wins++;G.bestTrade=max(G.bestTrade,g)}else{const lost=G.pos.buy*n;G.bank-=lost;G.lostPos=lost}G.pos=null}
   const sc=floor(G.bank);const r=rec.finish(sc>=1?sc:0);G.newbest=!!(r&&r.isNew&&r.plays>1&&sc>0);
   if(end==='time'){[523,659,784,1046,1318].forEach((f,i)=>tone(f,.18,'square',.14,undefined,i*.07))}else{tone(200,.6,'sawtooth',.3,40);noise(.6,.5,2000,60);buzz([60,40,120])}
   homeBtn(true);cp.hidden=false;rk.hidden=LOCAL||!TG.ui;
-  G.card={head:'30秒の利益',big:`${sc>=0?'+':'−'}${fmtS(abs(sc))}`,ng:sc<=0,sub:end==='gap'?'最後は穴に落ちた':end==='stuck'?'最後は止まった':`売り買い${G.trades}回・${G.wins}勝`,bg:sc>0?'#2f6fd0':'#26305c',rays:'rgba(255,255,255,.1)'};
-  G.txt=`チャートサーフィン：30秒で${sc>=0?'+':'−'}${fmtS(abs(sc))}。${G.trades}回売り買いして${G.wins}勝。`+(end==='gap'?'最後は穴に落ちてゲームオーバー。':end==='stuck'?'最後は止まってゲームオーバー。':'');
-  say.textContent=`${why}。確定利益${fmtS(sc)}。`}
-function step(dt){G.t+=dt;G.q+=dt;G.flash=max(0,G.flash-dt*3);G.hit=max(0,G.hit-dt);beat();
+  G.card={head:'30秒の利益',big:`${sc>=0?'+':'−'}${fmtS(abs(sc))}`,ng:sc<=0,sub:end==='gap'?'最後は穴に落ちた':`売り買い${G.trades}回・${G.wins}勝`,bg:sc>0?'#2f6fd0':'#26305c',rays:'rgba(255,255,255,.1)'};
+  G.txt=`チャートサーフィン：30秒で${sc>=0?'+':'−'}${fmtS(abs(sc))}。${G.trades}回売り買いして${G.wins}勝。`+(end==='gap'?'最後は穴に落ちてゲームオーバー。':'');
+  say.textContent=`${why}。30秒の利益${fmtS(sc)}。`}
+function step(dt){G.t+=dt;G.q+=dt;G.flash=max(0,G.flash-dt*3);G.hit=max(0,G.hit-dt);G.bump=max(0,(G.bump||0)-dt*3);beat();
   const st=G.st,auto=st==='title';
-  if((st==='play'&&!G.pre)||auto){
+  if(st==='play'&&!G.lesson){lessonCheck()}
+  if((st==='play'&&!G.lesson)||auto){
     G.coy=max(0,(G.coy||0)-dt);if(G.gr)G.jumped=false;{const lh=hAt(G.x);if(lh!=null)G.ly=lh}
     if(G.gr){const s=slopeAt(G.x);G.v+=(-s*(auto?200:520)-(auto?0:15))*dt;G.v=clamp(G.v,auto?200:170,auto?260:900);
       const nx=G.x+G.v*dt,nh=hAt(nx),ball=G.y+G.vy*dt-.5*GR*dt*dt; // 速いと山のてっぺんで飛び出す
       if(nh==null){G.gr=false;G.vy=G.v*s;G.coy=.08}
-      else if(nh-G.y>G.v*dt*2.6&&!auto&&!inKs(nx)){G.x=nx;bounce('ストップ高の壁！')}
       else if(nh<ball-.5&&!auto&&!inKs(nx)){G.x=nx;G.y=ball;G.gr=false;G.vy-=GR*dt;G.coy=.06}
       else{G.x=nx;G.y=nh;G.vy=G.v*slopeAt(nx)}}
-    else{const g=GR*(1+heavy()*.3)*(G.jhold&&G.vy>0&&G.tt-G.jt<.25?.5:1);G.vy-=g*dt;G.v=max(140,G.v-4*dt);const nx=G.x+G.v*dt,ny=G.y+G.vy*dt,gh=hAt(nx);
-      if(gh!=null&&ny<=gh){const s=slopeAt(nx);if(s>2.2&&gh-ny>6&&!auto&&!inKs(nx)){G.y=ny;bounce('ストップ高の壁！')}else{G.x=nx;G.y=gh;land()}}
+    else{const g=GR*(G.jhold&&G.vy>0&&G.tt-G.jt<.25?.5:1);G.vy-=g*dt;G.v=max(140,G.v-4*dt);const nx=G.x+G.v*dt,ny=G.y+G.vy*dt,gh=hAt(nx);
+      if(gh!=null&&ny<=gh){G.x=nx;G.y=gh;land()}
       else{G.x=nx;G.y=ny}
       if(auto&&G.vy<0&&gh!=null&&G.y<gh+2){G.y=gh;G.gr=true}}
     if(auto&&!G.gr&&G.y<(hAt(G.x)??G.y)-200){G.y=hAt(G.x)??0;G.gr=true}
-    G.dist=max(G.dist,G.x);G.days=floor(G.dist/300)+1;
     // 見た目の傾き
     G.rot=mix(G.rot,G.gr?atan2(slopeAt(G.x),1):atan2(G.vy/G.v*.6,1),1-exp(-dt*10));
     // カメラ
@@ -271,81 +263,66 @@ function step(dt){G.t+=dt;G.q+=dt;G.flash=max(0,G.flash-dt*3);G.hit=max(0,G.hit-
     genTo(G.cx+W+400);
     if(st==='play'){
       // 30秒で終わり
-      G.tt+=dt;G.left=max(0,30-G.tt);if(G.ords&&G.ords.length&&G.tt>=G.ords[0].t)fill();if((G.tbT=(G.tbT||0)-dt)<0){G.tbT=.2;trBtn()}if(G.tt>=G.nextK-1e-6&&G.nextK<=30){G.nextK+=10;kessan()}if(G.left<=0){over('30秒たった','time');}
+      G.tt+=dt;G.left=max(0,30-G.tt);G.idle=G.pos?0:G.idle+dt;trBtn();if(G.tt>=G.nextK-1e-6&&G.nextK<=30){G.nextK+=10;kessan()}if(G.left<=0){over('30秒たった','time');}
       if(G.left<=5&&floor(G.left)!==G.lastSec){G.lastSec=floor(G.left);tone(880,.08,'square',.12)}
       // 速報
       G.newsT-=dt;if(!NW&&G.newsT<=0&&G.left>4)newFlash();
       if(NW&&!NW.done&&G.x>=NW.x-140)settleFlash();
       if(NW&&NW.done&&G.x>NW.x+200){NW=null;G.newsT=rnd(2.5,4.5)}
-      if(G.y<(G.cy-H*.75)||G.y<gen.base-3000&&!G.gr||!G.gr&&hAt(G.x)==null&&(G.y<min(G.ly||0,farH(G.x))-12||G.y<farH(G.x)-25)){over('穴に落ちた','gap')}
-      else{if(G.x>G.sx+24){G.sx=G.x;G.s0=G.tt}if(G.tt-G.s0>1){over('同じところで1秒止まった','stuck')}}
-      // 点数：勢い×時間。バブル中は2倍
-      G.score=G.bank;
-      // 新高値
-      if(G.y>G.nhAt){G.nhAt=G.y+260;pop('新高値！',PX+50,-100,20,UP,{k:'N'});tone(880,.15,'square',.1,1320)}
-      // 好材料・悪材料
-      for(const o of items){if(!o.on)continue;const yy=o.k==='bad'?o.h+sin(G.t*2+o.b)*6:o.h;
-        if(abs(o.x-G.x)<(o.k==='bad'?30:20)&&abs(yy-(G.y+18))<(o.k==='bad'?20:24)){o.on=0;
-          if(o.k==='good'){G.goods++;if(G.pos){const dv=DIV*shares();G.bank+=dv;G.cash+=dv;G.divs=(G.divs||0)+dv;pop(`配当 +${dv}億`,PX+40,-70,16,GOLD,{k:'G'});tone(1320,.08,'square',.1,1760);spray(G.x,G.y+20,6,[GOLD,'#fff'],200)}else{pop('株がないので配当なし',PX+40,-70,13,'#aab',{k:'G'});tone(330,.08,'square',.06)}}
-          else{G.v=max(170,G.v*.6);G.combo=0;G.hit=.5;pop(`悪材料「${o.s}」`,PX+40,-90,18,UP,{k:'H'});tone(140,.25,'sawtooth',.35,60);noise(.2,.4,1200,90);buzz([30,30])}}}
+      if(G.y<(G.cy-H*.75)||G.y<gen.base-3000&&!G.gr||!G.gr&&hAt(G.x)==null&&(G.y<min(G.ly||0,farH(G.x))-12||G.y<farH(G.x)-25))over('穴に落ちた','gap');
+      // 悪材料
+      for(const o of items){if(!o.on)continue;const yy=o.h+sin(G.t*2+o.b)*6;
+        if(abs(o.x-G.x)<30&&abs(yy-(G.y+18))<20){o.on=0;
+          G.v=max(170,G.v*.6);G.combo=0;G.hit=.5;pop(`悪材料「${o.s}」`,PX+40,-90,18,UP,{k:'H'});tone(140,.25,'sawtooth',.35,60);noise(.2,.4,1200,90);buzz([30,30])}}
     }
   }
-  if(st==='play'&&!G.gr&&G.dive&&random()<dt*30)parts.push({x:G.x-10,y:G.y+30,vx:-60,vy:120,g:0,t:0,d:.3,f:'#8df',z:2});
   for(const p of parts){p.t+=dt;p.vy-=p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt}parts=parts.filter(p=>p.t<p.d);
   for(const p of pops){p.t+=dt;p.y+=p.vy*dt}pops=pops.filter(p=>p.t<p.d);
 }
 
 /* ---------- 描画 ---------- */
 const sy=h=>H*.58-(h-G.cy),sx=x=>x-G.cx;
-function bg(){const bubk=G.bub>0?min(1,G.bub,(7-G.bub)*3):0;
-  const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,bubk?'#2a1a08':'#0a1230');g.addColorStop(1,bubk?'#120a02':'#05070f');c.fillStyle=g;c.fillRect(0,0,W,H);
-  // 横の目盛りと株価
-  const step=50,top=G.cy+H*.58,b0=floor((G.cy-H*.42)/step)*step;c.font='11px '+FONT;
-  for(let h=b0;h<top+step;h+=step){const y=sy(h);c.fillStyle='rgba(120,150,220,.12)';c.fillRect(0,y,W,1);c.fillStyle='rgba(150,180,240,.45)';c.textAlign='right';c.fillText((Math.round(price(h)/10)*10).toLocaleString('ja-JP'),W-6,y-6)}
-  // 縦の目盛りと日付
-  const vx=300,v0=floor(G.cx/vx)*vx;for(let x=v0;x<G.cx+W+vx;x+=vx){const X=sx(x);c.fillStyle='rgba(120,150,220,.08)';c.fillRect(X,0,1,H);c.fillStyle='rgba(150,180,240,.35)';c.textAlign='left';c.fillText(`${floor(x/300)+1}日目`,X+4,H-44)}
-  // 出来高の棒
-  for(let x=v0;x<G.cx+W+30;x+=10){const k=hash(floor(x/10)),X=sx(x);c.fillStyle=k>.5?'rgba(255,77,109,.18)':'rgba(47,224,168,.15)';const hh=8+k*34;c.fillRect(X,H-30-hh,7,hh)}
-  if(bubk){c.save();c.globalAlpha=.25*bubk;for(let i=0;i<14;i++){const x=(hash(i)*W+G.t*-40*(1+hash(i+3)))%W,y=H-((G.t*30*(1+hash(i+7))+hash(i+1)*H)%H);C((x+W)%W,y,6+hash(i+2)*10,GOLD)}c.restore()}
+function bg(){const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0a1230');g.addColorStop(1,'#05070f');c.fillStyle=g;c.fillRect(0,0,W,H);
+  const step=100,b0=floor((G.cy-H*.42)/step)*step,vx=100,v0=floor(G.cx/vx)*vx;c.fillStyle='rgba(120,150,220,.08)';
+  for(let h=b0;h<G.cy+H*.58+step;h+=step)c.fillRect(0,sy(h),W,1);for(let x=v0;x<G.cx+W+vx;x+=vx)c.fillRect(sx(x),0,1,H);
+  // 株を持っている間：買った値段より上は金（もうけ）、下は赤（損）
+  if(G.st==='play'&&G.pos){const Y=clamp(sy(hOf(G.pos.buy)),0,H);c.fillStyle='rgba(255,216,74,.13)';c.fillRect(0,0,W,Y);c.fillStyle='rgba(255,60,90,.2)';c.fillRect(0,Y,W,H-Y)}
 }
-function chart(){const xs=G.cx-20,xe=G.cx+W+20,i0=max(0,floor((xs-x0)/DX)),i1=min(pts.length-1,ceil2((xe-x0)/DX)),gold=G.bub>0;
+function chart(){const xs=G.cx-20,xe=G.cx+W+20,i0=max(0,floor((xs-x0)/DX)),i1=min(pts.length-1,ceil2((xe-x0)/DX)),by=G.st==='play'&&G.pos?hOf(G.pos.buy):null;
   // 線の下の塗り
   c.beginPath();let open=false,lastX=0;
   for(let i=i0;i<=i1;i++){const h=pts[i],X=sx(x0+i*DX);if(h==null){if(open){c.lineTo(lastX,H);c.closePath();open=false}continue}const Y=sy(h);if(!open){c.moveTo(X,H);c.lineTo(X,Y);open=true}else c.lineTo(X,Y);lastX=X}
-  if(open){c.lineTo(lastX,H);c.closePath()}const gf=c.createLinearGradient(0,sy(G.cy+120),0,H);gf.addColorStop(0,gold?'rgba(255,216,74,.35)':'rgba(80,140,255,.28)');gf.addColorStop(1,'rgba(10,16,36,0)');c.fillStyle=gf;c.fill();
-  // 線：上がりは赤、下がりは緑
+  if(open){c.lineTo(lastX,H);c.closePath()}const gf=c.createLinearGradient(0,sy(G.cy+120),0,H);gf.addColorStop(0,'rgba(80,140,255,.28)');gf.addColorStop(1,'rgba(10,16,36,0)');c.fillStyle=gf;c.fill();
+  // 線：株を持っている間は、もうかる所が金、損する所が赤
   c.lineCap='round';c.lineJoin='round';
   for(let pass=0;pass<2;pass++)for(let i=i0;i<i1;i++){const a=pts[i],b=pts[i+1];if(a==null||b==null)continue;const X=sx(x0+i*DX);
-    c.beginPath();c.moveTo(X,sy(a));c.lineTo(X+DX,sy(b));const col=gold?GOLD:b>=a?UP:DN;
+    c.beginPath();c.moveTo(X,sy(a));c.lineTo(X+DX,sy(b));const col=by==null?LINE:(a+b)/2>=by?GOLD:UP;
     if(pass===0){c.lineWidth=10;c.strokeStyle=col;c.globalAlpha=.18;c.stroke();c.globalAlpha=1}else{c.lineWidth=3.5;c.strokeStyle=col;c.stroke()}}
   // 値段を取る点：キャラの真下のチャート
   if(G.st==='play'){const Y=sy(G.ly||0),cy=sy(G.y);if(abs(cy-Y)>6){c.setLineDash([3,5]);Ln([PX,cy,PX,Y],1.5,'rgba(255,255,255,.45)');c.setLineDash([])}
     c.beginPath();c.arc(PX,Y,6,0,7);c.fillStyle='#fff';c.fill();c.beginPath();c.arc(PX,Y,10,0,7);c.strokeStyle='rgba(255,255,255,.5)';c.lineWidth=2;c.stroke();
-    if(G.ord){const k=clamp(1-(G.ord.t-G.tt)/LAG);c.beginPath();c.arc(PX,Y,15,-Math.PI/2,-Math.PI/2+k*Math.PI*2);c.strokeStyle=G.ord.sell?'#ff4d6d':'#2fe0a8';c.lineWidth=4;c.stroke()}
-    R(PX+16,Y+6,92,20,'rgba(10,16,36,.8)',5);T(`今 ${lineP().toLocaleString('ja-JP')}`,PX+62,Y+16,12,'#fff',{w:0})}
-  // 買値の線
-  if(G.pos){const Y=sy(hOf(G.pos.buy));c.setLineDash([8,6]);Ln([0,Y,W,Y],2,'rgba(47,224,168,.8)');c.setLineDash([]);R(6,Y-22,118,20,'rgba(47,224,168,.9)',5);T(`買値 ${round(G.pos.buy).toLocaleString('ja-JP')}`,65,Y-12,12,INK,{w:0})}
+  }
+  // 買った値段の線と、いまとの差
+  if(by!=null){const Y=sy(by),y1=sy(G.ly||0),up=G.ly>=by,yl=clamp(Y,150,H-150);c.setLineDash([9,7]);Ln([0,Y,W,Y],2.5,'#fff');c.setLineDash([]);
+    if(abs(Y-y1)>4)Ln([PX,Y,PX,y1],7,up?GOLD:UP);
+    T('▲ もうけ',W-10,yl-18,16,GOLD,{a:'right',w:5});T('▼ 損',W-10,yl+18,16,'#ff8aa0',{a:'right',w:5});T('買った値段',8,yl-12,12,'#fff',{a:'left',w:4})}
 
   // 目印
   for(const m of marks){const X=sx(m.x);if(X<-200||X>W+200)continue;
     if(m.k==='gap'){c.setLineDash([5,6]);Ln([X,sy(m.h)-6,X,H],2,'rgba(255,255,255,.3)');Ln([X+m.w,sy(m.h)-6,X+m.w,H],2,'rgba(255,255,255,.3)');c.setLineDash([]);
-      R(X+m.w/2-48,sy(m.h)-62,96,24,'rgba(255,77,109,.85)',6);T('取引停止',X+m.w/2,sy(m.h)-50,13,'#fff',{w:0})}
-    if(m.k==='wall'){R(X-46,sy(m.h)-44,92,22,'rgba(255,77,109,.9)',6);T('ストップ高',X,sy(m.h)-33,12,'#fff',{w:0})}
-    if(m.k==='drop'){T('暴落',X+20,sy(m.h)-18,14,DN,{w:4,s:INK})}
-    if(m.k==='nw'){T(m.up?'急騰':'急落',X+20,sy(m.h)+(m.up?-24:24),15,m.up?UP:DN,{w:4,s:INK})}}
+      R(X+m.w/2-48,sy(m.h)-62,96,24,'rgba(255,77,109,.85)',6);T('穴 取引停止',X+m.w/2,sy(m.h)-50,13,'#fff',{w:0,mw:90})}
+    if(m.k==='drop'){T('暴落',X+20,sy(m.h)-18,14,UP,{w:4,s:INK})}
+    if(m.k==='nw'){T(m.up?'急騰':'急落',X+20,sy(m.h)+(m.up?-24:24),15,m.up?GOLD:UP,{w:4,s:INK})}}
 }
 const ceil2=Math.ceil;
 function drawItems(){for(const o of items){if(!o.on)continue;const X=sx(o.x);if(X<-60||X>W+60)continue;
-  if(o.k==='good'){const Y=sy(o.h)+sin(G.t*4+o.x)*3;glow(X,Y,22,GOLD,.6);C(X,Y,11,GOLD,2.5);T('配',X,Y+1,11,INK,{w:0})}
-  else{const Y=sy(o.h+sin(G.t*2+o.b)*6);c.font='13px '+FONT;const w=c.measureText(o.s).width+20;R(X-w/2,Y-14,w,28,'#ff2d55',7,2.5,'#fff');T(o.s,X,Y+1,13,'#fff',{w:0});
+  {const Y=sy(o.h+sin(G.t*2+o.b)*6);c.font='13px '+FONT;const w=c.measureText(o.s).width+20;R(X-w/2,Y-14,w,28,'#ff2d55',7,2.5,'#fff');T(o.s,X,Y+1,13,'#fff',{w:0});
     c.beginPath();c.moveTo(X-6,Y+14);c.lineTo(X,Y+22);c.lineTo(X+6,Y+14);c.fillStyle='#ff2d55';c.fill()}}}
 /* とうがらしのサーファー */
-/* キャラクター：Canvaで作ったとうがらしのサーファー（読めなかったら下の線画） */
-function surfer(){surferVec()}
-function surferVec(){const X=PX,Y=sy(G.y),sq=G.gr?0:clamp(-G.vy/1200,-.15,.15);
+function surfer(){const X=PX,Y=sy(G.y),sq=G.gr?0:clamp(-G.vy/1200,-.15,.15);
   at(X,Y,()=>{c.rotate(-G.rot);
     // 板
-    c.beginPath();c.ellipse(0,-3,30,6,0,0,TAU);c.fillStyle=G.bub>0?GOLD:'#2fd6c8';c.fill();c.lineWidth=2.5;c.strokeStyle=INK;c.stroke();Ln([-24,-3,24,-3],1.5,'rgba(255,255,255,.6)');
+    c.beginPath();c.ellipse(0,-3,30,6,0,0,TAU);c.fillStyle='#2fd6c8';c.fill();c.lineWidth=2.5;c.strokeStyle=INK;c.stroke();Ln([-24,-3,24,-3],1.5,'rgba(255,255,255,.6)');
     // からだ
     c.save();c.translate(0,-8);c.scale(1-sq,1+sq);
     c.beginPath();c.moveTo(-9,-2);c.quadraticCurveTo(-16,-26,-4,-44);c.quadraticCurveTo(10,-50,13,-34);c.quadraticCurveTo(16,-14,7,-2);c.closePath();
@@ -353,39 +330,30 @@ function surferVec(){const X=PX,Y=sy(G.y),sq=G.gr?0:clamp(-G.vy/1200,-.15,.15);
     // へた
     Ln([2,-46,-2,-56,6,-60],7,INK);Ln([2,-46,-2,-56,6,-60],3.5,'#3fcf5f');
     // 顔
-    const hurt=G.hit>0||G.st==='over';
+    const hurt=G.hit>0||G.st==='over',g0=G.st==='play'?unreal():0;
     if(hurt){Ln([-5,-32,-1,-28],2,INK);Ln([-1,-32,-5,-28],2,INK);Ln([5,-32,9,-28],2,INK);Ln([9,-32,5,-28],2,INK)}
     else{C(-2,-30,2.2,INK);C(7,-30,2.2,INK);C(-1.4,-30.8,.8,'#fff');C(7.6,-30.8,.8,'#fff')}
-    c.beginPath();if(hurt)c.ellipse(3,-21,3,2.5,0,0,TAU);else c.arc(3,-23,4,.2,PI-.2);c.lineWidth=2;c.strokeStyle=INK;c.stroke();
+    c.beginPath();if(hurt)c.ellipse(3,-21,3,2.5,0,0,TAU);else if(g0<-150)c.arc(3,-18,4,PI+.2,-.2);else if(g0>600){c.arc(3,-24,5,0,PI);c.closePath();c.fillStyle='#5a0010';c.fill()}else c.arc(3,-23,4,.2,PI-.2);c.lineWidth=2;c.strokeStyle=INK;c.stroke();
     // うで
     const sw=sin(G.t*8)*.2;Ln([-8,-22,-20,-28+sw*10],3,INK);Ln([10,-22,22,-30-sw*10],3,INK);
+    if(G.st==='play'&&G.pos){R(15,-50-sw*10,20,24,'#fff6d0',3,2);T('株',25,-38-sw*10,13,'#c0143c',{w:0})}
     // マフラー（速いとたなびく）
-    const k=clamp((G.v-250)/400);c.beginPath();c.moveTo(-6,-14);for(let i=1;i<=5;i++)c.lineTo(-6-i*7*(.4+k),-14+sin(G.t*14+i)*3*k+i*1.5*(1-k));c.lineWidth=4;c.strokeStyle=G.bub>0?GOLD:'#ffd84a';c.stroke();
+    const k=clamp((G.v-250)/400);c.beginPath();c.moveTo(-6,-14);for(let i=1;i<=5;i++)c.lineTo(-6-i*7*(.4+k),-14+sin(G.t*14+i)*3*k+i*1.5*(1-k));c.lineWidth=4;c.strokeStyle=GOLD;c.stroke();
     c.restore()});
   if(G.v>520&&!calm)for(let i=0;i<5;i++){const yy=Y-10-hash(i+floor(G.t*10))*40;c.globalAlpha=.35;Ln([X-40-hash(i)*40,yy,X-90-hash(i)*60,yy],2,'#fff');c.globalAlpha=1}}
-function hud(){
-  // 残り時間（30秒＝1年）
-  const lk=G.left/30;R(0,0,W,6,'rgba(255,255,255,.1)');R(0,0,W*lk,6,G.left<=5?UP:GOLD);
-  T(`残り ${ceil(G.left)}秒`,W-12,24,15,G.left<=5?UP:'#fff',{a:'right',w:4,s:INK});if(!G.pre&&G.nextK<=30){const r=G.nextK-G.tt;T(`決算まで ${ceil(r)}秒`,W-12,44,12,r<=3?GOLD:'rgba(200,215,255,.9)',{a:'right',w:3,s:INK})}
-  // 確定利益（点数）
-  T('確定利益',W/2,22,12,'rgba(180,200,255,.8)',{w:0});T((G.bank<0?'−':'')+fmtS(abs(G.bank)),W/2,48,28,G.bank>=0?'#fff':'#aab',{w:6,s:INK});
-  // 持ち株と含み益、重さ
-  if(G.pos){const g=unreal(),n=shares(),hv=heavy();R(W/2-130,70,260,42,'rgba(10,16,40,.88)',10,2,g>=0?PLUS:MINUS);
-    T(`持ち株 ${n}株`,W/2-120,82,14,'#fff',{a:'left',w:0});T(`${round(G.pos.buy).toLocaleString('ja-JP')}で買った`,W/2-120,100,11,'rgba(180,200,255,.85)',{a:'left',w:0});
-    T('今売ると',W/2+120,80,10,'rgba(180,200,255,.85)',{a:'right',w:0});T(sgn(g),W/2+120,98,19,g>=0?PLUS:MINUS,{a:'right',w:0,mw:140});
-    }
-  else if(!G.pre)T('持ち株なし：谷で買って、山で売ろう',W/2,90,13,'rgba(200,215,255,.85)',{w:0});
-  T(`現金 ${fmtS(G.cash)}`,W/2,124,12,'rgba(200,215,255,.9)',{w:0});
-  if(G.pre){const y=H*.36;R(W/2-160,y-34,320,104,'rgba(10,16,40,.88)',12,2,GOLD);
-    T('止まっている間に、株を好きなだけ買おう',W/2,y-12,15,'#fff',{w:0,mw:300});
-    T(`1株 ${lineP().toLocaleString('ja-JP')}億　いま ${shares()}株`,W/2,y+16,14,GOLD,{w:0});
-    if(G.q%1<.7)T('左のボタンでスタート',W/2,y+46,16,PLUS,{w:4,s:INK})}
-  // 速報
-  drawCmts();
-  // 勢い・コンボ
-  const vk=clamp((G.v-140)/600);R(14,H-118,80,8,'rgba(255,255,255,.12)',4);R(14,H-118,80*vk,8,vk>.6?UP:vk>.3?GOLD:DN,4);T('勢い',14,H-127,10,'rgba(180,200,255,.8)',{a:'left',w:0});
-  if(G.combo>=2)T(`${G.combo}コンボ`,W/2,174,15,G.combo>=3?GOLD:'#fff',{w:4,s:INK});
-}
+/* いま売るといくらか、頭の上に出す */
+function bubble(){if(!G.pos)return;const g=unreal(),y=max(118,sy(G.y)-92),z=clamp(17+abs(g)/900,17,26);c.font=z+'px '+FONT;const s=sgn(g),w=c.measureText(s).width+24,h=z+15,x=max(PX,w/2+8),col=g>=0?GOLD:UP;
+  R(x-w/2,y-h/2,w,h,col,h/2,3);c.beginPath();c.moveTo(PX-7,y+h/2-1);c.lineTo(PX,y+h/2+9);c.lineTo(PX+7,y+h/2-1);c.fillStyle=col;c.fill();T(s,x,y+1,z,g>=0?INK:'#fff',{w:0})}
+function hud(){const lk=G.left/30;R(0,0,W,8,'rgba(255,255,255,.1)');R(0,0,W*lk,8,G.left<=5?UP:GOLD);
+  T(`残り ${ceil(G.left)}秒`,W-12,32,18,G.left<=5?UP:'#fff',{a:'right',w:4,s:INK});
+  T('もうけ',W/2,26,13,'rgba(200,215,255,.9)',{w:0});at(W/2,56,()=>T(sgn(G.bank),0,0,32,G.bank>=0?GOLD:UP,{w:6,s:INK,mw:220}),1+(calm?0:G.bump*.3));
+  if(G.combo>=2)T(`${G.combo}コンボ`,W/2,88,15,G.combo>=3?GOLD:'#fff',{w:4,s:INK});
+  drawCmts();if(!G.lesson)bubble();else lesson()}
+/* 教えるときの大きな字と、ボタンへの矢印 */
+function lesson(){const [a,b]=LESSON[G.lesson],r=(G.lesson==='jump'?jp:tr).getBoundingClientRect(),k=W/innerWidth,bx=(r.left+r.width/2)*k,by=r.top*k;
+  c.fillStyle='rgba(5,7,15,.35)';c.fillRect(0,0,W,H);const y=max(150,sy(G.y)-(G.pos?190:150));R(W/2-170,y-44,340,92,'rgba(10,16,40,.95)',16,3,'#fff');
+  T(a,W/2,y-18,24,'#fff',{w:0,mw:320});T(b,W/2,y+20,24,G.lesson==='buy'?BUY:G.lesson==='sell'?GOLD:'#fff6d0',{w:0,mw:320});
+  if(G.pos)bubble();const o=calm?0:sin(G.t*8)*7,ay=by-28+o;c.beginPath();c.moveTo(bx-10,ay-56);c.lineTo(bx+10,ay-56);c.lineTo(bx+10,ay-24);c.lineTo(bx+26,ay-24);c.lineTo(bx,ay+4);c.lineTo(bx-26,ay-24);c.lineTo(bx-10,ay-24);c.closePath();c.fillStyle='#fff';c.fill();c.lineWidth=4;c.strokeStyle=INK;c.stroke()}
 function ticker(){R(0,H-26,W,26,'rgba(0,0,0,.6)');c.save();c.beginPath();c.rect(0,H-26,W,26);c.clip();c.font='12px '+FONT;
   const line=NEWS.join('　◆　')+'　◆　',w=c.measureText(line).width,o=-(G.t*50%w);c.fillStyle='#ffd84a';c.textAlign='left';c.textBaseline='middle';c.fillText(line,o,H-13);c.fillText(line,o+w,H-13);c.restore()}
 function draw(){c.setTransform(S,0,0,S,0,0);bg();chart();drawItems();
@@ -393,28 +361,35 @@ function draw(){c.setTransform(S,0,0,S,0,0);bg();chart();drawItems();
   surfer();
   for(const p of pops){c.globalAlpha=clamp((p.d-p.t)*4);T(p.s,clamp(p.x,90,W-90),sy(G.y)+p.y+p.t*p.vy*0,p.z,p.f,{w:5,s:p.s2});c.globalAlpha=1}
   if(G.flash>0&&!calm){c.globalAlpha=G.flash*.35;c.fillStyle=GOLD;c.fillRect(0,0,W,H);c.globalAlpha=1}
-  if(G.st==='play')hud();ticker();
+  if(G.st==='play')hud();else ticker();
   if(G.st==='title')title();if(G.st==='over')result()}
 function title(){c.fillStyle='rgba(5,7,15,.45)';c.fillRect(0,0,W,H);
-  glow(W/2,H*.15,180,'rgba(255,77,109,.35)');at(W/2,H*.15,()=>{T('チャート',0,-26,44,UP,{w:5,s:'#fff',rot:-.05});T('サーフィン',8,26,52,GOLD,{w:6,s:UP,rot:-.05})},1+sin(G.t*2.5)*.015);T('〜 30秒で、いくら儲けられる？ 〜',W/2,H*.15+70,14,'#fff',{w:0,mw:W-30});
-  const L=[['はじめ','止まっている間に好きなだけ買う'],['左のボタン','ジャンプ（空中でもう1回）'],['青のボタン','1株買う／買えるだけ買う'],['赤のボタン','1株売る／全部売る'],['売り買い','押して1秒後の値段で成立'],['決算','10秒ごとに配当（株数×株価×5%）'],['壁にぶつかる','持っている株を強制で売る'],['穴・1秒止まる','持ち株が紙くずで終わり']];
-  const y0=H*.5;R(W/2-170,y0-14,340,L.length*30+18,'rgba(10,16,40,.82)',12,2,'rgba(255,216,74,.6)');
-  L.forEach(([a,b],i)=>{T(a,W/2-36,y0+8+i*30,14,'#fff',{a:'right',w:0});T(b,W/2-22,y0+8+i*30,14,GOLD,{a:'left',w:0,mw:186})});
+  glow(W/2,H*.15,180,'rgba(255,77,109,.35)');at(W/2,H*.15,()=>{T('チャート',0,-26,44,UP,{w:5,s:'#fff',rot:-.05});T('サーフィン',8,26,52,GOLD,{w:6,s:UP,rot:-.05})},1+sin(G.t*2.5)*.015);T('安いときに買って、高いときに売る。それだけ！',W/2,H*.15+74,17,GOLD,{w:0,mw:W-30});
+  howto(H*.4);
   if(G.q>.4)at(W/2,H*.9,()=>T('タップでスタート',0,0,26,'#fff',{w:8,s:UP}),1+abs(sin(G.t*4))*.04);
   const b=rec.best;if(b!=null)T(`ベスト ${fmtS(b)}`,W/2,H*.88+32,14,'rgba(200,215,255,.9)',{w:0})}
+/* 遊び方の絵：谷で買う → 山で売る → 穴はジャンプ */
+function howto(y0){const w=356,h=214,x=W/2-w/2;R(x,y0,w,h,'rgba(10,16,40,.92)',14,2,'rgba(255,216,74,.7)');
+  const X=u=>x+16+u*(w-32),line=u=>u<.3?mix(-6,48,(1-cos(u/.3*PI))/2):u<.62?mix(48,-44,(1-cos((u-.3)/.32*PI))/2):u<.76?mix(-44,-14,(1-cos((u-.62)/.14*PI))/2):u<.87?null:-8,Y=v=>y0+112+v;
+  let p=[];for(let u=0;u<=1.001;u+=.01){const v=line(u);if(v==null){if(p.length)Ln(p,5,LINE);p=[];continue}p.push(X(u),Y(v))}if(p.length)Ln(p,5,LINE);
+  const u=(G.t*.24)%1.12,held=u>.3&&u<.62,v=line(u)??(-11-sin((u-.76)/.11*PI)*30),q=min(u,1);
+  if(u>=.3){p=[];for(let e=.3;e<=min(u,.62);e+=.01)p.push(X(e),Y(line(e)));if(p.length>2)Ln(p,6,GOLD)}
+  const tag=(e,yy,s,col,ink,on)=>at(X(e),Y(yy),()=>{R(-34,-15,68,30,col,15,2.5,'#fff');T(s,0,1,16,ink,{w:0,mw:62})},on?1.15:1);
+  tag(.3,78,'買う','#2f7fe0','#fff',abs(u-.3)<.05);tag(.62,-84,'売る',GOLD,INK,abs(u-.62)<.05);tag(.815,32,'ジャンプ','#fff6d0',INK,abs(u-.81)<.07);
+  T('安い',X(.3)-52,Y(78),14,'#fff',{w:0});T('高い',X(.62)-54,Y(-84),14,'#fff',{w:0});if(u>.62&&u<.95)T('+もうけ',X(.62)+76,Y(-84),16,GOLD,{w:0});
+  c.save();c.globalAlpha*=clamp((1.1-u)*10);C(X(q),Y(v)-9,9,UP,2.5);Ln([X(q),Y(v)-18,X(q)+3,Y(v)-24],3.5,'#3fcf5f');if(held)T('株',X(q)+17,Y(v)-15,13,'#fff',{w:4});c.restore();
+  T('株を持ったまま穴に落ちたら、紙くず',W/2,y0+h+20,13,'#ff9db0',{w:0})}
 function result(){const k=clamp(G.q/.25),sc=G.bank,win=sc>0;c.fillStyle=`rgba(5,7,15,${.78*k})`;c.fillRect(0,0,W,H);
   if(win&&!calm)for(let i=0;i<18;i++){const x=(hash(i)*W+sin(G.t+i)*20),y=((G.q*120*(1+hash(i+4))+hash(i+9)*H)%H);at(x,y,()=>{R(-12,-6,24,12,'#7fd08a',2,1.5,'#2f6b3a');T('億',0,1,8,'#2f6b3a',{w:0})},1,sin(G.t*3+i)*.5)}
   at(W/2,H*.15,()=>{T(G.end==='time'?'取引終了':'ゲームオーバー',0,0,G.end==='time'?40:36,'#fff',{w:6,s:G.end==='time'?(win?UP:'#556'):'#c0143c',rot:-.05})},mix(1.6,1,k));
   T(G.end==='time'?'30秒の成績':G.why,W/2,H*.15+40,14,'#fff',{w:0});
   T('30秒の利益',W/2,H*.29,14,'rgba(180,200,255,.9)',{w:0});T((sc>=0?'+':'−')+fmtS(abs(sc)),W/2,H*.29+38,48,win?GOLD:'#aab',{w:8,s:INK});
-  if(G.closed!=null)T(`終了時に${G.closed>=0?'利確':'損切り'} ${sgn(G.closed)}`,W/2,H*.29+74,13,'#aab',{w:0});
-  if(G.end!=='time')T(G.lostPos!=null?`持ち株${G.lostN}株が紙くずに（−${fmtS(G.lostPos)}）`:'株を持っていなかったので、損はなし',W/2,H*.29+74,13,G.lostPos!=null?'#ff8aa0':'#aab',{w:0,mw:W-30});
+  if(G.closed!=null)T(`最後に持っていた株も売れた ${sgn(G.closed)}`,W/2,H*.29+74,13,'#aab',{w:0});
+  if(G.end!=='time')T(G.lostPos!=null?`持っていた株が紙くずに（−${fmtS(G.lostPos)}）`:'株を持っていなかったので、損はなし',W/2,H*.29+74,13,G.lostPos!=null?'#ff8aa0':'#aab',{w:0,mw:W-30});
   if(G.newbest)T('自己ベスト更新！',W/2,H*.29+96,18,'#8df0ff',{w:0});
-  {const y0=H*.29+116,ks=G.ks||[];R(W/2-170,y0-14,340,28+max(1,ks.length)*18+18,'rgba(20,30,70,.9)',10);T('配当 ＝ 持ち株数 × 株価 × 5%',W/2,y0,13,GOLD,{w:0});
-    if(!ks.length)T('決算の前に終わった',W/2,y0+20,12,'#aab',{w:0});
-    ks.forEach((k,i)=>T(k.n?`${k.t}秒の決算　${k.n}株 × ${k.p.toLocaleString('ja-JP')} × 5% ＝ ${fmtS(k.dv)}`:`${k.t}秒の決算　株なし → 0億`,W/2,y0+20+i*18,12,k.n?'#fff':'#aab',{w:0,mw:320}));
-    T(`配当の合計 ${fmtS(G.divs)}`,W/2,y0+20+max(1,ks.length)*18,13,GOLD,{w:0})}
-  const ry=H*.62,row=[[`${G.trades}回`,`売り買い（${G.wins}勝）`],[fmtS(G.bestTrade),'いちばんの利確'],[`${G.bestCombo}`,'最高コンボ']];
+  {const tip=G.lostPos!=null?'穴の前で売っておけば、落ちても損しない':G.trades<1?'株を買わないと増えない。谷で「買う」をおそう':sc<=0?'谷で買って、線が金色のうちに売ろう':G.divs>0?`株を持っていたので、配当も +${fmtS(G.divs)}`:'10秒ごとに、株を持っていると配当がもらえる';
+    R(W/2-170,H*.29+118,340,44,'rgba(20,30,70,.9)',10);T(tip,W/2,H*.29+140,14,GOLD,{w:0,mw:320})}
+  const ry=H*.29+184,row=[[`${G.trades}回`,`売り買い（${G.wins}勝）`],[fmtS(G.bestTrade),'いちばんのもうけ'],[`${G.bestCombo}`,'最高コンボ']];
   row.forEach(([a,b],i)=>{const x=W/2+(i-1)*118;R(x-54,ry,108,56,'rgba(20,30,70,.9)',10);T(a,x,ry+20,18,'#fff',{w:0,mw:100});T(b,x,ry+42,11,'rgba(180,200,255,.9)',{w:0,mw:100})});
   const b=rec.best;if(b!=null)T(`ベスト ${fmtS(b)}`,W/2,ry+72,14,'rgba(200,215,255,.9)',{w:0});
   if(G.q>.9)at(W/2,H*.83,()=>T('タップでもう一回',0,0,28,'#fff',{w:8,s:UP}),1+abs(sin(G.t*4))*.04)}
@@ -424,15 +399,15 @@ cv.addEventListener('pointerdown',e=>{e.preventDefault();if(e.button)return;pres
 addEventListener('pointerup',()=>{release();audio()});addEventListener('pointercancel',release);
 addEventListener('contextmenu',e=>e.preventDefault());cv.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
 const key=e=>(e.code==='Space'||e.code==='Enter'||e.code==='ArrowUp')&&!(e.target instanceof HTMLButtonElement);
-addEventListener('keydown',e=>{if(e.repeat)return;const m={KeyZ:'b1',KeyX:'bm',KeyC:'s1',KeyV:'sa'}[e.code];if(m){e.preventDefault();order(m)}else if(e.code==='KeyB'||e.code==='ArrowRight'){e.preventDefault();trade()}});
+addEventListener('keydown',e=>{if(e.repeat)return;if(['ArrowRight','KeyZ','KeyX','KeyC','KeyV','KeyB'].includes(e.code)){e.preventDefault();trade()}});
 addEventListener('keydown',e=>{if(key(e)){e.preventDefault();if(!e.repeat)jumpDown()}});addEventListener('keyup',e=>{if(key(e))jumpUp()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){ac&&ac.suspend();release()}else ac&&ac.resume().catch(()=>{})});
 snd.onclick=()=>{on=!on;audio();if(out)out.gain.value=on?.5:0;snd.textContent=on?'音 あり':'音 なし';snd.setAttribute('aria-pressed',on);snd.blur()};
 cp.onclick=async()=>{const r=await rec.share(G.txt,{canvas:cv,...G.card});cp.textContent={saved:'画像を保存した！',shared:'シェアした！',copied:'コピーした！',cancel:'結果をシェア',fail:'できなかった'}[r]||'結果をシェア';cp.blur()};
 rk.onclick=()=>{rk.blur();if(!LOCAL&&TG.ui)TG.ui.ranking(rec)};
-if(window.__csTest)window.__csTest({G,step,draw,press,release,jumpDown,jumpUp,hAt,slopeAt,items:()=>items,trade,price,unreal,shares,heavy,NW:()=>NW});
+if(window.__csTest)window.__csTest({G,step,draw,press,release,jumpDown,jumpUp,hAt,slopeAt,items:()=>items,price,unreal,shares,start,trade,NW:()=>NW});
 
-try{document.fonts.load('40px "Dela Gothic One"','チャートサーフィン確定利益残り秒速報含み益損重さ取引終了停止').catch(()=>{})}catch(e){}
+try{document.fonts.load('40px "Dela Gothic One"','チャートサーフィン買う売る穴谷山安高').catch(()=>{})}catch(e){}
 reset(true);go('title');homeBtn(true);let last=performance.now();
 (function loop(t){const dt=clamp((t-last)/1000,0,.05);last=t;step(dt);draw();requestAnimationFrame(loop)})(last);
 }
