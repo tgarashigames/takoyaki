@@ -45,7 +45,7 @@ window.TG_GAMES = [
 
  /* 脱出ゲームのまとめ。items に1つ足すと、dasshutsu/ のページに扉が増え、トップの脱出ゲームの欄にも出る。
     img/play/<id>.webp（480x542、題字なしの場面の絵）が要る。facts は遊ぶ前に知りたいこと（長さなど）を短く2つまで */
- {id:'dasshutsu', kind:'collection', title:'出口はどこだ', url:'dasshutsu/', live:true, added:'2026-12-24',
+ {id:'dasshutsu', kind:'collection', title:'真夜中の非常口', url:'dasshutsu/', live:true, added:'2026-12-24',
   thumb:'img/og/dasshutsu.jpg',
   hook:'扉の向こうは、ぜんぶ別の場所。じっくり解く、3Dの脱出ゲーム集。',
   items:[

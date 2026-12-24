@@ -21,6 +21,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@800&family=Jost:wght@500&text=%E7%9C%9F%E5%A4%9C%E4%B8%AD%E3%81%AE%E9%9D%9E%E5%B8%B8%E5%8F%A3MIDNGHTEX%20&display=swap" rel="stylesheet">
 <style>
 /* とうがらしGAMES の入り口。赤い地に、黒で締める。色は、赤・黒・白と、唐辛子のヘタの緑だけ。
    主役はゲームの映像。小ネタと、各ゲームから借りてきた仕掛けは、何も言わずに置いてある */
@@ -136,7 +137,10 @@ section.blk{position:relative;padding:58px 0 0}
 .batsu{position:absolute;right:4px;bottom:6px;z-index:3;width:46px;height:50px;padding:0;border:0;background:none;transition:transform .35s cubic-bezier(.3,1.4,.6,1)}
 .batsu svg{width:100%;height:100%;display:block;overflow:visible}
 
-/* 脱出ゲーム：黒い出入口と、床にもれる光 */
+/* 脱出ゲーム：題字は非常口の誘導灯。黒い出入口と、床にもれる光 */
+.lamp{display:grid;grid-template-columns:39% 1fr;align-items:center;max-width:440px;background:#f3fff6;border:6px solid var(--kuro);color:#0b7d47;text-align:center;font:800 clamp(24px,7.7vw,37px)/1.24 "Shippori Mincho B1",serif;letter-spacing:.08em}
+.lamp svg{display:block;width:100%;height:auto;background:#0c9a57}
+.lamp small{display:block;margin-top:5px;font:500 clamp(10px,2.9vw,14px)/1.2 Jost,sans-serif;letter-spacing:.2em}
 .esc ul{list-style:none;margin:22px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 16px}
 .esc li a{display:block;text-decoration:none}
 .dw{position:relative;display:block;margin:0 9%;border:8px solid var(--kuro);border-bottom:0;background:var(--kuro)}
@@ -303,7 +307,7 @@ if(!still&&(force||!seen))play();
  </div>
  <svg class="rail" data-dir="1" aria-hidden="true"></svg>
  <div class="wrap">
- <section class="blk esc"><h2>出口は<br>どこだ</h2><p class="sub">じっくり解く、3Dの脱出ゲーム</p><ul id="esc"></ul>
+ <section class="blk esc"><h2 class="lamp">  <svg viewBox="0 0 200 150" aria-hidden="true"><path d="M118 14h64v122h-64z" fill="#f3fff6"/><g class="run" fill="none" stroke="#f3fff6" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"><circle cx="78" cy="30" r="12" fill="#f3fff6" stroke="none"/><path d="M69 54 58 86" stroke-width="19"/><path d="M70 54 92 66 106 54M66 52 44 58 34 76"/><path d="M59 88 82 100 78 128M57 88 44 112 18 114"/></g></svg><span>真夜中の<br>非常口<small lang="en">MIDNIGHT EXIT</small></span></h2><p class="sub">じっくり解く、3Dの脱出ゲーム</p><ul id="esc"></ul>
   <a class="go" href="dasshutsu/" data-g="dasshutsu" data-w="escape">脱出ゲームをまとめて見る</a></section>
  </div>
  <div class="wrap">

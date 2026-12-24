@@ -5,9 +5,9 @@
 <script async src="/lib/tg-ga.js"></script>
 <base href="../">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>出口はどこだ｜ブラウザで遊べる3D脱出ゲーム集｜とうがらしGAMES</title>
-<meta name="description" content="出口はどこだは、とうがらしGAMESの脱出ゲーム集です。閉館後の美術館や、夜祭りの神社から抜け出す3Dの謎解きを、スマホやパソコンのブラウザで遊べます。無料・登録なし。">
-<meta property="og:title" content="出口はどこだ｜とうがらしGAMESの脱出ゲーム集">
+<title>真夜中の非常口｜ブラウザで遊べる3D脱出ゲーム集｜とうがらしGAMES</title>
+<meta name="description" content="真夜中の非常口は、とうがらしGAMESの脱出ゲーム集です。閉館後の美術館や、夜祭りの神社から抜け出す3Dの謎解きを、スマホやパソコンのブラウザで遊べます。無料・登録なし。">
+<meta property="og:title" content="真夜中の非常口｜とうがらしGAMESの脱出ゲーム集">
 <meta property="og:description" content="扉の向こうは、ぜんぶ別の場所。スマホのブラウザで遊べる3D脱出ゲーム集。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://tgarashigames.com/dasshutsu/">
@@ -21,12 +21,12 @@
 <link rel="icon" href="img/logo.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Kiwi+Maru:wght@500&family=Dela+Gothic+One&family=Zen+Antique&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Kiwi+Maru:wght@500&family=Dela+Gothic+One&family=Shippori+Mincho+B1:wght@800&family=Jost:wght@500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <style>
-/* 出口はどこだ だけの見た目（共通の帯・足もとは style.css）。夜の廊下に、別々の場所へつながる扉が並ぶ。
+/* 真夜中の非常口 だけの見た目（共通の帯・足もとは style.css）。夜の廊下に、別々の場所へつながる扉が並ぶ。
    光っているのは、非常口の誘導灯と、扉のすき間だけ */
-:root{--midori:#0c9a57;--akari:#f3fff6;--kabe:#3d594c;--koshi:#263d33;--haba:#13211b;--yuka:#4a463b;--ji:#eef5ea}
+:root{--midori:#0c9a57;--akari:#f3fff6;--kabe:#3d594c;--koshi:#263d33;--haba:#13211b;--yuka:#4a463b;--ji:#eef5ea;--min:"Shippori Mincho B1",serif}
 body{color:var(--ji);background:var(--kabe)}
 b,strong{color:#fff}
 a{color:var(--ji);text-decoration-color:#6fd39f}
@@ -40,10 +40,11 @@ a{color:var(--ji);text-decoration-color:#6fd39f}
 .sign{position:relative;max-width:520px;margin:0 auto;padding-top:34px}
 .sign::before,.sign::after{content:"";position:absolute;top:0;width:4px;height:36px;background:#0f1a15}
 .sign::before{left:18%}.sign::after{right:18%}
-.lamp{display:grid;grid-template-columns:42% 1fr;align-items:center;background:var(--akari);border:7px solid #dfe7e0;border-radius:5px;box-shadow:0 0 0 2px #0f1a15,0 0 60px rgba(120,255,180,.45)}
+.lamp{display:grid;grid-template-columns:39% 1fr;align-items:center;background:var(--akari);border:7px solid #dfe7e0;border-radius:5px;box-shadow:0 0 0 2px #0f1a15,0 0 60px rgba(120,255,180,.45)}
 .lamp svg{display:block;width:100%;height:auto;background:var(--midori)}
-.lamp h1{margin:0;padding:0 4px;text-align:center;color:var(--midori);font:clamp(27px,8.6vw,48px)/1.16 var(--fude);letter-spacing:-.01em}
+.lamp h1{margin:0;padding:0 2px 0 6px;text-align:center;color:#0b7d47;font:800 clamp(24px,7.7vw,43px)/1.24 var(--min);letter-spacing:.08em}
 .lamp h1 span{display:block;white-space:nowrap}
+.lamp h1 small{display:block;margin-top:5px;font:500 clamp(10px,2.9vw,16px)/1.2 Jost,sans-serif;letter-spacing:.2em}
 .run{transition:transform 1s cubic-bezier(.4,0,.3,1)}
 .lead{max-width:520px;margin:20px auto 0;text-align:center;font-size:16px;line-height:1.75}
 .lead b{display:block;margin-top:4px;color:#a9f0c8}
@@ -68,12 +69,12 @@ a{color:var(--ji);text-decoration-color:#6fd39f}
 @media (min-width:720px){.room .in{grid-template-columns:270px minmax(0,1fr);gap:0 34px}.spill{left:max(18px,calc(50% - 342px));width:270px}}
 .info{position:relative;z-index:1;padding-bottom:78px;align-self:center}
 /* 部屋の名札 */
-.plate{margin:0 0 12px;padding:10px 10px 11px;background:#f7f8f3;color:#17231d;border-radius:3px;box-shadow:0 3px 0 rgba(0,0,0,.35);font:clamp(18px,5.3vw,30px)/1.22 var(--fude);letter-spacing:-.02em}
+.plate{margin:0 0 12px;padding:10px 10px 11px;background:#f7f8f3;color:#17231d;border-radius:3px;box-shadow:0 3px 0 rgba(0,0,0,.35);font:800 clamp(18px,5.3vw,30px)/1.3 var(--min);letter-spacing:.02em}
 .plate span{display:block;white-space:nowrap}
 .info p{margin:0 0 10px;font-size:14.5px;line-height:1.7}
 .facts{list-style:none;margin:0 0 12px;padding:0;font-size:13.5px;line-height:1.6;color:#d3e3d6}
 .st{color:#a9f0c8!important}
-.enter{display:flex;align-items:center;justify-content:center;min-height:50px;padding:0 8px;background:var(--midori);background:#0a7f48;color:#fff;border-radius:4px;box-shadow:0 4px 0 #06482a;text-decoration:none;font:18px/1.2 var(--fude)}
+.enter{display:flex;align-items:center;justify-content:center;min-height:50px;padding:0 8px;background:var(--midori);background:#0a7f48;color:#fff;border-radius:4px;box-shadow:0 4px 0 #06482a;text-decoration:none;font:800 18px/1.2 var(--min);letter-spacing:.08em}
 .enter:hover{color:#fff}.enter:active{transform:translateY(3px);box-shadow:0 1px 0 #06482a}
 .door:focus-visible,.enter:focus-visible{outline:3px solid #fff;outline-offset:3px}
 @media (hover:hover){.room:hover .leaf{transform:rotateY(-79deg)}}
@@ -82,7 +83,7 @@ a{color:var(--ji);text-decoration-color:#6fd39f}
 @media (min-width:720px){.info p{font-size:16px}.facts{font-size:15px}.enter{max-width:260px}}
 
 .floor{background:#35322a;padding:26px 0 12px}
-.floor h2{margin:0 0 8px;font:23px/1.35 var(--fude);color:#fff}
+.floor h2{margin:0 0 8px;font:800 23px/1.35 var(--min);color:#fff}
 .floor h2+p{margin-top:0}.floor p{font-size:15.5px;margin:0 0 14px}
 .floor h2:not(:first-child){margin-top:30px}
 footer.foot{margin-top:0;background:#26241e;border-image:linear-gradient(#1a2b23,#13211b) 1}
@@ -104,7 +105,7 @@ footer.foot{margin-top:0;background:#26241e;border-image:linear-gradient(#1a2b23
     <path d="M69 54 58 86" stroke-width="19"/><path d="M70 54 92 66 106 54M66 52 44 58 34 76"/><path d="M59 88 82 100 78 128M57 88 44 112 18 114"/>
    </g>
   </svg>
-  <h1><span>出口は</span><span>どこだ</span></h1>
+  <h1><span>真夜中の</span><span>非常口</span><small lang="en">MIDNIGHT EXIT</small></h1>
  </div></div>
  <p class="lead">脱出ゲームが並ぶ廊下です。<br>扉の向こうは、ぜんぶ別の場所。<b id="count"></b></p>
 </div>
