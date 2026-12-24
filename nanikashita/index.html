@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<script async src="/lib/tg-ga.js"></script>
+<meta name="theme-color" content="#101a2c">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>いま、なにかした？｜ふたりで遊ぶ脱出ゲーム</title>
+<meta name="claude:search" content="「いま、なにかした？」は、ふたりで遊ぶスマホ向けの3D脱出ゲーム。1人は嵐の小島、もう1人は知らない風呂場に閉じ込められている。片方の行動で、もう片方の世界に思いがけないことが起きる。協力ゲーム、謎解き。">
+<meta name="description" content="1人は嵐の小島、もう1人は知らない風呂場。別々の場所なのに、片方が何かすると、もう片方で何かが起きる。ふたり用の脱出ゲーム。">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="title">
+<canvas id="gl" aria-label="閉じ込められた場所（3D）"></canvas>
+<div id="hud">
+  <div class="top"><button id="bHint">ヒント</button><button id="bSnd" aria-pressed="true">音あり</button></div>
+  <div class="low"><button id="bBack" hidden>顔を上げる</button><p id="msg" aria-live="polite"></p></div>
+</div>
+<section id="intro"><h1>いま、<br>なにかした？</h1><div class="sheet" id="card"></div></section>
+<section id="fin" hidden><div class="sheet" id="finCard"></div></section>
+<div id="flash"></div>
+<p id="load">目をさましています…</p>
+<script type="module" src="game.js"></script>
+</body>
+</html>
