@@ -42,11 +42,11 @@ button:focus-visible{outline:4px solid var(--red);outline-offset:2px}
 <body>
 <canvas id="c" tabindex="0" role="img" aria-label="土下座メテオ。画面かスペースキーを長押しで上昇、離すと落下、地面に当たる瞬間にもう一度押す。"></canvas>
 <button id="snd" aria-pressed="true">音 あり</button>
-<div id="bar"><button id="r1" hidden>1面から</button><button id="cp" hidden>結果をシェア</button><button id="rk" hidden>ランキング</button></div>
+<div id="bar"><button id="r1" hidden>1面から</button><button id="cp" hidden>結果をシェア</button></div>
 <div id="say" aria-live="polite"></div>
 <script>
 {
-const cv=document.getElementById('c'),c=cv.getContext('2d'),snd=document.getElementById('snd'),cp=document.getElementById('cp'),rk=document.getElementById('rk'),r1=document.getElementById('r1'),say=document.getElementById('say');
+const cv=document.getElementById('c'),c=cv.getContext('2d'),snd=document.getElementById('snd'),cp=document.getElementById('cp'),r1=document.getElementById('r1'),say=document.getElementById('say');
 const INK='#1c1020',RED='#e8112d',YEL='#ffd90f',PAP='#fffdf2',SKIN='#ffd2a8';
 const FONT='"Dela Gothic One","Hiragino Kaku Gothic StdN","Noto Sans JP",sans-serif';
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -266,21 +266,21 @@ const SX=()=>G.zero?'0m':D(G.x);
 const D=x=>dist(10**x*1.0000001);
 
 /* ---------- 状態 ---------- */
-/* 記録はとうがらしGAMES共通の部品で残す（前の 'dogeza' の保存は1回だけ引っ越す）。誠意は log10(m) なので、ランキングには1万倍した整数で送る */
-const rec=TG.game('dogeza',{title:'土下座メテオ',rank:x=>Math.round(x*1e4),unrank:r=>r/1e4,format:x=>D(x),
+/* 記録はとうがらしGAMES共通の部品で残す（前の 'dogeza' の保存は1回だけ引っ越す）。誠意は log10(m)。このゲームにランキングはない（auto:false で自動の登録も止める） */
+const rec=TG.game('dogeza',{title:'土下座メテオ',auto:false,format:x=>D(x),
   migrate:()=>{const o=JSON.parse(localStorage.getItem('dogeza')||'null');return o&&{best:o.best>0?o.best:null,plays:o.n|0}}});
 const G={st:'idle',s:0,lap:0,fails:0,t:0,q:0,h:0,x:0,y:0,f:.74,hx:-72,taps:0,shake:0,flash:0,tap:0,hop:0,mates:0,combo:0,cont:0,ranked:0,note:0};
 let parts=[],pops=[],hit=new Set,hold=null;
 const cur=()=>ST[G.s];
 function go(s){G.st=s;G.q=0}
-function idle(){G.fails=fails[G.s]||0;Object.assign(G,{lim:1,rr:0,ph:rnd(0,TAU),h:0,x:0,y:0,taps:0,mates:0,combo:0,hop:0,qr:0,qi:0,it:null,ilab:'',impT:0,FT:cur().ft*(G.s>=6?rnd(.95,1.05):1),reach:false,over:false,ry:0,rv:0,nib:'',newbest:false,zero:false,divine:false,ab:0,TT:cur().T*(cur().cl?rnd(.97,1.03):rnd(.9,1.1))*(1-min(.3,G.lap*.08))});parts=[];pops=[];hit=new Set;cp.hidden=rk.hidden=r1.hidden=true;cp.textContent='結果をシェア';go('idle')}
+function idle(){G.fails=fails[G.s]||0;Object.assign(G,{lim:1,rr:0,ph:rnd(0,TAU),h:0,x:0,y:0,taps:0,mates:0,combo:0,hop:0,qr:0,qi:0,it:null,ilab:'',impT:0,FT:cur().ft*(G.s>=6?rnd(.95,1.05):1),reach:false,over:false,ry:0,rv:0,nib:'',newbest:false,zero:false,divine:false,ab:0,TT:cur().T*(cur().cl?rnd(.97,1.03):rnd(.9,1.1))*(1-min(.3,G.lap*.08))});parts=[];pops=[];hit=new Set;cp.hidden=r1.hidden=true;cp.textContent='結果をシェア';go('idle')}
 /* 1回の挑戦＝1面から。許されなかったら、同じ面からもう一回（コンティニュー）か、1面からやり直すかを選べる。
-   記録（自己ベスト・ランキング）は1面からノーミスで掘った分だけ。最初のミスでその挑戦の記録を確定し、
-   コンティニューしてからの誠意は記録に残さない（何回でもやり直せる人が上に来ないように）。
+   記録（自己ベスト）は1面からノーミスで掘った分だけ。最初のミスでその挑戦の記録を確定し、
+   コンティニューしてからの誠意は記録に残さない（何回でもやり直して伸ばせないように）。
    deep は画面とシェア用の「今回いちばん深く掘った誠意」で、コンティニュー後も伸びる。
    オープニングムービーはページを開いた最初に1回だけ */
 let best=null,deep=null,fails=[];
-function stage(){cp.hidden=rk.hidden=r1.hidden=true;parts=[];pops=[];idle()}
+function stage(){cp.hidden=r1.hidden=true;parts=[];pops=[];idle()}
 function restart1(){G.s=0;G.run=0;G.cont=0;G.ranked=0;TG.home.playing(false);stage()}
 function power(){const s=cur(),p=.62+.2*G.qr+.2*G.qi+s.e-G.lap*.02+clamp(G.fails-3,0,4)*.015;return s.x*min(p,1.4)}
 function pop(s,x,y,z,f,o={}){pops.push({s,x,y,z,f,t:0,d:o.d||.9,vx:o.vx||0,vy:o.vy??-50,rot:o.rot||0,out:o.out,k:o.k});if(o.k){const same=pops.filter(p=>p.k===o.k),n=o.k==='L'?1:5;if(same.length>n)pops.splice(pops.indexOf(same[0]),1)}}
@@ -299,7 +299,7 @@ function press(){
     pop(pick(SORRY[l]),cx+cos(a)*rnd(70,125),max(H*.31,H*G.f-10+sin(a)*rnd(20,80)),16+l*4,[PAP,YEL,'#ffb52e','#ff8fb8','#8df0ff'][l],{vx:cos(a)*90,vy:-25,rot:rnd(-.2,.2),d:.6,k:'S'});
     tone(280+G.taps*18,.07,'square',.12,360+G.taps*22);G.shake=max(G.shake,4);buzz(8);return}
   if(G.st==='end'&&G.q>(G.win?1.1:.8)){tone(520,.08,'square',.15,800);
-    if(G.win){fails[G.s]=0;G.s++;if(G.s>=ST.length){go('clear');G.s=0;G.lap++;fanfare(2);cp.hidden=rk.hidden=false;return}}
+    if(G.win){fails[G.s]=0;G.s++;if(G.s>=ST.length){go('clear');G.s=0;G.lap++;fanfare(2);cp.hidden=false;return}}
     else{G.cont++;G.note=0;TG.home.playing(true)}
     stage();return}
   if(G.st==='clear'&&G.q>1.5)stage();
@@ -331,7 +331,7 @@ function finish(win,lost){
   if(!lost&&!G.zero){deep=deep==null?G.x:max(deep,G.x);if(G.ranked)best=best==null?G.x:max(best,G.x)}
   const last=win&&G.s===ST.length-1;G.newbest=false;G.note=0;
   if(!win||last){if(G.ranked){G.ranked=0;G.note=!win;const r=rec.finish(best);G.newbest=r.isNew&&r.plays>1}else TG.home.playing(false);if(last)G.run=0}
-  if(win){fanfare();spray(cx,H*.3,60,[RED,YEL,'#35a9ee','#ff6fae',PAP],700,14)}else{fails[G.s]=(fails[G.s]||0)+1;[0,-2,-4,-9].forEach((k,i)=>tone(220*2**(k/12),.28,'sawtooth',.16,undefined,i*.16));cp.hidden=rk.hidden=r1.hidden=false}
+  if(win){fanfare();spray(cx,H*.3,60,[RED,YEL,'#35a9ee','#ff6fae',PAP],700,14)}else{fails[G.s]=(fails[G.s]||0)+1;[0,-2,-4,-9].forEach((k,i)=>tone(220*2**(k/12),.28,'sawtooth',.16,undefined,i*.16));cp.hidden=r1.hidden=false}
   noise(.35,.6,900,60);G.shake=18;buzz(win?[40,40,90]:60);
   const w=cur().n,nn=G.s+1,bs=deep==null?'0m':D(deep),ct=G.cont?`（コンティニュー${G.cont}回）`:'',again='タップでこの面からもう一回。1面からのボタンもあります。';
   say.textContent=lost?`${nn}面、高く上がりすぎて宇宙へ消えました。${again}`:win?`誠意${SX()}。${w}に許された。`:`誠意${SX()}。${w}に許されなかった。${again}`;
@@ -705,7 +705,6 @@ addEventListener('blur',()=>{hold=null;release()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){hold=null;release();ac&&ac.suspend()}else ac&&ac.resume().catch(()=>{})});
 snd.onclick=()=>{on=!on;audio();if(out)out.gain.value=on?.55:0;snd.textContent=on?'音 あり':'音 なし';snd.setAttribute('aria-pressed',on);snd.blur()};
 cp.onclick=async()=>{const r=await rec.share(G.txt,{canvas:cv,...G.card});cp.textContent={saved:'画像を保存した！',shared:'シェアした！',copied:'コピーした！',cancel:'結果をシェア',fail:'できなかった'}[r];cp.blur()};
-rk.onclick=()=>{rk.blur();TG.ui.ranking(rec)};
 r1.onclick=()=>{r1.blur();audio();tone(520,.08,'square',.15,800);restart1()};
 
 /*TEST*/
