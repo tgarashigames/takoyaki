@@ -1095,7 +1095,7 @@ function render(){
  if(paused){c.fillStyle='rgba(42,22,48,.55)';c.fillRect(0,0,W,H);txt('ひと休み中',W/2,H/2-16,28,'#fff');txt('タップでつづける',W/2,H/2+24,16,'#fff')}
  toastDraw();
 }
-function toastDraw(){if(toastT>0){toastT-=1/60;c.globalAlpha=Math.min(1,toastT*2);c.font=`14px ${FONT}`;const tw=Math.min(W-20,Math.max(260,c.measureText(toastMsg).width+30));rrect(W/2-tw/2,H-130,tw,40,20);c.fillStyle=INK;c.fill();txt(toastMsg,W/2,H-110,14,'#fff','center',0);c.globalAlpha=1}}
+function toastDraw(){if(toastT>0){toastT-=1/60;c.globalAlpha=Math.min(1,toastT*2);c.font=`14px ${FONT}`;const tw=Math.min(W-20,Math.max(260,c.measureText(toastMsg).width+30));/* ボタンが出ている画面では、その上に出す */const bt=bar.hidden?sbar.hidden?0:sbar.getBoundingClientRect().top:bar.getBoundingClientRect().top,ty=bt>60?bt-50:H-130;rrect(W/2-tw/2,ty,tw,40,20);c.fillStyle=INK;c.fill();txt(toastMsg,W/2,ty+20,14,'#fff','center',0);c.globalAlpha=1}}
 
 /* 記念写真：ぶつかった所のまわりを切り取っておく */
 function snapshot(){
