@@ -26,6 +26,7 @@ button:focus-visible{outline:4px solid var(--blue);outline-offset:2px;border-rad
 /* 貼り紙 */
 .pp{position:relative;font-family:var(--pen);background:#fffdf4;padding:9px 9px 8px;box-shadow:0 1px 1px #0003,0 5px 9px -3px #0006;border-radius:1px 1px 9px 1px/1px 1px 3px 1px;line-height:1.28;text-align:center;word-break:auto-phrase;text-wrap:balance}
 .pp::before{content:"";position:absolute;top:-6px;left:50%;width:40px;height:13px;margin-left:-20px;background:#ffffff8c;box-shadow:0 1px 1px #0002;transform:rotate(-2deg)}
+.pp u.x{background:var(--red)}
 .pp.foe{background:var(--foe)}.pp.me{background:var(--me)}.pp.all{background:var(--all)}
 .pp u{text-decoration:none;font:700 12px/1.35 var(--ui);background:var(--ink);color:#fff;border-radius:3px;padding:0 3px;margin-right:3px;white-space:nowrap}
 
@@ -184,10 +185,10 @@ addEventListener('pointerdown',()=>{try{ac=ac||new (window.AudioContext||webkitA
 let st,M=null,busy=false,nth=0,clock=0;
 /* だれに効くルールかを頭につける。mine: 自分に効く */
 const tag=(r,mine)=>(J.RULES[r].life==='now'?'':`<u>${mine?'自分':'相手'}</u>`);
-const card=(r,h,p)=>`<span>${tag(r,(J.RULES[r].to==='me')===(p===0))}${J.say(r,J.handOf(r,h))}</span>`;
+const card=(r,h,p)=>`<span>${J.clash(st,p,h)?'<u class="x">消しあう</u>':''}${tag(r,(J.RULES[r].to==='me')===(p===0))}${J.say(r,J.handOf(r,h))}</span>`;
 
 function wall(add){ // add: いま足された紙（使い切りのものは st.notes で live でなくても見せる）
-  for(const p of[0,1]){const N=st.notes.filter(n=>n.p===p&&(n.live||n===add)),g=$('w'+p).querySelector('.g');
+  for(const p of[0,1]){const N=st.notes.filter(n=>n.p===p&&(n.live||n===add||(add&&add.clash===st.notes.indexOf(n)))),g=$('w'+p).querySelector('.g');
     g.innerHTML=N.map(n=>`<div class="pp ${(J.RULES[n.r].to==='me')===(p===0)?'me':'foe'}" data-i="${st.notes.indexOf(n)}">${J.say(n.r,n.h)}</div>`).join('');
     if(!N.length)g.outerHTML='<div class="g"></div><div class="no">まだ、ふつうのじゃんけん</div>';
     const no=$('w'+p).querySelectorAll('.no');no.forEach((x,i)=>(N.length||i)&&x.remove())}
@@ -212,7 +213,7 @@ const speak=t=>{$('say2').innerHTML=t?`<span>${esc(t)}</span>`:''};
 
 function turn(){ // 手を選ぶ場面
   busy=false;$('arena').hidden=true;head();tray();$('tray').style.transform='';
-  if(st.d)speak(st.round<=J.LAST&&st.d===2?'つぎもあいこなら、この戦は流れる':'あいこ。もう一回');
+  if(st.d){const u=st.round<=J.LAST?J.under(st):-1;speak(u<0?'あいこ。もう一回':`つぎもあいこなら、${u?'相手':'自分'}の勝ち`)}
   else speak(st.round===J.LAST?'最終戦':M.rumor?'うわさ：'+M.rumor:st.round===1?'上が相手のもらうルール、下が自分のもらうルール':'');
   if(M.mode==='cpu'){sv.m={st,id:M.id};save()}
   else{let left=20;clearInterval(clock);const say=$('say2').textContent;
@@ -247,11 +248,7 @@ async function throwHand(h){
   const j=J.judge(st,h,b),d0=st.d||0;
   if(j.w<0){
     call.textContent='あいこ';se('draw');
-    st={...st,d:d0+1};
-    if(st.d>=J.DRAWS&&st.round<=J.LAST){
-      $('why').innerHTML='<span>3回つづいたので、この戦は流れた。ルールも増えない。</span>';
-      await wait(1700);const S=J.drift(st,h,b);S.won=-1;await leave();return next(S)}
-    if(st.round>J.LAST)st.d=1;
+    st={...st,d:Math.min(d0+1,J.DRAWS-1)};
     await wait(620);await leave();return turn();
   }
   const win=j.w===0;
@@ -260,10 +257,10 @@ async function throwHand(h){
   anim($(win?'g0':'g1'),[{transform:'none'},{transform:'translateY(-9%) scale(1.07)'},{transform:'translateY(-4%) scale(1.03)'}],{duration:300,fill:'forwards'});
   anim($(win?'g1':'g0'),[{transform:'none'},{transform:'translateY(14%) rotate(-7deg)'},{transform:'translateY(18%) rotate(5deg)'},{transform:'translateY(24%) rotate(-3deg)'}],{duration:420,fill:'forwards'});
   call.className=win?'w':'l';call.textContent=win?'勝ち':'負け';se(win?'win':'lose');
-  $('why').innerHTML=(j.pts>1?`<span>+${j.pts}勝</span>`:'')+j.why.map(n=>`<span class="r">${n.p?'相手':'自分'}の${/^前|^次|^5/.test(J.say(n.r,n.h))?'「'+J.say(n.r,n.h)+'」':J.say(n.r,n.h)}</span>`).join('');
+  $('why').innerHTML=(j.third?`<span>あいこ2回。${st.s[0]!==st.s[1]?'負けている':'前の戦で負けた'}ほうの勝ち</span>`:'')+(j.pts>1?`<span>+${j.pts}勝</span>`:'')+j.why.map(n=>`<span class="r">${n.p?'相手':'自分'}の${/^前|^次|^5/.test(J.say(n.r,n.h))?'「'+J.say(n.r,n.h)+'」':J.say(n.r,n.h)}</span>`).join('');
   $('say').textContent=`自分は${H[h]}、相手は${H[b]}。${win?'勝ち':'負け'}`;
   const mid=st.s.slice();mid[j.w]+=j.pts;head(mid);anim($('s'+j.w),[{transform:'scale(1.9)'},{transform:'none'}],{duration:330});
-  await wait(j.why.length?1600:850);
+  await wait(j.why.length||j.third?1700:850);
   const {st:S,note}=J.settle(st,h,b,j);S.won=j.w;
   await leave();
   if(note){ // 負けた人のところから紙が飛んで、効く人の欄に貼られる
@@ -276,6 +273,10 @@ async function throwHand(h){
     await anim(el,[{transform:`translate(${x}px,${y0}px) scale(.7) rotate(-20deg)`},{transform:`translate(${x}px,${y1}px) scale(1.6) rotate(3deg)`,offset:.35},{transform:`translate(${x}px,${y1}px) scale(1.6) rotate(2deg)`,offset:.82},{transform:'none'}],{duration:1500,easing:'ease-out'});
     se('slap');$('wall').style.zIndex='';el.style.zIndex='';anim($('app'),[{transform:'translateY(5px)'},{transform:'translateY(-3px)'},{transform:'none'}],{duration:130});
     if(mid.join()!==S.s.join()){head(S.s);for(const i of[0,1])if(mid[i]!==S.s[i])anim($('s'+i),[{transform:'scale(2.1) rotate(-14deg)'},{transform:'none'}],{duration:450})}
+    if(note.clash!==undefined){ // 同じルールが向かいあって、両方消える
+      speak('同じルールがぶつかって、両方消えた');await wait(700);se('peel');
+      await Promise.all([note.clash,S.notes.indexOf(note)].map((i,k)=>$('wall').querySelector(`[data-i="${i}"]`)).filter(Boolean).map((e,k)=>anim(e,[{transform:'none'},{transform:`translateY(60vh) rotate(${k?45:-45}deg)`}],{duration:560,easing:'ease-in',fill:'forwards'})));
+    }
     await wait(note.live?350:900);
   }
   if(M===m)next(S);
@@ -427,7 +428,7 @@ addEventListener('keydown',e=>{const h='123'.indexOf(e.key);if(h<0||e.repeat||!$
 const q=new URLSearchParams(location.search).get('r');
 /* コンピューター戦は、とちゅうで閉じても、つづきから */
 if(ONLINE&&q&&/^[a-z0-9]{10}$/.test(q))linkJoin(q);
-else if(sv.m&&sv.m.st&&J.RIVALS[sv.m.id])cpu(sv.m.id,sv.m.st);else home();
+else if(sv.m&&sv.m.st&&J.RIVALS[sv.m.id])cpu(sv.m.id,{...sv.m.st,d:Math.min(sv.m.st.d||0,J.DRAWS-1)});else home();
 }
 </script>
 </body>
