@@ -66,7 +66,7 @@ button:focus-visible{outline:4px solid var(--red);outline-offset:2px}
 <canvas id="c" tabindex="0" role="img" aria-label="土下座メテオ。画面かスペースキーを長押しで上昇、離すと落下、地面に当たる瞬間にもう一度押す。"></canvas>
 <button id="snd" aria-pressed="true">音 あり</button>
 <button id="b2" hidden>許され帳</button>
-<div id="bar"><button id="r1" hidden>1面から</button><button id="cp" hidden>結果をシェア</button><button id="ch" hidden>許され帳</button></div>
+<div id="bar"><button id="r1" hidden>1面から</button><button id="cp" hidden>Xにシェア</button><button id="ch" hidden>許され帳</button></div>
 <dialog id="bk" aria-label="許され帳"></dialog>
 <div id="say" aria-live="polite"></div>
 <script>
@@ -412,7 +412,7 @@ const cur=()=>ST[G.s];
 function go(s){G.st=s;G.q=0}
 /* 面が変わるたびに、罪状と天気を選び直す。はじめての挑戦はいつも同じ罪で、天気もふつう */
 function deal(){G.need=0;const l=cur().sins,o=G.sin;G.sin=rec.plays?pick(l.filter(v=>v!==o)):l[0];G.ev=rec.plays&&random()<.35?pick(Object.keys(EV)):''}
-function idle(){if(G.need)deal();G.fails=fails[G.s]||0;Object.assign(G,{lim:1,rr:0,ph:rnd(0,TAU),h:0,x:0,y:0,taps:0,mates:0,combo:0,hop:0,qr:0,qi:0,it:null,ilab:'',impT:0,FT:cur().ft*(G.s>=6?rnd(.95,1.05):1)*(G.ev==='lowg'?1.35:1),reach:false,over:false,ry:0,rv:0,nib:'',newbest:false,zero:false,divine:false,ab:0,oi:[],oq:0,L:0,lv:0,gain:0,item:null,up:false,zoom:0,TT:cur().T*(cur().cl?rnd(.97,1.03):rnd(.9,1.1))*(1-min(.3,G.lap*.08))});parts=[];pops=[];hit=new Set;cp.hidden=r1.hidden=true;cp.textContent='結果をシェア';ch.hidden=true;b2.hidden=!!G.run;G.f=GF;go('idle')}
+function idle(){if(G.need)deal();G.fails=fails[G.s]||0;Object.assign(G,{lim:1,rr:0,ph:rnd(0,TAU),h:0,x:0,y:0,taps:0,mates:0,combo:0,hop:0,qr:0,qi:0,it:null,ilab:'',impT:0,FT:cur().ft*(G.s>=6?rnd(.95,1.05):1)*(G.ev==='lowg'?1.35:1),reach:false,over:false,ry:0,rv:0,nib:'',newbest:false,zero:false,divine:false,ab:0,oi:[],oq:0,L:0,lv:0,gain:0,item:null,up:false,zoom:0,TT:cur().T*(cur().cl?rnd(.97,1.03):rnd(.9,1.1))*(1-min(.3,G.lap*.08))});parts=[];pops=[];hit=new Set;cp.hidden=r1.hidden=true;cp.textContent='Xにシェア';ch.hidden=true;b2.hidden=!!G.run;G.f=GF;go('idle')}
 /* 1回の挑戦＝1面から。許されなかったら、同じ面からもう一回（コンティニュー）か、1面からやり直すかを選べる。
    記録（自己ベスト）は1面からノーミスで掘った分だけ。最初のミスでその挑戦の記録を確定し、
    コンティニューしてからの誠意は記録に残さない（何回でもやり直して伸ばせないように）。
@@ -935,7 +935,7 @@ addEventListener('keyup',e=>{if(key(e)){e.preventDefault();release()}});
 addEventListener('blur',()=>{hold=null;release()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){hold=null;release();ac&&ac.suspend()}else ac&&ac.resume().catch(()=>{})});
 snd.onclick=()=>{on=!on;audio();if(out)out.gain.value=on?.55:0;snd.textContent=on?'音 あり':'音 なし';snd.setAttribute('aria-pressed',on);snd.blur()};
-cp.onclick=async()=>{const r=await rec.share(G.txt,{canvas:cv,...G.card});cp.textContent={saved:'画像を保存した！',shared:'シェアした！',copied:'コピーした！',cancel:'結果をシェア',fail:'できなかった'}[r];cp.blur()};
+cp.onclick=async()=>{const r=await rec.share(G.txt,{canvas:cv,...G.card});cp.textContent={shared:'シェアした！',copied:'コピーした！',cancel:'Xにシェア',fail:'できなかった'}[r];cp.blur()};
 r1.onclick=()=>{r1.blur();audio();tone(520,.08,'square',.15,800);restart1()};
 
 /* ---------- 許され帳 ---------- */

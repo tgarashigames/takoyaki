@@ -52,7 +52,7 @@ h1{margin:0 auto 8px;font:clamp(38px,12.4vw,62px)/1.15 "Rampart One","Yusei Magi
 <canvas id="view" role="img" aria-label="最後尾はこちら。最後尾の札を指で引っぱって、行列をのばす広場"></canvas>
 <button id="snd" type="button" aria-pressed="true" hidden>音 あり</button>
 <div class="panel" id="pTitle"><h1>最後尾はこちら</h1><p id="t1">上の札を引っぱると、開園します。<br>描いた線に、人が並びます。</p><button id="go" class="main" type="button">開園する</button></div>
-<div class="panel" id="pEnd" hidden><p id="num"></p><p id="rank1"></p><p id="sub"></p><button id="again" class="main" type="button">もう一回</button><div class="row"><button id="share" type="button">シェア</button><button id="rank" type="button">ランキング</button></div></div>
+<div class="panel" id="pEnd" hidden><p id="num"></p><p id="rank1"></p><p id="sub"></p><button id="again" class="main" type="button">もう一回</button><div class="row"><button id="share" type="button">Xにシェア</button><button id="rank" type="button">ランキング</button></div></div>
 <div id="say" aria-live="polite"></div>
 <script>
 {
@@ -100,7 +100,7 @@ const title=n=>n>=700?'行列の神':n>=450?'待ち時間の魔術師':n>=280?'�
 function finish(){const n=G.joined,m=G.most,w=G.maxWait||0;S='end';const t=title(n);document.fonts.load('40px "Dela Gothic One"',t+'称号「」並ばせた人数最長の列分待ち0123456789').catch(()=>{});const r=rec.finish(n);res={n,m,w,t};
  $('num').innerHTML=`${n.toLocaleString('ja-JP')}<small>人、並ばせた</small>`;$('rank1').textContent=`「${t}」`;$("sub").innerHTML=`いちばん多いとき ${m}人・最長 ${w.toLocaleString('ja-JP')}分待ち<br>${r.isNew&&r.plays>1?'自己ベスト更新':'自己ベスト '+rec.format(r.best)}`;$('pEnd').hidden=false;$('snd').hidden=true;say(`苦情が5件で閉園。${n}人を並ばせました`)}
 $('go').onclick=()=>play(true);$('again').onclick=()=>play();$('rank').onclick=()=>TG.ui.ranking(rec);
-$('share').onclick=async()=>{const b=$('share'),r=await rec.share(`遊園地で${res.n}人を並ばせた。最長で${res.w}分待ち。称号は「${res.t}」。`,{canvas:snap||view,bg:'#ff9440',head:'並ばせた人数',big:`${res.n}人`,sub:`最長 ${res.w}分待ち`});b.textContent={saved:'保存した',shared:'シェアした',copied:'コピーした',cancel:'シェア',fail:'できなかった'}[r]||'シェア';setTimeout(()=>b.textContent='シェア',2500)};
+$('share').onclick=async()=>{const b=$('share'),r=await rec.share(`遊園地で${res.n}人を並ばせた。最長で${res.w}分待ち。称号は「${res.t}」。`,{canvas:snap||view,bg:'#ff9440',head:'並ばせた人数',big:`${res.n}人`,sub:`最長 ${res.w}分待ち`});b.textContent={shared:'シェアした',copied:'コピーした',cancel:'Xにシェア',fail:'できなかった'}[r]||'Xにシェア';setTimeout(()=>b.textContent='Xにシェア',2500)};
 
 /* ---------- 指：いちばん近い札をつかむ。指を何本か使えば、同時に引っぱれる ---------- */
 const at=e=>[e.clientX-OX,e.clientY-OY];

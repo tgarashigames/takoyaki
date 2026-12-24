@@ -727,7 +727,7 @@ function msKuji(o){
   U.footer('https://tgarashigames.com/matsuri/');
  }};
 }
-function showKuji(o,isNew){openModal(`<h2>${isNew?'今日のおみくじ':'今日のおみくじ（引いたで）'}</h2><div class="big">${o.r}</div><p>${o.t}</p><p>ラッキー具材：<b>${o.l}</b></p>${isNew?'<p class="small">お祭りに来た日が1日増えて、にぎわい+2！</p>':'<p class="small">次のおみくじは明日引けます。</p>'}${window.MShare?MShare.button('おみくじをシェア','引いた札を画像にします'):''}<p><button class="btn" data-close>閉じる</button></p>`,()=>refresh(true))
+function showKuji(o,isNew){openModal(`<h2>${isNew?'今日のおみくじ':'今日のおみくじ（引いたで）'}</h2><div class="big">${o.r}</div><p>${o.t}</p><p>ラッキー具材：<b>${o.l}</b></p>${isNew?'<p class="small">お祭りに来た日が1日増えて、にぎわい+2！</p>':'<p class="small">次のおみくじは明日引けます。</p>'}${window.MShare?MShare.button('おみくじをXにシェア','引いた札を画像にします'):''}<p><button class="btn" data-close>閉じる</button></p>`,()=>refresh(true))
  if(window.MShare)MShare.bind(mbox,msKuji(o))}
 function omikuji(){
  const d=today();
