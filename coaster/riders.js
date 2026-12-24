@@ -58,6 +58,28 @@ function baba(m,t,w){const blk=m===3,s=blk?'#4a3a36':'#f3cfae',h=blk?'#2a2428':'
  limb([5,-4,11,-6],blk?'#2c2830':'#9a6ad0',2.8);R(8.6,-13,6,7.6,'#7ab87a',1.5,1.4);C(10.6,-5.6,2.1,s,1.2);
  if(!blk){X.save();X.globalAlpha*=.75;X.beginPath();X.moveTo(11.4,-15);X.quadraticCurveTo(13.4-w*6,-18,11.2-w*9,-21+Math.sin(t*3));X.strokeStyle='#fff';X.lineWidth=1.6;X.stroke();X.restore()}X.restore()}
 
+/* 正面の顔と、うしろ姿（3Dの乗車映像用）。座席の上のまん中が (0,0)、頭のてっぺんは -34 くらい */
+const both=f=>{for(const s of [-1,1])f(s)};
+function handsUp(m,col,hand,t,i){both(s=>{const f=Math.sin(t*(m===2?23:8)+i*2+s)*(m===2?3:1.4);if(m===1||m===2){limb([s*8,-7,s*15,-13,s*(14.5+f*.4),-25+f*.5],col,3.6);C(s*(14.5+f*.4),-27+f*.5,3.3,hand,1.6);for(const k of [-1,0,1])L([s*(14.5+f*.4)+k*2.1,-28.5+f*.5,s*(14.5+f*.4)+k*2.8,-32+f*.5],INK,2.6),L([s*(14.5+f*.4)+k*2.1,-28.5+f*.5,s*(14.5+f*.4)+k*2.8,-32+f*.5],hand,1.4)}else if(m!==4){limb([s*8,-7,s*12,-2,s*8,1],col,3.4);C(s*7.5,1,2.9,hand,1.5)}})}
+function face(m,y,gap,r,t,w){eyes(m,-gap,gap,y,r,t);const s=r*(m===2?1.35:1);mouth(m,0,y+r*2.7,s,t);if(m===2){X.fillStyle='#bfe8ff';both(q=>{const u=(t*2.2+(q>0?.5:0))%1;X.globalAlpha=1-u;E(q*(gap+r+1+u*7),y+u*-9-w*3,1.3,2.4,'#9fdcff',.8,q*.6);X.globalAlpha=1})}}
+function front(c,i,o){on(c,()=>{const m=o.mood,t=o.t+i*1.3,w=o.wind||0,g=o.wig||0,blk=m===3,B2='#3a2c2c',jy=m===2?Math.sin(t*41)*.7:m===1?-Math.abs(Math.sin(t*8))*1.6:m===4?2:0;X.translate(0,jy);if(m===4)X.rotate(.22);
+ if(i===0){const b=blk?B2:'#ee2a24';handsUp(m,b,'#fff',t,0);Q('M-11 3Q-15 -13 -11 -21Q0 -29 11 -21Q15 -13 11 3Z',b,2);if(!blk){Q('M6 3Q11 -10 8 -22Q10 -21.6 11 -20Q14 -12 10.4 3Z','#c01c2a',0);E(-9.6,-14,1.5,5,'rgba(255,255,255,.8)',0,.1)}
+  X.save();X.translate(0,-22);limb([0,-2,Math.sin(t*9)*w*2,-8,2+Math.sin(t*9)*w*5,-12],blk?'#444':'#2f9a4c',3);Q('M-12.4 3Q-11 -6 0 -6.6Q11 -6 12.4 3L8 .4L4 4L0 1L-4 4L-8 .4Z',blk?'#4a4444':GRN,1.9);X.restore();face(m,-13,4.6,3.6,t,w);if(!blk&&m!==4)both(s=>E(s*8.6,-8,1.8,1.1,'#ff9a8a',0))}
+ else if(i===1){const s=blk?'#4a3a36':SK,cl=blk?'#2c2830':'#3f4f86';handsUp(m,cl,s,t,1);Q('M-12 3Q-13 -8 -6 -9.4L6 -9.4Q13 -8 12 3Z',cl,1.9);P([-4,-9.4,4,-9.4,0,0],'#fff',1.1);{const f=Math.sin(t*22)*w*4;Q(`M-1.8 -8.6L1.8 -8.6L${3+f} ${-3-w*4}L${f*1.6} ${2-w*12}L${-3+f} ${-3-w*4}Z`,YEL,1.3)}
+  both(q=>E(q*9.6,-17,2,2.8,s,1.5));C(0,-18,9.6,s,1.9);Q('M-9.6 -20Q-9.4 -15 -9.8 -13.6L-7.4 -16L-7 -21Z','#4a4048',0);Q('M9.6 -20Q9.4 -15 9.8 -13.6L7.4 -16L7 -21Z','#4a4048',0);
+  if(g<2){X.save();X.translate(g*3,-24-g*9+(g>0?Math.sin(t*26)*1.4:0));X.rotate(g*.35+(g>0?Math.sin(t*19)*.08:0));Q('M-10.6 5Q-12 -6 0 -6.6Q12 -6 10.6 5Q8 -1 3 .6Q-3 1.6 -6 -.6Q-9 1 -10.6 5Z',blk?'#1c1618':'#2b2230',1.7);X.restore()}else{E(-3,-25,3.4,1.6,'rgba(255,255,255,.95)',0,-.3);const u=(t*1.4)%1;if(u<.4){L([4,-27.5,4,-31.5],'#fff',1.3);L([2,-29.5,6,-29.5],'#fff',1.3)}}
+  face(m,-18,3.8,2.7,t,w);if(m!==4&&m!==3){X.strokeStyle=INK;X.lineWidth=1.4;both(q=>X.strokeRect(q*3.9-3.2,-21.2,6.4,6));L([-.8,-18.6,.8,-18.6],INK,1.3)}}
+ else{const s=blk?'#4a3a36':'#f3cfae',hr=blk?'#2a2428':'#e8e6ee',cl=blk?'#2c2830':'#9a6ad0';for(const [x,y,r] of [[-8.4,-21,5],[8.4,-21,5],[-5,-27,5.4],[5,-27,5.4],[0,-29,5.4]])C(x,y-w*1.5*Math.abs(Math.sin(t*11+x)),r,hr,1.9);Q('M-12 3Q-13 -7 -6 -9L6 -9Q13 -7 12 3Z',cl,1.9);P([-4.4,-9,4.4,-9,0,-2],'#fff',1.1);C(0,-17,9.4,s,1.9);Q('M-9.4 -17Q-10 -27 0 -27Q10 -27 9.4 -17Q6 -23.4 0 -22.6Q-6 -23.4 -9.4 -17Z',hr,1.5);
+  if(m===4)eyes(4,-3.8,3.8,-16.6,2.4,t);else{X.strokeStyle=INK;X.lineWidth=1.7;both(q=>{X.beginPath();X.arc(q*3.9,-15.6,2.5,PI_*1.1,PI_*1.9);X.stroke()})}both(q=>E(q*6.6,-12.8,2,1.2,'#ff9a9a',0));X.beginPath();X.arc(0,-13.2,2.8,.25,PI_-.25);X.strokeStyle=INK;X.lineWidth=1.5;X.stroke();both(q=>L([q*5,-11,q*6.4,-10],INK,.7));
+  both(q=>limb([q*9,-5,q*8,-1,q*4,-2],cl,3.2));R(-4.4,-8,8.8,8.6,'#7ab87a',1.7,1.6);T('茶',0,-3.4,5,'#fff');both(q=>C(q*4.8,-2,2.3,s,1.3));if(!blk)for(const q of [-1.6,1.6]){X.save();X.globalAlpha*=.75;X.beginPath();X.moveTo(q,-9.4);X.quadraticCurveTo(q+2,-12,q+Math.sin(t*3+q)*1.6,-15);X.strokeStyle='#fff';X.lineWidth=1.5;X.stroke();X.restore()}}
+})}
+function back(c,i,o){on(c,()=>{const m=o.mood,t=o.t+i*1.3,w=o.wind||0,g=o.wig||0,blk=m===3,jy=m===2?Math.sin(t*41)*.7:m===1?-Math.abs(Math.sin(t*8))*1.6:0;X.translate(0,jy);
+ if(i===0){const b=blk?'#3a2c2c':'#ee2a24';handsUp(m,b,'#fff',t,0);Q('M-11 3Q-15 -13 -11 -21Q0 -29 11 -21Q15 -13 11 3Z',b,2);if(!blk)Q('M6 3Q11 -10 8 -22Q10 -21.6 11 -20Q14 -12 10.4 3Z','#c01c2a',0);X.save();X.translate(0,-22);limb([0,-2,Math.sin(t*9)*w*2,-8,2+Math.sin(t*9)*w*5,-12],'#2f9a4c',3);Q('M-12.4 3Q-11 -6 0 -6.6Q11 -6 12.4 3L8 .4L4 4L0 1L-4 4L-8 .4Z',blk?'#4a4444':GRN,1.9);X.restore()}
+ else if(i===1){const s=SK,cl='#3f4f86';handsUp(m,cl,s,t,1);Q('M-12 3Q-13 -8 -6 -9.4L6 -9.4Q13 -8 12 3Z',cl,1.9);both(q=>E(q*9.6,-17,2,2.8,s,1.5));C(0,-18,9.6,s,1.9);Q('M-9.4 -17Q-9 -9.6 0 -9Q9 -9.6 9.4 -17Q0 -14 -9.4 -17Z','#4a4048',0);if(g<2){X.save();X.translate(0,-23-g*9);Q('M-10.4 7Q-12 -6 0 -6.6Q12 -6 10.4 7Q0 3 -10.4 7Z','#2b2230',1.7);X.restore()}else E(-3,-24,3.4,1.7,'rgba(255,255,255,.95)',0,-.3);const f=Math.sin(t*22)*w*3;if(w>.3)Q(`M-1.6 -9L1.6 -9L${4+f} ${-13}L${8+f} -19L${3+f} -16Z`,YEL,1.2)}
+ else{const hr='#e8e6ee',cl='#9a6ad0';Q('M-12 3Q-13 -7 -6 -9L6 -9Q13 -7 12 3Z',cl,1.9);C(0,-17,9.4,'#f3cfae',1.9);for(const [x,y,r] of [[-7,-17,5],[7,-17,5],[-7,-23,5.4],[7,-23,5.4],[0,-15,5.4],[0,-27,6]])C(x,y,r,hr,1.7);C(0,-21,6.6,hr,0);const q=m===2||m===1?1:0;if(q){limb([9,-6,14,-14,13,-22],cl,3.2);R(9.4,-31,7.4,8,'#7ab87a',1.6,1.5)}}
+})}
+
+const PI_=Math.PI;
 const COL=[[RED,'#a81c26','とう'],[YEL,'#d08a1a','がら'],[BLU,'#1c4a9c','し号']];
 /* c：描く先。idx：0が先頭。o：{mood,t,wind 0〜1,wig 0〜1／2ならもう無い,ghost} */
 function car(c,idx,o){on(c,()=>{const [col,dk,tx]=COL[idx],m=o.mood,blk=m===3,w=o.wind||0;
@@ -107,5 +129,5 @@ const IT=[
 {id:'ryoshu',name:'レール代の領収書',get:'レール材を使いきって終わる',say:'お代は、お客様もちです。',d(){Q('M-8 -11L8 -11L8 10L5.4 8L2.7 10L0 8L-2.7 10L-5.4 8L-8 10Z','#fff',1.8);T('領収書',0,-6.6,4.6,INK);L([-5,-2,5,-2],'#a898a8',1.1);L([-5,1,5,1],'#a898a8',1.1);T('¥∞',1,5,5,RED)}}
 ];
 const item=(c,id,u)=>{const i=IT.find(q=>q.id===id);if(i)on(c,()=>{if(u)c.scale(u,u);i.d()})};
-window.TGRiders={car,worker,item,IT};
+window.TGRiders={car,front,back,worker,item,IT};
 })();
