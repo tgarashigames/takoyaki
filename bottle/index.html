@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
 <title>瓶の中の、この部屋</title>
-<meta name="claude:search" content="スマホで遊ぶ3D脱出ゲーム。机の瓶の中に、いまいる船室がそのまま入っている。瓶を傾けると部屋の家具が滑り、鍵を落とすと巨大な鍵が降り、水を注ぐと天井から滝が落ちる。暗い船室と光るガラス瓶の画面。">
+<meta name="claude:search" content="スマホで遊ぶ3D脱出ゲーム。船室の中を歩き、見つけた瓶を手に持つ。瓶の中には、いまいる船室と自分がそのまま入っている。瓶を傾けると部屋の家具が滑り、鍵を落とすと巨大な鍵が降り、水を注ぐと天井から滝が落ちる。本物のような船室と、両手で持ったガラス瓶の画面。">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&display=swap" rel="stylesheet">
@@ -16,7 +16,10 @@ button:focus-visible{outline:2px solid #ffc978;outline-offset:2px}
 #bar{position:fixed;left:12px;right:12px;top:10px;display:flex;gap:8px;justify-content:flex-end;opacity:0;transition:opacity .8s;pointer-events:none}
 #bar.on{opacity:1}#bar.on button{pointer-events:auto}
 #bar button{font-size:14px;padding:4px 14px}
-#say{position:fixed;left:50%;top:57%;transform:translate(-50%,-50%);width:max-content;max-width:88vw;text-align:center;padding:6px 16px;border-radius:8px;background:rgba(7,9,13,.72);opacity:0;transition:opacity .4s;pointer-events:none}
+#pad{position:fixed;inset:auto 0 0 0;padding:0 16px calc(18px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:flex-end;pointer-events:none;opacity:0;transition:opacity .8s}#pad.on{opacity:1}
+#stick{width:104px;height:104px;border-radius:50%;border:1px solid rgba(241,232,216,.30);background:rgba(12,14,18,.22);display:grid;place-items:center;flex:none}#knob{width:44px;height:44px;border-radius:50%;background:rgba(241,232,216,.34)}
+#acts{display:flex;flex-direction:column;gap:8px;align-items:flex-end}#pad.on #acts button{pointer-events:auto}
+#say{position:fixed;left:50%;top:16%;transform:translate(-50%,-50%);width:max-content;max-width:88vw;text-align:center;padding:6px 16px;border-radius:8px;background:rgba(7,9,13,.72);opacity:0;transition:opacity .4s;pointer-events:none}
 #say.on{opacity:1}
 .veil{position:fixed;inset:0;display:grid;place-items:end center;padding:0 24px 9vh;text-align:center;background:linear-gradient(rgba(7,9,13,.1) 35%,rgba(7,9,13,.92) 82%);transition:opacity .9s}
 [hidden]{display:none!important}.veil[hidden]{display:none}.veil.off{opacity:0;pointer-events:none}
@@ -29,7 +32,8 @@ p,h1{word-break:auto-phrase;text-wrap:balance}h1{font-size:clamp(28px,7.6vw,44px
 #end{background:linear-gradient(rgba(12,9,10,0) 58%,rgba(12,9,10,.86) 84%);padding-bottom:6vh}
 @media(max-height:700px){#end{background:linear-gradient(rgba(12,9,10,0) 44%,rgba(12,9,10,.9) 74%);padding-bottom:4vh}#eh{font-size:22px;margin-bottom:4px}}
 </style></head><body>
-<canvas id="view" tabindex="0" aria-label="船室と、机の上の瓶"></canvas>
+<canvas id="view" tabindex="0" aria-label="船室の中。手に持った瓶の中にも、同じ船室がある"></canvas>
+<div id="pad"><div id="stick"><div id="knob"></div></div><div id="acts"><button id="useKey" hidden>小さな鍵を入れる</button><button id="useJug" hidden>水差しを注ぐ</button><button id="hold" class="main" hidden>瓶を見る</button></div></div>
 <div id="bar"><button id="bhint">ヒント</button><button id="bmute" aria-pressed="false">音を消す</button><button id="bre">最初から</button></div>
 <div id="say" role="status" aria-live="polite"></div>
 <div id="title" class="veil"><div><h1>瓶の中の、<br>この部屋</h1><p>瓶にしたことは、この部屋にも起きる。</p><div class="row"><button id="start" class="main" disabled>読み込み中</button><button id="fresh" hidden>はじめから</button></div></div></div>

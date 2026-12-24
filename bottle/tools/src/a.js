@@ -1,0 +1,21 @@
+/* 「瓶の中の、この部屋」
+   You stand in a ship's cabin and hold a bottle; inside the bottle is the same cabin, with you in it, holding a bottle.
+   One state (S) and one skeleton drive every copy, so they can never disagree.
+   All lighting is worked out in "room space" (metres, floor centre at 0,0,0), which is why a copy 1/26 the size
+   needs nothing of its own except the matrix that says where it is.
+   The models, light maps and body are made by the scripts in tools/ (see tools/README.md). */
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js';
+const $=i=>document.getElementById(i),V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
+const W=1.8,H=2.7,HOLE=.33,K26=26,SC=1/K26,MOUTH=3.92,RAD=Math.PI/180;
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,manual=location.hash==='#manual';
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),mix=(a,b,k)=>a+(b-a)*k,ease=k=>k*k*(3-2*k),sstep=(a,b,x)=>ease(clamp((x-a)/(b-a),0,1));
+const cv=$('view'),R=new THREE.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'high-performance'});
+R.autoClear=false;R.toneMapping=THREE.NoToneMapping;R.info.autoReset=false;
+
+/* ---------- state ---------- */
+const fresh=()=>({lit:0,x:.05,z:.55,yaw:-.62,look:-.05,have:0,hold:0,lidO:0,
+ roll:0,pitch:0,vr:0,vp:0,tr:0,tp:0,trunk:{z:1.38,v:0},shelf:{x:0,v:0},chair:{x:.72,v:0},ball:{x:1.35,v:0},lampR:0,lampP:0,lvr:0,lvp:0,
+ found:0,key:null,ins:0,door:0,jug:'room',cork:1,lid:0,level:0,goal:0,flow:0,wr:0,wp:0,wvr:0,wvp:0,
+ drop:null,dropIn:6,sunk:0,rise:0,top:0,full:0,flip:0,over:0,fin:0,shake:0,flash:0,done:false,end:null,secs:0,seen:{}});
+let S=fresh(),playing=false,T=0;
+
