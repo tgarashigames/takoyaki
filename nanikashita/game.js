@@ -6,9 +6,9 @@ import { T, makeSea, makeBath } from './sekai.js';
 
 const $ = id => document.getElementById(id), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 let m = location.hash.match(/^#([a-z0-9]{3,12})-([ab])(-test)?$/);
-if (!m) { m = [0, Math.random().toString(36).slice(2, 7), 'a']; history.replaceState(null, '', '#' + m[1] + '-a'); }
+if (!m) m = [0, 'new', 'a', /-test$/.test(location.hash) ? '-test' : ''];
 addEventListener('hashchange', () => location.reload());
-const side = m[2], isle = side === 'a';
+const side = m[2], fresh = m[0] === 0, isle = side === 'a';
 document.body.classList.add(side);
 
 /* lamp 灯台 / light 電気 / shower シャワー / horn 霧笛 / duck アヒル / wind 巻き上げ / pull 鎖を引く / plug 栓が抜けた
@@ -110,9 +110,12 @@ const peek = () => { go('tub'); say(S.key ? '小さな島が、湯ぶねの底�
 /* ---------- 変化が届いたとき。remote は相手がやったこと ---------- */
 let tNow = 0;
 link.on((k, v, old, remote) => {
+  if (remote !== 'past') {
   if (k === 'horn') { W.hornT = tNow; if (isle) W.isle.hornT = tNow; (isle ? sfx.hornNear : sfx.hornFar)(); }
   if (k === 'duck') { setTimeout(sfx.splash, 880); setTimeout(() => { if (isle) odd('空から、巨大なアヒルが落ちてきた。大ゆれで、巻き上げ機のさびが外れた。'); else odd('風呂場じゅうがゆれて、棚のアヒルが湯ぶねに落ちた。'); }, 1000); }
   if (k === 'plug') { sfx.drain(); W.tugT = tNow; if (isle) { odd('鎖の先で、何かが抜けた。……海が、減っていく。'); setTimeout(() => go('low'), 1500); setTimeout(() => say('海の底は白くてつるつるだった。金色の大きな物が落ちている。'), 6500); } else { odd('栓が抜けた！ 湯が減っていく。'); setTimeout(() => say('湯ぶねの底に、何かある。'), 5500); } }
+  }
+  if (remote === 'past') { if (k === 'plug') { W.water = 0; if (view === 'main' && isle) go('low'); } if (k === 'lift' && isle) toBath(); return; }
   if (!remote) return;
   if (isle) {
     if (k === 'light') { sfx.click(); odd(v ? 'カチッと音がして、いきなり朝になった。' : 'カチッと音がして、いきなり夜になった。'); }
@@ -131,7 +134,7 @@ link.on((k, v, old, remote) => {
     if (k === 'free') odd('鍵にからまっていた鎖が、するするとほどけた。'); if (k === 'ride') odd('小さな人が、アヒルによじ登って手をふっている。');
   }
 });
-link.on(k => { if (k === 'door') { sfx.open(); setTimeout(end, 2200); } });
+link.on((k, v, old, how) => { if (k === 'door') { sfx.open(); setTimeout(end, 2200); } });
 
 /* 小島の人が、風呂場の大きさを知る場面。アヒルの背中から見た風呂場に切りかわる */
 function toBath() {
@@ -140,9 +143,9 @@ function toBath() {
 }
 function end() {
   document.body.classList.add('end'); $('flash').classList.add('on'); setTimeout(() => $('flash').classList.remove('on'), 900);
-  $('finCard').innerHTML = `<h2>ふたりで外へ出られた</h2><p>${isle ? 'あなたの嵐は、だれかのシャワーでした。' : 'あなたの湯ぶねは、だれかの海でした。'}次は、反対側で遊んでみてください。</p><div class="acts"><button class="go" id="fX">Xで話す</button><button class="sub" id="fNew">反対側で遊ぶ</button></div>`;
+  $('finCard').innerHTML = `<h2>ふたりで外へ出られた</h2><p>${isle ? 'あなたの嵐は、だれかのシャワーでした。' : 'あなたの湯ぶねは、だれかの海でした。'}次は、相手に部屋を作ってもらうと反対側になります。</p><div class="acts"><button class="go" id="fX">Xで話す</button><button class="sub" id="fNew">もう一度遊ぶ</button></div>`;
   $('fX').onclick = () => { const text = (isle ? '嵐の小島に閉じ込められてたら、空から巨大なアヒルが降ってきた。向こうは「何もしてない」と言っている。' : '風呂場に閉じ込められて、シャワーを止めただけ。なぜか電話の向こうがさわいでいる。') + '\n#いまなにかした'; window.open('https://x.com/intent/post?text=' + encodeURIComponent(text), '_blank', 'noopener'); };
-  $('fNew').onclick = () => { if (window.parent !== window) window.parent.postMessage({ nanikashitaNew: 1 }, '*'); else location.hash = Math.random().toString(36).slice(2, 7) + '-' + (isle ? 'b' : 'a'); };
+  $('fNew').onclick = () => { if (window.parent !== window) window.parent.postMessage({ nanikashitaNew: 1 }, '*'); else location.href = base; };
   setTimeout(() => { $('fin').hidden = false; }, 1200);
 }
 
@@ -178,12 +181,35 @@ function pickAt(x, y) {
 }
 
 /* ---------- はじめ ---------- */
-$('card').innerHTML = (isle ? '<h2>あなたは、嵐の小島にいる</h2><p>船はない。もう1人は、まったく別の場所に閉じ込められている。電話をつないだまま、それぞれ脱出してください。</p>' : '<h2>あなたは、暗い部屋にいる</h2><p>水の音がする。もう1人は、まったく別の場所に閉じ込められている。電話をつないだまま、それぞれ脱出してください。</p>') + '<div class="acts"><button class="go" id="iGo">目をさます</button></div>';
-$('iGo').onclick = () => {
+const inside = !link.nested, base = location.href.split('#')[0], tail = m[3] || '';
+const place0 = isle ? 'あなたは、嵐の小島にいる' : 'あなたは、暗い部屋にいる';
+const lead = (isle ? '船はない。' : '水の音がする。') + 'もう1人は、まったく別の場所に閉じ込められている。電話をつないだまま、それぞれ脱出してください。';
+const card = (p, btn) => { $('card').innerHTML = `<h2>${place0}</h2><p>${p}</p><div class="acts">${btn}</div>`; };
+const START = '<button class="go" id="iGo">目をさます</button>';
+const failed = e => card(e && e.message === 'full' ? 'この部屋には、もう2人いる。新しい部屋を作って遊んでください。' : e && (e.message === 'none' || e.message === 'side') ? 'この部屋は見つからなかった。リンクをもう一度送ってもらってください。' : 'いまはつながらない。電波を確かめて、もう一度試してください。', '<button class="go" id="iAgain">' + (e && e.message ? '新しい部屋を作る' : 'もう一度') + '</button>') || ($('iAgain').onclick = () => { location.href = base; });
+function wake() { card(lead, START); $('iGo').onclick = start; }
+if (!inside) wake();
+else if (fresh) {          // 部屋を作る前
+  card(lead, '<button class="go" id="iNew">もう1人を呼ぶ</button>');
+  $('iNew').onclick = async () => { $('iNew').disabled = true; $('iNew').textContent = '部屋を作っています…'; try { const id = await link.create(); location.hash = id + '-a' + tail; } catch (e) { failed(); } };
+} else {
+  card('つないでいます…', '');
+  link.onlost = () => say('電波がとぎれている。相手に届いていないかもしれない。');
+  let met = false;
+  link.enter(() => { met = true; wake(); }).then(() => {
+    if (met) return; const url = base + '#' + m[1] + '-b' + tail, text = '閉じ込められた。電話しながら、いっしょに脱出して。';
+    card('このリンクを、もう1人に送ってください。相手が開くと始まります。', '<button class="go" id="iSend">リンクを送る</button>');
+    $('iSend').onclick = async () => {
+      if (navigator.share) { try { await navigator.share({ text, url }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+      try { await navigator.clipboard.writeText(text + '\n' + url); $('iSend').textContent = 'コピーしました'; } catch (e) { $('card').querySelector('p').textContent = 'このリンクを送ってください： ' + url; $('card').style.userSelect = $('card').style.webkitUserSelect = 'text'; }
+    };
+  }).catch(failed);
+}
+function start() {
   document.body.classList.remove('title'); if (S.plug) view = isle ? 'low' : 'main'; aim();
   if (S.plug) W.water = 0; if (isle && S.lift) toBath(); if (S.door) end();
   if (!moved) say(isle ? '嵐の夜の、小さな島。気になる物にさわってみよう。' : S.light ? '知らない風呂場だ。気になる物にさわってみよう。' : S.lamp ? '湯ぶねが、ぼんやり光っている。' : 'まっくらで、何も見えない。シャワーの音だけがする。');
-};
+}
 let last = performance.now();
 function frame(t) {
   requestAnimationFrame(frame); const dt = Math.min(.1, (t - last) / 1000); last = t; tNow = t;
