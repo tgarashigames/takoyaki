@@ -192,8 +192,8 @@ details.how ol{margin:6px 0;padding-left:1.3em}
  <p class="note" id="shotNote">画像を長押しすると保存できます。</p>
  <div class="gcard" id="grow"></div>
  <div class="stack">
-  <button class="big" id="shSend" type="button" hidden>始末書をさらす</button>
-  <a class="big" id="xshare" href="https://x.com/" target="_blank" rel="noopener" style="text-decoration:none">Xでさらす</a>
+  <button class="big" id="xshare" type="button" disabled>Xにシェア</button>
+  <p class="note" id="xNote" role="status" hidden></p>
   <button class="sub again" id="again" type="button"><span>もう1周</span><small id="nextLap"></small></button>
   <button class="sub" id="dl" type="button" hidden>画像を保存</button>
   <div class="row"><button class="sub" id="toZ3" type="button">図鑑</button><button class="sub" id="home" type="button">はじめにもどる</button></div>
@@ -1344,16 +1344,21 @@ function shareURL(){const n=caughtN(),w=worst(),m=Array.from({length:ROUNDS},(_,
  return 'https://x.com/intent/post?text='+encodeURIComponent(txt)+'&url='+encodeURIComponent('https://tgarashigames.com/kanransha/')+'&via=tgarashigames'}
 async function showAnswer(){S.scene='ans';await Promise.race([shotFonts(),new Promise(r=>setTimeout(r,1200))]);
  if(S.scene!=='ans')return;const c=makeShot();S.shotC=c;$('#shot').src=c.toDataURL('image/jpeg',.92);$('#shotNote').textContent='画像を長押しすると保存できます。';$('#xshare').href=shareURL();fillGrow();
- /* 画像のまま渡せる端末では、画像つきのシェアを先に出す */
- S.shotF=null;$('#shSend').hidden=true;$('#xshare').className='big';show('ans');
- c.toBlob(b=>{if(!b||S.shotC!==c)return;const f=new File([b],'enchou-shimatsusho.png',{type:'image/png'});let ok=false;try{ok=!!(navigator.share&&navigator.canShare&&navigator.canShare({files:[f]}))}catch(e){}if(ok){S.shotF=f;$('#shSend').hidden=false;$('#xshare').className='sub'}},'image/png')}
+ S.shotF=null;$('#xshare').disabled=true;$('#xNote').hidden=true;show('ans');
+ c.toBlob(b=>{if(S.shotC!==c)return;if(b)S.shotF=new File([b],'enchou-shimatsusho.png',{type:'image/png'});$('#xshare').disabled=false},'image/png')}
 /* 遊園地の育ちぐあいと、次の周の予告 */
 const growHTML=()=>{const q=nextWork(SV.sum),n=lvOf(SV.sum);return`<span class="gl">園長から没収した給料<b>${yen(SV.sum)}</b></span><span class="gb"><i style="width:${Math.round(q.k*100)}%"></i></span><span class="gn">あと<b>${yen(q.left)}</b>で「${q.nm}」</span>`};
 const lapHTML=q=>`${THEME[q.th].nm}の遊園地${q.ev==='none'?'':`、${EV[q.ev][0]}`}${mulTxt(q.ev)?`<em>${mulTxt(q.ev)}</em>`:''}`;
 function fillGrow(){$('#grow').innerHTML=growHTML();$('#nextLap').innerHTML='次の周は '+lapHTML(nextLap())}
 let dl=null;try{window.claude?.use?.('downloads').then(d=>{dl=d;if(d)$('#dl').hidden=false}).catch(()=>{})}catch(e){}
-$('#shSend').onclick=()=>{if(!S.shotF)return;const u=new URL(shareURL()).searchParams;navigator.share({files:[S.shotF],text:u.get('text')+'\n'+u.get('url')+' via @tgarashigames'}).then(()=>track('image','shared'),e=>track('image',e&&e.name==='AbortError'?'cancel':'fail'))};
-$('#xshare').addEventListener('click',()=>track('x','opened'));
+/* Xにシェア：Xの投稿画面には、ページから画像を渡せない。
+   スマホは共有画面に画像と文を渡し、パソコンは画像をコピーしてからXをひらく。どちらもできなければ、長押しの保存をたのむ */
+const xNote=t=>{$('#xNote').textContent=t;$('#xNote').hidden=!t};
+$('#xshare').onclick=async()=>{const f=S.shotF,url=shareURL(),u=new URL(url).searchParams,touch=matchMedia('(pointer:coarse)').matches;let ok=false;try{ok=!!(f&&touch&&navigator.share&&navigator.canShare&&navigator.canShare({files:[f]}))}catch(e){}
+ if(ok){try{await navigator.share({files:[f],text:u.get('text')+'\n'+u.get('url')+' via @tgarashigames'});track('image','shared');return}catch(e){if(e&&e.name==='AbortError'){track('image','cancel');return}track('image','fail');xNote('共有画面をひらけませんでした。始末書を長押しで保存して、もう一度押してください。');S.shotF=null;return}}
+ let copy=null;if(f&&!touch){try{copy=navigator.clipboard.write([new ClipboardItem({'image/png':f})]).then(()=>true,()=>false)}catch(e){copy=Promise.resolve(false)}}
+ const w=window.open(url,'_blank');if(w){try{w.opener=null}catch(e){}}track('x',w?'opened':'fail');
+ xNote(copy&&await copy?'始末書をコピーしました。Xの投稿欄に貼り付けてください。':'始末書は、長押し（右クリック）で保存して、Xの投稿画面で選べます。')};
 $('#dl').onclick=()=>{if(!dl||!S.shotC)return;S.shotC.toBlob(b=>{dl.save({filename:'enchou-shimatsusho.png',data:b}).then(()=>$('#shotNote').textContent='保存しました。').catch(err=>{$('#shotNote').textContent=err&&err.code==='declined'?'保存をやめました。':'ここでは保存できませんでした。画像を長押ししてね。'})},'image/png')};
 
 /* 図鑑 */

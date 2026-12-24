@@ -59,7 +59,7 @@ dialog::backdrop{background:rgba(28,16,32,.75)}
 <body>
 <canvas id="c" tabindex="0" role="img" aria-label="閉じろ！ニセ広告。画面に出てくるニセ広告の×を押して閉じるゲーム。広告の本体を押すと広告が増える。広告に埋もれたら終わり。"></canvas>
 <button id="snd" aria-pressed="true">音 あり</button>
-<div id="bar" hidden><button id="cp" hidden>結果をシェア</button><button id="rk" hidden>ランキング</button><button id="zb">図鑑</button></div>
+<div id="bar" hidden><button id="cp" hidden>Xにシェア</button><button id="rk" hidden>ランキング</button><button id="zb">図鑑</button></div>
 <dialog id="zd" aria-label="図鑑"><div class="zh"><div role="tablist"><button type="button" role="tab" data-t="ad">ニセ広告</button><button type="button" role="tab" data-t="boss">ボス</button><button type="button" role="tab" data-t="news">新聞</button></div><button id="zc" type="button" aria-label="図鑑を閉じる">×</button></div><div id="zi" aria-live="polite"></div><div id="zg"></div></dialog>
 <div id="say" aria-live="polite"></div>
 <script>
@@ -369,7 +369,7 @@ const rec=TG.game('batsu',{title:'閉じろ！ニセ広告'});
 const G={st:'title',t:0,q:0,lv:0,score:0,closed:0,combo:0,max:0,miss:0,bosses:0,bury:0,spawn:0,bossAt:12,shake:0,flash:0,stop:0,band:null,hint:1,lastX:200,lastY:400,fresh:0,hold:null,pid:null,hot:0,fire:0,quick:0,got:[],pity:0};
 let ads=[],parts=[],pops=[],ghosts=[],B=null,Z=0,hov=null;
 function go(s){G.st=s;G.q=0;if(s==='title'){cp.hidden=rk.hidden=true;bar.hidden=false}}
-function reset(){Object.assign(G,{hot:0,fire:0,quick:0,got:[],pity:0,wantIn:0,want:0,news:0,pile:null,bump:0,yay:0,bad:0,outs:0,lv:0,score:0,closed:0,combo:0,max:0,miss:0,bosses:0,bury:0,spawn:.4,bossAt:12,band:null,hint:1,newbest:false,flash:0,fresh:0,hold:null});ads=[];parts=[];pops=[];ghosts=[];B=null;bar.hidden=true;cp.textContent='結果をシェア'}
+function reset(){Object.assign(G,{hot:0,fire:0,quick:0,got:[],pity:0,wantIn:0,want:0,news:0,pile:null,bump:0,yay:0,bad:0,outs:0,lv:0,score:0,closed:0,combo:0,max:0,miss:0,bosses:0,bury:0,spawn:.4,bossAt:12,band:null,hint:1,newbest:false,flash:0,fresh:0,hold:null});ads=[];parts=[];pops=[];ghosts=[];B=null;bar.hidden=true;cp.textContent='Xにシェア'}
 const stg=()=>STG[G.lv];
 function pop(s,x,y,z,f,o={}){pops.push({s,x,y,z,f,t:0,d:o.d||.8,vx:o.vx||0,vy:o.vy??-60,rot:o.rot||0,out:o.out,k:o.k});if(o.k){const same=pops.filter(p=>p.k===o.k);if(same.length>(o.n||3))pops.splice(pops.indexOf(same[0]),1)}}
 function spray(x,y,n,cols,v=500,z=12){if(parts.length>300)parts.splice(0,n);for(let i=0;i<n;i++){const a=rnd(0,TAU),p=rnd(.2,1)*v;parts.push({x,y,vx:cos(a)*p,vy:sin(a)*p-v*.35,r:rnd(0,6),vr:rnd(-12,12),z:rnd(.4,1)*z,f:pick(cols),t:0,d:rnd(.5,1.1),star:random()<.3})}}
@@ -942,7 +942,7 @@ cv.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
 addEventListener('keydown',e=>{if(!zd.open&&!document.querySelector('dialog[open]')&&(e.code==='Space'||e.code==='Enter')&&!(e.target instanceof HTMLButtonElement)&&(['title','end','news','op'].includes(G.st))){e.preventDefault();if(!e.repeat)tap(cx,H*.6)}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)ac&&ac.suspend();else ac&&ac.resume().catch(()=>{})});
 snd.onclick=()=>{on=!on;audio();if(out)out.gain.value=on?.55:0;snd.textContent=on?'音 あり':'音 なし';snd.setAttribute('aria-pressed',on);snd.blur()};
-cp.onclick=async()=>{const r=await rec.share(G.txt,{canvas:cv,...G.card});cp.textContent={saved:'画像を保存した！',shared:'シェアした！',copied:'コピーした！',cancel:'結果をシェア',fail:'できなかった'}[r];cp.blur()};
+cp.onclick=async()=>{const r=await rec.share(G.txt,{canvas:cv,...G.card});cp.textContent={shared:'シェアした！',copied:'コピーした！',cancel:'Xにシェア',fail:'できなかった'}[r];cp.blur()};
 rk.onclick=()=>{rk.blur();TG.ui.ranking(rec)};
 
 if(!opWant())go('title');else{G.st='op';G.q=0;G.opi=0;G.opT=0}

@@ -57,7 +57,7 @@ button:focus-visible{outline:4px solid #ff4060;outline-offset:2px}
 <body>
 <canvas id="c" tabindex="0" role="img" aria-label="チャートサーフィン。左のボタンかスペースキーでジャンプ、長押しで高く跳ぶ。右のボタンか右矢印キーで、株を買う、持っているときは売る。谷で買って山で売り、30秒の利益を競う。"></canvas>
 <button id="snd" aria-pressed="true">音 あり</button>
-<button id="cp" hidden>結果をシェア</button>
+<button id="cp" hidden>Xにシェア</button>
 <button id="rk" hidden>ランキング</button>
 <button id="jp" hidden>ジャンプ</button>
 <button id="tr" hidden>買う</button>
@@ -488,7 +488,7 @@ addEventListener('keydown',e=>{if(e.repeat)return;if(['ArrowRight','KeyZ','KeyX'
 addEventListener('keydown',e=>{if(key(e)){e.preventDefault();if(!e.repeat)jumpDown()}});addEventListener('keyup',e=>{if(key(e))jumpUp()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){ac&&ac.suspend();release()}else ac&&ac.resume().catch(()=>{})});
 snd.onclick=()=>{on=!on;audio();if(out)out.gain.value=on?.5:0;snd.textContent=on?'音 あり':'音 なし';snd.setAttribute('aria-pressed',on);snd.blur()};
-cp.onclick=async()=>{const r=await rec.share(G.txt,{canvas:cv,...G.card});cp.textContent={saved:'画像を保存した！',shared:'シェアした！',copied:'コピーした！',cancel:'結果をシェア',fail:'できなかった'}[r]||'結果をシェア';cp.blur()};
+cp.onclick=async()=>{const r=await rec.share(G.txt,{canvas:cv,...G.card});cp.textContent={shared:'シェアした！',copied:'コピーした！',cancel:'Xにシェア',fail:'できなかった'}[r]||'Xにシェア';cp.blur()};
 rk.onclick=()=>{rk.blur();if(!LOCAL&&TG.ui)TG.ui.ranking(rec)};
 if(window.__csTest)window.__csTest({G,step,draw,press,release,jumpDown,jumpUp,hAt,slopeAt,items:()=>items,price,unreal,shares,start,trade,NW:()=>NW});
 
