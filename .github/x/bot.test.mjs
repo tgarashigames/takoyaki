@@ -272,6 +272,17 @@ test('レビュー募集を毎日21時に出し、ゲームを聞くものは、
   w.close();
 });
 
+test('日付と時刻を指定した募集は、その日の引用の枠に出て、引用は次の日へ回る', async () => {
+  const asks = [{ id: 'r1', text: '募集1' }, { id: 'r2', text: '昼の募集', only: '2026-12-30 13:00' }, { id: 'r3', text: '募集3' }, { id: 'r4', text: '募集4' }, { id: 'r5', text: '募集5' }];
+  const w = await world({ asks, posts: many(30).map(p => ({ ...p, qt: `${p.id}のひとこと` })) });
+  for (let d = 28; d <= 31; d++) for (const h of ['03:23', '10:23', '16:23', '22:23']) assert.equal((await w.run(`2026-12-${d}T${h}`)).code, 0);
+  const { quotes } = w.log();
+  assert.deepEqual(quotes.filter(q => q.slot.startsWith('2026-12-30')).map(q => [q.kind, q.of, q.slot]), [['ask', 'r2', '2026-12-30 13:00'], ['ask', 'r4', '2026-12-30 21:00']]);
+  assert.equal(quotes.find(q => q.slot === '2026-12-31 13:00').kind, 'quote');
+  assert.match(L.check([item('a')], CFG, HERE, [{ id: 'x', text: 'どう？', only: '2026-12-30 14:00' }]).join(), /枠にない/);
+  w.close();
+});
+
 test('引用が断られても、ふだんの投稿は予約する', async () => {
   const w = await world({ posts: many(20).map(p => ({ ...p, qt: 'ひとこと' })), fail: { quote: true } });
   await w.run('2026-12-28T03:23');

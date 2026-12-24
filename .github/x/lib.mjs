@@ -74,16 +74,18 @@ export const quoteSlots = (now, cfg, days = cfg.lookaheadDays) => ['quote', 'ask
     .filter(s => s.day >= cfg[kind].from).map(s => ({ ...s, kind })) : []))
   .sort((a, b) => a.at - b.at);
 
-/** その枠に出すもの。ask は募集の文を上から順に、quote は自分の投稿へのひとことを返す。src は引用する投稿（なければ、ふつうの投稿） */
+/** その枠に出すもの。ask は募集の文を上から順に、quote は自分の投稿へのひとことを返す。日付と時刻を指定した募集（only が 2027-01-01 13:00 の形）は、引用の枠でも先に出す。src は引用する投稿（なければ、ふつうの投稿） */
 export function pickExtra(slot, asks, sent, log, cfg) {
+  const used = new Set([...(log.quotes || []).map(q => q.of), ...log.failed.map(f => f.id)]);
+  const ready = asks.filter(a => !used.has(a.id) && !used.has(`qt:${a.id}`) && (!a.only || a.only === slot.day || a.only === slot.key))
+    .map(a => ({ kind: 'ask', of: a.id, text: a.text, media: a.media, only: a.only, wants: a.quote, src: a.quote ? sent.find(p => p.id === a.quote && p.link && p.at < slot.at - 20 * 3600e3) : null }))
+    .filter(a => !a.wants || a.src);
+  const timed = ready.find(a => a.only === slot.key);
+  if (timed) return timed;
   if (slot.kind === 'quote') {
     const src = pickQuote(sent, log, slot.at, cfg);
-    return src && { of: src.id, text: src.qt, src };
+    return src && { kind: 'quote', of: src.id, text: src.qt, src };
   }
-  const used = new Set([...(log.quotes || []).map(q => q.of), ...log.failed.map(f => f.id)]);
-  const ready = asks.filter(a => !used.has(a.id) && !used.has(`qt:${a.id}`) && (!a.only || a.only === slot.day))
-    .map(a => ({ of: a.id, text: a.text, media: a.media, only: a.only, wants: a.quote, src: a.quote ? sent.find(p => p.id === a.quote && p.link && p.at < slot.at - 20 * 3600e3) : null }))
-    .filter(a => !a.wants || a.src);
   return ready.find(a => a.only) || ready[0] || null;
 }
 
@@ -132,7 +134,7 @@ export function schedulePage(posts, log, scheduled, now, cfg, asks = []) {
     const x = pickExtra(slot, asks, sources, done, cfg);
     if (!x) continue;
     done.quotes.push({ of: x.of });
-    rows.push({ at: slot.at, text: x.text, media: x.media, ask: slot.kind === 'ask', quoted: first(x.src?.text || '') });
+    rows.push({ at: slot.at, text: x.text, media: x.media, ask: x.kind === 'ask', quoted: first(x.src?.text || '') });
   }
   rows.sort((a, b) => a.at - b.at);
   const out = ['# これから出る投稿', '', '何もしなければ、このまま出ます。変えたいものは「26日の19時のやつ、変えて」のように、プロジェクトのスレッドに書いてください。', ''];
@@ -160,7 +162,9 @@ export function check(posts, cfg, root, asks = []) {
     if (/[@＠]/.test(a.text)) no('ほかの人への @ は入れない');
     if (/広告.{0,8}(押し|クリック|タップ)/.test(a.text)) no('広告を押すお願いは書かない');
     if ((a.text.match(TAG_RE) || []).length > cfg.rules.maxHashtags) no('ハッシュタグが多い');
-    if (a.only && !/^\d{4}-\d\d-\d\d$/.test(a.only)) no('only は 2027-01-01 の形');
+    if (a.only && !/^\d{4}-\d\d-\d\d( \d\d:\d\d)?$/.test(a.only)) no('only は 2027-01-01 か 2027-01-01 13:00 の形');
+    if (a.only?.includes(' ') && ![...(cfg.quote?.slots || []), ...(cfg.ask?.slots || [])].includes(a.only.slice(11))) no('only の時刻が、引用と募集の枠にない');
+    if (a.only && asks.slice(0, i).some(b => b.only === a.only)) no(`${a.only} の募集が、もう1本ある`);
     if (a.media && (!/^img\/.+\.(mp4|jpe?g|png)$/i.test(a.media) || !fs.existsSync(path.resolve(root, a.media)))) no(`${a.media} がないか、付けられない形`);
     if (a.media && a.quote) no('引用に画像や動画は付けない');
     if (a.quote && !posts.some(p => p.id === a.quote)) no(`引用する ${a.quote} がストックにない`);
