@@ -206,7 +206,7 @@ const shares=()=>G.pos?G.pos.n:0;
 const bonus=()=>(1+min(G.streak,10)*.1)*(G.mk.mul||1);
 const unreal=()=>{if(!G.pos)return 0;const g=(lineP()-G.pos.buy)*G.pos.n;return g>0?g*bonus():g};
 const CASH0=10000,DIVR=.05; // はじめの現金。決算の配当は 持ち株数×株価×5%
-function kessan(){if(!G.pos)return;const dv=round(G.pos.n*lineP()*DIVR);G.bank+=dv;G.cash+=dv;G.divs+=dv;G.bump=1;pop(`配当もらった +${fmtS(dv)}`,PX+70,-150,18,GOLD,{k:'G',d:1.6});
+function kessan(){if(!G.pos)return;const dv=round(G.pos.n*lineP()*DIVR);G.bank+=dv;G.cash+=dv;G.divs+=dv;G.bump=1;pop(`配当もらった +${fmtS(dv)}`,PX+70,-130,18,GOLD,{k:'G',d:1.6});
   [880,1175,1568].forEach((f,i)=>tone(f,.1,'square',.12,undefined,i*.07));spray(G.x,G.y+20,16,[GOLD,'#fff'],240)}
 /* 売り買いはボタン1つ。押した瞬間の値段で、ぜんぶ買う／ぜんぶ売る */
 let trT='';
@@ -219,11 +219,11 @@ function height(){let lo=1e9,hi=-1e9;for(let x=G.x-200;x<=G.x+260;x+=DX){const h
 function trade(){audio();if(G.st!=='play')return;if(G.taught<3&&G.lesson!==(G.pos?'sell':'buy'))return;if(G.t-G.lastTr<.15)return;G.lastTr=G.t;
   if(G.pos){sell();learned('sell')}else{buy();learned('buy')}}
 function buy(){const p=lineP(),k=height();G.pos={buy:p,n:G.cash/p};G.cash=0;G.idle=0;
-  pop(k<.2?'底で買えた！':k>.8?'高いときに買っちゃった…':'買った！',PX+60,-156,k<.2?22:18,k>.8?'#aab':BUY,{k:'T',d:1.1});tone(520,.08,'square',.14,780);if(k<.2)tone(1040,.1,'square',.1,undefined,.08);spray(G.x,G.y+20,8,[BUY,'#fff'],180);
+  pop(k<.2?'底で買えた！':k>.8?'高いときに買っちゃった…':'買った！',PX+60,-134,k<.2?22:18,k>.8?'#aab':BUY,{k:'T',d:1.1});tone(520,.08,'square',.14,780);if(k<.2)tone(1040,.1,'square',.1,undefined,.08);spray(G.x,G.y+20,8,[BUY,'#fff'],180);
   say.textContent='買った。';trBtn()}
 function sell(){const g=unreal(),k=height(),inv=G.pos.buy*G.pos.n,st0=G.streak;G.bank+=g;G.cash+=inv+g;if(g<0)G.streak=0;else if(g>=inv*.05){G.streak++;G.bestStreak=max(G.bestStreak,G.streak)}G.trades++;if(g>0)G.wins++;G.bestTrade=max(G.bestTrade,g);G.pos=null;G.idle=0;G.bump=1;
-  pop(sgn(g),PX+60,-124,g>=0?28:22,g>=0?GOLD:UP,{k:'T',d:1.4});if(g>=0&&k>.8)pop('てっぺんで売れた！',PX+60,-162,17,'#fff',{k:'W',d:1.4});
-  if(g<0&&st0>1)pop(`${st0}連勝ストップ`,PX+60,-154,17,'#aab',{k:'W',d:1.4});
+  pop(sgn(g),PX+60,-104,g>=0?28:22,g>=0?GOLD:UP,{k:'T',d:1.4});if(g>=0&&k>.8)pop('てっぺんで売れた！',PX+60,-140,17,'#fff',{k:'W',d:1.4});
+  if(g<0&&st0>1)pop(`${st0}連勝ストップ`,PX+60,-134,17,'#aab',{k:'W',d:1.4});
   if(g>=0){const u=1+min(G.streak,10)*.06;[784,988,1318].forEach((f,i)=>tone(f*u,.12,'square',.13,undefined,i*.06));spray(G.x,G.y+20,14+min(24,floor(g/200)),[GOLD,'#fff'],280);G.flash=min(.5,.1+g/6000)}else tone(300,.25,'sawtooth',.15,120);
   say.textContent=`売った。${g>=0?'もうけ':'損'}${fmtS(abs(g))}。`;trBtn()}
 tr.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();trade()});tr.onclick=e=>{if(e.detail===0)trade();tr.blur()};
@@ -291,7 +291,7 @@ function step(dt){G.t+=dt;G.q+=dt;G.flash=max(0,G.flash-dt*3);G.hit=max(0,G.hit-
       // 悪材料
       for(const o of items){if(!o.on)continue;const yy=o.h+sin(G.t*2+o.b)*6;
         if(abs(o.x-G.x)<30&&abs(yy-(G.y+18))<20){o.on=0;
-          G.v=max(170,G.v*.6);G.combo=0;G.hit=.5;pop(`悪材料「${o.s}」`,PX+40,-112,18,UP,{k:'H'});tone(140,.25,'sawtooth',.35,60);noise(.2,.4,1200,90);buzz([30,30])}}
+          G.v=max(170,G.v*.6);G.combo=0;G.hit=.5;pop(`悪材料「${o.s}」`,PX+40,-92,18,UP,{k:'H'});tone(140,.25,'sawtooth',.35,60);noise(.2,.4,1200,90);buzz([30,30])}}
     }
   }
   for(const p of parts){p.t+=dt;p.vy-=p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt}parts=parts.filter(p=>p.t<p.d);
@@ -390,14 +390,15 @@ function chili(o,t){const {mood='ok',cool=0,air=false,hold=false,wind=.3,fire=fa
   c.restore()}
 /* 板のうしろに上がる水しぶき。連勝中は金色 */
 function wake(){if(G.st==='over'||!G.gr)return;const k=clamp((G.v-200)/450),fire=G.streak>=5;c.save();
-  for(let i=0;i<9;i++){const x=-26-i*mix(6,11,k),h=hAt(G.x+x);if(h==null)continue;const q=hash(i+floor(G.t*14)*(calm?0:1)),y=sy(h)-3-q*mix(5,17,k)*(1-i/11);c.globalAlpha=(1-i/9)*.9;C(PX+x+q*5,y,mix(4.6,1.6,i/9)*(.7+k*.6),i%3?(fire?GOLD:'#dff6ff'):(fire?'#ff8a2a':'#6fd6ff'))}c.restore()}
+  for(let i=0;i<9;i++){const x=-19-i*mix(5,10,k),h=hAt(G.x+x);if(h==null)continue;const q=hash(i+floor(G.t*14)*(calm?0:1)),y=sy(h)-3-q*mix(5,17,k)*(1-i/11);c.globalAlpha=(1-i/9)*.9;C(PX+x+q*5,y,mix(4.6,1.6,i/9)*(.7+k*.6),i%3?(fire?GOLD:'#dff6ff'):(fire?'#ff8a2a':'#6fd6ff'))}c.restore()}
+const CS=.76; // ゲーム中の大きさ
 function surfer(){const X=PX,Y=sy(G.y),g=G.st==='play'?unreal():0,inv=G.pos?G.pos.buy*G.pos.n:1,play=G.st==='play',dt=clamp(G.t-(G.pt||0),0,.05);G.pt=G.t;
   const rich=play&&G.pos&&g>inv*.12,bad=play&&G.pos&&g<-inv*.03;G.cool=clamp((G.cool||0)+(rich?dt*5:-dt*4));G.sqz=max(0,(G.sqz||0)-dt*4);
   const mood=G.hit>0||G.st==='over'?'hurt':bad?'worry':rich?'cool':!G.gr||G.bump>0?'yay':'ok',w=calm?.3:clamp((G.v-190)/330,.12,1);wake();
-  at(X,Y,()=>{c.rotate(-G.rot);chili({mood,cool:G.cool,air:!G.gr,hold:play&&!!G.pos,wind:w,fire:play&&G.streak>=5,sq:G.gr?sin(G.sqz*PI)*.2:clamp(-G.vy/1600,-.12,.1),lean:G.rot*.45+(G.gr?.06:0)},calm?.5:G.t)});
-  if(G.v>520&&!calm)for(let i=0;i<5;i++){const yy=Y-10-hash(i+floor(G.t*10))*56;c.globalAlpha=.35;Ln([X-52-hash(i)*40,yy,X-102-hash(i)*60,yy],2,'#fff');c.globalAlpha=1}}
+  at(X,Y,()=>{c.rotate(-G.rot);chili({mood,cool:G.cool,air:!G.gr,hold:play&&!!G.pos,wind:w,fire:play&&G.streak>=5,sq:G.gr?sin(G.sqz*PI)*.2:clamp(-G.vy/1600,-.12,.1),lean:G.rot*.45+(G.gr?.06:0)},calm?.5:G.t)},CS);
+  if(G.v>520&&!calm)for(let i=0;i<5;i++){const yy=Y-10-hash(i+floor(G.t*10))*46;c.globalAlpha=.35;Ln([X-42-hash(i)*40,yy,X-92-hash(i)*60,yy],2,'#fff');c.globalAlpha=1}}
 /* いま売るといくらか、頭の上に出す */
-function bubble(){if(!G.pos)return;const g=unreal(),y=max(118,sy(G.y)-122),z=clamp(17+abs(g)/900,17,26);c.font=z+'px '+FONT;const s=sgn(g),w=c.measureText(s).width+24,h=z+15,x=max(PX,w/2+8),col=g>=0?GOLD:UP;
+function bubble(){if(!G.pos)return;const g=unreal(),y=max(118,sy(G.y)-97),z=clamp(17+abs(g)/900,17,26);c.font=z+'px '+FONT;const s=sgn(g),w=c.measureText(s).width+24,h=z+15,x=max(PX,w/2+8),col=g>=0?GOLD:UP;
   R(x-w/2,y-h/2,w,h,col,h/2,3);c.beginPath();c.moveTo(PX-7,y+h/2-1);c.lineTo(PX,y+h/2+9);c.lineTo(PX+7,y+h/2-1);c.fillStyle=col;c.fill();T(s,x,y+1,z,g>=0?INK:'#fff',{w:0})}
 function hud(){const lk=G.left/30;R(0,0,W,8,'rgba(255,255,255,.1)');R(0,0,W*lk,8,G.left<=5?UP:GOLD);
   T(`残り ${ceil(G.left)}秒`,W-12,32,18,G.left<=5?UP:'#fff',{a:'right',w:4,s:INK});
