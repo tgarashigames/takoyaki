@@ -223,12 +223,12 @@ let ctx=null;try{ctx=cv.getContext('2d')}catch(e){}
 
 /* ---------- 台のつくり ----------
    5列の台。各段の板に玉が当たると、板の低いほうのとなりの列へ1つ移る。板がなければまっすぐ落ちる。
-   赤い板（内側の3列）は「ふたつ玉」のお題でだけ、玉が当たるたびに裏返る。鉄の板（両はし）はいつも内向きで動かない */
+   赤い板（内側の3列）は、玉が当たるたびに裏返る。玉が1つの「ゆくえ」は、裏返ったままの同じ台で次の玉がつづく。鉄の板（両はし）はいつも内向きで動かない */
 const COLS=5;
 const TYPES={
- one :{n:'ゆくえ',  mul:1,  lim:5,hint:'板をたどって、玉が落ちる穴を押してちょー'},
+ one :{n:'ゆくえ',  mul:1,  lim:5,hint:'落ちる穴を押してちょー。赤い板は裏返るでよ'},
  back:{n:'逆読み',  mul:1.2,lim:8,hint:'穴から上へたどって、落とす口を押してちょー'},
- two :{n:'ふたつ玉',mul:1.8,lim:9,hint:'赤い板は、玉が当たると裏返るでよ'},
+ two :{n:'ふたつ玉',mul:1.8,lim:9,hint:'1つ目の玉で裏返る赤い板を、先に読んでちょー'},
  memo:{n:'おぼえて',mul:1.6,lim:5,hint:'赤い板がかくれるで、かたむきを頭に入れてちょー'}};
 
 const RANKS=[[0,'玉を見送る人'],[1000,'先読みの見習い'],[3000,'大須の玉読み'],[6000,'栄の目きき'],[10000,'熱田の先読み名人'],[15000,'金シャチの千里眼'],[22000,'でら名人'],[35000,'伝説のスマボ師']];
@@ -341,9 +341,10 @@ function makeGrid(rows){
   g.push(row);if(Math.random()<.88)odd=!odd}
  return g}
 function kindFor(n){
- if(n===5)return'back';if(n===7)return'two';if(n===10)return'memo';
+ /* 新しいお題は、その「むずかしさ」に着いてから最初の台で必ず出す */
  if(n<5)return'one';
- const a=['one','back'];if(n>7)a.push('two','two');if(n>10)a.push('memo');
+ const s=ST.seen;if(!s.back)return'back';if(n>=7&&!s.two)return'two';if(n>=10&&!s.memo)return'memo';
+ const a=['one','back'];if(n>=7)a.push('two','two');if(n>=10)a.push('memo');
  const b=a.filter(k=>k!==lastKind);return pick(b)}
 function makeQ(n,force){
  let k=force||kindFor(n);if(cfg.blind&&k==='one')k='memo';
@@ -361,8 +362,15 @@ function makeQ(n,force){
   if(o2.hole===before||hits(o1)<need-1||hits(o2)<need-1)continue;
   q.starts=[a,b];q.ans=[[o1.hole],[o2.hole]];return q}
  return makeQ(n,'one')}
+/* 「ゆくえ」のつづき：前の玉で裏返った台を、そのまま次の玉に使う。1つの台で3つまで（むずかしさ4からは2つまで） */
+function moreQ(p,n){
+ if(!p||p.k!=='one'||p.no>=(n<4?3:2))return null;
+ const grid=copy(p.grid);drop(grid,p.starts[0],true);
+ /* 裏返った板のせいで行き先が変わった口から落とす */
+ const ok=[0,1,2,3,4].filter(c=>drop(grid,c).hole!==drop(p.grid,c).hole);if(!ok.length)return null;
+ const s=pick(ok);return{k:'one',rows:p.rows,grid,lim:p.lim,hit:0,no:p.no+1,starts:[s],ans:[[drop(grid,s).hole]]}}
 function nextQ(){
- Q=makeQ(lv);lastKind=Q.k;picks=[];rolls=[];ri=0;rt=0;phase='in';pt=0;Q.t=0;
+ Q=moreQ(Q,lv)||makeQ(lv);Q.no=Q.no||1;lastKind=Q.k;picks=[];rolls=[];ri=0;rt=0;phase='in';pt=0;Q.t=0;
  Q.live=copy(Q.grid);Q.live.forEach(row=>row.forEach(p=>{if(p)p.a=p.d}));
  $('lvl').textContent=lv;setOdai();
  if(!ST.seen[Q.k]){ST.seen[Q.k]=true;if(Q.k!=='one'){popAt(W/2,H*.42,TYPES[Q.k].n+'！','#ffe066',true);pt=-.55}hint(TYPES[Q.k].hint)}
@@ -372,7 +380,7 @@ function setOdai(){
  T.innerHTML=phase==='memo'||(k==='memo'&&phase==='in')?'板のかたむきをおぼえて！'
   :k==='back'?`<b>${Q.target+1}</b>の穴に入れるには、どの口？`
   :k==='two'?(picks.length?'2つ目の玉は、どの穴？':'1つ目の玉は、どの穴？')
-  :'玉はどの穴に落ちる？'}
+  :Q.no>1?'同じ台で、次の玉はどの穴？':'玉はどの穴に落ちる？'}
 
 /* ---------- 答える ---------- */
 function choose(c){
@@ -380,7 +388,7 @@ function choose(c){
  picks.push(c);sPick();
  if(picks.length<Q.ans.length){setOdai();return true}
  const g=copy(Q.grid),starts=Q.k==='back'?[picks[0]]:Q.starts;
- rolls=starts.map(s=>({s,...drop(g,s,Q.k==='two')}));
+ rolls=starts.map(s=>({s,...drop(g,s,true)}));
  Q.good=Q.ans.every((a,i)=>a.includes(picks[i]));
  phase='roll';ri=0;rt=0;$('odaiBar').style.width='0%';
  return true}
@@ -470,7 +478,7 @@ function track(o){
   P.push([cx(s.c+s.d),top+h,.2])}
  P.push([cx(o.hole),HY,.5]);return P}
 const rowT=()=>Math.max(.13,.24-combo*.008);
-/* rt 秒のときの玉の場所。通りすぎた板は音を鳴らし、ふたつ玉なら裏返す */
+/* rt 秒のときの玉の場所。通りすぎた板は音を鳴らし、赤い板なら裏返す */
 function rollAt(o,t){
  o.P=o.P||track(o);let u=t/rowT();
  for(let i=1;i<o.P.length;i++){const a=o.P[i-1],b=o.P[i];
@@ -502,7 +510,7 @@ function draw(){
  /* 答えが出たあとの穴 */
  if(phase==='out')rolls.forEach(o=>glow(cx(o.hole),HY,r,Q.good?'255,210,80':'255,110,80',1));
  /* 板 */
- const al=phase==='in'?clamp(pt/.18,0,1):1,hide=Q.k==='memo'&&(phase==='ask');
+ const al=phase==='in'&&Q.no<2?clamp(pt/.18,0,1):1,hide=Q.k==='memo'&&(phase==='ask');
  Q.live.forEach((row,ri2)=>row.forEach((p,c)=>{if(p)plank(p,cx(c),rowY(ri2),al,hide&&!p.iron)}));
  /* 通った道すじ */
  if(phase==='roll'||phase==='out')rolls.forEach((o,k)=>{if(phase==='roll'&&k>ri)return;const pos=phase==='out'||k<ri?{i:o.P?o.P.length:0}:rollAt(o,rt);if(!o.P)return;
@@ -546,7 +554,7 @@ function start(){
  cfg.scoreMul=optMul();cfg.optN=optOn().length;
  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
  resize();score=0;left=cfg.len;gt=0;combo=0;lv=cfg.lv;paused=false;sparks=[];lastKind='';document.body.classList.remove('fever');
- ST={hits:0,miss:0,sum:0,fast:99,comboMax:0,lv,kinds:{},seen:{}};
+ Q=null;ST={hits:0,miss:0,sum:0,fast:99,comboMax:0,lv,kinds:{},seen:{}};
  $('score').textContent=0;$('combo').textContent=0;$('combo').classList.remove('hi');$('miss').textContent=0;$('trayF').innerHTML='';$('trayN').textContent='0問';showTime();hint('');
  $('pz').hidden=false;$('ov').hidden=true;run=true;nextQ();last=performance.now();bgmStart();
 }
@@ -795,9 +803,9 @@ function howTo(thenPlay){
  card.innerHTML=`<h1>遊び方</h1>${HOW}
  <div class="list">
  <div><span><b>玉のゆくえを読む</b>玉は板に当たると、低いほうのとなりの列へ移るでよ。どの穴に落ちるか、転がる前に押してちょー</span></div>
- <div><span><b>早いほど点が高い</b>続けて当てると、もっと増えるがや。まちがえると${PENA}秒減るで、あてずっぽうは損だがね</span></div>
- <div><span><b>お題はだんだん増える</b>穴から逆にたどる「逆読み」、当たった赤い板が裏返る「ふたつ玉」、赤い板がかくれる「おぼえて」が出てくるでよ</span></div>
- <div><span><b>${LEN}秒勝負</b>玉が転がっとるあいだは、時計は止まっとるがや</span></div></div>
+ <div><span><b>赤い板は裏返る</b>玉が当たった赤い板は、かたむきが逆になるがや。次の玉は、裏返った台を転がるでよ。黒い板は動かん</span></div>
+ <div><span><b>${LEN}秒、早いほど点が高い</b>続けて当てると、もっと増えるがや。まちがえると${PENA}秒減るでよ。玉が転がっとるあいだは、時計は止まっとる</span></div>
+ <div><span><b>お題はだんだん増える</b>穴から逆にたどる「逆読み」、2つの玉を続けて読む「ふたつ玉」、赤い板がかくれる「おぼえて」が出てくるでよ</span></div></div>
  ${thenPlay?'<button class="go" data-act="gotit">よし、やってみる！</button>':'<div class="nav"><button class="sm" data-act="home">もどる</button></div>'}`;
  $('ov').hidden=false;card.scrollTop=0;
 }
