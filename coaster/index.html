@@ -246,7 +246,7 @@ function resetWorld(){
  restS(0);G.liftS=endS();
  car={s:140+120*K,v:0,x:0,y:0,a:0,acc:0,lastA:0,hiY:y,loY:y,air:0,low:0,dead:false,fx:0,fy:0,fvx:0,fvy:0,spin:0,arms:0,boost:0,gt:0,panic:0,bub:null,sc:1,clk:0,tb:0,onRail:false};
  place();
- nextSpawn=W*1.15;ST=stats();ST.mat=MAT0();G.fly=[];G.lost=[];G.lostMsg=null;G.rare=null;G.dropT=-9;G.tr=null;G.sign=null;G.zf=0;G.wig=0;G.mad=0;G.snapP=null;
+ nextSpawn=W*1.15;G.band=null;ST=stats();ST.mat=MAT0();G.fly=[];G.lost=[];G.lostMsg=null;G.rare=null;G.dropT=-9;G.tr=null;G.sign=null;G.zf=0;G.wig=0;G.mad=0;G.snapP=null;
  clouds=[];for(let i=0;i<7;i++)clouds.push({x:rnd()*W*1.6,y:CEIL*.4+rnd()*H*.35,r:20+rnd()*30,p:.25+rnd()*.25});
 }
 const MAT0=()=>600*M;   // 最初のレール材（m×M）
@@ -367,9 +367,10 @@ function spawn(x){
  /* 障害物は出さない。レール材は序盤に多く大きく、走るほど少なく小さく（12月18日）
     0m：約30mおきに100〜130m  →  2000m先：約60mおきに40〜60m */
  const d=distM()+(x-car.x)/M,u=clamp(d/2000,0,1);
- if(rnd()<.92){const sx=x+rr(.2,.6)*W,air=GY-CEIL;let sy;const q=rnd();
-  if(u<.5&&q<.45*(1-u*2))sy=CEIL+air*rr(.3,.65);          // 序盤は取りやすい中くらいの高さにも
-  else sy=rnd()<.6?CEIL+30*K+rnd()*60*K:GY-40*K-rnd()*80*K;
+ if(rnd()<.92){const sx=x+rr(.2,.6)*W,air=GY-CEIL;let sy;
+  /* 高さは、真ん中が約半分、のこりは上と下。どこまで走っても同じ（前は1000mから先、真ん中に出なかった）。同じ高さは2回まで */
+  const roll=()=>{const q=rnd();return q<.52?1:q<.76?0:2};let b=roll();while(G.band&&b===G.band[0]&&b===G.band[1])b=roll();G.band=[b,G.band?G.band[0]:-1];
+  sy=b===1?CEIL+air*rr(.28,.7):b===0?CEIL+30*K+rnd()*60*K:GY-40*K-rnd()*80*K;
   stars.push({x:sx,y:clamp(sy,CEIL+24*K,GY-30*K),r:Math.max(16*K,13),got:false,ph:rnd()*6,amt:Math.round(lerp(115,50,u)+rr(-15,15)*lerp(1,.67,u))*M})}
  for(const t of stars)if(!t.rec){t.rec=1;t.h=GY-t.y;ALLST.push(t)}
  const gap=lerp(30,60,u)*M*rr(.85,1.15);
