@@ -41,7 +41,7 @@ button:focus-visible{outline:2px solid #1d1a17}
 #err{position:absolute;inset:0;display:none;place-items:center;color:#ddd;font-size:15px;padding:30px;text-align:center}
 </style></head><body>
 <div id="box"><canvas id="c" aria-label="台所に置かれたラップのロール"></canvas>
-<div id="msg" role="status"></div><div id="end"><button id="again">もう一度</button><button id="share">シェア</button><button id="rank">ランキング</button></div><div id="clk"></div><button id="mute">音を消す</button><div id="err">この端末では表示できませんでした。</div></div>
+<div id="msg" role="status"></div><div id="end"><button id="again">もう一度</button><button id="share">Xにシェア</button><button id="rank">ランキング</button></div><div id="clk"></div><button id="mute">音を消す</button><div id="err">この端末では表示できませんでした。</div></div>
 <script src="../lib/tg-record.js" data-home="tl"></script><script src="gl.js"></script><script src="snd.js"></script>
 <script>{
 const $ = i => document.getElementById(i), box = $('box'), cv = $('c'), msg = $('msg');
@@ -218,7 +218,7 @@ const load = u => new Promise((ok, ng) => { const i = new Image(); i.onload = ()
 $('again').onclick = reset;
 $('rank').onclick = () => rec && TG.ui.ranking(rec);
 $('share').onclick = async () => { if (!rec) return; const t = clk.toFixed(1), r = await rec.share(`ラップの端が見つからない。1枚取るまで${t}秒。${snaps ? snaps + '回裂いた。' : '1回も裂かなかった。'}`, card && {image: card});
-  const m = {copied: 'シェアの文をコピーした。', saved: '写真を保存した。投稿に付けられる。', fail: 'シェアできなかった。'}[r]; if (m) { const b = $('share'); b.textContent = r === 'copied' ? 'コピーした' : r === 'saved' ? '写真を保存した' : 'シェアできない'; setTimeout(() => b.textContent = 'シェア', 2200); } };
+  const m = {copied: 'シェアの文をコピーした。', fail: 'シェアできなかった。'}[r]; if (m) { const b = $('share'); b.textContent = r === 'copied' ? 'コピーした' : 'シェアできない'; setTimeout(() => b.textContent = 'Xにシェア', 2200); } };
 let muted = false; $('mute').onclick = () => { muted = !muted; snd.mute(muted); $('mute').textContent = muted ? '音を出す' : '音を消す'; };
 if (!gl) $('err').style.display = 'grid';
 else Promise.all([load('plate.webp'), load('env.webp')]).then(([p, e]) => { gl.images(p, e); new ResizeObserver(fit).observe(box); fit(); reset(); box.classList.add('on'); }).catch(e => { console.error(e); $('err').style.display = 'grid'; });
