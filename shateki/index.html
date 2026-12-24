@@ -147,22 +147,12 @@ body.fever .tank{box-shadow:0 0 0 2px #1b0f08,0 0 30px 8px rgba(255,190,60,.6)}
 .fdot{flex:none;width:40px;height:44px;background:center/contain no-repeat}
 .new{color:#ffcf7a}
 .howimg{display:block;margin:4px auto 10px;width:100%;max-width:300px;box-shadow:0 0 0 3px #160c05}
-.ophint{font-size:13px;opacity:.7}
 #toast{position:fixed;left:50%;top:14px;transform:translate(-50%,-220%);background:var(--washi),var(--shu);color:#fff4e2;font:17px var(--fude);letter-spacing:.04em;padding:10px 20px;z-index:20;transition:transform .3s;box-shadow:0 0 0 2px #fff0dc inset,0 6px 20px rgba(0,0,0,.5);white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
 #toast.on{transform:translate(-50%,0)}
 #conf{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:15}
 #conf i{position:absolute;top:-20px;width:10px;height:10px;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
 
-/* オプション（木の板の上の札） */
-.opts{margin-top:10px;text-align:left}.opts>p{margin:0 0 6px;text-align:center}
-.optl{display:grid;gap:6px}
-.opt{display:block;width:100%;text-align:left;border:2px solid rgba(241,228,198,.35);background:rgba(0,0,0,.18);color:var(--kinari);border-radius:3px;padding:7px 10px 7px 40px;min-height:44px;cursor:pointer;position:relative;font:inherit}
-.opt::before{content:"";position:absolute;left:11px;top:50%;width:18px;height:18px;margin-top:-9px;border-radius:50%;border:2px solid rgba(241,228,198,.7)}
-.opt.on{border-color:#ffb48a;background:rgba(217,56,30,.22)}
-.opt.on::before{background:radial-gradient(circle,#fff0dc 0 30%,var(--shu) 34%);border-color:#ffb48a}
-.opt b{display:block;font:17px var(--fude)}.opt small{display:block;font-size:12px;opacity:.85}
-.opt:focus-visible{outline:3px solid #ffb48a}
 .buy{flex:none;min-width:84px;min-height:44px;border:0;color:#fff4e2;background:linear-gradient(#e8492b,#b42a13);font:18px var(--kazu);padding:6px 10px;border-radius:3px;cursor:pointer;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25)}
 .buy:disabled{background:rgba(241,228,198,.14);color:rgba(241,228,198,.6);box-shadow:none;cursor:default;font:14px var(--maru)}
 .buy:focus-visible{outline:3px solid var(--kinari)}
@@ -207,6 +197,7 @@ body.fever .tank{box-shadow:0 0 0 2px #1b0f08,0 0 30px 8px rgba(255,190,60,.6)}
 <div id="toast"></div><div id="conf"></div>
 
 <script src="../lib/matsuri-share.js"></script>
+<script src="../lib/tg-board.js"></script>
 <script src="../lib/matsuri-feel.js"></script>
 <script>
 {
@@ -251,8 +242,7 @@ const ACH=[
  ['kuma','くまさん抱っこ','特大くまのぬいぐるみを落とす'],
  ['ichi','一等賞','幻の一等賞を落とす'],
  ['rare3','大当たりそろい踏み','大当たりの景品3種類ぜんぶ落とす'],
- ['total100','射的長者','累計100回成功'],
- ['allopt','怖いもん知らず','オプションを全部つけて3,000点']];
+ ['total100','射的長者','累計100回成功']];
 const LINES={
  good:['よかね！','上手かあ！','やるやん！','その調子ばい！'],
  clear:['お見事！','すごかあ！','よう覚えとうね！','さすがばい！'],
@@ -267,15 +257,6 @@ const rand=(a,b)=>a+Math.random()*(b-a);
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const LEN=60,CORKS=6,RELOAD=.8,PENALTY=1.4,OMEN_TIME=3;
 const PER_ROW=4,START_LEN=3,MAX_LEN=12,FEVER_EVERY=3,FEVER_LEN=8;
-/* オプション：買うと、遊ぶ前に自由につけ外しできる。つけると難しくなるが、そのぶん得もある */
-const OPTS=[
- {id:'hayaakari',n:'早か灯り',     bad:'ランプが1.4倍速く光る',good:'点数+25%',c:4000},
- {id:'hayadana', n:'走る棚',       bad:'棚が1.3倍速く回る',good:'点数+20%',c:8000},
- {id:'sekkachi', n:'せっかちな的屋',bad:'撃つ時間が3割短い',good:'成功のボーナス2倍',c:12000},
- {id:'amanojaku',n:'あまのじゃく', bad:'「逆から」がしょっちゅう出る',good:'「逆から」の成功が2.5倍',c:20000},
- {id:'omenya',   n:'お面屋の隣',   bad:'お面が2倍出てくる',good:'大当たりが3倍出やすい',c:30000}];
-const optOn=()=>OPTS.filter(o=>S.own[o.id]&&S.opt[o.id]);
-function optMul(){let m=1;for(const o of optOn()){if(o.id==='hayaakari')m*=1.25;if(o.id==='hayadana')m*=1.2}return m}
 const CFG0={flow:1,showMul:1,ansMul:1,revP:.3,revMul:1.5,clearMul:1,omen:1,rareMul:1,scoreMul:1,optN:0};
 let cfg={...CFG0};
 
@@ -664,8 +645,6 @@ function start(){
  if(!S.tut){howTo(true);return}
  window.tgEvent&&tgEvent('game_start',{game_id:'shateki'});
  cfg={...CFG0};
- for(const o of optOn()){if(o.id==='hayaakari')cfg.showMul=1/1.4;if(o.id==='hayadana')cfg.flow=1.3;if(o.id==='sekkachi'){cfg.ansMul=.7;cfg.clearMul=2}if(o.id==='amanojaku'){cfg.revP=.7;cfg.revMul=2.5}if(o.id==='omenya'){cfg.omen=2;cfg.rareMul=3}}
- cfg.scoreMul=optMul();cfg.optN=optOn().length;
  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
  resize();fly=[];falls=[];corks=[];puffs=[];setupRows();
  score=0;left=LEN;gt=0;fever=0;streak=0;curLen=START_LEN;revCount=0;paused=false;goldT=rand(6,10);omenT=rand(1,3);flow=1;
@@ -725,7 +704,7 @@ function end(){
  if(fever>0){fever=0;document.body.classList.remove('fever')}
  $('score').textContent=yen(score);
  const prevRank=rankIdx(S.best),nb=score>S.best;
- S.total+=score;S.coins+=score;if(nb)S.best=score;if(cfg.optN===OPTS.length&&score>=3000)ach('allopt');
+ S.total+=score;S.coins+=score;if(nb)S.best=score;
  S.plays=(S.plays||0)+1;S.playSec=(S.playSec||0)+Math.round(gt);
  if(S.plays>=10)ach('first');if(score>=5000)ach('s5000');
  adBonus=Math.max(0,score);adDone=adBonus<=0;adBusy=false;
@@ -741,12 +720,12 @@ function end(){
  ${ST.rare?`<p class="new">大当たりの景品を${ST.rare}個落としたばい！</p>`:''}
  ${news.map(n=>`<p class="new">${n}</p>`).join('')}
  <p><span id="coinln">所持金 ${yen(S.coins)}</span>　自己最長 ${S.bestLen||0}個</p>
- ${cfg.optN?`<p>オプション${cfg.optN}個（点数×${cfg.scoreMul.toFixed(2)}）</p>`:''}
+ 
  ${window.MShare?MShare.button():''}
  ${adBtn()}
  ${autoBox(score,'normal')}
  <button class="go" data-act="play">もういっちょ</button>
- <div class="nav"><button class="sm" data-act="home">メニュー</button><button class="sm" data-act="shop">オプション</button><button class="sm" data-act="board">ランキング</button></div>`;
+ <div class="nav"><button class="sm" data-act="home">メニュー</button><button class="sm" data-act="board">ランキング</button></div>`;
  if(window.MShare)MShare.bind(card,msSha({score,n:ST.n,rare:ST.rare,maxLen:ST.maxLen,rank:r,nb}));
  $('ov').hidden=false;card.scrollTop=0;card.querySelector('[data-act="play"]').focus();
  if(getName()&&!badName(getName()))autoPost(score,'normal');
@@ -812,7 +791,7 @@ async function watchAd(b){
 /* ---------- オンライン順位表（Firebase Firestore。たこ焼き・金魚すくいと同じプロジェクト、別のコレクション） ---------- */
 const FBC={apiKey:"AIzaSyDhXs5Cp8OtUlFDW64TVEruo1ig5EHnMiY",authDomain:"takoyaki-56a5a.firebaseapp.com",projectId:"takoyaki-56a5a",storageBucket:"takoyaki-56a5a.firebasestorage.app",messagingSenderId:"1033468068585",appId:"1:1033468068585:web:aae9da4c1bd4da23716678"};
 const FB_SDK='https://www.gstatic.com/firebasejs/13.5.1/';
-const BOARD={normal:'shateki_normal'},TOPN=20,MAXSC=500000;
+const BOARD={normal:'mg_shateki'},TOPN=20,MAXSC=500000;
 let fbP=null,sentId=null;
 function fb(){
  if(!fbP){
@@ -869,16 +848,17 @@ async function autoPost(sc,m){
  const name=getName();if(!name||badName(name))return;
  const tok=++postTok,show=h=>{if(tok===postTok&&$('olf'))$('olf').innerHTML=h};
  try{
-  const {F,db}=await fb();
-  const snap=await F.getDocs(F.query(F.collection(db,BOARD[m]),F.orderBy('score','desc'),F.limit(TOPN)));
-  const sc0=snap.docs.map(d=>+d.data().score||0);
-  if(sc0.length>=TOPN&&sc<=sc0[sc0.length-1]){show(`<p class="olmsg">ランキング入りまで、あと${yen(sc0[sc0.length-1]-sc+1)}点ばい</p>`);return}
-  let mine=getPosted()[m]||0;
-  snap.docs.forEach(d=>{const v=d.data();if(v.name===name&&+v.score>mine)mine=+v.score});
+  const fx=await fb(),rows=await TGBoard.top(fx,BOARD[m]);
+  const sc0=rows.map(r=>r.score);
+  const low=need=>show(`<p class="olmsg">ランキング入りまで、あと${yen(need-sc+1)}点ばい</p>`);
+  if(sc0.length>=TOPN&&sc<=sc0[sc0.length-1]){low(sc0[sc0.length-1]);return}
+  let mine=getPosted()[BOARD[m]]||0;
+  rows.forEach(v=>{if(v.name===name&&v.score>mine)mine=v.score});
   if(sc<=mine){show(`<p class="olmsg">ランキングには前の${yen(mine)}点が載っとうよ</p><button class="sm" data-act="board">順位表を見る</button>`);return}
-  const r=await F.addDoc(F.collection(db,BOARD[m]),{name,score:sc,at:F.serverTimestamp()});
-  setPosted(m,sc);sentId=r.id;
-  const place=sc0.filter(x=>x>=sc).length+1;
+  const r=await TGBoard.add(fx,BOARD[m],name,sc);
+  if(!r.id){low(r.need);return}
+  setPosted(BOARD[m],sc);sentId=r.id;
+  const place=r.place;
   show(`<p class="new">ランキング${place}位に載ったばい！</p><button class="sm" data-act="board">順位表を見る</button>`);
  }catch(e){show(`<p class="olmsg">${OFFLINE}</p><button class="sm" data-act="repost" data-sc="${sc}">もう一回送る</button>`)}
 }
@@ -900,15 +880,14 @@ async function board(){
  <div class="nav"><button class="sm" data-act="home">メニュー</button></div>`;
  $('ov').hidden=false;card.scrollTop=0;
  try{
-  const {F,db}=await fb();
-  const snap=await F.getDocs(F.query(F.collection(db,BOARD.normal),F.orderBy('score','desc'),F.limit(TOPN)));
+  const rows=await TGBoard.top(await fb(),BOARD.normal);
   if(!$('olb'))return;
   const ol=$('olb');ol.innerHTML='';
-  snap.docs.forEach((d,i)=>{const v=d.data(),li=document.createElement('li');
+  rows.forEach((v,i)=>{const d=v,li=document.createElement('li');
    if(d.id===sentId)li.className='me';
    const n=document.createElement('span'),s=document.createElement('b'),k=document.createElement('i');
    k.textContent=i+1;const nm=String(v.name||'').slice(0,10);n.textContent=badName(nm)?'（伏せた名前）':nm;s.textContent=yen(+v.score||0)+'点';li.append(k,n,s);ol.append(li)});
-  $('olst').textContent=snap.empty?'まだ誰も載っとらん。一番乗りしんしゃい！':`上位${TOPN}人`;
+  $('olst').textContent=!rows.length?'まだ誰も載っとらん。一番乗りしんしゃい！':`上位${TOPN}人`;
  }catch(e){if($('olst'))$('olst').textContent=OFFLINE}
 }
 card.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='nmin'){e.preventDefault();setName();return}
@@ -940,27 +919,14 @@ function howTo(thenPlay){
  ${thenPlay?'<button class="go" data-act="gotit">よし、やってみる！</button>':'<div class="nav"><button class="sm" data-act="home">もどる</button></div>'}`;
  $('ov').hidden=false;card.scrollTop=0;
 }
-function optRow(){
- const own=OPTS.filter(o=>S.own[o.id]);
- if(!own.length)return`<p class="ophint">「オプション」を買うと、難しくなるかわりに得する遊び方ができるばい</p>`;
- const n=optOn().length,mm=optMul();
- return`<div class="opts"><p>オプション：${n?`${n}個つけて点数×${mm.toFixed(2)}`:'なし'}</p><div class="optl">${own.map(o=>`<button class="opt${S.opt[o.id]?' on':''}" data-act="opt" data-id="${o.id}" aria-pressed="${!!S.opt[o.id]}"><b>${o.n}</b><small>${o.bad}／${o.good}</small></button>`).join('')}</div></div>`}
-function shop(){
- card.innerHTML=`<h1>オプション</h1><p>つけると難しくなるけど、そのぶん得もあるとよ。買うたら、遊ぶ前に好きにつけ外しできるばい。</p><p class="purse">所持金<b>${yen(S.coins)}</b></p><div class="list">${OPTS.map(o=>{
-  const has=!!S.own[o.id];
-  return`<div><span><b>${o.n}</b>難：${o.bad}<br>得：${o.good}</span><button class="buy" data-act="buy" data-id="${o.id}" ${has||S.coins<o.c?'disabled':''}>${has?'持っとう':yen(o.c)}</button></div>`}).join('')}</div>
- <div class="nav"><button class="sm" data-act="home">もどる</button></div>`;
- $('ov').hidden=false;card.scrollTop=0;
-}
 function home(){
  const bi=rankIdx(S.best);
  card.innerHTML=`<h1>射的</h1>
  <p>よう来たね。最高 ${yen(S.best)}点（${RANKS[bi][1]}）</p>
  <p class="who">名前：<b>${getName()?esc(getName()):'まだ決めとらん'}</b><button data-act="name">${getName()?'変える':'決める'}</button></p>
- <div class="stats"><div><small>所持金</small><b>${yen(S.coins)}</b></div><div><small>自己最長</small><b>${S.bestLen||0}個</b></div><div><small>実績</small><b>${Object.keys(S.ach).length}/${ACH.length}</b></div></div>
- ${optRow()}
+ <div class="stats"><div><small>所持金</small><b>${yen(S.coins)}</b></div><div><small>自己最長</small><b>${S.bestLen||0}個</b></div><div><small>実績</small><b>${ACH.filter(a=>S.ach[a[0]]).length}/${ACH.length}</b></div></div>
  <button class="go" data-act="play">撃つ！<small>${LEN}秒、光った順に景品を撃ち落とす</small></button>
- <div class="nav"><button class="sm" data-act="shop">オプション</button><button class="sm" data-act="dex">図鑑・実績</button><button class="sm" data-act="how">遊び方</button></div>
+ <div class="nav"><button class="sm" data-act="dex">図鑑・実績</button><button class="sm" data-act="how">遊び方</button></div>
  <div class="nav"><button class="sm" data-act="board">ランキング</button><button class="sm" data-act="snd">音：${S.mute?'OFF':'ON'}</button><button class="sm" data-act="fest">お祭りへ</button></div>`;
  $('ov').hidden=false;card.scrollTop=0;
 }
@@ -972,7 +938,7 @@ function dex(){
  card.innerHTML=`<h1>図鑑・実績</h1><h2>景品</h2><div class="list">${ent.map(e=>{const n=S.caught[e.key]||0,u=n?iconURL(e.p):'';
   return`<div class="${n?'':'off'}"><i class="fdot" style="background-image:${u?`url(&quot;${u}&quot;)`:'none'}"></i><span><b>${n?(e.rare?'【大当たり】':'')+e.n:(e.rare?'【大当たり】？？？':'？？？')}</b>${n?`${e.d}／もろうた数 ${n}`:e.rare?'めったに通らん。何発か当てたら落ちる':'まだもろうとらん'}</span></div>`}).join('')}
   <div><i class="fdot" style="background-image:${om?`url(&quot;${om}&quot;)`:'none'}"></i><span><b>ひょっとこのお面</b>${SPECIAL.omen.d}</span></div></div>
- <h2>実績 ${Object.keys(S.ach).length}/${ACH.length}</h2><div class="list">${ACH.map(a=>`<div class="${S.ach[a[0]]?'':'off'}"><i class="dot" style="background:${S.ach[a[0]]?'var(--gold)':'#444'}"></i><span><b>${a[1]}</b>${a[2]}</span></div>`).join('')}</div>
+ <h2>実績 ${ACH.filter(a=>S.ach[a[0]]).length}/${ACH.length}</h2><div class="list">${ACH.map(a=>`<div class="${S.ach[a[0]]?'':'off'}"><i class="dot" style="background:${S.ach[a[0]]?'var(--gold)':'#444'}"></i><span><b>${a[1]}</b>${a[2]}</span></div>`).join('')}</div>
  <h2>段位</h2><div class="list">${RANKS.map(r=>`<div class="${S.best>=r[0]?'':'off'}"><span><b>${r[1]}</b>${yen(r[0])}点〜</span></div>`).join('')}</div>
  <div class="nav"><button class="sm" data-act="home">もどる</button></div>`;
  $('ov').hidden=false;card.scrollTop=0;
@@ -986,13 +952,10 @@ card.addEventListener('click',e=>{
  else if(a==='quit')quit();else if(a==='dex')dex();
  else if(a==='snd'){S.mute=!S.mute;persist();home()}
  else if(a==='psnd'){S.mute=!S.mute;persist();b.textContent='音：'+(S.mute?'OFF':'ON')}
- else if(a==='shop')shop();
+ 
  else if(a==='name')nameCard();else if(a==='setname')setName();
  else if(a==='ad2x')watchAd(b);else if(a==='repost')autoPost(+b.dataset.sc,'normal');
  else if(a==='send')sendScore(b);else if(a==='board')board();
- else if(a==='buy'){const o=OPTS.find(x=>x.id===b.dataset.id);
-  if(o&&!S.own[o.id]&&S.coins>=o.c){S.coins-=o.c;S.own[o.id]=true;S.opt[o.id]=true;persist();tone(1046,.15,'triangle',.06);toast(`「${o.n}」ば買うたよ！`);shop()}}
- else if(a==='opt'){const id=b.dataset.id;if(S.own[id]){S.opt[id]=!S.opt[id];persist();tone(S.opt[id]?880:440,.08,'triangle',.05);home()}}
  else if(a==='fest')location.href='../matsuri/';
 });
 

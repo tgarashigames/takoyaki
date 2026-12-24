@@ -146,22 +146,12 @@ body.fever .tank{box-shadow:0 0 0 2px #1b0f08,0 0 30px 8px rgba(255,190,60,.6)}
 .fdot{flex:none;width:40px;height:44px;background:center/contain no-repeat}
 .new{color:#ffcf7a}
 .howimg{display:block;margin:4px auto 10px;width:100%;max-width:300px;box-shadow:0 0 0 3px #160c05}
-.ophint{font-size:13px;opacity:.7}
 #toast{position:fixed;left:50%;top:14px;transform:translate(-50%,-220%);background:var(--washi),var(--shu);color:#fff4e2;font:17px var(--fude);letter-spacing:.04em;padding:10px 20px;z-index:20;transition:transform .3s;box-shadow:0 0 0 2px #fff0dc inset,0 6px 20px rgba(0,0,0,.5);white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
 #toast.on{transform:translate(-50%,0)}
 #conf{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:15}
 #conf i{position:absolute;top:-20px;width:10px;height:10px;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
 
-/* オプション（木の板の上の札） */
-.opts{margin-top:10px;text-align:left}.opts>p{margin:0 0 6px;text-align:center}
-.optl{display:grid;gap:6px}
-.opt{display:block;width:100%;text-align:left;border:2px solid rgba(241,228,198,.35);background:rgba(0,0,0,.18);color:var(--kinari);border-radius:3px;padding:7px 10px 7px 40px;min-height:44px;cursor:pointer;position:relative;font:inherit}
-.opt::before{content:"";position:absolute;left:11px;top:50%;width:18px;height:18px;margin-top:-9px;border-radius:50%;border:2px solid rgba(241,228,198,.7)}
-.opt.on{border-color:#ffb48a;background:rgba(217,56,30,.22)}
-.opt.on::before{background:radial-gradient(circle,#fff0dc 0 30%,var(--shu) 34%);border-color:#ffb48a}
-.opt b{display:block;font:17px var(--fude)}.opt small{display:block;font-size:12px;opacity:.85}
-.opt:focus-visible{outline:3px solid #ffb48a}
 .buy{flex:none;min-width:84px;min-height:44px;border:0;color:#fff4e2;background:linear-gradient(#e8492b,#b42a13);font:18px var(--kazu);padding:6px 10px;border-radius:3px;cursor:pointer;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25)}
 .buy:disabled{background:rgba(241,228,198,.14);color:rgba(241,228,198,.6);box-shadow:none;cursor:default;font:14px var(--maru)}
 .buy:focus-visible{outline:3px solid var(--kinari)}
@@ -214,6 +204,7 @@ body.fever .tank{box-shadow:0 0 0 2px #1b0f08,0 0 30px 8px rgba(255,190,60,.6)}
 <div id="toast"></div><div id="conf"></div>
 
 <script src="../lib/matsuri-share.js"></script>
+<script src="../lib/tg-board.js"></script>
 <script src="../lib/matsuri-feel.js"></script>
 <script>
 {
@@ -247,8 +238,7 @@ const ACH=[
  ['s3000','三千点','1回で3,000点'],
  ['s6000','六千点','1回で6,000点'],
  ['s10000','一万点','1回で10,000点'],
- ['total300','玉読みの長者','累計300問当てる'],
- ['allopt','怖いもの知らず','オプションを全部つけて3,000点']];
+ ['total300','玉読みの長者','累計300問当てる']];
 const LINES={
  hit:['そのとおりだがや！','ええ読みだがね！','やるがや！','でらうまいがね！'],
  quick:['はやっ！見えとるがね！','ひと目だがや！'],
@@ -259,14 +249,6 @@ const yen=n=>Math.round(n).toLocaleString('ja-JP');
 const rand=(a,b)=>a+Math.random()*(b-a);
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const LEN=60,PENA=4,HOT=5;   /* 1回の秒数、まちがえたときに減る秒数、提灯が燃える連続数 */
-/* オプション：買うと、遊ぶ前に好きにつけ外しできる。つけると難しくなるが、そのぶん得もある */
-const OPTS=[
- {id:'sukuna',n:'きびしめ',  bad:'まちがえると8秒減る',good:'点数+25%',c:3000},
- {id:'kugi',  n:'板だらけ',  bad:'はじめから、むずかしさ6',good:'点数+30%',c:6000},
- {id:'kaze',  n:'目かくし',  bad:'「ゆくえ」がぜんぶ「おぼえて」になる',good:'点数+40%',c:10000},
- {id:'isogi', n:'せっかち',  bad:'40秒勝負',good:'点数2倍',c:16000}];
-const optOn=()=>OPTS.filter(o=>S.own[o.id]&&S.opt[o.id]);
-function optMul(){let m=1;for(const o of optOn()){if(o.id==='sukuna')m*=1.25;if(o.id==='kugi')m*=1.3;if(o.id==='kaze')m*=1.4;if(o.id==='isogi')m*=2}return m}
 const CFG0={pena:PENA,lv:1,blind:false,len:LEN,scoreMul:1,optN:0};
 let cfg={...CFG0};
 
@@ -274,7 +256,7 @@ let cfg={...CFG0};
 const DEF={best:0,total:0,coins:0,plays:0,playSec:0,hits:0,bestHits:0,own:{},opt:{},ach:{},mute:false,tut:false,g:2,v:1};
 let S=JSON.parse(JSON.stringify(DEF));
 try{const r=JSON.parse(localStorage.getItem('smartball-save')||'null');if(r&&r.v===1)S={...S,...r,own:{...r.own},opt:{...r.opt},ach:{...r.ach}};
- /* 12月24日に、玉をはじくゲームから先読みのゲームに変えた。前のゲームの記録は old に残し、所持金・買ったオプション・遊んだ回数は引きつぐ */
+ /* 12月24日に、玉をはじくゲームから先読みのゲームに変えた。前のゲームの記録は old に残し、所持金と遊んだ回数は引きつぐ */
  if(r&&r.v===1&&r.g!==2){S.old={best:r.best||0,hits:r.hits||0,bestHits:r.bestHits||0,ach:r.ach||{}};S.best=0;S.hits=0;S.bestHits=0;S.ach={};S.opt={};S.tut=false;S.g=2}}catch(e){}
 const persist=()=>{try{localStorage.setItem('smartball-save',JSON.stringify(S))}catch(e){}};
 const rankIdx=s=>{let k=0;RANKS.forEach((r,i)=>{if(s>=r[0])k=i});return k};
@@ -570,8 +552,6 @@ function start(){
  if(!S.tut){howTo(true);return}
  window.tgEvent&&tgEvent('game_start',{game_id:'smartball'});
  cfg={...CFG0};
- for(const o of optOn()){if(o.id==='sukuna')cfg.pena=8;if(o.id==='kugi')cfg.lv=6;if(o.id==='kaze')cfg.blind=true;if(o.id==='isogi')cfg.len=40}
- cfg.scoreMul=optMul();cfg.optN=optOn().length;
  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
  resize();score=0;left=cfg.len;gt=0;combo=0;lv=cfg.lv;paused=false;sparks=[];lastKind='';document.body.classList.remove('fever');
  Q=null;ST={hits:0,miss:0,sum:0,fast:99,comboMax:0,lv,kinds:{},seen:{}};
@@ -621,7 +601,7 @@ function end(){
  const prevRank=rankIdx(S.best),nb=score>S.best;
  S.total+=score;S.coins+=score;if(nb)S.best=score;S.hits=(S.hits||0)+ST.hits;if(ST.hits>(S.bestHits||0))S.bestHits=ST.hits;
  S.plays=(S.plays||0)+1;S.playSec=(S.playSec||0)+Math.round(gt);
- if(S.plays>=10)ach('first');if(score>=3000)ach('s3000');if(score>=6000)ach('s6000');if(score>=10000)ach('s10000');if(S.hits>=300)ach('total300');if(!ST.miss&&ST.hits>=10)ach('perfect');if(cfg.optN===OPTS.length&&score>=3000)ach('allopt');
+ if(S.plays>=10)ach('first');if(score>=3000)ach('s3000');if(score>=6000)ach('s6000');if(score>=10000)ach('s10000');if(S.hits>=300)ach('total300');if(!ST.miss&&ST.hits>=10)ach('perfect');
  adBonus=Math.max(0,score);adDone=adBonus<=0;adBusy=false;
  persist();
  const news=[];if(rankIdx(S.best)>prevRank)news.push(`段位が「${RANKS[rankIdx(S.best)][1]}」に上がったがや！`);
@@ -632,14 +612,14 @@ function end(){
  <p class="new">${nb?'自己ベスト更新だがや！':''}</p>
  <div class="stats"><div><small>読み切った</small><b>${ST.hits}問</b></div><div><small>読みちがい</small><b>${ST.miss}問</b></div><div><small>最大連続</small><b>${ST.comboMax}問</b></div>
  <div><small>1問あたり</small><b>${ST.hits?sec(avg):'—'}</b></div></div>
- ${cfg.optN?`<p>読みの点 ${yen(raw)}　オプション×${cfg.scoreMul.toFixed(2)}</p>`:''}
+ 
  ${news.map(n=>`<p class="new">${n}</p>`).join('')}
  <p><span id="coinln">所持金 ${yen(S.coins)}</span></p>
  ${window.MShare?MShare.button():''}
  ${adBtn()}
  ${autoBox(score,'normal')}
  <button class="go" data-act="play">もう一回！</button>
- <div class="nav"><button class="sm" data-act="home">メニュー</button><button class="sm" data-act="shop">オプション</button><button class="sm" data-act="board">ランキング</button></div>
+ <div class="nav"><button class="sm" data-act="home">メニュー</button><button class="sm" data-act="board">ランキング</button></div>
  <div class="adslot" id="adslot"></div>`;
  if(window.MShare)MShare.bind(card,msSma({score,hits:ST.hits,miss:ST.miss,combo:ST.comboMax,avg,shot:msShot,rank:r,nb,title:'おしまいだがや！'}));
  Q=null;
@@ -707,7 +687,7 @@ async function watchAd(b){
 const FBC={apiKey:"AIzaSyDhXs5Cp8OtUlFDW64TVEruo1ig5EHnMiY",authDomain:"takoyaki-56a5a.firebaseapp.com",projectId:"takoyaki-56a5a",storageBucket:"takoyaki-56a5a.firebasestorage.app",messagingSenderId:"1033468068585",appId:"1:1033468068585:web:aae9da4c1bd4da23716678"};
 const FB_SDK='https://www.gstatic.com/firebasejs/13.5.1/';
 /* 玉をはじいていたころの順位表は smartball_normal に残っている。点の付き方がちがうので、混ぜずに新しい表を使う */
-const BOARD={normal:'mg_smartball'},TOPN=20,MAXSC=500000;
+const BOARD={normal:'mg_smartball2'},TOPN=20,MAXSC=500000;
 let fbP=null,sentId=null;
 function fb(){
  if(!fbP){
@@ -764,16 +744,17 @@ async function autoPost(sc,m){
  const name=getName();if(!name||badName(name))return;
  const tok=++postTok,show=h=>{if(tok===postTok&&$('olf'))$('olf').innerHTML=h};
  try{
-  const {F,db}=await fb();
-  const snap=await F.getDocs(F.query(F.collection(db,BOARD[m]),F.orderBy('score','desc'),F.limit(TOPN)));
-  const sc0=snap.docs.map(d=>+d.data().score||0);
-  if(sc0.length>=TOPN&&sc<=sc0[sc0.length-1]){show(`<p class="olmsg">ランキング入りまで、あと${yen(sc0[sc0.length-1]-sc+1)}点だがや</p>`);return}
-  let mine=getPosted()[m]||0;
-  snap.docs.forEach(d=>{const v=d.data();if(v.name===name&&+v.score>mine)mine=+v.score});
+  const fx=await fb(),rows=await TGBoard.top(fx,BOARD[m]);
+  const sc0=rows.map(r=>r.score);
+  const low=need=>show(`<p class="olmsg">ランキング入りまで、あと${yen(need-sc+1)}点だがや</p>`);
+  if(sc0.length>=TOPN&&sc<=sc0[sc0.length-1]){low(sc0[sc0.length-1]);return}
+  let mine=getPosted()[BOARD[m]]||0;
+  rows.forEach(v=>{if(v.name===name&&v.score>mine)mine=v.score});
   if(sc<=mine){show(`<p class="olmsg">ランキングには前の${yen(mine)}点が載っとるでよ</p><button class="sm" data-act="board">順位表を見る</button>`);return}
-  const r=await F.addDoc(F.collection(db,BOARD[m]),{name,score:sc,at:F.serverTimestamp()});
-  setPosted(m,sc);sentId=r.id;
-  const place=sc0.filter(x=>x>=sc).length+1;
+  const r=await TGBoard.add(fx,BOARD[m],name,sc);
+  if(!r.id){low(r.need);return}
+  setPosted(BOARD[m],sc);sentId=r.id;
+  const place=r.place;
   show(`<p class="new">ランキング${place}位に載ったがや！</p><button class="sm" data-act="board">順位表を見る</button>`);
  }catch(e){show(`<p class="olmsg">${OFFLINE}</p><button class="sm" data-act="repost" data-sc="${sc}">もう一回送る</button>`)}
 }
@@ -795,15 +776,14 @@ async function board(){
  <div class="nav"><button class="sm" data-act="home">メニュー</button></div>`;
  $('ov').hidden=false;card.scrollTop=0;
  try{
-  const {F,db}=await fb();
-  const snap=await F.getDocs(F.query(F.collection(db,BOARD.normal),F.orderBy('score','desc'),F.limit(TOPN)));
+  const rows=await TGBoard.top(await fb(),BOARD.normal);
   if(!$('olb'))return;
   const ol=$('olb');ol.innerHTML='';
-  snap.docs.forEach((d,i)=>{const v=d.data(),li=document.createElement('li');
+  rows.forEach((v,i)=>{const d=v,li=document.createElement('li');
    if(d.id===sentId)li.className='me';
    const n=document.createElement('span'),s=document.createElement('b'),k=document.createElement('i');
    k.textContent=i+1;const nm=String(v.name||'').slice(0,10);n.textContent=badName(nm)?'（伏せた名前）':nm;s.textContent=yen(+v.score||0)+'点';li.append(k,n,s);ol.append(li)});
-  $('olst').textContent=snap.empty?'まだだれも載っとらんがや。一番乗りしてちょー！':`上位${TOPN}人`;
+  $('olst').textContent=!rows.length?'まだだれも載っとらんがや。一番乗りしてちょー！':`上位${TOPN}人`;
  }catch(e){if($('olst'))$('olst').textContent=OFFLINE}
 }
 card.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='nmin'){e.preventDefault();setName();return}
@@ -834,33 +814,20 @@ function howTo(thenPlay){
  ${thenPlay?'<button class="go" data-act="gotit">よし、やってみる！</button>':'<div class="nav"><button class="sm" data-act="home">もどる</button></div>'}`;
  $('ov').hidden=false;card.scrollTop=0;
 }
-function optRow(){
- const own=OPTS.filter(o=>S.own[o.id]);
- if(!own.length)return`<p class="ophint">「オプション」を買うと、むずかしくなるかわりに得する遊び方ができるでよ</p>`;
- const n=optOn().length,mm=optMul();
- return`<div class="opts"><p>オプション：${n?`${n}個つけて点数×${mm.toFixed(2)}`:'なし'}</p><div class="optl">${own.map(o=>`<button class="opt${S.opt[o.id]?' on':''}" data-act="opt" data-id="${o.id}" aria-pressed="${!!S.opt[o.id]}"><b>${o.n}</b><small>${o.bad}／${o.good}</small></button>`).join('')}</div></div>`}
-function shop(){
- card.innerHTML=`<h1>オプション</h1><p>つけるとむずかしくなるけど、そのぶん得もあるがや。買ったら、遊ぶ前に好きにつけ外しできるでよ。</p><p class="purse">所持金<b>${yen(S.coins)}</b></p><div class="list">${OPTS.map(o=>{
-  const has=!!S.own[o.id];
-  return`<div><span><b>${o.n}</b>難：${o.bad}<br>得：${o.good}</span><button class="buy" data-act="buy" data-id="${o.id}" ${has||S.coins<o.c?'disabled':''}>${has?'持っとる':yen(o.c)}</button></div>`}).join('')}</div>
- <div class="nav"><button class="sm" data-act="home">もどる</button></div>`;
- $('ov').hidden=false;card.scrollTop=0;
-}
 function home(){
  const bi=rankIdx(S.best);
  card.innerHTML=`<h1>スマートボール</h1>
  <p>いらっしゃい！最高 ${yen(S.best)}点<br>${RANKS[bi][1]}</p>
  <p class="who">名前：<b>${getName()?esc(getName()):'まだ決めとらん'}</b><button data-act="name">${getName()?'変える':'決める'}</button></p>
- <div class="stats"><div><small>所持金</small><b>${yen(S.coins)}</b></div><div><small>自己最多</small><b>${S.bestHits||0}問</b></div><div><small>実績</small><b>${Object.keys(S.ach).length}/${ACH.length}</b></div></div>
- ${optRow()}
+ <div class="stats"><div><small>所持金</small><b>${yen(S.coins)}</b></div><div><small>自己最多</small><b>${S.bestHits||0}問</b></div><div><small>実績</small><b>${ACH.filter(a=>S.ach[a[0]]).length}/${ACH.length}</b></div></div>
  <button class="go" data-act="play">読む！<small>${LEN}秒、玉のゆくえを当てる脳トレ</small></button>
- <div class="nav"><button class="sm" data-act="shop">オプション</button><button class="sm" data-act="dex">実績・段位</button><button class="sm" data-act="how">遊び方</button></div>
+ <div class="nav"><button class="sm" data-act="dex">実績・段位</button><button class="sm" data-act="how">遊び方</button></div>
  <div class="nav"><button class="sm" data-act="board">ランキング</button><button class="sm" data-act="snd">音：${S.mute?'OFF':'ON'}</button><button class="sm" data-act="fest">お祭りへ</button></div>`;
  $('ov').hidden=false;card.scrollTop=0;
 }
 function dex(){
  card.innerHTML=`<h1>実績・段位</h1><div class="stats"><div><small>遊んだ回数</small><b>${S.plays||0}回</b></div><div><small>読み切った</small><b>${yen(S.hits||0)}問</b></div><div><small>自己最多</small><b>${S.bestHits||0}問</b></div></div>
- <h2>実績 ${Object.keys(S.ach).length}/${ACH.length}</h2><div class="list">${ACH.map(a=>`<div class="${S.ach[a[0]]?'':'off'}"><i class="dot" style="background:${S.ach[a[0]]?'var(--gold)':'#444'}"></i><span><b>${a[1]}</b>${a[2]}</span></div>`).join('')}</div>
+ <h2>実績 ${ACH.filter(a=>S.ach[a[0]]).length}/${ACH.length}</h2><div class="list">${ACH.map(a=>`<div class="${S.ach[a[0]]?'':'off'}"><i class="dot" style="background:${S.ach[a[0]]?'var(--gold)':'#444'}"></i><span><b>${a[1]}</b>${a[2]}</span></div>`).join('')}</div>
  <h2>段位</h2><div class="list">${RANKS.map(r=>`<div class="${S.best>=r[0]?'':'off'}"><span><b>${r[1]}</b>${yen(r[0])}点〜</span></div>`).join('')}</div>
  <div class="nav"><button class="sm" data-act="home">もどる</button></div>`;
  $('ov').hidden=false;card.scrollTop=0;
@@ -874,13 +841,10 @@ card.addEventListener('click',e=>{
  else if(a==='quit')quit();else if(a==='dex')dex();
  else if(a==='snd'){S.mute=!S.mute;persist();home()}
  else if(a==='psnd'){S.mute=!S.mute;persist();b.textContent='音：'+(S.mute?'OFF':'ON')}
- else if(a==='shop')shop();
+ 
  else if(a==='name')nameCard();else if(a==='setname')setName();
  else if(a==='ad2x')watchAd(b);else if(a==='repost')autoPost(+b.dataset.sc,'normal');
  else if(a==='send')sendScore(b);else if(a==='board')board();
- else if(a==='buy'){const o=OPTS.find(x=>x.id===b.dataset.id);
-  if(o&&!S.own[o.id]&&S.coins>=o.c){S.coins-=o.c;S.own[o.id]=true;S.opt[o.id]=true;persist();tone(1046,.15,'triangle',.06);toast(`「${o.n}」を買ったがや！`);shop()}}
- else if(a==='opt'){const id=b.dataset.id;if(S.own[id]){S.opt[id]=!S.opt[id];persist();tone(S.opt[id]?880:440,.08,'triangle',.05);home()}}
  else if(a==='fest')location.href='../matsuri/';
 });
 
