@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<script async src="/lib/tg-ga.js"></script>
+<title>ラップの端、どこ</title>
+<meta name="claude:search" content="スマホで遊ぶ台所のゲーム。写真のような画面で、消えたラップの端を指でこすって探し、裂けないようにゆっくりはがす。1枚取るまでの秒数が記録になる。Realistic cling wrap game: find the lost edge of the roll and peel it.">
+<meta name="description" content="ラップの端、どこ は、消えたラップの端を指でこすって探し、裂けないようにゆっくりはがす無料のブラウザゲーム。1枚取るまでの秒数を競う。登録なしですぐ遊べる。">
+<meta property="og:title" content="ラップの端、どこ｜とうがらしGAMES">
+<meta property="og:description" content="消えたラップの端を、指でこすって探す。見つけたら、裂けないようにゆっくりはがす。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://tgarashigames.com/wrap/">
+<meta property="og:site_name" content="とうがらしGAMES">
+<meta property="og:image" content="https://tgarashigames.com/img/og/wrap.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@tgarashigames">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#171412">
+<style>
+html,body{margin:0;height:100%;background:#171412;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",sans-serif}
+#box{position:fixed;inset:0;margin:auto;max-width:62vh;max-width:62dvh}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block;opacity:0;transition:opacity .9s}
+.on canvas{opacity:1}
+#msg{position:absolute;left:0;right:0;bottom:max(34px,calc(env(safe-area-inset-bottom) + 22px));text-align:center;color:#1d1a17;font-size:15px;line-height:1.75;font-weight:500;pointer-events:none;transition:opacity .7s;opacity:0}
+#msg.v{opacity:1}
+#msg b{display:block;font-weight:300;font-size:46px;line-height:1.2;font-variant-numeric:tabular-nums}
+#msg b small{font-size:18px;font-weight:400;margin-left:3px}
+button{position:absolute;border:0;background:none;color:#1d1a17;font:500 15px/1 inherit;font-family:inherit;min-height:44px;padding:0 16px}
+#end{position:absolute;left:0;right:0;bottom:max(12px,env(safe-area-inset-bottom));display:flex;justify-content:center;gap:4px;visibility:hidden}
+.end #end{visibility:visible}
+#end button{position:static;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px}
+#clk{position:absolute;left:16px;top:max(4px,env(safe-area-inset-top));height:44px;line-height:44px;color:#e9e4da;font-size:13px;opacity:.85;font-variant-numeric:tabular-nums;pointer-events:none}
+dialog.tg-dlg{border:0;border-radius:4px;background:#efece6;color:#1d1a17;font-family:inherit;box-shadow:0 20px 60px #000a}
+dialog.tg-dlg button,dialog.tg-dlg input{border:1px solid #1d1a1766;border-radius:3px}
+dialog.tg-dlg li.me,dialog.tg-dlg .tg-place{background:#d8d3c8}dialog.tg-dlg .tg-box{border:0;background:#e2ded5;border-radius:3px}
+body .tg-home{border:0!important;background:none!important;color:#e9e4da!important;opacity:.85;min-height:44px!important;padding:0 8px;top:max(4px,env(safe-area-inset-top))!important}body .tg-home[data-hide]{opacity:0}
+body .tg-toast{border:0;border-radius:4px;background:#efece6;box-shadow:0 8px 30px #0008}
+#mute{right:4px;top:max(4px,env(safe-area-inset-top));color:#e9e4da;font-size:13px;opacity:.75}
+.end #msg{bottom:max(64px,calc(env(safe-area-inset-bottom) + 58px))}
+button:focus-visible{outline:2px solid #1d1a17}
+#err{position:absolute;inset:0;display:none;place-items:center;color:#ddd;font-size:15px;padding:30px;text-align:center}
+</style></head><body>
+<div id="box"><canvas id="c" aria-label="台所に置かれたラップのロール"></canvas>
+<div id="msg" role="status"></div><div id="end"><button id="again">もう一度</button><button id="share">シェア</button><button id="rank">ランキング</button></div><div id="clk"></div><button id="mute">音を消す</button><div id="err">この端末では表示できませんでした。</div></div>
+<script src="../lib/tg-record.js" data-home="tl"></script><script src="gl.js"></script><script src="snd.js"></script>
+<script>{
+const $ = i => document.getElementById(i), box = $('box'), cv = $('c'), msg = $('msg');
+const R = 2.4, C = 2*Math.PI*R, XL = -11, XR = 3.7, PT = .15, GOAL = 9.6, HZ = 4.95, N = 64;
+const cl = (v, a, b) => Math.min(b, Math.max(a, v)), mod = (a, b) => ((a % b) + b) % b, rnd = (a, b) => a + (b - a)*Math.random();
+const snd = WrapSnd(), buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
+let gl; try { gl = WrapGL(cv); } catch (e) { console.error(e); }
+const xi = x => cl(Math.round((x - XL)/(XR - XL)*63), 0, 63), ix = i => XL + (XR - XL)*i/63, si = s => cl(Math.round((s + 4.5)/C*63), 0, 63);
+const st = {edge: new Float32Array(N*4), theta: 0, base: 0, S: 0, sheet: false, time: 0, speed: 0, tens: 0, rub: 0, touch: [0, 0, 0, 1], hand: {x: 0, z: HZ}, dist: 0, sag: 0, xg: 0, eg: 0, drop: 0, fade: 1, dark: 1, vis: 1};
+// 難しさ。vis=端の見えやすさ gain=1こすりでめくれる量 tick=にせの折れ目の手ごたえ lim=裂けない速さ(cm/s) stick=貼りつく所でどれだけ遅くするか
+const LV = {vis: .32, gain: .20, tick: .42, lim: 5.6, stick: .56};
+const rec = window.TG ? TG.game('wrap', {title: 'ラップの端、どこ', order: 'low', rank: s => Math.max(1, Math.round(s*10)), unrank: r => r/10, format: s => s.toFixed(1) + '秒'}) : null;
+let mode = 'search', om = 0, ptr = null, found = false, sec = 0, tear = null, over = 0, sticky = [], snaps = 0, fall = 0, hint = 0, clk = 0, run = false, soft0 = 0, finds = [], card = null, busy = 0, last = 0, awake = 0, sTarget = 0;
+const FALSE = [3.1, 8.4, 12.9, 17.3]; // 端に見えて端でない折れ目（gl.js の dq と同じ）
+const E = (i, k) => st.edge[i*4 + k];
+
+function say(h, cls) { msg.innerHTML = h; msg.classList.toggle('v', !!h); box.classList.toggle('end', cls === 'end'); }
+function noBounds() { for (let i = 0; i < N; i++) { st.edge[i*4 + 2] = -99; st.edge[i*4 + 3] = 99; } }
+function newSheet() { // 端がロールのどこかへ消える
+  st.vis = LV.vis; soft0 = rnd(-2.8, 2.2); mode = 'search'; found = false; sec = 0; hint = 0; ptr = null; st.sheet = false; st.tens = st.speed = st.rub = 0;
+  for (let i = 0; i < N; i++) { const x = ix(i); st.edge[i*4] = .49*Math.sin(i*.09 + st.base) + .02*Math.sin(i*2.1); st.edge[i*4 + 1] = 0; } noBounds();
+}
+function reset() {
+  clk = 0; run = false; snaps = 0; finds = []; card = null; om = 0; busy++; st.base = rnd(0, 20); st.theta = Math.PI + rnd(-.9, 1.1);
+  newSheet(); say('指でこすって、ラップの端をさがす。'); $('clk').textContent = ''; wake();
+}
+// 画面の点から視線を作る（カメラは gl.js と同じ）
+function ray(e) {
+  const b = cv.getBoundingClientRect(), v = gl.view, nx = ((e.clientX - b.left)/b.width*2 - 1)*v.sx + v.ox, ny = (1 - (e.clientY - b.top)/b.height*2)*v.sy + v.oy, k = .180827, a = 2.173913;
+  return [nx*k, .65968 + .75154*ny*k*a, -.75154 + .65968*ny*k*a];
+}
+const AX = .965926, AY = -.258819, dA = d => d[0]*AX + d[1]*AY, dF = d => d[0]*AY - d[1]*AX;
+const CP = [.8, -22.5, 24], cx = dA(CP), cf = dF(CP);
+function hitRoll(d, grow = 1) {
+  const df = dF(d), dz = d[2], oz = CP[2] - R, r = R*grow, a = df*df + dz*dz, b = cf*df + oz*dz, D = b*b - a*(cf*cf + oz*oz - r*r); if (D < 0) return null;
+  const t = (-b - Math.sqrt(D))/a, x = cx + t*dA(d); return x > XR + .8 ? null : {x, phi: Math.atan2(cf + t*df, oz + t*dz)};
+}
+function hitPlane(d, z) { const t = (z - CP[2])/d[2]; return {x: cx + t*dA(d), f: cf + t*dF(d)}; }
+const sAt = phi => mod(R*(st.theta - phi) + 4.5, C) - 4.5, TF = R*Math.sin(PT);
+const near = (s, x) => { let d = s - E(xi(x), 0); return d > C/2 ? d - C : d < -C/2 ? d + C : d; };
+
+cv.addEventListener('pointerdown', e => {
+  if (ptr || !gl) return; e.preventDefault(); snd.start(); try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+  if (mode === 'done' || mode === 'snap') return;
+  const d = ray(e); wake();
+  if (mode === 'rest') { // 垂れたフィルムを持ち直す
+    const p = hitPlane(d, st.hand.z), f = TF + st.dist; if (p.f > -1.5) { ptr = {id: e.pointerId, d, ox: st.hand.x - p.x, of: f - p.f}; mode = 'pull'; } return;
+  }
+  const h = hitRoll(d, 1.12); if (!h) return;
+  if (found) {
+    const i = xi(h.x), ds = near(sAt(h.phi), h.x);
+    if (E(i, 1) > .15 && ds > -1.9 && ds < 2.6) return grab(e, d, h);
+  }
+  ptr = {id: e.pointerId, d, phi: h.phi, x: h.x, s: sAt(h.phi), t: performance.now(), vf: 0};
+  if (!run) { run = true; if (!snaps && !clk && rec) rec.start(); }
+});
+cv.addEventListener('pointermove', e => { if (ptr && e.pointerId === ptr.id) { ptr.d = ray(e); wake(); } });
+const up = e => { if (!ptr || e.pointerId !== ptr.id) return; ptr = null; if (mode === 'pull') mode = 'rest'; };
+['pointerup', 'pointercancel', 'lostpointercapture'].forEach(n => cv.addEventListener(n, up));
+cv.addEventListener('contextmenu', e => e.preventDefault());
+
+function grab(e, d, h) {
+  mode = 'pull'; const p = hitPlane(d, HZ);
+  st.xg = cl(h.x, -5, 2.8); st.eg = E(xi(st.xg), 0); st.theta = mod(st.theta - Math.PI, 2*Math.PI) + Math.PI - 2*Math.PI;
+  while (R*(st.theta - PT) < st.eg - R*2.2) st.theta += 2*Math.PI;
+  st.S = Math.max(R*(st.theta - PT), st.eg + .02); st.sheet = true; st.drop = 0; st.fade = 1; om = 0; tear = null; over = 0; st.rub = 0;
+  st.hand.x = st.xg; st.hand.z = HZ; st.dist = Math.max(p.f - TF, .2); st.sag = 0; noBounds();
+  sticky = [rnd(2.4, 3.6), rnd(4.6, 6.2), rnd(7.2, 8.6)];
+  ptr = {id: e.pointerId, d, ox: st.xg - p.x, of: 0}; snd.lift(); buzz(12);
+  if (!snaps) say('ゆっくり、手前へ。');
+}
+function lifted(x) {
+  found = true; sec = clk - (finds.t0 || 0); finds.push(sec);
+  for (let i = 0; i < N; i++) st.edge[i*4 + 1] = Math.max(st.edge[i*4 + 1]*.5, 1.05*Math.exp(-((ix(i) - x)**2)/3.4));
+  snd.lift(); buzz([14, 30, 22]); say(`<b>${sec.toFixed(1)}<small>秒</small></b>あった。端をつまんで、手前へ。`);
+}
+const weld = x => .10 + .90*Math.exp(-((x - soft0)**2)/2.2); // めくれやすい場所は1か所だけ
+function falseEdge(a, b, x, v) { // にせの折れ目をまたいだときの、弱い引っかかり
+  if (v > 16) return; const q = s => s + st.base + (s < E(xi(x), 0) ? C : 0), p = q(a), o = q(b); if (Math.abs(o - p) > 3) return;
+  for (const f of FALSE) if (Math.floor((p - f)/20) !== Math.floor((o - f)/20)) { snd.tick(LV.tick); buzz(3); }
+}
+function cross(x, upward, v) { // 指が端をまたいだ
+  if (v > 17) return snd.tick(.12);            // 速くこすると、気づかずに通りすぎる
+  const soft = cl(1.3 - v/17, .3, 1)*weld(x); snd.tick(cl(.35 + v/22, .4, 1)*(upward ? 1 : .6)*(.35 + .65*weld(x))); buzz(upward ? 9 : 5);
+  let top = 0; for (let i = 0; i < N; i++) { const g = Math.exp(-((ix(i) - x)**2)/1.4); st.edge[i*4 + 1] = cl(E(i, 1) + g*(upward ? LV.gain*soft : -.015*weld(x)), 0, 1.1); if (g > .5) top = Math.max(top, E(i, 1)); }
+  if (top >= .86) lifted(x);
+}
+function snapOff(whole) { // ちぎれて、端がまた消える
+  mode = 'snap'; fall = 0; snaps++; snd.peel(0, 0); snd.rub(0, 0); snd.rip(true); buzz([30, 20, 60]); if (ptr) ptr = null;
+  const S = st.S, e = new Float32Array(N);
+  for (let i = 0; i < N; i++) {
+    const x = ix(i); let v = S;
+    for (let j = 0; j < N; j++) { const s = -4.5 + C*j/63; if (s > S) break; if (s >= E(i, 0) && (x < E(j, 2) || x > E(j, 3))) { v = s; break; } }
+    e[i] = Math.max(v - S, -3.9) + .06*Math.sin(i*2.7) + rnd(-.03, .03);
+  }
+  snapOff.next = {e, S}; say('裂けた。端は、また消えた。');
+}
+function finishSnap() {
+  const {e, S} = snapOff.next; for (let i = 0; i < N; i++) { st.edge[i*4] = e[i]; st.edge[i*4 + 1] = 0; } noBounds();
+  st.base += S; st.theta -= S/R; st.sheet = false; mode = 'search'; found = false; finds.t0 = clk; soft0 = rnd(-2.8, 2.2); om = rnd(6, 9); st.tens = st.speed = 0;
+  setTimeout(() => mode === 'search' && !found && say(''), 1800);
+}
+function done() {
+  mode = 'done'; run = false; ptr = null; snd.peel(0, 0); snd.cut(); buzz([8, 12, 8, 12, 8, 12, 40]); fall = 0; const my = busy;
+  const go = (ms, f) => setTimeout(() => my === busy && f(), ms);
+  const t = Math.round(clk*10)/10, r = rec ? rec.finish(t) : {}; clk = t; $('clk').textContent = '';
+  go(900, () => { card = photo(t); say(`<b>${t.toFixed(1)}<small>秒</small></b>${snaps ? snaps + '回裂いて、やっと取れた。' : '1回も裂かずに、取れた。'}<br>${r.isNew && !r.firstRecord ? '自己ベスト更新。' : r.best != null && !r.firstRecord ? '自己ベストは' + r.best.toFixed(1) + '秒。' : `端が見つかるまで、${finds[0].toFixed(1)}秒。`}`, 'end'); });
+}
+// シェア用の写真（1200×675）。同じ台所を横長に撮り直す
+function photo(t) {
+  const c = document.createElement('canvas'); c.width = 1200; c.height = 675; const g = c.getContext('2d'), keep = {...st, edge: st.edge.slice(), hand: {...st.hand}};
+  Object.assign(st, {S: 5.6, dist: 5.4, xg: -3.4, eg: 0, sag: .05, drop: 0, fade: 1, tens: .35, speed: 3, rub: 0, sheet: true, theta: PT + 5.6/R, vis: 1}); st.hand = {x: -3.6, z: HZ};
+  for (let i = 0; i < N; i++) { st.edge[i*4] = 0; st.edge[i*4 + 1] = 0; } noBounds();
+  gl.resize(1200, 675, 1, .30); gl.draw(st); g.drawImage(cv, 0, 0); Object.assign(st, keep); fit(); gl.draw(st);
+  const f = (w, z) => `${w} ${z}px "Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif`, sh = g.createLinearGradient(0, 330, 0, 675); sh.addColorStop(0, '#0a080700'); sh.addColorStop(1, '#0a0807d9'); g.fillStyle = sh; g.fillRect(0, 330, 1200, 345);
+  g.fillStyle = '#f4f0e8'; g.textAlign = 'right'; g.font = f(300, 132); const w = t == null ? 0 : (g.fillText(t.toFixed(1), 1090, 600), 1); if (w) { g.font = f(400, 40); g.fillText('秒', 1144, 600); }
+  g.textAlign = 'left'; g.font = f(500, 44); g.fillText('ラップの端、どこ', 56, 598); g.font = f(400, 22); g.globalAlpha = .8; g.fillText('tgarashigames.com/wrap/', 56, 640); if (w) { g.textAlign = 'right'; g.fillText(snaps ? `ラップを1枚取るまで。${snaps}回裂いた。` : 'ラップを1枚取るまで。1回も裂かずに。', 1144, 640); }
+  return c;
+}
+function step(dt, now) {
+  st.time += dt; if (run) { clk += dt; const k = clk.toFixed(1); if ($('clk').textContent !== k) $('clk').textContent = k; }
+  if (mode === 'search') {
+    let slip = 0, crease = 0;
+    if (ptr) {
+      const h = hitRoll(ptr.d, 1.0) || (() => { const g = hitRoll(ptr.d, 1.12); return g; })();
+      if (h) {
+        const vf = cl((h.phi - ptr.phi)*R/dt, -90, 90), vx = (h.x - ptr.x)/dt;
+        ptr.vf += (vf - ptr.vf)*Math.min(1, dt*30); const tgt = ptr.vf/R*.45; om += (tgt - om)*Math.min(1, dt*22);
+        st.theta += om*dt; const s = sAt(h.phi), a = near(ptr.s, h.x), b = near(s, h.x), v = Math.hypot(b - a, vx*dt)/dt;
+        if (Math.abs(b - a) < 3 && a*b < 0 && !found) cross(h.x, b > a, v);
+        if (!found) falseEdge(ptr.s, s, h.x, v);
+        // 指が当たっている間、しわは指の進む向きの前に寄る
+        const ds = b - a, dx = h.x - ptr.x, l = Math.hypot(ds, dx) || 1; if (l > .004) { const k = Math.min(1, dt*14); st.touch[2] += (dx/l - st.touch[2])*k; st.touch[3] += (ds/l - st.touch[3])*k; }
+        st.touch[0] = h.x + st.touch[2]*.75; st.touch[1] = s + st.touch[3]*.75; slip = v; crease = .4 + .4*Math.sin(s*2.1 + st.base)*Math.sin(s*.9 + h.x);
+        ptr.phi = h.phi; ptr.x = h.x; ptr.s = s;
+      }
+    } else { om *= Math.exp(-dt*3.2); if (Math.abs(om) < .02) om = 0; st.theta += om*dt; }
+    st.rub += ((ptr ? cl(slip/9, 0, 1) : 0) - st.rub)*Math.min(1, dt*10); snd.rub(ptr ? slip : 0, Math.max(crease, 0));
+    const el = clk - (finds.t0 || 0); if (run && !found && el > 3 && !hint) { hint = 1; say(''); }
+    if (run && !found && el > 25 && hint === 1) { hint = 2; say('いちばん強く引っかかる所を、下から上へ。'); }
+  } else if (mode === 'pull' || mode === 'rest') {
+    let D = st.dist;
+    if (mode === 'pull' && ptr) { const p = hitPlane(ptr.d, HZ); st.hand.x += (cl(p.x + ptr.ox, -8, 5) - st.hand.x)*Math.min(1, dt*22); D = Math.max(p.f + ptr.of - TF, .15); st.hand.z += (HZ - st.hand.z)*Math.min(1, dt*8); }
+    else st.hand.z += (Math.max(.6, HZ - 1.2 - st.dist*.35) - st.hand.z)*Math.min(1, dt*3.5);
+    st.dist += (D - st.dist)*Math.min(1, dt*26);
+    const len = st.S - st.eg, want = Math.max(len, st.dist), dS = Math.min(want - len, 60*dt); st.S += dS; st.theta = PT + st.S/R;
+    st.sag += (cl((st.S - st.eg - st.dist)/3, 0, 1.2) - st.sag)*Math.min(1, dt*12);
+    const v = dS/dt; st.speed += (v - st.speed)*Math.min(1, dt*18);
+    const L = st.S - st.eg, stick = sticky.reduce((a, c) => a + Math.exp(-((L - c)**2)/.22), 0), side = st.hand.x - st.xg;
+    const lim = LV.lim*(1 - LV.stick*Math.min(stick, 1)), ten = st.speed/lim*(1 + 1.1*Math.abs(side)/(st.dist + 1.5));
+    st.tens += (cl(ten, 0, 1.6) - st.tens)*Math.min(1, dt*14); snd.peel(st.speed < .15 ? 0 : st.speed, cl(st.tens, 0, 1)); snd.rub(0, 0);
+    if (L > 1.2 && !tear) { over = ten > 1 ? over + dt : Math.max(0, over - dt*2); if (over > .07) { const r = Math.abs(side) > 1.2 ? side < 0 : Math.random() < .75; tear = {k: r ? 3 : 2, x: r ? XR : -6.2, sl: 0}; snd.rip(false); buzz(25); } }
+    if (tear && dS > 0) {
+      const ex = ten - .72; tear.sl += (cl(ex > 0 ? .45 + ex*1.5 : .03, 0, 2.6) - tear.sl)*Math.min(1, dt*12); const dir = tear.k === 3 ? -1 : 1;
+      tear.x += dir*dS*tear.sl; if (tear.sl > .4 && Math.random() < dt*22) { snd.rip(false); buzz(8); }
+    }
+    for (let j = 0; j < N; j++) { const s = -4.5 + C*j/63; if (s >= st.S - dS - .001) st.edge[j*4 + 2] = tear && tear.k === 2 ? tear.x : -99, st.edge[j*4 + 3] = tear && tear.k === 3 ? tear.x : 99; }
+    if (tear && Math.abs(tear.x - st.xg) < .75) snapOff(); else if (L >= GOAL) done();
+  } else if (mode === 'snap' || mode === 'done') {
+    fall += dt; const k = mode === 'snap' ? 1 : .8; st.drop += dt*(8 + fall*70)*k; st.hand.z = Math.max(.5, st.hand.z - dt*7); st.sag = Math.min(1, st.sag + dt*2); st.tens *= Math.exp(-dt*9); st.speed *= Math.exp(-dt*9);
+    st.fade = cl(1.15 - fall/.42, 0, 1); if (mode === 'snap' && fall > .5) finishSnap(); if (mode === 'done' && fall > .5 && st.sheet) { const S = st.S; for (let i = 0; i < N; i++) st.edge[i*4] = .02*Math.sin(i*2.1), st.edge[i*4 + 1] = .25; noBounds(); st.base += S; st.theta -= S/R; st.sheet = false; }
+  }
+}
+function wake() { awake = performance.now() + 1500; if (!last) { last = performance.now(); requestAnimationFrame(frame); } }
+function frame(now) {
+  const raw = now - last, dt = cl(raw/1000, .001, .05); last = now; if (run) clk += Math.max(0, Math.min(raw/1000, .5) - dt);
+  if (raw < 200) { slow += (raw - slow)*.05; if (slow > 25 && qual > .45 && ++late > 30) { late = 0; slow = 16; qual *= .8; fit(); } else if (slow <= 25) late = 0; } // 重い端末では細かさを下げる
+  step(dt, now); if (!document.hidden) gl.draw(st);
+  if (ptr || run || Math.abs(om) > 0 || mode !== 'search' && mode !== 'done' || now < awake || fall < .6 && mode === 'done') { requestAnimationFrame(frame); } else last = 0;
+}
+let slow = 16, late = 0, qual = 1;
+function fit() { const b = box.getBoundingClientRect(); if (b.width < 2) return; gl.resize(b.width, b.height, Math.min(window.devicePixelRatio || 1, 2.5)*qual); wake(); }
+const load = u => new Promise((ok, ng) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ng; i.src = u; });
+$('again').onclick = reset;
+$('rank').onclick = () => rec && TG.ui.ranking(rec);
+$('share').onclick = async () => { if (!rec) return; const t = clk.toFixed(1), r = await rec.share(`ラップの端が見つからない。1枚取るまで${t}秒。${snaps ? snaps + '回裂いた。' : '1回も裂かなかった。'}`, card && {image: card});
+  const m = {copied: 'シェアの文をコピーした。', saved: '写真を保存した。投稿に付けられる。', fail: 'シェアできなかった。'}[r]; if (m) { const b = $('share'); b.textContent = r === 'copied' ? 'コピーした' : r === 'saved' ? '写真を保存した' : 'シェアできない'; setTimeout(() => b.textContent = 'シェア', 2200); } };
+let muted = false; $('mute').onclick = () => { muted = !muted; snd.mute(muted); $('mute').textContent = muted ? '音を出す' : '音を消す'; };
+if (!gl) $('err').style.display = 'grid';
+else Promise.all([load('plate.webp'), load('env.webp')]).then(([p, e]) => { gl.images(p, e); new ResizeObserver(fit).observe(box); fit(); reset(); box.classList.add('on'); }).catch(e => { console.error(e); $('err').style.display = 'grid'; });
+cv.addEventListener('webglcontextlost', e => { e.preventDefault(); location.reload(); });
+if (/^(localhost|127\.)/.test(location.hostname)) window.__wrap = {st, step, draw: () => gl.draw(st), set: (f, l) => { found = f; }, get: () => ({mode, found, sec, tear, om, clk, run, soft0}), photo, reset, stop: () => { awake = -1; }};
+}</script></body></html>

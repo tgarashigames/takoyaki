@@ -386,7 +386,7 @@ const shot=g=>'img/play/'+g.id+'.webp';
 
 /* ---------- 台紙 ---------- */
 const num=n=>Math.round(n).toLocaleString('ja-JP');
-const SAVE={takoyaki:['tako-save','円'],kingyo:['kingyo-save','点'],shateki:['shateki-save','点'],smartball:['smartball-save','点']},UNIT={batsu:'点',coaster:'点',chartsurf:'億'};
+const SAVE={takoyaki:['tako-save','円'],kingyo:['kingyo-save','点'],shateki:['shateki-save','点'],smartball:['smartball-save','点']},UNIT={batsu:'点',coaster:'点',chartsurf:'億',wrap:'秒'};
 function mine(g){const s=SAVE[g.id];if(s){const b=+((jget(s[0])||{}).best)||0;return b?`ベスト${num(b)}${s[1]}`:''}
  const r=recs[g.id];if(!r||!r.plays)return'';return UNIT[g.id]&&r.best>0?`ベスト${num(r.best)}${UNIT[g.id]}`:`${r.plays}回遊んだ`}
 const newest=games.filter(g=>g.live).map(g=>g.added||'').sort().pop(),fresh=newest&&(now-new Date(newest+'T00:00:00+09:00'))<14*864e5;
