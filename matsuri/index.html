@@ -5,10 +5,10 @@
 <script async src="/lib/tg-ga.js"></script>
 <base href="../">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>祭りばやし｜遊ぶほどにぎやかになる夜祭りのミニゲーム集｜とうがらしGAMES</title>
-<meta name="description" content="祭りばやしは、とうがらしGAMESのお祭りのミニゲーム集です。たこ焼き・金魚すくい・射的・スマートボールの屋台で遊ぶほど、夜祭りがにぎやかになります。ブラウザで無料で遊べます。">
-<meta property="og:title" content="祭りばやし｜とうがらしGAMES">
-<meta property="og:description" content="遊ぶほどにぎやかになる夜祭りのミニゲーム集。まずはたこ焼き屋台から。">
+<title>祭りばやし｜笛と太鼓と鉦が重なる、夜祭りの脳トレ詰め合わせ｜とうがらしGAMES</title>
+<meta name="description" content="祭りばやしは、とうがらしGAMESの脳トレの詰め合わせです。段取りのたこ焼き、切りかえの金魚すくい、記憶の射的、先読みのスマートボール。屋台ごとに使う頭がちがい、ちがう音が重なってお囃子になります。ブラウザで無料で遊べます。">
+<meta property="og:title" content="祭りばやし｜夜祭りの脳トレ詰め合わせ｜とうがらしGAMES">
+<meta property="og:description" content="段取り、切りかえ、記憶、先読み。屋台ごとに使う頭がちがう、夜祭りの脳トレ詰め合わせ。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://tgarashigames.com/matsuri/">
 <meta property="og:site_name" content="とうがらしGAMES">
@@ -17,26 +17,143 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@tgarashigames">
-<meta name="theme-color" content="#0f1220">
+<meta name="theme-color" content="#141f39">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Kiwi+Maru:wght@500&family=Dela+Gothic+One&family=Zen+Antique&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Kiwi+Maru:wght@500&family=Dela+Gothic+One&family=Zen+Antique&family=Potta+One&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <style>
-/* お祭りトップだけの見た目（共通は style.css）。いちばん目立たせるのは夜祭りの絵の提灯の明かり。ほかは木の板と筆文字で落ち着かせる */
-.stage{position:relative;max-width:480px;margin:0 auto;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;box-shadow:0 0 0 2px #1b0f08,0 14px 30px rgba(0,0,0,.5)}
+/* 祭りばやしのページだけの見た目。名前のとおり、お囃子が鳴る夜祭り。
+   4つの屋台が、お囃子の4つの楽器をひとつずつ受け持つ（音が重なる＝使う頭が重なる）。
+   色と質感は夜祭りの絵から取る：夜空の紺、提灯の明かり、紅白の幕、木。字は提灯文字に近い Potta One */
+:root{--sora:#152139;--sora2:#0e172b;--cha:#2a1510;--kami:#fdf3dc;--aka:#d2331c;--akari:#ffc766;--dai:"Potta One","Dela Gothic One",sans-serif;--hon:"Zen Maru Gothic","Kiwi Maru",sans-serif}
+html{scroll-behavior:smooth}
+body{background:var(--sora);color:var(--kami);font:500 16px/1.85 var(--hon);overflow-x:clip}
+b,strong{font-weight:700;color:inherit}
+h1,h2,h3,p{margin:0}
+.in{max-width:1080px;margin:0 auto;padding:0 20px}
+.bar0{position:absolute;z-index:5;left:0;right:0;top:0}
+.bar0 a{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 14px;color:var(--kami);font-size:14px;font-weight:700;text-decoration:none}
+.bar0 img{height:16px;width:auto}
+/* 音のボタンは、どこを見ていても止められるように右上に置いたまま */
+.snd{position:fixed;z-index:30;right:10px;top:6px;min-height:36px;padding:0 13px;border:2px solid var(--kami);border-radius:18px;background:rgba(14,23,43,.86);color:var(--kami);font:700 13px/1 var(--hon);cursor:pointer}
+
+/* はじめの画面：題字の提灯、夜祭りの絵、お囃子の台 */
+.hero{position:relative;overflow:hidden;overflow:clip;background:var(--sora)}
+.hero .in{position:relative;padding:50px 0 0}
+.title{display:flex;justify-content:center;gap:1px;margin:0 auto;padding:0 8px;max-width:440px;position:relative;z-index:2;pointer-events:none}
+.title::before{content:"";position:absolute;left:-60vw;right:-60vw;top:1px;height:2px;background:#2a1a14}
+.title i{position:relative;flex:1 1 0;max-width:118px;aspect-ratio:72/92;display:grid;place-items:center;font:clamp(38px,11.4vw,58px)/1 var(--dai);font-style:normal;color:#2a0f08;transform-origin:50% 0;animation:tomoru .5s both;pointer-events:auto;cursor:pointer}
+.title svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.title b{position:relative;top:1%;font-weight:400}
+.title i:nth-child(2){animation-delay:.12s}.title i:nth-child(3){animation-delay:.24s}.title i:nth-child(4){animation-delay:.36s}.title i:nth-child(5){animation-delay:.48s}
+@keyframes tomoru{0%{filter:brightness(.35) saturate(.5)}60%{filter:brightness(1.35)}100%{filter:none}}
+.lead{position:relative;z-index:2;margin-top:8px;text-align:center;font:clamp(18px,5vw,24px)/1.5 var(--dai);text-shadow:0 1px 8px var(--sora2)}
+.hero .stage{margin-top:-40px;-webkit-mask:linear-gradient(transparent,#000 7%);mask:linear-gradient(transparent,#000 7%)}
+
+/* お囃子の台：紅白幕の上に、4つの楽器 */
+.hayashi{position:relative;z-index:3;margin-top:max(-272px,-69vw);padding-top:44px;pointer-events:none;background:linear-gradient(transparent,rgba(14,23,43,.82) 62px)}
+.msg{min-height:34px;padding:0 14px;text-align:center;font:clamp(18px,5.2vw,23px)/1.45 var(--dai);color:var(--akari);text-shadow:0 1px 6px #000}
+.dai{display:flex;justify-content:center;gap:4px;max-width:520px;margin:0 auto;padding:4px 8px 0}
+.ins{appearance:none;pointer-events:auto;flex:1 1 0;min-width:0;border:0;padding:0;background:none;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;font:inherit}
+.ins svg{display:block;width:100%;max-width:112px;margin:0 auto;overflow:visible;filter:brightness(.62) saturate(.75);transition:filter .3s}
+.ins.on svg{filter:drop-shadow(0 0 14px rgba(255,176,70,.85))}
+.ins:hover svg{filter:brightness(.85)}.ins.on:hover svg{filter:drop-shadow(0 0 14px rgba(255,176,70,.85)) brightness(1.06)}
+.dai .ins span{position:relative;z-index:1;display:block;width:max-content;max-width:100%;margin:-3px auto -13px;padding:4px 9px 3px;background:var(--kami);color:var(--cha);font:clamp(14px,4.1vw,17px)/1.25 var(--dai);border:2px solid var(--cha)}
+.dai .ins small{display:block;font:700 12px/1.3 var(--hon)}
+.dai .ins.on span{background:var(--akari)}
+.dai .ins.ok span::after{content:"当";position:absolute;right:-9px;top:-13px;width:25px;height:25px;display:grid;place-items:center;border-radius:50%;background:var(--aka);color:#fff;font:14px/1 var(--dai);transform:rotate(12deg)}
+.dai.itsu .ins span{padding:4px 5px 3px;font-size:clamp(13px,3.7vw,17px)}.dai.itsu .ins small{font-size:clamp(10.5px,2.9vw,12px)}
+.dai .hoshi{animation:pop 1s ease-out}
+/* 5つ重なった夜だけ、7つの星に線がむすばれる */
+.musubi{fill:none;stroke:#fff3c0;stroke-width:1.3;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;opacity:0;filter:drop-shadow(0 0 3px #ffe08a)}
+.musubi.on{opacity:.9;stroke-dashoffset:0;transition:stroke-dashoffset 3s ease-in-out}
+.maku{height:58px;border-top:7px solid #7d4a28;background:repeating-linear-gradient(90deg,#c22c17 0 38px,#f8ecd4 38px 76px) 50% 0;box-shadow:inset 0 14px 14px -10px rgba(0,0,0,.5)}
+
+/* 屋台：左に使う頭、右にその場でためせる屋台 */
+.ya{position:relative;padding:58px 0 30px;background:radial-gradient(min(620px,96vw) 420px at var(--gx,50%) 62%,rgba(255,150,60,.3),transparent 72%)}
+.kan{display:inline-grid;place-items:center;width:216px;height:98px;padding:19px 14px 0;background:url(img/sign_board.webp) 0 0/100% 100%;color:var(--cha);font:23px/1 var(--dai);margin-left:-6px;white-space:nowrap}
+.kan.long{font-size:20px}
+.ya h2{margin-top:8px;font:clamp(62px,19.6vw,112px)/1.08 var(--dai);letter-spacing:-.02em;text-shadow:0 0 34px rgba(255,150,60,.45)}
+.ya .w{margin-top:8px;font:700 18px/1.65 var(--hon)}
+.oto{display:flex;align-items:center;gap:14px;margin-top:16px}
+.oto .ins{flex:0 0 82px}
+.oto p{font-size:15.5px;line-height:1.7}
+.oto b{display:block;font:20px/1.4 var(--dai);color:var(--akari)}
+.act{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px;margin-top:20px}
+.act .btn{min-height:56px;font:21px/1.2 var(--dai);padding:12px 26px}
+.act a:not(.btn){font-weight:700;font-size:15px;padding:8px 0}
+.tent{position:relative;margin-top:34px;max-width:520px;margin-inline:auto;width:100%}
+.nuno{position:relative;z-index:2;height:74px;margin:0 -10px;background:linear-gradient(rgba(255,226,170,.22),rgba(30,8,0,.22)),repeating-linear-gradient(90deg,var(--c) 0 calc(100%/9),#f4e6c8 0 calc(200%/9));clip-path:polygon(5% 0,95% 0,100% 72%,100% 100%,0 100%,0 72%);
+ -webkit-mask:linear-gradient(#000 0 0) 0 0/100% 55px no-repeat,radial-gradient(50% 19px at 50% 0,#000 97%,transparent) 0 54px/calc(100%/9) 20px repeat-x;mask:linear-gradient(#000 0 0) 0 0/100% 55px no-repeat,radial-gradient(50% 19px at 50% 0,#000 97%,transparent) 0 54px/calc(100%/9) 20px repeat-x}
+.tent>img{position:absolute;z-index:3;top:60px;width:44px;height:auto;transform-origin:50% 0;pointer-events:none}
+.tent>img:nth-of-type(1){left:-9px}.tent>img:nth-of-type(2){right:-9px}
+.tent.on>img{filter:drop-shadow(0 0 14px #ff9a3c)}
+.koshi{height:62px;margin:0 -4px;border-top:13px solid #8a5a32;background:linear-gradient(rgba(0,0,0,.34),transparent 40%),repeating-linear-gradient(90deg,var(--c) 0 calc(100%/11),#f4e6c8 0 calc(200%/11))}
+/* その場で1問 */
+.try{margin:-20px 8px 0;border:solid #6b4326;border-width:0 8px;background:radial-gradient(90% 80% at 50% 30%,#fff6de,#fbdc9f);color:var(--cha);padding:36px 26px 16px;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.try .q{min-height:34px;font:700 17px/1.6 var(--hon);text-align:center}
+.try .q b{display:inline-block;font:30px/1 var(--dai);vertical-align:-3px;margin:0 2px;-webkit-text-stroke:5px #fff;paint-order:stroke fill}
+.try .bd{height:212px;display:grid;place-items:center;margin:6px 0}
+.try .say{min-height:28px;text-align:center;font:700 15px/1.8 var(--hon)}
+.try button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+.try .st{display:block;margin:6px auto 0;min-height:48px;padding:8px 30px;background:var(--c);color:#fff;font:19px/1.2 var(--dai);border-radius:4px;box-shadow:0 4px 0 rgba(42,21,16,.5)}
+.try .st:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(42,21,16,.5)}
+.tk{display:grid;grid-template-columns:repeat(3,minmax(0,84px));gap:14px;justify-content:center;width:100%}
+.tk button{width:100%;aspect-ratio:1;border-radius:50%;background:conic-gradient(var(--aka) calc(var(--p,0)*360deg),#d9b983 0);display:grid;place-items:center;transition:transform .12s}
+.tk button i{width:74%;height:74%;border-radius:50%;background:#fff3d6;display:grid;place-items:center;font:19px/1 var(--dai);font-style:normal}
+.tk .now{transform:scale(1.1)}.tk .now i{background:#ffb84a}
+.tk .fin{background:#a8571c}.tk .fin i{background:#c9762c;color:#fff}
+.tk .bad{background:#151515}.tk .bad i{background:#151515;color:#fff}
+.fs{display:grid;grid-template-columns:repeat(2,1fr);gap:8px 12px;width:100%;max-width:330px}
+.fs button{height:98px;background:#a9d8e0;border-radius:8px;display:grid;place-items:center}
+.fs svg{width:104px;height:70px;transition:transform .2s}
+.fs button:active svg{transform:translateY(-6px) rotate(-6deg)}
+.mt{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;width:100%;max-width:360px}
+.mt button{aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#2c6a47 0 17%,#fff8e6 18% 37%,#2c6a47 38% 57%,#fff8e6 58% 77%,#2c6a47 78%);transition:transform .1s}
+.mt button.on{transform:scale(1.12);background:radial-gradient(circle,var(--aka) 0 17%,#ffc33d 18% 37%,var(--aka) 38% 57%,#ffc33d 58% 77%,var(--aka) 78%);box-shadow:0 0 20px #ff9a3c}
+.sm2{width:100%;max-width:330px;height:212px;touch-action:manipulation;cursor:pointer}
+.sm2:focus:not(:focus-visible){outline:none}
+.oops{animation:oops .3s}
+@keyframes oops{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+
+/* 遊ぶほど、にぎわう夜 */
+.yoru{margin-top:40px;padding:0 0 30px;background:var(--sora2)}
+.tomo{position:relative;height:clamp(300px,84vw,520px);background:url(img/bg-lv7.webp) 50% 47%/cover}
+.tomo::after{content:"";position:absolute;inset:0;background:linear-gradient(var(--sora),transparent 34%,transparent 45%,var(--sora2) 96%)}
+.yoru h2{position:relative;z-index:1;margin-top:-88px;font:clamp(36px,11vw,64px)/1.2 var(--dai);text-shadow:0 2px 14px #000}
+.lead2{margin:12px 0 0;max-width:36em}
+.yoru h3{margin:34px 0 8px;font:24px/1.4 var(--dai);color:var(--akari)}
+.fest{display:grid;gap:0 48px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:481px){
+ .hero::before{content:"";position:absolute;inset:-60px;background:url(img/bg-lv3.webp) 50% 46%/cover;filter:blur(26px) brightness(.62)}
+ .hero .stage{-webkit-mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}
+ .hayashi{background:none}
+}
+@media (min-width:860px){
+ .hero .in{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto 1fr;column-gap:44px;padding:0 20px;max-width:1120px}
+ .title{grid-column:1;margin:72px 0 0;padding:0;max-width:590px;width:100%}.title i{font-size:76px}
+ .lead{grid-column:1;text-align:left;font-size:27px;margin-top:22px}
+ .hero .stage{grid-column:2;grid-row:1/4;margin:0;width:min(480px,56vh);min-width:400px;max-width:none;align-self:end}
+ .hayashi{grid-column:1;margin:0;padding:20px 0 0;background:none;align-self:end}
+ .msg{text-align:left;padding:0}
+ .dai{margin:0;max-width:590px;gap:12px;padding:12px 0 0}
+ .maku{margin-left:-50vw}
+ .ya{padding:84px 0 60px;--gx:72%}
+ .ya .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,480px);column-gap:64px;align-items:center}
+ .ya:nth-of-type(even){--gx:28%}.ya:nth-of-type(even) .in{grid-template-columns:minmax(0,480px) minmax(0,1fr)}.ya:nth-of-type(even) .tent{order:-1}
+ .tent{margin-top:0}
+ .fest{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+}
+
+/* 夜祭りの絵 */
+.stage{position:relative;max-width:480px;margin:0 auto;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 .stage svg{display:block;width:100%;height:auto;touch-action:manipulation}
-.stage svg text{font-family:var(--fude);font-weight:400}
+.stage svg text{font-family:var(--dai);font-weight:400}
 .stage svg .ink{mix-blend-mode:multiply;opacity:.9}
 .stage svg .tagt{opacity:.95}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.hud{position:absolute;left:10px;right:10px;top:10px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}
-/* 絵の上の木札 */
-.chip{pointer-events:auto;display:inline-flex;align-items:baseline;gap:7px;background:var(--grain),linear-gradient(#7d5130,#55331c);color:#f3d9a8;padding:5px 12px 4px;font-size:12px;line-height:1.3;
- clip-path:polygon(8px 0,calc(100% - 8px) 0,100% 8px,100% 100%,0 100%,0 8px);box-shadow:inset 0 2px 0 rgba(255,220,170,.18),inset 0 -3px 0 rgba(0,0,0,.3)}
-.chip b{font:17px/1 var(--fude);color:var(--kinari);letter-spacing:.04em}
-.snd{pointer-events:auto;background:rgba(15,18,32,.6);border:2px solid rgba(241,228,198,.6);color:var(--kinari);border-radius:3px;padding:3px 10px;font:500 12px/1.4 var(--maru);cursor:pointer;min-height:32px}
-.hint{position:absolute;left:0;right:0;bottom:8px;text-align:center;font-size:12px;color:#ffe2bd;text-shadow:0 1px 3px #000,0 0 10px rgba(0,0,0,.8);pointer-events:none;transition:opacity .8s}
+.hint{position:absolute;left:0;right:0;top:59%;text-align:center;font-size:13px;font-weight:700;z-index:2;color:#ffe2bd;text-shadow:0 1px 3px #000,0 0 10px rgba(0,0,0,.8);pointer-events:none;transition:opacity .8s}
 .hint.gone{opacity:0}
 .off{opacity:0;pointer-events:none}
 .gated{transition:opacity 1.2s}
@@ -82,13 +199,13 @@
 @keyframes flag{0%,100%{transform:skewY(0)}50%{transform:skewY(3deg)}}
 
 /* にぎわいの板：屋台の値段板（濃い木目に生成りの筆書き、上の角に釘） */
-.panel{position:relative;background:var(--board);color:var(--kinari);border:5px solid var(--ki);border-top-width:9px;box-shadow:0 0 0 2px #160c05,0 16px 34px rgba(0,0,0,.55),0 0 60px rgba(255,110,40,.12);padding:20px 18px 18px;margin:18px 0}
+.panel{position:relative;background:var(--board);color:var(--kinari);border:5px solid var(--ki);border-top-width:9px;box-shadow:0 0 0 2px #160c05,0 16px 34px rgba(0,0,0,.55),0 0 60px rgba(255,110,40,.12);padding:22px 18px 18px;margin:24px 0 0}
 .panel::before,.panel::after{content:"";position:absolute;top:7px;width:7px;height:7px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#cfa65a,#6d5222);box-shadow:0 1px 0 rgba(0,0,0,.6)}
 .panel::before{left:8px}.panel::after{right:8px}
 .lvrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .lvbadge{background:var(--grain),linear-gradient(#e8492b,var(--shu) 55%,#b42a13);color:#fff4e2;font:20px/1 var(--kazu);padding:6px 10px 5px;transform:rotate(-3deg);
  clip-path:polygon(6px 0,calc(100% - 6px) 0,100% 6px,100% calc(100% - 6px),calc(100% - 6px) 100%,6px 100%,0 calc(100% - 6px),0 6px);box-shadow:inset 0 -3px 0 rgba(0,0,0,.28)}
-.lvname{font:27px/1.15 var(--fude);letter-spacing:.04em;text-shadow:0 2px 0 rgba(0,0,0,.5)}
+.lvname{font:27px/1.2 var(--dai);letter-spacing:.04em;text-shadow:0 2px 0 rgba(0,0,0,.5)}
 /* 次の段階までの溝。灯りの色で満ちていく */
 .bar{height:10px;background:rgba(0,0,0,.42);box-shadow:inset 0 2px 3px rgba(0,0,0,.6),0 1px 0 rgba(255,220,170,.1);margin:14px 0 6px;overflow:hidden;border-radius:1px}
 .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--shu2),var(--shu) 70%,#ff8a3a);box-shadow:0 0 12px rgba(255,110,40,.7);transition:width 1s}
@@ -103,23 +220,6 @@ details summary{cursor:pointer;color:var(--momo);font-size:14px;margin-top:8px}
 .mini i{display:block;height:100%;background:var(--shu)}
 .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
 
-/* 屋台の一覧：カードを並べず、点線の罫で区切る */
-.games{display:grid;gap:0;border-top:2px dotted var(--rule)}
-.game{display:flex;gap:14px;align-items:flex-start;padding:16px 2px;border-bottom:2px dotted var(--rule)}
-.game .ic{flex:0 0 52px;height:52px;display:flex;align-items:center;justify-content:center;font:26px/1 var(--fude);color:#fff4e2;text-shadow:0 2px 0 rgba(0,0,0,.35);
- clip-path:polygon(8px 0,calc(100% - 8px) 0,100% 8px,100% calc(100% - 8px),calc(100% - 8px) 100%,8px 100%,0 calc(100% - 8px),0 8px);box-shadow:inset 0 -4px 0 rgba(0,0,0,.3),inset 0 2px 0 rgba(255,255,255,.2)}
-.game h3{margin:0;font:21px/1.3 var(--fude);letter-spacing:.03em;color:var(--kinari);display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px}
-.game p{margin:6px 0;font-size:14.5px;line-height:1.85;color:var(--sub)}
-.game .st{font:500 12px/1 var(--maru);padding:5px 8px 4px;letter-spacing:.04em;border-radius:2px}
-.game .st.open{background:var(--shu);color:#fff4e2;box-shadow:0 0 14px rgba(255,100,40,.55)}
-.game .st.lock,.game .st.soon{background:var(--grain),linear-gradient(#5c3820,#3b2314);color:#f3d9a8}
-.game.locked .ic{filter:saturate(.45) brightness(.75)}
-.game.locked h3{color:rgba(241,228,198,.75)}
-.game a.play{display:inline-flex;align-items:center;min-height:40px;padding:6px 18px;margin-right:12px;background:var(--grain),linear-gradient(#e8492b,var(--shu) 55%,#b42a13);color:#fff4e2;text-decoration:none;font:18px/1.2 var(--fude);letter-spacing:.05em;
- clip-path:polygon(8px 0,calc(100% - 8px) 0,100% 8px,100% calc(100% - 8px),calc(100% - 8px) 100%,8px 100%,0 calc(100% - 8px),0 8px);box-shadow:inset 0 -3px 0 rgba(0,0,0,.28)}
-.game p:has(a.play){display:flex;flex-wrap:wrap;align-items:center;gap:6px 0;margin-top:10px}
-.secttl{font:25px/1.3 var(--fude);letter-spacing:.04em;margin:40px 0 12px;color:var(--kinari);text-shadow:0 2px 0 rgba(0,0,0,.45)}
-h1.secttl{font-size:27px}
 .txt p,.txt li{font-size:15.5px}
 .txt ul{padding-left:1.3em}
 .txt li{margin:6px 0}
@@ -133,7 +233,7 @@ h1.secttl{font-size:27px}
 .mbox{position:relative;background:var(--board);color:var(--kinari);border:5px solid var(--ki);border-top-width:9px;box-shadow:0 0 0 2px #160c05,0 22px 50px rgba(0,0,0,.65),0 0 70px rgba(255,110,40,.16);max-width:340px;width:100%;padding:24px 20px 20px;text-align:center}
 .mbox::before,.mbox::after{content:"";position:absolute;top:7px;width:7px;height:7px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#cfa65a,#6d5222)}
 .mbox::before{left:8px}.mbox::after{right:8px}
-.mbox h2{margin:0 0 6px;font:23px/1.3 var(--fude);letter-spacing:.04em}
+.mbox h2{margin:0 0 6px;font:24px/1.35 var(--dai);letter-spacing:.04em}
 .mbox .big{font:48px/1.2 var(--kazu);color:#ffcf7a;text-shadow:0 0 24px rgba(255,150,50,.45),0 3px 0 rgba(0,0,0,.5);margin:6px 0}
 .mbox p{font-size:14.5px;margin:6px 0}
 .mbox .small{color:rgba(241,228,198,.75)}
@@ -143,7 +243,7 @@ h1.secttl{font-size:27px}
 .kuji span{position:absolute;left:50%;top:40%;transform:translateX(-50%);writing-mode:vertical-rl;font:17px/1 var(--fude);color:#fff4e2;letter-spacing:.1em;text-shadow:0 1px 0 rgba(0,0,0,.4)}
 .kuji.shake{animation:shake .25s linear 5}
 @keyframes shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-14deg)}75%{transform:rotate(14deg)}}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--grain),linear-gradient(#e8492b,var(--shu) 55%,#b42a13);color:#fff4e2;padding:10px 18px;font:17px/1.4 var(--fude);letter-spacing:.03em;z-index:60;transition:opacity .4s;max-width:92vw;text-align:center;box-shadow:inset 0 0 0 2px rgba(255,240,220,.35),0 8px 20px rgba(0,0,0,.5)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--grain),linear-gradient(#e8492b,var(--shu) 55%,#b42a13);color:#fff4e2;padding:10px 18px;font:18px/1.4 var(--dai);letter-spacing:.03em;z-index:60;transition:opacity .4s;max-width:92vw;text-align:center;box-shadow:inset 0 0 0 2px rgba(255,240,220,.35),0 8px 20px rgba(0,0,0,.5)}
 .toast.hide{opacity:0;pointer-events:none}
 /* 試し版だけ */
 .demo{border:2px dashed rgba(241,228,198,.45);padding:12px 14px;margin:14px 0;background:rgba(0,0,0,.25)}
@@ -153,26 +253,84 @@ h1.secttl{font-size:27px}
 .demo .v{text-align:right;font-family:var(--kazu)}
 .demo .row button{background:transparent;color:var(--kinari);border:2px solid rgba(241,228,198,.6);border-radius:3px;padding:4px 10px;font:500 13px var(--maru)}
 @media (prefers-reduced-motion:reduce){.lan .sw,.bob,.star,.steam,.flag,.pulse{animation:none}}
-@media (max-width:420px){.top .brand{font-size:18px}.top .back{font-size:12px;padding:5px 8px}}
-.brand img.mark{height:40px;margin:-4px 0;filter:drop-shadow(0 2px 2px rgba(0,0,0,.45))}
-.top .back{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-size:13px;padding:6px 10px;border:1px solid rgba(244,232,208,.45);border-radius:999px}.top .back img{height:14px;width:auto}
 </style>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1055178121712040" crossorigin="anonymous"></script>
 </head>
 <body>
-<header class="top"><div class="wrap">
- <a class="brand" href="matsuri/"><img class="mark" src="img/matsuri-icon.webp" alt="" width="22" height="40">祭りばやし</a>
- <nav><a class="back" href="./"><img src="img/logo.webp" alt="" width="9" height="14">とうがらしGAMESへ戻る</a></nav>
-</div></header>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><radialGradient id="chochin" cx=".5" cy=".52" r=".6"><stop offset="0" stop-color="#fffbe6"/><stop offset=".55" stop-color="#ffe9b0"/><stop offset="1" stop-color="#f3a94e"/></radialGradient></defs></svg>
+<button class="snd" id="snd" type="button">音：オフ</button>
+<main>
+<div class="hero">
+ <div class="bar0"><a href="./"><img src="img/logo.webp" alt="" width="10" height="16">とうがらしGAMESへ戻る</a></div>
+ <div class="in">
+ <h1 class="title" aria-label="祭りばやし"><i aria-hidden="true"><svg viewBox="0 0 72 92" aria-hidden="true"><path d="M36 0V9" stroke="#2a1a14" stroke-width="2.5"/><path d="M36 10C62 10 70 28 70 46S62 84 36 84S2 64 2 46S10 10 36 10Z" fill="url(#chochin)" stroke="#2a1510" stroke-width="2.5"/><g fill="none" stroke="#b5692a" stroke-opacity=".5" stroke-width="1.2"><path d="M9 26q27 6 54 0M4 36q32 6 64 0M3 47q33 6 66 0M4 58q32 6 64 0M9 68q27 6 54 0"/></g><path d="M8 28C13 17 23 11 36 11S59 17 64 28Q36 34 8 28ZM8 67C13 77 23 83 36 83S59 77 64 67Q36 73 8 67Z" fill="#d2331c"/><path d="M22 7H50V13H22ZM24 81H48V88H24Z" fill="#2a1510"/></svg><b>祭</b></i><i aria-hidden="true"><svg viewBox="0 0 72 92" aria-hidden="true"><path d="M36 0V9" stroke="#2a1a14" stroke-width="2.5"/><path d="M36 10C62 10 70 28 70 46S62 84 36 84S2 64 2 46S10 10 36 10Z" fill="url(#chochin)" stroke="#2a1510" stroke-width="2.5"/><g fill="none" stroke="#b5692a" stroke-opacity=".5" stroke-width="1.2"><path d="M9 26q27 6 54 0M4 36q32 6 64 0M3 47q33 6 66 0M4 58q32 6 64 0M9 68q27 6 54 0"/></g><path d="M8 28C13 17 23 11 36 11S59 17 64 28Q36 34 8 28ZM8 67C13 77 23 83 36 83S59 77 64 67Q36 73 8 67Z" fill="#d2331c"/><path d="M22 7H50V13H22ZM24 81H48V88H24Z" fill="#2a1510"/></svg><b>り</b></i><i aria-hidden="true"><svg viewBox="0 0 72 92" aria-hidden="true"><path d="M36 0V9" stroke="#2a1a14" stroke-width="2.5"/><path d="M36 10C62 10 70 28 70 46S62 84 36 84S2 64 2 46S10 10 36 10Z" fill="url(#chochin)" stroke="#2a1510" stroke-width="2.5"/><g fill="none" stroke="#b5692a" stroke-opacity=".5" stroke-width="1.2"><path d="M9 26q27 6 54 0M4 36q32 6 64 0M3 47q33 6 66 0M4 58q32 6 64 0M9 68q27 6 54 0"/></g><path d="M8 28C13 17 23 11 36 11S59 17 64 28Q36 34 8 28ZM8 67C13 77 23 83 36 83S59 77 64 67Q36 73 8 67Z" fill="#d2331c"/><path d="M22 7H50V13H22ZM24 81H48V88H24Z" fill="#2a1510"/></svg><b>ば</b></i><i aria-hidden="true"><svg viewBox="0 0 72 92" aria-hidden="true"><path d="M36 0V9" stroke="#2a1a14" stroke-width="2.5"/><path d="M36 10C62 10 70 28 70 46S62 84 36 84S2 64 2 46S10 10 36 10Z" fill="url(#chochin)" stroke="#2a1510" stroke-width="2.5"/><g fill="none" stroke="#b5692a" stroke-opacity=".5" stroke-width="1.2"><path d="M9 26q27 6 54 0M4 36q32 6 64 0M3 47q33 6 66 0M4 58q32 6 64 0M9 68q27 6 54 0"/></g><path d="M8 28C13 17 23 11 36 11S59 17 64 28Q36 34 8 28ZM8 67C13 77 23 83 36 83S59 77 64 67Q36 73 8 67Z" fill="#d2331c"/><path d="M22 7H50V13H22ZM24 81H48V88H24Z" fill="#2a1510"/></svg><b>や</b></i><i aria-hidden="true"><svg viewBox="0 0 72 92" aria-hidden="true"><path d="M36 0V9" stroke="#2a1a14" stroke-width="2.5"/><path d="M36 10C62 10 70 28 70 46S62 84 36 84S2 64 2 46S10 10 36 10Z" fill="url(#chochin)" stroke="#2a1510" stroke-width="2.5"/><g fill="none" stroke="#b5692a" stroke-opacity=".5" stroke-width="1.2"><path d="M9 26q27 6 54 0M4 36q32 6 64 0M3 47q33 6 66 0M4 58q32 6 64 0M9 68q27 6 54 0"/></g><path d="M8 28C13 17 23 11 36 11S59 17 64 28Q36 34 8 28ZM8 67C13 77 23 83 36 83S59 77 64 67Q36 73 8 67Z" fill="#d2331c"/><path d="M22 7H50V13H22ZM24 81H48V88H24Z" fill="#2a1510"/></svg><b>し</b></i></h1>
+ <p class="lead">ちがう音が重なって、祭りばやし。<br>ちがう頭を使って、脳トレ。</p>
+ <div class="stage" id="stage">
+  <svg id="scene" viewBox="0 0 360 620" role="group" aria-label="夜祭りの通り。4つの屋台、提灯、鳥居にさわれる"></svg>
+  <canvas id="fx"></canvas>
+  <div class="hint" id="hint">屋台、夜空、鳥居にもさわれます</div>
+ </div>
+ <div class="hayashi">
+  <p class="msg" id="msg" role="status">楽器を押すと、お囃子が始まります</p>
+  <div class="dai"><button class="ins" type="button" data-part="shime" data-id="takoyaki" aria-pressed="false"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M22 36L30 78H70L78 36Z" fill="#8a4a22" stroke="#2a1510" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M17 38L30 82L38 42L46 84L54 42L62 84L70 42L78 80L83 38" fill="none" stroke="#2a1510" stroke-width="8" stroke-linejoin="round"/><path d="M17 38L30 82L38 42L46 84L54 42L62 84L70 42L78 80L83 38" fill="none" stroke="#e2402b" stroke-width="4.5" stroke-linejoin="round"/><path d="M23 78C23 90 77 90 77 78V84C77 96 23 96 23 84Z" fill="#f1dfb8" stroke="#2a1510" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="50" cy="38" rx="39" ry="14" fill="#d9b983" stroke="#2a1510" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="50" cy="35" rx="39" ry="14" fill="#fbf0d6" stroke="#2a1510" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="50" cy="35" rx="11" ry="4" fill="#2a1510"/><path d="M6 8L44 30M94 6L60 28" stroke="#2a1510" stroke-width="9" stroke-linecap="round"/><path d="M6 8L44 30M94 6L60 28" stroke="#e8c48a" stroke-width="4.5" stroke-linecap="round"/></svg><span>締太鼓<small>段取り</small></span></button><button class="ins" type="button" data-part="kane" data-id="kingyo" aria-pressed="false"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M28 30C30 6 66 6 70 30" fill="none" stroke="#2a1510" stroke-width="8"/><path d="M28 30C30 6 66 6 70 30" fill="none" stroke="#e2402b" stroke-width="4"/><circle cx="49" cy="56" r="36" fill="#c98a1e" stroke="#2a1510" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="49" cy="56" r="28" fill="#f2bf45" stroke="#2a1510" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M29 50A21 21 0 0 1 43 37" fill="none" stroke="#fff3c4" stroke-width="5" stroke-linecap="round"/><circle cx="49" cy="56" r="9" fill="none" stroke="#b47a16" stroke-width="3"/><path d="M95 94L64 66" stroke="#2a1510" stroke-width="8" stroke-linecap="round"/><path d="M95 94L64 66" stroke="#e8c48a" stroke-width="3.6" stroke-linecap="round"/><path d="M57 75L73 58" stroke="#2a1510" stroke-width="13" stroke-linecap="round"/><path d="M57 75L73 58" stroke="#fbf0d6" stroke-width="7" stroke-linecap="round"/></svg><span>かね<small>切りかえ</small></span></button><button class="ins" type="button" data-part="odaiko" data-id="shateki" aria-pressed="false"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M14 97L30 72M86 97L70 72M10 97H90" stroke="#2a1510" stroke-width="10" stroke-linecap="round"/><path d="M14 97L30 72M86 97L70 72M10 97H90" stroke="#8a4a22" stroke-width="5" stroke-linecap="round"/><circle cx="50" cy="47" r="44" fill="#8f3417" stroke="#2a1510" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="50" cy="47" r="35" fill="#fbf0d6" stroke="#2a1510" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="50" cy="47" r="39.6" fill="none" stroke="#f2bf45" stroke-width="4" stroke-linecap="round" stroke-dasharray=".1 10.27"/><g transform="translate(50 47)"><path transform="rotate(0)" d="M0-19A19 19 0 0 1 17.5 7A16 16 0 0 0 7.6-7.2A7.4 7.4 0 1 1 0-19Z" fill="#2a1510"/><path transform="rotate(120)" d="M0-19A19 19 0 0 1 17.5 7A16 16 0 0 0 7.6-7.2A7.4 7.4 0 1 1 0-19Z" fill="#2a1510"/><path transform="rotate(240)" d="M0-19A19 19 0 0 1 17.5 7A16 16 0 0 0 7.6-7.2A7.4 7.4 0 1 1 0-19Z" fill="#2a1510"/></g></svg><span>大太鼓<small>記憶</small></span></button><button class="ins" type="button" data-part="fue" data-id="smartball" aria-pressed="false"><svg viewBox="0 0 100 100" aria-hidden="true"><g transform="rotate(-34 50 50)"><rect x="-7" y="41" width="114" height="17" rx="7" fill="#c98f4a" stroke="#2a1510" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M2 46H98" stroke="#f0cf90" stroke-width="3"/><g fill="#a81f10" stroke="#2a1510" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="6" y="40" width="13" height="19"/><rect x="38" y="40" width="7" height="19"/><rect x="84" y="40" width="10" height="19"/></g><g fill="#2a1510"><ellipse cx="29" cy="50" rx="4.6" ry="3.6"/><circle cx="53" cy="50" r="3"/><circle cx="62" cy="50" r="3"/><circle cx="71" cy="50" r="3"/><circle cx="79" cy="50" r="2.6"/></g></g><path d="M83 27C92 38 84 48 90 58" fill="none" stroke="#e2402b" stroke-width="3.5"/><path d="M85 57H95L97 80H83Z" fill="#e2402b" stroke="#2a1510" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg><span>笛<small>先読み</small></span></button></div>
+  <div class="maku"></div>
+ </div>
+</div></div>
 
-<div class="stage" id="stage">
- <svg id="scene" viewBox="0 0 360 620" role="img" aria-label="夜祭りの通り。たこ焼き屋台、提灯、鳥居が見える"></svg>
- <canvas id="fx"></canvas>
- <div class="hud"><span class="chip" id="chip">にぎわい Lv1<b>ひっそり宵宮</b></span><button class="snd" id="snd" type="button">音：オフ</button></div>
- <div class="hint" id="hint">屋台をタップで遊ぶ／空で花火／鳥居でおみくじ</div>
-</div>
+<section class="ya" id="takoyaki" style="--c:#b42a13"><div class="in">
+ <div class="tx">
+  <p class="kan">たこ焼き屋台</p>
+  <h2>段取り</h2>
+  <p class="w">12個の焼け具合を同時に見張って、次の手を決めつづける。</p>
+  <div class="oto"><button class="ins" type="button" data-part="shime" aria-pressed="false" aria-label="締太鼓を鳴らす"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M22 36L30 78H70L78 36Z" fill="#8a4a22" stroke="#2a1510" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M17 38L30 82L38 42L46 84L54 42L62 84L70 42L78 80L83 38" fill="none" stroke="#2a1510" stroke-width="8" stroke-linejoin="round"/><path d="M17 38L30 82L38 42L46 84L54 42L62 84L70 42L78 80L83 38" fill="none" stroke="#e2402b" stroke-width="4.5" stroke-linejoin="round"/><path d="M23 78C23 90 77 90 77 78V84C77 96 23 96 23 84Z" fill="#f1dfb8" stroke="#2a1510" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="50" cy="38" rx="39" ry="14" fill="#d9b983" stroke="#2a1510" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="50" cy="35" rx="39" ry="14" fill="#fbf0d6" stroke="#2a1510" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="50" cy="35" rx="11" ry="4" fill="#2a1510"/><path d="M6 8L44 30M94 6L60 28" stroke="#2a1510" stroke-width="9" stroke-linecap="round"/><path d="M6 8L44 30M94 6L60 28" stroke="#e8c48a" stroke-width="4.5" stroke-linecap="round"/></svg></button><p><b>お囃子では、締太鼓の役</b>テンテケ、テンテケ。休まず手を動かして、全体を回す音です。</p></div>
+  <div class="act"><a class="btn" href="takoyaki/">たこ焼き屋台で遊ぶ</a><a href="guide-takoyaki.html">遊び方と攻略</a></div>
+ </div>
+ <div class="tent" data-tent="shime"><div class="nuno"></div><img src="img/lan-off.webp" alt="" width="44" height="58"><img src="img/lan-off.webp" alt="" width="44" height="58">
+  <div class="try" data-try="takoyaki"><p class="q"></p><div class="bd"></div><p class="say" role="status"></p><button class="st" type="button">ためしに1回</button></div>
+  <div class="koshi"></div></div>
+</div></section>
+<section class="ya" id="kingyo" style="--c:#2d5a96"><div class="in">
+ <div class="tx">
+  <p class="kan">金魚すくい</p>
+  <h2>切りかえ</h2>
+  <p class="w">「あかだけ」「くろ以外」と、変わるお題についていく。</p>
+  <div class="oto"><button class="ins" type="button" data-part="kane" aria-pressed="false" aria-label="かねを鳴らす"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M28 30C30 6 66 6 70 30" fill="none" stroke="#2a1510" stroke-width="8"/><path d="M28 30C30 6 66 6 70 30" fill="none" stroke="#e2402b" stroke-width="4"/><circle cx="49" cy="56" r="36" fill="#c98a1e" stroke="#2a1510" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="49" cy="56" r="28" fill="#f2bf45" stroke="#2a1510" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M29 50A21 21 0 0 1 43 37" fill="none" stroke="#fff3c4" stroke-width="5" stroke-linecap="round"/><circle cx="49" cy="56" r="9" fill="none" stroke="#b47a16" stroke-width="3"/><path d="M95 94L64 66" stroke="#2a1510" stroke-width="8" stroke-linecap="round"/><path d="M95 94L64 66" stroke="#e8c48a" stroke-width="3.6" stroke-linecap="round"/><path d="M57 75L73 58" stroke="#2a1510" stroke-width="13" stroke-linecap="round"/><path d="M57 75L73 58" stroke="#fbf0d6" stroke-width="7" stroke-linecap="round"/></svg></button><p><b>お囃子では、かねの役</b>コンチキ、チン。真ん中と縁を、すばやく打ち分ける音です。</p></div>
+  <div class="act"><a class="btn" href="kingyo/">金魚すくいで遊ぶ</a><a href="guide-kingyo.html">遊び方と攻略</a></div>
+ </div>
+ <div class="tent" data-tent="kane"><div class="nuno"></div><img src="img/lan-off.webp" alt="" width="44" height="58"><img src="img/lan-off.webp" alt="" width="44" height="58">
+  <div class="try" data-try="kingyo"><p class="q"></p><div class="bd"></div><p class="say" role="status"></p><button class="st" type="button">ためしに1回</button></div>
+  <div class="koshi"></div></div>
+</div></section>
+<section class="ya" id="shateki" style="--c:#2c6a47"><div class="in">
+ <div class="tx">
+  <p class="kan">射的</p>
+  <h2>記憶</h2>
+  <p class="w">光った順番をおぼえて、同じ順に撃ち落とす。</p>
+  <div class="oto"><button class="ins" type="button" data-part="odaiko" aria-pressed="false" aria-label="大太鼓を鳴らす"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M14 97L30 72M86 97L70 72M10 97H90" stroke="#2a1510" stroke-width="10" stroke-linecap="round"/><path d="M14 97L30 72M86 97L70 72M10 97H90" stroke="#8a4a22" stroke-width="5" stroke-linecap="round"/><circle cx="50" cy="47" r="44" fill="#8f3417" stroke="#2a1510" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="50" cy="47" r="35" fill="#fbf0d6" stroke="#2a1510" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="50" cy="47" r="39.6" fill="none" stroke="#f2bf45" stroke-width="4" stroke-linecap="round" stroke-dasharray=".1 10.27"/><g transform="translate(50 47)"><path transform="rotate(0)" d="M0-19A19 19 0 0 1 17.5 7A16 16 0 0 0 7.6-7.2A7.4 7.4 0 1 1 0-19Z" fill="#2a1510"/><path transform="rotate(120)" d="M0-19A19 19 0 0 1 17.5 7A16 16 0 0 0 7.6-7.2A7.4 7.4 0 1 1 0-19Z" fill="#2a1510"/><path transform="rotate(240)" d="M0-19A19 19 0 0 1 17.5 7A16 16 0 0 0 7.6-7.2A7.4 7.4 0 1 1 0-19Z" fill="#2a1510"/></g></svg></button><p><b>お囃子では、大太鼓の役</b>ドン、ドドン。出番をおぼえておいて、ここぞで打つ音です。</p></div>
+  <div class="act"><a class="btn" href="shateki/">射的で遊ぶ</a><a href="guide-shateki.html">遊び方と攻略</a></div>
+ </div>
+ <div class="tent" data-tent="odaiko"><div class="nuno"></div><img src="img/lan-off.webp" alt="" width="44" height="58"><img src="img/lan-off.webp" alt="" width="44" height="58">
+  <div class="try" data-try="shateki"><p class="q"></p><div class="bd"></div><p class="say" role="status"></p><button class="st" type="button">ためしに1回</button></div>
+  <div class="koshi"></div></div>
+</div></section>
+<section class="ya" id="smartball" style="--c:#6a4394"><div class="in">
+ <div class="tx">
+  <p class="kan long">スマートボール</p>
+  <h2>先読み</h2>
+  <p class="w">玉がどの穴に落ちるかを、転がる前に読み切る。</p>
+  <div class="oto"><button class="ins" type="button" data-part="fue" aria-pressed="false" aria-label="笛を鳴らす"><svg viewBox="0 0 100 100" aria-hidden="true"><g transform="rotate(-34 50 50)"><rect x="-7" y="41" width="114" height="17" rx="7" fill="#c98f4a" stroke="#2a1510" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M2 46H98" stroke="#f0cf90" stroke-width="3"/><g fill="#a81f10" stroke="#2a1510" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="6" y="40" width="13" height="19"/><rect x="38" y="40" width="7" height="19"/><rect x="84" y="40" width="10" height="19"/></g><g fill="#2a1510"><ellipse cx="29" cy="50" rx="4.6" ry="3.6"/><circle cx="53" cy="50" r="3"/><circle cx="62" cy="50" r="3"/><circle cx="71" cy="50" r="3"/><circle cx="79" cy="50" r="2.6"/></g></g><path d="M83 27C92 38 84 48 90 58" fill="none" stroke="#e2402b" stroke-width="3.5"/><path d="M85 57H95L97 80H83Z" fill="#e2402b" stroke="#2a1510" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg></button><p><b>お囃子では、笛の役</b>ピーヒャラ。次の節を先に吹いて、みんなを引っぱる音です。</p></div>
+  <div class="act"><a class="btn" href="smartball/">スマートボールで遊ぶ</a><a href="guide-smartball.html">遊び方と攻略</a></div>
+ </div>
+ <div class="tent" data-tent="fue"><div class="nuno"></div><img src="img/lan-off.webp" alt="" width="44" height="58"><img src="img/lan-off.webp" alt="" width="44" height="58">
+  <div class="try" data-try="smartball"><p class="q"></p><div class="bd"></div><p class="say" role="status"></p><button class="st" type="button">ためしに1回</button></div>
+  <div class="koshi"></div></div>
+</div></section>
 
-<main class="wrap">
+<section class="yoru" id="yoru"><div class="tomo"></div><div class="in">
+ <h2>遊ぶほど、<br>にぎわう夜</h2>
+ <p class="lead2">屋台で遊んだぶんだけ、上の通りに提灯がともり、花火があがり、神輿がやってきます。</p>
+ <div class="fest">
+ <div>
  <section class="panel" id="prog" aria-live="polite">
   <div class="lvrow"><span class="lvbadge" id="lvB">Lv1</span><span class="lvname" id="lvN">ひっそり宵宮</span></div>
   <div class="bar"><i id="lvBar"></i></div>
@@ -181,58 +339,10 @@ h1.secttl{font-size:27px}
   <details><summary>にぎわいの内訳とため方</summary>
    <table class="parts"><thead><tr><th>項目</th><th>ため方</th><th class="n">にぎわい</th></tr></thead><tbody id="parts"></tbody></table>
   </details>
-  <div class="row"><a class="btn" id="playBtn" href="takoyaki/">たこ焼き屋台で遊ぶ</a><button class="btn ghost" id="omiBtn" type="button">今日のおみくじ</button></div>
+  <div class="row"><button class="btn" id="omiBtn" type="button">今日のおみくじ</button></div>
  </section>
-
  <div id="demoSlot"></div>
-
- <h1 class="secttl" style="font-size:20px">祭りばやし</h1>
- <div class="txt">
-  <p>祭りばやしは、<a href="./">とうがらしGAMES</a>のお祭りのミニゲーム集です。スマホやパソコンのブラウザで、登録なし・無料で遊べます。このページそのものが夜祭りの通りになっていて、屋台のゲームで遊ぶほどお祭りがにぎやかになっていきます。</p>
-  <p>屋台はいつでも全部の店で遊べます。ゲームで売上を伸ばしたり、実績を集めたり、遊んだ時間が増えたりすると「にぎわい」がたまり、提灯がともり、のぼりが立ち、花火があがり、神輿や盆踊りのやぐらが出てきます。</p>
- </div>
-
- <h2 class="secttl">屋台のゲーム</h2>
- <div class="games" id="games">
-  <article class="game" data-id="takoyaki">
-   <div class="ic" style="background:#d9381e">た</div>
-   <div><h3>たこ焼き屋台<span class="st open">営業中</span></h3>
-   <p>生地を流して具材を入れ、ちょうどええ焼き色で二回ひっくり返して舟に盛り、ソース・マヨネーズ・青のりで仕上げる関西弁の屋台アクション。火加減は自分で調整。コンボを続けるとフィーバー、金のたこ焼きや団体さんも来ます。オンラインのランキングつき。</p>
-   <p><a href="takoyaki/" class="play">遊ぶ</a>　<a href="guide-takoyaki.html">遊び方と攻略を読む</a></p></div>
-  </article>
-  <article class="game" data-id="kingyo">
-   <div class="ic" style="background:#2d5a96">金</div>
-   <div><h3>金魚すくい<span class="st open">営業中</span></h3>
-   <p>「あかい金魚だけ」「くろ以外ぜんぶ」と次々に変わるお題に合う金魚だけを、ポイが破れる前にすくう京都弁の脳トレ屋台。字の色でだましにくるお題や、めったに来ないレア金魚も。オンラインのランキングつき。</p>
-   <p class="playrow"><a href="kingyo/" class="play">遊ぶ</a></p></div>
-  </article>
-  <article class="game" data-id="shateki">
-   <div class="ic" style="background:#3b7352">射</div>
-   <div><h3>射的<span class="st open">営業中</span></h3>
-   <p>ぐるぐる回る3段の棚で、景品の上のランプが光った順番を覚えて、同じ順にコルクで撃ち落とす博多弁の記憶の脳トレ屋台。ときどき「逆から撃たんね！」も。めったに通らん大当たりの景品や、難しくなるかわりに得するオプション、オンラインのランキングつき。</p>
-   <p class="playrow"><a href="shateki/" class="play">遊ぶ</a></p></div>
-  </article>
-  <article class="game" data-id="smartball">
-   <div class="ic" style="background:#2f5f8a">ス</div>
-   <div><h3>スマートボール<span class="st open">営業中</span></h3>
-   <p>長押しでばねを引いて白い玉をはじき、釘と風車の台を転がして穴に入れる名古屋弁の屋台。入った穴は光って、たて・よこ・ななめに3つそろうと大当たり。はなすタイミングで飛ぶ距離をねらう、テンポの速い玉はじき。オンラインのランキングつき。</p>
-   <p class="playrow"><a href="smartball/" class="play">遊ぶ</a></p></div>
-  </article>
- </div>
-
- <h2 class="secttl">お祭りの楽しみ方</h2>
- <div class="txt">
-  <ul>
-   <li><b>屋台で遊ぶ：</b>たこ焼き・金魚すくい・射的・スマートボールの屋台の「あそぶ」をタップするとゲームが始まります。遊んだ記録は、このお祭りのにぎわいになります。</li>
-   <li><b>おみくじ：</b>奥の鳥居をタップすると、1日1回おみくじが引けます。おみくじを引いた日の数も、にぎわいに入ります。</li>
-   <li><b>花火：</b>夜空をタップすると花火があがります。にぎわいが「花火あがる」まで育つと、大きな花火が勝手にあがり始めます。</li>
-   <li><b>提灯：</b>提灯をタップすると灯ったり揺れたりします。</li>
-  </ul>
-  <p>にぎわいは7段階です。ひっそり宵宮（Lv1）、提灯ともる（Lv2）、屋台ずらり（Lv3）、花火あがる（Lv4）、神輿がくる（Lv5）、盆踊りの大祭り（Lv6）、伝説の夜祭り（Lv7）と進みます。</p>
-  <p class="small">遊んだ記録は、お使いの端末のブラウザの中だけに保存されます。別の端末やブラウザでは、お祭りは最初からになります。くわしくは<a href="privacy.html">プライバシーポリシー</a>をご覧ください。</p>
- </div>
-
- <h2 class="secttl">お知らせ</h2>
+ <h3>お知らせ</h3>
  <ul class="news" id="news"></ul>
  <script>
  /* お知らせは祭りばやしの更新履歴（matsuri/updates.html）から新しい3件を自動で出す */
@@ -246,6 +356,24 @@ h1.secttl{font-size:27px}
    if(!items.length)ul.hidden=true}).catch(()=>{ul.hidden=true})})();
  </script>
  <p class="small"><a href="guide.html#matsuri">遊び方を読む</a>　<a href="matsuri/updates.html">更新履歴をすべて見る</a>　<a href="./">ほかのゲームを見る</a></p>
+ </div>
+ <div>
+ <h3>お祭りの楽しみ方</h3>
+ <div class="txt">
+  <p>祭りばやしは、<a href="./">とうがらしGAMES</a>の脳トレの詰め合わせです。スマホやパソコンのブラウザで、登録なし・無料で、いつでも全部の屋台で遊べます。</p>
+  <ul>
+   <li><b>お囃子：</b>楽器を押すと音が鳴り、重ねるほど通りがにぎやかになります。右上のボタンで、いつでも音を止められます。</li>
+   <li><b>屋台で遊ぶ：</b>たこ焼き・金魚すくい・射的・スマートボールの屋台の「あそぶ」をタップするとゲームが始まります。遊んだ記録は、このお祭りのにぎわいになります。</li>
+   <li><b>おみくじ：</b>奥の鳥居をタップすると、1日1回おみくじが引けます。おみくじを引いた日の数も、にぎわいに入ります。</li>
+   <li><b>花火：</b>夜空をタップすると花火があがります。にぎわいが「花火あがる」まで育つと、大きな花火が勝手にあがり始めます。</li>
+   <li><b>提灯：</b>提灯をタップすると灯ったり揺れたりします。</li>
+  </ul>
+  <p>にぎわいは7段階です。ひっそり宵宮（Lv1）、提灯ともる（Lv2）、屋台ずらり（Lv3）、花火あがる（Lv4）、神輿がくる（Lv5）、盆踊りの大祭り（Lv6）、伝説の夜祭り（Lv7）と進みます。</p>
+  <p class="small">遊んだ記録は、お使いの端末のブラウザの中だけに保存されます。別の端末やブラウザでは、お祭りは最初からになります。くわしくは<a href="privacy.html">プライバシーポリシー</a>をご覧ください。</p>
+ </div>
+ </div>
+ </div>
+</div></section>
 </main>
 
 <footer class="foot"><div class="wrap">
@@ -492,9 +620,10 @@ function sfx(k){if(!F.snd)return;
  else if(k==='shake'){for(let i=0;i<5;i++)noise(.07,3000,.12,'highpass',i*.25)}
  else if(k==='taiko'){tone(90,.5,'sine',.3);noise(.2,200,.2)}
  else if(k==='fan'){[0,4,7,12].forEach((s,i)=>tone(523.25*2**(s/12),.4,'triangle',.05,i*.12))}}
+let sndCut=false;   /* このページで自分から音を切ったか */
 const sndBtn=document.getElementById('snd');
 function drawSnd(){sndBtn.textContent=F.snd?'音：オン':'音：オフ'}
-sndBtn.onclick=e=>{e.stopPropagation();F.snd=!F.snd;saveF();drawSnd();if(F.snd)sfx('chime')};
+sndBtn.onclick=e=>{e.stopPropagation();F.snd=!F.snd;saveF();drawSnd();if(F.snd)sfx('chime');else sndCut=true};
 
 /* =========================================================
    操作
@@ -504,7 +633,7 @@ let hinted=false;
 function used(){if(!hinted){hinted=true;hint.classList.add('gone')}}
 function svgPoint(e){const r=svg.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*360,y:(e.clientY-r.top)/r.height*620}}
 svg.addEventListener('click',e=>{const p=svgPoint(e);used();
- if(p.y<255){const big=curLv>=3;launch(p.x,Math.max(30,p.y),big,curLv>=6&&Math.random()<.4)}});
+ if(p.y<255){const big=seenNight()>=3;launch(p.x,Math.max(30,p.y),big,seenNight()>=6&&Math.random()<.4)}});
 function tapLantern(L){used();L.classList.remove('hit');void L.getBBox();L.classList.add('hit');sfx('chime');
  if(KEY_LANS().includes(L)){secretTap(L);return}
  if(!L.classList.contains('lit')){L.classList.add('lit');setTimeout(()=>applyLantern(),2500)}}
@@ -546,16 +675,16 @@ el('circle',{cx:226,cy:84,r:46,fill:'url(#moonsoft)'},secretFl);
 pic('sky-cart.webp',{x:192,y:44,width:66,height:73},secretFl);
 secretG.addEventListener('click',e=>{e.stopPropagation();secretVisit()});
 secretG.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();secretVisit()}});
-function showSecret(anim){secretG.classList.remove('off2');if(anim){secretG.classList.remove('pop');void secretG.getBBox();secretG.classList.add('pop')}}
+function showSecret(anim){document.dispatchEvent(new Event('hoshi'));secretG.classList.remove('off2');if(anim){secretG.classList.remove('pop');void secretG.getBBox();secretG.classList.add('pop')}}
 if(F.secret)showSecret(false);
 function secretVisit(){
- openModal(`<h2>ひみつの屋台</h2><p>星の順番を見つけた人だけが来られる、夜空に浮かぶ月うさぎの星座屋さん。一瞬光る星座を覚えて、夜空の星をむすびなおす遊びです。</p><p><button class="btn" id="secretGo">星むすびで遊ぶ</button></p><p><button class="btn ghost" data-close>閉じる</button></p>`);
+ openModal(`<h2>ひみつの屋台</h2><p>星の順番を見つけた人だけが来られる、夜空に浮かぶ月うさぎの星座屋さん。一瞬光る星座を覚えて、夜空の星をむすびなおす遊びです。使う頭は、形の記憶。</p><p>見つけたしるしに、お囃子の台に「鈴」が加わりました。</p><p><button class="btn" id="secretGo">星むすびで遊ぶ</button></p><p><button class="btn ghost" data-close>閉じる</button></p>`);
  const b=document.getElementById('secretGo');if(b)b.onclick=()=>{closeModal();go(SECRET_URL)}}
 function secretOpen(){
  keyStars.forEach((g,j)=>setTimeout(()=>flashStar(j,1100),j*90));
  if(F.snd)[523,659,784,1047,1319].forEach((f,j)=>tone(f,.5,'triangle',.05,j*.11));
  const first=!F.secret;F.secret=F.secret||today();saveF();
- setTimeout(()=>{showSecret(true);toast(first?'ひみつの屋台が現れた！':'ひみつの屋台が光った！')},900)}
+ setTimeout(()=>{showSecret(true);toast(first?'ひみつの屋台が現れた！ 台に鈴が加わった！':'ひみつの屋台が光った！')},900)}
 
 /* toast & modal */
 const toastEl=document.getElementById('toast');let tt=0;
@@ -615,15 +744,18 @@ function omikuji(){
 /* =========================================================
    段階の反映
    ========================================================= */
-let curLv=-1;
-function applyLantern(){lanterns.forEach(o=>{o.g.classList.toggle('lit',o.key?keyLit.includes(o.g):curLv>=o.minLit);o.g.classList.toggle('gold',curLv>=o.goldLv)})}
-function applyLevel(lv){
- curLv=lv;
+let curLv=-1,boost=0;
+const seenNight=()=>Math.max(curLv,boost);   /* 絵の上での段階。お囃子が重なると、記録より先のにぎわいが見える */
+function applyLantern(){lanterns.forEach(o=>{o.g.classList.toggle('lit',o.key?keyLit.includes(o.g):seenNight()>=o.minLit);o.g.classList.toggle('gold',seenNight()>=o.goldLv)})}
+function paintNight(){const lv=seenNight();
  showBg(lv);
  gated.forEach(([e,m])=>e.classList.toggle('off',lv<m));
  applyLantern();
  horizon.setAttribute('opacity',[0,.12,.25,.35,.45,.6,.75][lv]);
- autoFw=lv>=3;goldFw=lv>=6;sparkleOn=lv>=6;
+ autoFw=lv>=3;goldFw=lv>=6;sparkleOn=lv>=6}
+function applyLevel(lv){
+ curLv=lv;
+ paintNight();
  GAMES.forEach(gm=>{const p=gm.parts;if(!p)return;const isOpen=lv>=gm.lv,ready=isOpen&&!!gm.url;
   gm.g.classList.toggle('closed',!ready);p.glow.setAttribute('opacity',ready?.55:0);
   p.tagOpen.style.display=ready?'':'none';p.tagShut.style.display=ready?'none':'';
@@ -631,14 +763,12 @@ function applyLevel(lv){
   p.tagT.setAttribute('class',ready?'tagt':'ink');p.tagT.setAttribute('fill',ready?'#f8e6c4':'#2a160c');
   p.ctr.textContent='';
   gm.g.setAttribute('aria-label',ready?`${gm.name}：タップで遊ぶ`:isOpen?`${gm.name}：開店準備中`:`${gm.name}：にぎわいLv${gm.lv+1}で開店`);
-  const card=document.querySelector(`.game[data-id="${gm.id}"]`);if(card&&gm.id!=='takoyaki'){const st=card.querySelector('.st');
-   st.className='st '+(ready?'open':isOpen?'soon':'lock');st.textContent=ready?'営業中':isOpen?'開店準備中':`にぎわいLv${gm.lv+1}で開店`;card.classList.toggle('locked',!ready);const pr=card.querySelector('.playrow');if(pr)pr.hidden=!ready}});
+  });
  omiMark.style.display=(F.omi&&F.omi.date===today())?'none':'';
 }
 function refresh(celebrate){
  const c=calc(),lv=c.lv;
  if(curLv!==lv)applyLevel(lv);else omiMark.style.display=(F.omi&&F.omi.date===today())?'none':'';
- document.getElementById('chip').innerHTML=`にぎわい Lv${lv+1}<b>${LV[lv].name}</b>`;
  document.getElementById('lvB').textContent='Lv'+(lv+1);
  document.getElementById('lvN').textContent=LV[lv].name;
  const nx=LV[lv+1],base=LV[lv].need;
@@ -682,12 +812,13 @@ function setupDemo(){
  const slot=document.getElementById('demoSlot');
  slot.innerHTML=`<div class="demo"><h3>試し版：遊んだ記録を変えてみる</h3><p class="small">この試し版は本物のたこ焼き屋台の記録を読めないので、ここで記録を変えてお祭りが育つ様子を確かめられます。本番のサイトにはこの枠は出ません。</p>
  ${SL.map(s=>`<label>${s[1]}<input type="range" min="${s[2]}" max="${s[3]}" step="${s[4]}" data-k="${s[0]}"><span class="v" data-v="${s[0]}"></span></label>`).join('')}
- <div class="row">${PRE.map((_,i)=>`<button type="button" data-pre="${i}">Lv${i+1}</button>`).join('')}<button type="button" data-reset>おみくじを戻す</button></div></div>`;
+ <div class="row">${PRE.map((_,i)=>`<button type="button" data-pre="${i}">Lv${i+1}</button>`).join('')}<button type="button" data-sec>ひみつを見つけた後</button><button type="button" data-reset>おみくじを戻す</button></div></div>`;
  const sync=(celebrate)=>{SL.forEach(s=>{slot.querySelector(`[data-k="${s[0]}"]`).value=st[s[0]];slot.querySelector(`[data-v="${s[0]}"]`).textContent=s[5](st[s[0]])});
   DEMO={best:st.best,total:st.total,plays:st.plays,playSec:st.min*60,ach:st.ach,days:st.days};ls.set('tg-demo',JSON.stringify(st));refresh(celebrate)};
  slot.addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;st[k]=+e.target.value;sync(true)});
  slot.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.pre!=null){st=Object.assign({},PRE[+b.dataset.pre]);sync(true)}
+  if(b.hasAttribute('data-sec')){F.secret=today();saveF();showSecret(true);toast('お囃子の台に、鈴が加わった！');scrollTo(0,0)}
   if(b.hasAttribute('data-reset')){F.omi=null;F.days=[];saveF();sync(false);toast('おみくじを引く前に戻しました')}});
  sync(false);
 }
@@ -699,6 +830,132 @@ if(curLv<0)refresh(true);
 requestAnimationFrame(tick);
 window.addEventListener('pageshow',e=>{if(e.persisted)refresh(true)});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh(true)});
+</script>
+<script>
+{
+'use strict';
+/* =========================================================
+   ためしに1回：屋台で使う頭を、その場で1問だけ味わう。
+   当てると、その屋台の楽器が鳴りだす。当てた印は日ごとに消える（tg-fest の warm）。にぎわいには入らない
+   ========================================================= */
+const $=(s,r=document)=>r.querySelector(s),pick=a=>a[Math.random()*a.length|0],shuf=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+const wait=ms=>new Promise(r=>setTimeout(r,ms)),NSV='http://www.w3.org/2000/svg';
+const IDS=['takoyaki','kingyo','shateki','smartball'];
+/* ---------- お囃子：4つの楽器が、同じ4小節をくり返す。押した楽器だけが鳴る ---------- */
+const PART={shime:'締太鼓',kane:'かね',odaiko:'大太鼓',fue:'笛',suzu:'鈴'},ON=new Set(),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const STEP=.114,LEN=64,BAR=(...b)=>b.join('');   /* 1文字が16分音符。大文字は強く */
+const SCORE={
+ shime:BAR('T.ttT.ttT.T.T.tt','T.ttT.ttT.T.T...','T.ttT.ttT.T.T.tt','T.T.tttt'+'T.T.T...'),
+ kane:BAR('c.kkN...c.kkN...','c.kkc.kkN...N...','c.kkN...c.kkN...','c.kkc.kkN.......'),
+ odaiko:BAR('D.....D.D.......','D.....D.D...D...','D.....D.D.......','D..DD...D.D.D...'),
+ suzu:BAR('S.......S...s.s.','S.......S...s.s.','S.......S...s.s.','S...S...S.......')};
+/* 笛の節：[始まり, 長さ, 音の高さ（A5=0の半音）]。ミ・ソ・ラ・シ・レの五音 */
+const FUE=[[0,5,7],[5,1,5],[6,2,2],[8,2,5],[10,2,2],[12,4,0],[16,2,2],[18,2,5],[20,2,2],[22,2,0],[24,6,-2],[32,2,0],[34,2,2],[36,4,5],[40,2,7],[42,2,5],[44,4,2],[48,2,0],[50,2,2],[52,2,0],[54,2,-2],[56,7,-5]];
+let bus=null,hiss=null;
+function out(){const a=audio();if(!a)return null;if(!bus){bus=a.createDynamicsCompressor();const g=a.createGain();g.gain.value=.8;bus.connect(g).connect(a.destination);hiss=a.createBuffer(1,a.sampleRate,a.sampleRate);const d=hiss.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}return a}
+function osc(a,t,f0,f1,d,v,type='sine'){const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);if(f1!==f0)o.frequency.exponentialRampToValueAtTime(f1,t+d*.35);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(bus);o.start(t);o.stop(t+d+.02)}
+function puff(a,t,d,f,q,v,type='bandpass'){const s=a.createBufferSource(),b=a.createBiquadFilter(),g=a.createGain();s.buffer=hiss;b.type=type;b.frequency.value=f;b.Q.value=q;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(b).connect(g).connect(bus);s.start(t,Math.random()*.5);s.stop(t+d+.02)}
+const VOICE={
+ suzu:(a,t,c)=>{const v=c==='S'?.022:.011;for(let n=0;n<(c==='S'?7:3);n++)for(const f of[5230,6480,7910])osc(a,t+n*.028+Math.random()*.012,f*(1+Math.random()*.02),f,.22,v*(1-n*.09))},
+ odaiko:(a,t)=>{osc(a,t,150,62,.7,.75);osc(a,t,240,120,.16,.25);puff(a,t,.05,900,.7,.35)},
+ shime:(a,t,c)=>{const v=c==='T'?1:.45;osc(a,t,560,430,.11,.26*v,'triangle');puff(a,t,.05,2300,1.2,.5*v)},
+ kane:(a,t,c)=>{const n=c==='N',v=n?.075:.05;[2130,3190,4410,5720].forEach((f,i)=>osc(a,t,c==='c'?f*1.06:f,c==='c'?f*1.06:f,(n?.75:.09)/(1+i*.35),v/(1+i*.5)))},
+ fue:(a,t,st,len)=>{const f=880*2**(st/12),d=len*STEP*.96,o=a.createOscillator(),o2=a.createOscillator(),g=a.createGain(),g2=a.createGain(),l=a.createOscillator(),lg=a.createGain();
+  o.type='sine';o2.type='sine';g2.gain.value=.22;for(const[q,m]of[[o,1],[o2,2]]){q.frequency.setValueAtTime(f*m*.955,t);q.frequency.exponentialRampToValueAtTime(f*m,t+.045)}
+  l.frequency.value=5.6;lg.gain.setValueAtTime(0,t);lg.gain.linearRampToValueAtTime(d>.35?f*.012:0,t+Math.min(d,.35));l.connect(lg);lg.connect(o.frequency);
+  g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.15,t+.03);g.gain.setValueAtTime(.13,t+Math.max(.04,d-.05));g.gain.linearRampToValueAtTime(.0001,t+d);
+  o.connect(g);o2.connect(g2).connect(g);g.connect(bus);[o,o2,l].forEach(q=>{q.start(t);q.stop(t+d+.02)});puff(a,t,Math.min(.12,d),f*2,1.5,.05)}};
+/* 音に合わせて、楽器と題字の提灯がゆれる */
+const LANT=[...document.querySelectorAll('.title i')],TO={shime:[0],kane:[4],odaiko:[2],fue:[1,3],suzu:[]};
+function beat(k,hard){if(calm)return;if(k==='suzu'&&hard)flashStar(Math.random()*7|0,260);document.querySelectorAll(`[data-part="${k}"].on svg`).forEach(e=>e.animate([{transform:hard?'scale(1.13)':'scale(1.05)'},{transform:'none'}],{duration:170,easing:'ease-out'}));
+ if(hard)TO[k].forEach(i=>LANT[i].animate([{transform:'rotate(0)'},{transform:`rotate(${i%2?-7:7}deg)`},{transform:'rotate(0)'}],{duration:380,easing:'ease-out'}))}
+function hit(k,c,at,len){const a=out();if(a)VOICE[k](a,a.currentTime+Math.max(0,at),c,len);setTimeout(beat,Math.max(0,at*1000),k,/[TNDS]/.test(c)||k==='fue'&&len>3)}
+let timer=0,pos=0,next=0;
+function roll(){const now=performance.now()/1000;if(next<now-.3)next=now+.02;   /* 裏に回って遅れたら、追いかけずに今から続ける */
+ while(next<now+.16){const i=pos%LEN,at=next-now+(i%2?STEP*.22:0);
+  for(const k of ON){if(k==='fue'){const n=FUE.find(n=>n[0]===i);if(n)hit(k,n[2],at,n[1])}else if(SCORE[k][i]!=='.')hit(k,SCORE[k][i],at)}
+  pos++;next+=STEP}}
+function run(){const go=ON.size&&!document.hidden;if(go&&!timer){pos=0;next=performance.now()/1000+.05;timer=setInterval(roll,30)}else if(!go&&timer){clearInterval(timer);timer=0}}
+document.addEventListener('visibilitychange',run);
+const MSG=['楽器を押すと、お囃子が始まります','ひとつ目の音。提灯がともった','ふたつ重なった。屋台がずらり','みっつ重なった。神輿がきた','ぜんぶ重なって、祭りばやし！'];
+function part(k,on){if(on===ON.has(k))return;used();on?ON.add(k):ON.delete(k);
+ if(on&&!F.snd&&!sndCut){F.snd=true;saveF();drawSnd()}
+ document.querySelectorAll(`[data-part="${k}"]`).forEach(b=>{b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+ const tent=$(`[data-tent="${k}"]`);if(tent){tent.classList.toggle('on',on);tent.querySelectorAll('img').forEach(i=>i.src=`img/lan-${on?'red':'off'}.webp`)}
+ const s=ON.has('suzu'),n=ON.size-s,all=n===4;   /* 鈴はひみつの音。通りのにぎわいは、もとの4つで決まる */
+ $('#msg').textContent=s&&all?'いつつの音が、星までとどいた':s&&!n?'しゃらん。星の音がする':MSG[n];
+ boost=[0,1,2,4,6][n];paintNight();musubi.classList.toggle('on',s&&all);if(s&&all)keyStars.forEach((_,i)=>setTimeout(flashStar,i*430,i,900));
+ if(on){if(ON.size===1&&!timer);else hit(k,k==='fue'?7:{shime:'T',kane:'N',odaiko:'D',suzu:'S'}[k],0,4);if(all)[0,350,700].forEach((d,i)=>setTimeout(launch,d,[90,270,180][i],[90,70,50][i],true,true))}
+ run()}
+const bindIns=b=>b.addEventListener('click',()=>part(b.dataset.part,!ON.has(b.dataset.part)));
+document.querySelectorAll('.ins').forEach(bindIns);
+/* ひみつの5つ目：星むすびの屋台を見つけた端末にだけ、台に鈴が増える */
+const musubi=el('path',{class:'musubi',pathLength:1,d:'M'+STAR_Y.map((y,i)=>`${(360*(i+.5)/7).toFixed(1)} ${y}`).join('L'),'pointer-events':'none'});
+function addSuzu(){if($('.dai .hoshi'))return;$('.dai').insertAdjacentHTML('beforeend',`<button class="ins hoshi" type="button" data-part="suzu" aria-pressed="false"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M44 84C34 92 30 84 20 96M56 84C66 92 70 84 80 96" fill="none" stroke="#7a86e0" stroke-width="5" stroke-linecap="round"/><path d="M50 8V95" stroke="#2a1510" stroke-width="11" stroke-linecap="round"/><path d="M50 8V62" stroke="#d9b983" stroke-width="5" stroke-linecap="round"/><path d="M50 66V95" stroke="#e2402b" stroke-width="6" stroke-linecap="round"/><path d="M22 52H78M31 31H69" stroke="#2a1510" stroke-width="6" stroke-linecap="round"/><circle cx="50" cy="12" r="9.5" fill="#f2bf45" stroke="#2a1510" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M45 15h10M50 15v4" stroke="#2a1510" stroke-width="2.4" stroke-linecap="round"/><path d="M45 9a6 6 0 0 1 4-3" fill="none" stroke="#fff3c4" stroke-width="2.6" stroke-linecap="round"/><circle cx="33" cy="34" r="9.5" fill="#f2bf45" stroke="#2a1510" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M28 37h10M33 37v4" stroke="#2a1510" stroke-width="2.4" stroke-linecap="round"/><path d="M28 31a6 6 0 0 1 4-3" fill="none" stroke="#fff3c4" stroke-width="2.6" stroke-linecap="round"/><circle cx="50" cy="34" r="9.5" fill="#f2bf45" stroke="#2a1510" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M45 37h10M50 37v4" stroke="#2a1510" stroke-width="2.4" stroke-linecap="round"/><path d="M45 31a6 6 0 0 1 4-3" fill="none" stroke="#fff3c4" stroke-width="2.6" stroke-linecap="round"/><circle cx="67" cy="34" r="9.5" fill="#f2bf45" stroke="#2a1510" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M62 37h10M67 37v4" stroke="#2a1510" stroke-width="2.4" stroke-linecap="round"/><path d="M62 31a6 6 0 0 1 4-3" fill="none" stroke="#fff3c4" stroke-width="2.6" stroke-linecap="round"/><circle cx="20" cy="56" r="9.5" fill="#f2bf45" stroke="#2a1510" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M15 59h10M20 59v4" stroke="#2a1510" stroke-width="2.4" stroke-linecap="round"/><path d="M15 53a6 6 0 0 1 4-3" fill="none" stroke="#fff3c4" stroke-width="2.6" stroke-linecap="round"/><circle cx="40" cy="57" r="9.5" fill="#f2bf45" stroke="#2a1510" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M35 60h10M40 60v4" stroke="#2a1510" stroke-width="2.4" stroke-linecap="round"/><path d="M35 54a6 6 0 0 1 4-3" fill="none" stroke="#fff3c4" stroke-width="2.6" stroke-linecap="round"/><circle cx="60" cy="57" r="9.5" fill="#f2bf45" stroke="#2a1510" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M55 60h10M60 60v4" stroke="#2a1510" stroke-width="2.4" stroke-linecap="round"/><path d="M55 54a6 6 0 0 1 4-3" fill="none" stroke="#fff3c4" stroke-width="2.6" stroke-linecap="round"/><circle cx="80" cy="56" r="9.5" fill="#f2bf45" stroke="#2a1510" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M75 59h10M80 59v4" stroke="#2a1510" stroke-width="2.4" stroke-linecap="round"/><path d="M75 53a6 6 0 0 1 4-3" fill="none" stroke="#fff3c4" stroke-width="2.6" stroke-linecap="round"/></svg><span>鈴<small>形の記憶</small></span></button>`);$('.dai').classList.add('itsu');bindIns($('.dai .hoshi'))}
+document.addEventListener('hoshi',addSuzu);if(F.secret)addSuzu();
+LANT.forEach((e,i)=>e.addEventListener('click',()=>{sfx('chime');if(!calm)e.animate([{transform:'rotate(0)'},{transform:'rotate(16deg)'},{transform:'rotate(-10deg)'},{transform:'rotate(4deg)'},{transform:'rotate(0)'}],{duration:900,easing:'ease-out'})}));
+
+/* ためしを当てた屋台には、台の札に「当」が付く。日ごとに消える */
+const KEY={takoyaki:'shime',kingyo:'kane',shateki:'odaiko',smartball:'fue'};
+const warm=()=>{if(!F.warm||F.warm.d!==today())F.warm={d:today(),k:[]};return F.warm.k};
+const marks=()=>{const w=warm();IDS.forEach(k=>$(`.dai [data-id="${k}"]`).classList.toggle('ok',w.includes(k)))};
+function won(k){const w=warm(),p=KEY[k],had=ON.has(p);part(p,true);if(!w.includes(k)){w.push(k);saveF();marks()}
+ if(w.length===4&&['shime','kane','odaiko','fue'].every(q=>ON.has(q)))toast('4つの頭で、祭りばやしがそろった！');else if(!had)toast(`${PART[p]}が鳴りだした！`)}
+marks();
+
+/* ひとつの「ためし」。play(ui) は、当たれば true、はずれなら false を返す */
+function setup(k,ask,idle,play,good,bad){
+ const el=$(`[data-try="${k}"]`),ui={q:$('.q',el),bd:$('.bd',el),say:$('.say',el),el},st=$('.st',el);
+ ui.q.textContent=ask;idle(ui);
+ st.onclick=async()=>{st.style.visibility='hidden';ui.say.textContent='';
+  const ok=await play(ui);ui.say.textContent=ok?good:bad;
+  if(ok)won(k);else{ui.bd.classList.remove('oops');void ui.bd.offsetWidth;ui.bd.classList.add('oops')}
+  st.textContent='もう1回';st.style.visibility=''}}
+
+/* 段取り：6つの輪が別々の早さで満ちる。満ちた合図のうちに押す */
+{const make=ui=>{ui.bd.innerHTML='<div class="tk">'+'<button type="button" aria-label="たこ焼き"><i></i></button>'.repeat(6)+'</div>';return[...ui.bd.querySelectorAll('button')]};
+setup('takoyaki','輪が満ちたら、すぐ返す',ui=>make(ui).forEach((b,i)=>b.style.setProperty('--p',[.3,.8,.5,.15,.65,.4][i])),ui=>new Promise(done=>{
+ const bs=make(ui),ripe=shuf([1.6,2.5,3.2,4.1,4.7,5.6]),S=bs.map(()=>0);let t=0,last=0,over=false;
+ bs.forEach((b,i)=>b.addEventListener('pointerdown',()=>{if(over||S[i]!==1)return;S[i]=2;b.className='fin';b.firstChild.textContent='返';if(S.every(x=>x===2)){over=true;setTimeout(()=>done(true),250)}}));
+ bs.forEach(b=>b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')b.dispatchEvent(new Event('pointerdown'))}));
+ const f=now=>{if(over)return;t+=Math.min(.05,(now-(last||now))/1000);last=now;
+  bs.forEach((b,i)=>{if(S[i]===2)return;b.style.setProperty('--p',Math.min(1,t/ripe[i]).toFixed(3));
+   if(!S[i]&&t>=ripe[i]){S[i]=1;b.className='now';b.firstChild.textContent='今'}
+   if(S[i]===1&&t>ripe[i]+1.15&&!over){over=true;b.className='bad';b.firstChild.textContent='焦';setTimeout(()=>done(false),500)}});
+  requestAnimationFrame(f)};requestAnimationFrame(f)}),'ええ段取りや！ 本番は12個やで','焦げてもうた。目はひとつに止めんとき');}
+
+/* 切りかえ：字の意味と字の色がちがうお題で、3問つづけてすくう */
+{const C=[['あか','#d2331c'],['きいろ','#e0a100'],['しろ','#fff'],['くろ','#1a1a22']];
+const fish=c=>`<svg viewBox="0 0 104 70" aria-hidden="true"><path d="M70 35C88 12 100 14 98 20C94 30 94 40 98 50C100 56 88 58 70 35Z" fill="${c}" stroke="#2a1510" stroke-width="3" stroke-linejoin="round"/><path d="M34 16C44 2 58 6 60 18Z" fill="${c}" stroke="#2a1510" stroke-width="3" stroke-linejoin="round"/><ellipse cx="42" cy="36" rx="35" ry="21" fill="${c}" stroke="#2a1510" stroke-width="3"/><circle cx="22" cy="32" r="6" fill="#fff" stroke="#2a1510" stroke-width="2.5"/><circle cx="21" cy="32" r="2.6" fill="#2a1510"/></svg>`;
+const lay=(ui,o)=>{ui.bd.innerHTML='<div class="fs">'+o.map(i=>`<button type="button" aria-label="${C[i][0]}い金魚" data-i="${i}">${fish(C[i][1])}</button>`).join('')+'</div>'};
+setup('kingyo','字の色に、だまされないで',ui=>lay(ui,[0,1,2,3]),async ui=>{let was=-1;
+ for(let n=0;n<3;n++){let w;do w=Math.random()*4|0;while(w===was);was=w;const not=n===1||(n===2&&Math.random()<.5),ink=pick([0,1,3].filter(i=>i!==w));
+  lay(ui,shuf([0,1,2,3]));ui.q.innerHTML=`<b style="color:${C[ink][1]}">${C[w][0]}</b>${not?'いがいをすくう':'をすくう'}`;ui.say.textContent=`${n+1}／3`;
+  const i=await new Promise(r=>ui.bd.querySelectorAll('button').forEach(b=>b.onclick=()=>r(+b.dataset.i)));
+  if((i===w)===not)return false}
+ return true},'おみごとどす。本番は泳いで逃げますえ','字の色につられましたなあ');}
+
+/* 記憶：光った順に押す */
+{const make=ui=>{ui.bd.innerHTML='<div class="mt">'+[1,2,3,4].map(n=>`<button type="button" aria-label="的${n}"></button>`).join('')+'</div>';return[...ui.bd.querySelectorAll('button')]};
+const flash=async(b,ms)=>{b.classList.add('on');await wait(ms);b.classList.remove('on')};
+setup('shateki','光った順番を、おぼえて押す',make,async ui=>{const bs=make(ui),seq=[];while(seq.length<5){const x=Math.random()*4|0;if(x!==seq[seq.length-1])seq.push(x)}
+ ui.say.textContent='見とって！';await wait(450);for(const x of seq){await flash(bs[x],380);await wait(140)}
+ ui.say.textContent='はい、同じ順番で';
+ for(let n=0;n<seq.length;n++){const i=await new Promise(r=>bs.forEach((b,j)=>b.onclick=()=>r(j)));flash(bs[i],160);if(i!==seq[n])return false;ui.say.textContent=`${n+1}／${seq.length}`}
+ return true},'よう覚えとったね！ 本番は棚が回るけんね','惜しか！ もう1回見らんね');}
+
+/* 先読み：玉が落ちる穴を、転がる前に当てる */
+{const X=c=>42+c*61.5,Y=r=>62+r*42,HY=190;
+const mk=()=>{for(;;){let odd=Math.random()<.5;const g=[0,1,2].map(()=>{const row=[0,0,0,0,0];for(let c=odd?1:0;c<5;c+=2)row[c]=c===0?1:c===4?-1:Math.random()<.5?1:-1;odd=!odd;return row});
+ const s=Math.random()*5|0;let c=s,h=0;const P=[[X(s),18]];g.forEach((row,r)=>{const d=row[c];if(d){h++;P.push([X(c),Y(r)-13],[X(c)+d*21,Y(r)-4]);c+=d}P.push([X(c),Y(r)+21])});P.push([X(c),HY]);if(h===3)return{g,s,c,P}}};
+const lay=(ui,q)=>{ui.bd.innerHTML=`<svg class="sm2" viewBox="0 0 330 212" role="group" aria-label="スマートボールの台"><rect width="330" height="212" fill="#e9d3a6" rx="6"/>${[0,1,2,3,4].map(c=>`<path d="M${X(c)} 34V172" stroke="#2a1510" stroke-opacity=".2" stroke-width="2" stroke-dasharray="2 6"/><circle cx="${X(c)}" cy="${HY}" r="17" fill="#2a1510"/><text x="${X(c)}" y="${HY+6}" text-anchor="middle" font-size="17" fill="#fff" style="font-family:var(--dai)">${c+1}</text>`).join('')}${q.g.map((row,r)=>row.map((d,c)=>d?`<rect x="${X(c)-24}" y="${Y(r)-4}" width="48" height="8" fill="${c%4?'#d2331c':'#2a1510'}" transform="rotate(${d*24} ${X(c)} ${Y(r)})"/>`:'').join('')).join('')}<polyline class="ln" fill="none" stroke="#6a4394" stroke-width="3" stroke-linejoin="round"/><circle class="bl" cx="${X(q.s)}" cy="18" r="11" fill="#fff" stroke="#2a1510" stroke-width="3.5"/></svg>`;return ui.bd.firstChild};
+setup('smartball','玉は、どの穴に落ちる？',ui=>lay(ui,mk()),async ui=>{const q=mk(),svg=lay(ui,q);ui.say.textContent='穴の列を押してちょー';svg.setAttribute('tabindex','0');
+ const a=await new Promise(r=>{svg.onclick=e=>{const b=svg.getBoundingClientRect(),k=Math.min(b.width/330,b.height/212);r(Math.max(0,Math.min(4,Math.round(((e.clientX-b.left-(b.width-330*k)/2)/k-42)/61.5))))};svg.onkeydown=e=>{if(/^[1-5]$/.test(e.key))r(e.key-1)}});
+ svg.onclick=null;ui.say.textContent=`${a+1}番だね`;const m=document.createElementNS(NSV,'circle');for(const[k,v]of Object.entries({cx:X(a),cy:HY,r:20,fill:'none',stroke:'#d2331c','stroke-width':4}))m.setAttribute(k,v);svg.insertBefore(m,$('.bl',svg));
+ const bl=$('.bl',svg),ln=$('.ln',svg),L=q.P.slice(1).map((p,i)=>Math.hypot(p[0]-q.P[i][0],p[1]-q.P[i][1])),T=L.reduce((x,y)=>x+y);
+ await new Promise(done=>{let t0=0;const f=now=>{t0=t0||now;let d=Math.min(T,(now-t0)/1100*T),i=0;const fin=d>=T;while(i<L.length-1&&d>L[i])d-=L[i++];const p=q.P[i],n=q.P[i+1],k=Math.min(1,d/L[i]),x=p[0]+(n[0]-p[0])*k,y=p[1]+(n[1]-p[1])*k;bl.setAttribute('cx',x);bl.setAttribute('cy',y);ln.setAttribute('points',[...q.P.slice(0,i+1),[x,y]].map(v=>v.join()).join(' '));fin?done():requestAnimationFrame(f)};requestAnimationFrame(f)});
+ return a===q.c},'読めとるがや！ 本番は板が裏返るでよ','おしいがね。板の低いほうへ、1列ずつだで');}
+}
 </script>
 </body>
 </html>
