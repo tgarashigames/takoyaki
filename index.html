@@ -137,38 +137,31 @@ section.blk{position:relative;padding:58px 0 0}
 .batsu{position:absolute;right:4px;bottom:6px;z-index:3;width:46px;height:50px;padding:0;border:0;background:none;transition:transform .35s cubic-bezier(.3,1.4,.6,1)}
 .batsu svg{width:100%;height:100%;display:block;overflow:visible}
 
-/* 脱出ゲーム：題字は非常口の誘導灯。黒い出入口と、床にもれる光 */
-.lamp{display:grid;grid-template-columns:39% 1fr;align-items:center;max-width:440px;background:#f3fff6;border:6px solid var(--kuro);color:#0b7d47;text-align:center;font:800 clamp(24px,7.7vw,37px)/1.24 "Shippori Mincho B1",serif;letter-spacing:.08em}
-.lamp svg{display:block;width:100%;height:auto;background:#0c9a57}
-.lamp small{display:block;margin-top:5px;font:500 clamp(10px,2.9vw,14px)/1.2 Jost,sans-serif;letter-spacing:.2em}
-.esc ul{list-style:none;margin:22px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 16px}
-.esc li a{display:block;text-decoration:none}
-.dw{position:relative;display:block;margin:0 9%;border:8px solid var(--kuro);border-bottom:0;background:var(--kuro)}
-.dw img{display:block;width:100%;height:auto;aspect-ratio:.72;object-fit:cover}
-.dw .new{position:absolute;right:-20px;top:10px;padding:3px 9px 4px;background:var(--shiro);color:var(--kuro);font:12.5px/1.2 var(--fude);transform:rotate(5deg)}
-.lt{display:block;padding:10px 4px 13px;background:var(--shiro);text-align:center;font-size:12.5px;font-weight:700;line-height:1.4;clip-path:polygon(9% 0,91% 0,100% 100%,0 100%)}
-.lt b{display:block;margin-bottom:3px;font:clamp(17px,5vw,24px)/1.2 var(--fude);letter-spacing:-.03em}.lt b span{display:block;white-space:nowrap}
-.esc li a:active .lt{background:var(--kuro);color:var(--shiro)}
-.esc li p{margin:9px 0 0;font-size:13.5px;font-weight:700;line-height:1.6}
-.esc .go{margin-top:22px;font-size:19px;text-decoration:none}.esc .go:active{background:var(--shiro);color:var(--kuro)}
-
-/* ゲーム集 */
-.worlds{margin:22px calc(var(--m)*-1) 0}
-.world{position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-height:350px;padding:80px var(--m) 74px;background:#222 center/cover;color:var(--shiro);text-decoration:none;clip-path:polygon(0 9vw,100% 0,100% calc(100% - 9vw),0 100%)}
-.world+.world{margin-top:calc(-9vw + 8px);padding-bottom:64px}
+/* 気分でえらぶ：ゲーム集を横に送って選ぶ。札を押しても切り替わる */
+.tabs{display:flex;gap:8px;margin-top:16px}
+.tabs button{flex:1;min-height:48px;padding:0 4px;border:3px solid var(--kuro);background:none;color:var(--kuro);font:17px/1 var(--fude);letter-spacing:-.02em;white-space:nowrap}
+.tabs .now{background:var(--kuro);color:var(--shiro)}
+.worlds{position:relative;display:flex;gap:10px;margin:14px calc(var(--m)*-1) 0;padding:0 var(--m);overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 var(--m);scrollbar-width:none}
+.worlds::-webkit-scrollbar{display:none}
+.world{position:relative;flex:0 0 calc(100% - 26px);min-width:0;display:flex;flex-direction:column;scroll-snap-align:start;padding:34px 18px 32px;background:#222 center/cover;color:var(--shiro);clip-path:polygon(0 18px,100% 0,100% calc(100% - 18px),0 100%)}
 .world::before{content:"";position:absolute;inset:0;background:linear-gradient(rgba(13,8,7,.12),rgba(13,8,7,.8) 46%,rgba(13,8,7,.9))}
-.world[data-g=yuenchi]::before{background:linear-gradient(rgba(74,33,120,0) 6%,rgba(74,33,120,.93) 50%,#3a1a62)}
+.world[data-w=yuenchi]::before{background:linear-gradient(rgba(74,33,120,0) 6%,rgba(74,33,120,.93) 50%,#3a1a62)}
+.world[data-w=dasshutsu]{background:radial-gradient(90% 46% at 40% 12%,#4f8a6c,transparent),linear-gradient(#2f4a3e 62%,#1c2e26 62%)}.world[data-w=dasshutsu]::before{content:none}
 .world>*{position:relative}
-.world i{align-self:flex-start;margin-bottom:12px;padding:6px 12px 8px;background:var(--shiro);color:var(--kuro);font:19px/1.2 var(--fude);transform:rotate(-2deg)}
-.world b{font:clamp(44px,14vw,64px)/1.06 var(--fude);letter-spacing:-.04em;filter:drop-shadow(0 3px 0 var(--kuro)) drop-shadow(3px 0 0 var(--kuro))}
+.world i{align-self:flex-start;height:40px;display:flex;align-items:center;padding:0 12px 2px;background:var(--shiro);color:var(--kuro);font:18px/1.2 var(--fude);transform:rotate(-2deg)}
+.world .lamp{height:44px;padding:0 14px 0 0;gap:12px;background:#f3fff6;border:3px solid var(--kuro);color:#0b7d47;font:800 18px/1 "Shippori Mincho B1",serif;letter-spacing:.06em;transform:none;box-shadow:0 0 26px rgba(120,255,180,.5)}
+.lamp svg{height:38px;width:auto;background:#0c9a57}
+.world b{margin-top:12px;font:clamp(38px,11.6vw,52px)/1.06 var(--fude);letter-spacing:-.05em;filter:drop-shadow(0 3px 0 var(--kuro)) drop-shadow(3px 0 0 var(--kuro))}
 .world b span{display:block;white-space:nowrap}
-.world p{margin:12px 0 0;font-size:16px;font-weight:700;line-height:1.6}
-.world ul{display:grid;grid-template-columns:1fr 1fr;gap:14px 12px;margin:14px 0 4px;padding:0;list-style:none;max-width:440px}
-.world li{font-size:13px;line-height:1.4}
-.world li img{display:block;width:100%;height:auto;aspect-ratio:1.5;object-fit:cover;object-position:50% 60%;border:3px solid var(--kuro);margin-bottom:6px}
+.world p{margin:8px 0 0;font-size:14.5px;font-weight:700;line-height:1.5}
+.world ul{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 14px;padding:0;list-style:none}
+.world li a{display:flex;flex-direction:column;height:100%;text-decoration:none;font-size:12.5px;line-height:1.4}
+.world li img{display:block;flex:1;width:100%;height:auto;min-height:0;aspect-ratio:1.7;object-fit:cover;object-position:50% 60%;border:3px solid var(--kuro);margin-bottom:5px}
 .world li img[src*=saikoubi]{object-position:50% 0}
-.world li strong{display:block;font:18px/1.3 var(--fude)}
-.world u{align-self:flex-start;margin-top:12px;padding:12px 18px 13px;background:var(--aka);color:var(--kuro);text-decoration:none;font:15px/1.2 var(--fude)}
+.world li strong{display:block;font:16px/1.3 var(--fude);letter-spacing:-.03em;white-space:nowrap}
+.world li a:active img{border-color:var(--shiro)}
+.world u{display:flex;align-items:center;justify-content:center;min-height:50px;background:var(--aka);color:var(--kuro);text-decoration:none;font:16px/1.2 var(--fude)}
+.world .all{text-decoration:none}
 
 /* 赤と黒の境目は、株価。唐辛子が乗っている */
 .kabu{position:relative;display:block;width:100%;height:150px;margin:20px 0 -1px;padding:0;border:0;background:none;overflow-x:clip}
@@ -220,8 +213,7 @@ body.burn main,body.burn .today{animation:shake .5s linear 2}
  :root{--m:32px}
  #feed{height:640px}.sl{flex-basis:440px}.sl .mv{clip-path:polygon(0 0,100% 0,100% calc(100% - 84px),0 100%)}
  .pop{gap:26px}.bags{grid-template-columns:repeat(5,minmax(0,1fr))}.pk .nm{font-size:14.5px}
- .worlds{display:grid;grid-template-columns:1fr 1fr}.world,.world+.world{margin:0;padding:80px 32px 74px;clip-path:polygon(0 44px,100% 0,100% calc(100% - 44px),0 100%)}
- .esc ul{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}.esc .go{max-width:420px}
+ .tabs{display:none}.worlds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;overflow:visible}.world{padding:44px 24px 40px}
  .rail{height:220px}.two{grid-template-columns:1fr 1fr}.two .blk+.blk{padding-top:22px}
 }
 @media (max-width:350px){.pk .nm{font-size:13.5px}.plate button{width:34px}}
@@ -315,8 +307,8 @@ if(!still&&(force||!seen))play();
  </div>
  <svg class="rail" data-dir="1" aria-hidden="true"></svg>
  <div class="wrap">
- <section class="blk esc"><h2 class="lamp">  <svg viewBox="0 0 200 150" aria-hidden="true"><path d="M118 14h64v122h-64z" fill="#f3fff6"/><g class="run" fill="none" stroke="#f3fff6" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"><circle cx="78" cy="30" r="12" fill="#f3fff6" stroke="none"/><path d="M69 54 58 86" stroke-width="19"/><path d="M70 54 92 66 106 54M66 52 44 58 34 76"/><path d="M59 88 82 100 78 128M57 88 44 112 18 114"/></g></svg><span>真夜中の<br>非常口<small lang="en">MIDNIGHT EXIT</small></span></h2><p class="sub">じっくり解く、3Dの脱出ゲーム</p><ul id="esc"></ul>
-  <a class="go" href="dasshutsu/" data-g="dasshutsu" data-w="escape">脱出ゲームをまとめて見る</a></section>
+ <section class="blk"><h2>気分でえらぶ</h2><p class="sub">ひとつの遊びでそろえた、3つの詰め合わせ</p>
+  <div class="tabs" id="tabs"></div><div class="worlds" id="worlds" tabindex="-1"></div></section>
  </div>
  <div class="wrap">
  <section class="blk"><h2>ぜんぶ、<br>すぐ始まる</h2><p class="sub">登録なし、無料、1回1分くらい</p>
@@ -324,11 +316,6 @@ if(!still&&(force||!seen))play();
    <button class="ball" id="ball" type="button" aria-label="白い玉"></button>
    <button class="batsu" id="batsu" type="button" aria-label="歩いているバツ"><svg viewBox="0 0 48 52" aria-hidden="true"><path d="M17 40v9m14-9v9" stroke="#1b1411" stroke-width="4" stroke-linecap="round"/><circle cx="24" cy="23" r="20" fill="#e62e1e" stroke="#1b1411" stroke-width="3.5"/><path d="M15 14l18 18M33 14L15 32" stroke="#fff" stroke-width="6" stroke-linecap="round"/><circle cx="15" cy="9" r="5.5" fill="#fff" stroke="#1b1411" stroke-width="2.5"/><circle cx="33" cy="9" r="5.5" fill="#fff" stroke="#1b1411" stroke-width="2.5"/><circle cx="16" cy="10" r="2"/><circle cx="34" cy="10" r="2"/></svg></button>
   </div></section>
- </div>
- <svg class="rail" data-dir="-1" aria-hidden="true"></svg>
- <div class="wrap">
- <section class="blk" style="padding-top:34px"><h2>気分で<br>えらぶ</h2><p class="sub">祭りは脳トレ、遊園地はお絵かきでそろえました</p>
-  <div class="worlds" id="worlds"></div></section>
  </div>
  <button class="kabu" id="kabu" type="button" aria-label="株価の波"></button>
  <div class="sumi" id="sumi"><div class="wrap two">
@@ -407,13 +394,17 @@ $('bags').innerHTML=games.filter(g=>!isEsc(g)).map(g=>{const b=mine(g),
  pk=`<span class="pk">${g.live?`<img src="${esc(shot(g))}" alt="" width="480" height="500" loading="lazy">`:`<span style="display:grid;place-items:center;aspect-ratio:1/1.04;font:64px/1 var(--fude);color:var(--aka)">${esc(g.mark||g.title[0])}</span>`}<span class="nm">${esc(g.title)}</span><em>${esc(g.live?g.short||'':'準備中')}${b?`<i>${esc(b)}</i>`:''}</em></span>${fresh&&g.added===newest&&g.live?'<span class="new">新作</span>':''}`;
  return `<li class="bag"><span class="str"></span>${g.live?`<a href="${esc(link(g.url))}"${ext} data-g="${esc(g.id)}" data-w="board">${pk}</a>`:`<a>${pk}</a>`}</li>`}).join('');
 
-/* ---------- 脱出ゲーム：暗い出入口から、床に光がもれている ---------- */
-$('esc').innerHTML=esca.items.map(g=>`<li><a href="${esc(link(g.url))}"${ext} data-g="${esc(g.id)}" data-w="escape"><span class="dw"><img src="${esc(shot(g))}" alt="" width="480" height="542" loading="lazy">${fresh&&g.added===newest?'<span class="new">新作</span>':''}</span><span class="lt"><b>${(g.big||[g.title]).map(t=>`<span>${esc(t)}</span>`).join('')}</b>${esc((g.facts||[])[0]||g.short||'')}</span></a><p>${esc(g.lead||g.hook)}</p></li>`).join('');
-
-/* ---------- ゲーム集：それぞれ、ひとつの遊びでそろえてある。big がそのテーマで、中のゲームの power が具体例 ---------- */
-const WORLD={matsuri:{big:['ぜんぶ、','脳トレ。'],txt:'屋台ごとに、使う頭がちがう。',go:'祭りばやしへ行く'},
- yuenchi:{big:['ぜんぶ、','お絵かき。'],txt:'指で描いたものが、そのまま動き出す。',go:'ゆうやけ遊園地へ行く'}};
-$('worlds').innerHTML=colls.map(g=>{const w=WORLD[g.id]||{big:[g.pack||g.title],txt:g.hook,go:'見に行く'};return `<a class="world" href="${esc(link(g.url))}"${ext} data-g="${esc(g.id)}" data-w="world" style="background-image:url('${esc(g.thumb)}')"><i>${esc(g.title)}</i><b>${w.big.map(t=>`<span>${esc(t)}</span>`).join('')}</b><p>${esc(w.txt)}</p><ul>${(g.items||[]).filter(x=>x.power).map(x=>`<li><img src="${esc(shot(x))}" alt="" width="480" height="542" loading="lazy"><strong>${esc(x.power)}</strong>${esc(x.title)}</li>`).join('')}</ul><u>${esc(w.go)}</u></a>`}).join('');
+/* ---------- 気分でえらぶ：ゲーム集は、それぞれひとつの遊びでそろえてある。tab が札、big がそのテーマ。中のゲームは power（無ければゲーム名）と写真で出す ---------- */
+const WORLD={dasshutsu:{tab:'脱出',big:['ぜんぶ、','脱出。'],txt:'じっくり解く、3Dの謎解き。',go:'扉の並ぶ廊下へ'},
+ matsuri:{tab:'脳トレ',big:['ぜんぶ、','脳トレ。'],txt:'屋台ごとに、使う頭がちがう。',go:'祭りばやしへ行く'},
+ yuenchi:{tab:'お絵かき',big:['ぜんぶ、','お絵かき。'],txt:'指で描いたものが、そのまま動き出す。',go:'ゆうやけ遊園地へ行く'}};
+const LAMP='<svg viewBox="0 0 200 150" aria-hidden="true"><path d="M118 14h64v122h-64z" fill="#f3fff6"/><g class="run" fill="none" stroke="#f3fff6" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"><circle cx="78" cy="30" r="12" fill="#f3fff6" stroke="none"/><path d="M69 54 58 86" stroke-width="19"/><path d="M70 54 92 66 106 54M66 52 44 58 34 76"/><path d="M59 88 82 100 78 128M57 88 44 112 18 114"/></g></svg>';
+{const list=[...(esca.id?[esca]:[]),...colls],W=g=>WORLD[g.id]||{tab:g.title,big:[g.title],txt:g.hook,go:'見に行く'},box=$('worlds');
+ box.innerHTML=list.map(g=>{const w=W(g);return `<div class="world" data-w="${esc(g.id)}"${g===esca?'':` style="background-image:url('${esc(g.thumb)}')"`}>${g===esca?`<i class="lamp">${LAMP}${esc(g.title)}</i>`:`<i>${esc(g.title)}</i>`}<b>${w.big.map(t=>`<span>${esc(t)}</span>`).join('')}</b><p>${esc(w.txt)}</p><ul>${(g.items||[]).map(x=>`<li><a href="${esc(link(x.url))}"${ext} data-g="${esc(x.id)}" data-w="world"><img src="${esc(shot(x))}" alt="" width="480" height="542" loading="lazy"><strong>${esc(x.power||x.title)}</strong>${esc(x.power?x.title:(x.facts||[])[0]||x.short||'')}</a></li>`).join('')}</ul><a class="all" href="${esc(link(g.url))}"${ext} data-g="${esc(g.id)}" data-w="world"><u>${esc(w.go)}</u></a></div>`}).join('');
+ $('tabs').innerHTML=list.map((g,i)=>`<button type="button"${i?'':' class="now"'} aria-pressed="${!i}">${esc(W(g).tab)}</button>`).join('');
+ const tb=[...$('tabs').children],cd=[...box.children],at=c=>c.offsetLeft-cd[0].offsetLeft;
+ tb.forEach((b,i)=>b.onclick=()=>box.scrollTo({left:at(cd[i]),behavior:still?'auto':'smooth'}));
+ box.addEventListener('scroll',()=>{const end=box.scrollLeft>=box.scrollWidth-box.clientWidth-4,n=end?cd.length-1:cd.reduce((m,c,i)=>Math.abs(at(c)-box.scrollLeft)<Math.abs(at(cd[m])-box.scrollLeft)?i:m,0);tb.forEach((b,i)=>{b.classList.toggle('now',i===n);b.setAttribute('aria-pressed',i===n)})},{passive:true})}
 
 /* どこから遊び始めたかを数える */
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[data-g]');if(a)track('select_game',{game_id:a.dataset.g,from:a.dataset.w})});
