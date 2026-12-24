@@ -67,8 +67,8 @@ h2.sec{font:24px/1.3 var(--fude);color:var(--yu4);margin:26px 0 12px;letter-spac
 .tk p{margin:6px 0 8px;font-size:14px;line-height:1.7}
 .tk .rec{font-size:12.5px;color:#7a5a70;margin:0 0 10px}
 .tk .rec b{color:var(--tkink);font-weight:500}
-.tk .keep{display:flex;gap:8px;align-items:baseline;margin:0 0 10px;padding:7px 10px;border:1.5px dashed rgba(58,33,64,.4);border-radius:8px;font-size:13px;line-height:1.5}
-.tk .keep b{flex:none;font-weight:500;color:#c8372b}
+.tk .dare{display:flex;gap:8px;align-items:baseline;margin:0 0 10px;padding:7px 10px;border:1.5px dashed rgba(58,33,64,.4);border-radius:8px;font-size:13px;line-height:1.5}
+.tk .dare b{flex:none;font-weight:500;color:#c8372b}
 .tk .ride{display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:999px;background:#ef3b2d;color:#fff;text-decoration:none;font:18px/1 var(--fude);letter-spacing:.06em;box-shadow:0 4px 0 #8f1d14}
 .tk .ride:active{transform:translateY(3px);box-shadow:0 1px 0 #8f1d14}
 .tk.soon{opacity:.82}
@@ -89,14 +89,14 @@ h2.sec{font:24px/1.3 var(--fude);color:var(--yu4);margin:26px 0 12px;letter-spac
 <svg class="over" viewBox="0 0 895 1120" aria-hidden="false">
  <!-- 空のタイトル -->
  <g class="ttl" text-anchor="middle">
-  <text x="447" y="128" font-size="40" class="sub">思い出を持って帰る、ミニゲーム集</text>
+  <text x="447" y="128" font-size="40" class="sub">ギリギリを攻める、度胸だめし</text>
   <text x="447" y="218" font-size="88" class="main">ゆうやけ遊園地</text>
  </g>
- <!-- 観覧車（運行中）：絵の上をタップで、#園長サボってるへ -->
- <a href="kanransha/" class="hot" aria-label="観覧車の#園長サボってるであそぶ">
-  <circle class="hit" cx="255" cy="575" r="175"/>
-  <g transform="translate(245 330)"><g class="bob"><rect class="ring" x="-132" y="-38" width="264" height="82" rx="18"/>
-   <text y="-4" text-anchor="middle" font-size="26" class="k1">観覧車</text><text y="32" text-anchor="middle" font-size="28" class="k2">#園長サボってる</text>
+ <!-- おばけ屋敷（運行中）：右の小屋のあたりをタップで -->
+ <a href="obake/" class="hot" aria-label="おばけ屋敷 目をそらすなであそぶ">
+  <path class="hit" d="M705 830H895V1060H705Z"/>
+  <g transform="translate(752 858)"><g class="bob"><rect class="ring" x="-132" y="-38" width="264" height="82" rx="18"/>
+   <text y="-4" text-anchor="middle" font-size="26" class="k1">おばけ屋敷</text><text y="32" text-anchor="middle" font-size="30" class="k2">目をそらすな</text>
    <path d="M-14 44 0 66 14 44Z" class="tip"/></g></g>
  </a>
  <!-- ジェットコースター（運行中）：絵の上をタップで、のりばへ -->
@@ -110,12 +110,12 @@ h2.sec{font:24px/1.3 var(--fude);color:var(--yu4);margin:26px 0 12px;letter-spac
  <path id="arch" d="M412 862 Q556 820 702 862" fill="none"/>
  <text class="gate" font-size="34"><textPath href="#arch" startOffset="50%" text-anchor="middle">ゆうやけ遊園地</textPath></text>
 </svg>
-<div class="say">観覧車かコースターをタップで、のりばへ</div>
+<div class="say">コースターかおばけ屋敷をタップで、のりばへ</div>
 </div>
 </div>
 
 <main class="wrap">
- <p class="lead">のるたびに、自分だけの写真や動画が残る遊園地です。同じ思い出は、ふたつとできません。</p>
+ <p class="lead">絶叫と度胸だめしの遊園地です。ギリギリまで攻めるほど高得点。攻めすぎると、落ちるか、気絶します。</p>
 
  <h2 class="sec">のりもの</h2>
  <ul class="tickets" id="rides"></ul>
@@ -127,7 +127,7 @@ h2.sec{font:24px/1.3 var(--fude);color:var(--yu4);margin:26px 0 12px;letter-spac
   <p>下り坂で速くなり、上り坂で遅くなります。基本の速さはだんだん上がります。レールの長さには限りがあるので、空に浮かぶレール材を拾って足してください。レールが途切れたら終わりです。</p>
   <p>点数は、走った距離に平均の速さと怖さの倍率をかけた基本点と、宙返りやドロップなどの技ボーナスの合計です。</p>
  </details>
- <p class="lead">遊び方と攻略：<a href="guide-coaster.html">つぎたしコースター</a>、<a href="guide-kanransha.html">#園長サボってる</a></p>
+ <p class="lead">遊び方と攻略：<a href="guide-coaster.html">つぎたしコースター</a></p>
 </main>
 
 <footer class="foot"><div class="wrap">
@@ -138,17 +138,17 @@ h2.sec{font:24px/1.3 var(--fude);color:var(--yu4);margin:26px 0 12px;letter-spac
 <script>
 /* ゆうやけ遊園地ののりもの一覧。
    のりものを増やすときは RIDES に1つ足す（トップの games.js の yuenchi の items にも足す）。
-   この遊園地は「のるたびに自分だけの写真や動画が残る」ゲームでそろえる。keep に、遊んだあとに残るものを書く。
+   この遊園地は「絶叫・度胸だめし」（ギリギリを攻めるほど高得点、攻めすぎると終わり）のゲームでそろえる。dare に、何が度胸だめしなのかを書く。
    できあがってから足す（つくりかけは出さない）。メリーゴーランドとおばけ屋敷の絵は yuenchi/art/ の ic_carousel.webp と ic_ghost.webp。記録は共通の記録部品（tg-records）から読む */
 const RIDES=[
  {id:'coaster',title:'つぎたしコースター',url:'coaster/',open:true,mark:'描',
   hook:'レールの先がないジェットコースター。指でレールを描き足して、走らせつづけよう。だんだん速く、宙返りも描ける。',
-  keep:'自分の描いたコースを走る、3Dの乗車動画',
+  dare:'急に落とすほど高得点。無理をすると脱線',
   unit:'点',icon:'ic_coaster.webp'},
- {id:'kanransha',title:'観覧車 #園長サボってる',url:'kanransha/',open:true,mark:'撮',
-  hook:'観覧車に乗って、園内のどこかでサボっている園長を探して写真に撮ろう。指で見回してズーム、1周のあいだが勝負。',
-  keep:'撮った1枚と、ついた#タグ',
-  icon:'ic_wheel.webp'}
+ {id:'obake',title:'おばけ屋敷 目をそらすな',url:'obake/',open:true,mark:'霊',
+  hook:'迫ってくるおばけを見つめて、ぶつかる直前に目をつぶる。押しているあいだだけ、目があく。',
+  dare:'近いほど高得点。遅れると気絶',
+  icon:'ic_ghost.webp'}
 ];
 (function(){
  const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -161,7 +161,7 @@ const RIDES=[
   return `<li class="tk${r.open?'':' soon'}">
   <div class="stub"><span>${r.icon?`<img src="yuenchi/art/${esc(r.icon)}" alt="" width="64" height="64" loading="lazy">`:`<b>${esc(r.mark)}</b>`}${r.open?'1回券':'工事中'}</span></div>
   <div class="body"><h3>${esc(r.title)}<span class="st">${r.open?'運行中':'工事中'}</span></h3>
-   <p>${esc(r.hook)}</p>${r.keep?`<p class="keep"><b>おみやげ</b>${esc(r.keep)}</p>`:''}${rec}
+   <p>${esc(r.hook)}</p>${r.dare?`<p class="dare"><b>度胸</b>${esc(r.dare)}</p>`:''}${rec}
    ${r.open?`<a class="ride" href="${href}">のる</a>`:''}</div></li>`}).join('');
 })();
 </script>
