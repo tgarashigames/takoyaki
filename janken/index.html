@@ -26,7 +26,6 @@ button:focus-visible{outline:4px solid var(--blue);outline-offset:2px;border-rad
 /* 貼り紙 */
 .pp{position:relative;font-family:var(--pen);background:#fffdf4;padding:9px 9px 8px;box-shadow:0 1px 1px #0003,0 5px 9px -3px #0006;border-radius:1px 1px 9px 1px/1px 1px 3px 1px;line-height:1.28;text-align:center;word-break:auto-phrase;text-wrap:balance}
 .pp::before{content:"";position:absolute;top:-6px;left:50%;width:40px;height:13px;margin-left:-20px;background:#ffffff8c;box-shadow:0 1px 1px #0002;transform:rotate(-2deg)}
-.pp u.x{background:var(--red)}
 .pp.foe{background:var(--foe)}.pp.me{background:var(--me)}.pp.all{background:var(--all)}
 .pp u{text-decoration:none;font:700 12px/1.35 var(--ui);background:var(--ink);color:#fff;border-radius:3px;padding:0 3px;margin-right:3px;white-space:nowrap}
 
@@ -43,12 +42,10 @@ button:focus-visible{outline:4px solid var(--blue);outline-offset:2px;border-rad
 #say2{margin:7px 10px 0;text-align:center;font-size:14px;min-height:22px;z-index:2;flex:none}
 #say2 span{background:#fff;border-radius:11px;padding:3px 11px;display:inline-block;box-shadow:0 1px 2px #0004}
 #opp{position:relative;z-index:2;flex:none;padding:8px 8px 0;display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
-.oc{position:relative;display:flex}
-.oc .pp{flex:1;min-height:56px;padding:6px 3px 5px 29px;font-size:13px;line-height:1.25;display:grid;place-items:center}
-.oc .pp::before{display:none}
-.oc i{position:absolute;left:-7px;top:-6px;z-index:1;width:34px;aspect-ratio:330/390;overflow:hidden;filter:drop-shadow(0 1px 1px #0005)}
-.oc i .te{width:100%}
-.oc.no{opacity:.45;filter:grayscale(1)}.oc.none .pp{background:#ffffff8c;color:#20242bb0;box-shadow:none}
+.oc{position:relative;display:flex;align-items:center;justify-content:center;gap:9px;background:#ffffffb8;border-radius:6px;min-height:40px;font-weight:700;font-size:16px}
+.oc i{width:32px;aspect-ratio:330/390;overflow:hidden;filter:drop-shadow(0 1px 1px #0005)}
+.oc i .te{width:100%}.oc em{font:700 12px/1 var(--ui);color:#fff;background:var(--red);border-radius:3px;padding:3px 5px}
+.oc.no i,.oc.no span{opacity:.4;filter:grayscale(1)}
 /* 壁。上が相手のルール、下が自分のルール */
 #wall{flex:1;min-height:0;display:grid;grid-template-rows:1fr 1fr;padding:9px 10px 17px;gap:7px;z-index:1}
 .sd{position:relative;display:flex;flex-direction:column;justify-content:center;border-radius:8px;padding:20px 8px 7px}
@@ -74,7 +71,7 @@ button:focus-visible{outline:4px solid var(--blue);outline-offset:2px;border-rad
 .mt b{display:inline-block;width:1.25em;font-weight:700}.mt .w b{color:var(--blue)}.mt .l b{color:var(--red)}
 .mt .ch{background:linear-gradient(transparent 55%,#ffe100 55%)}
 .ct{position:absolute;z-index:2;font:700 14px/1 var(--ui);background:var(--ink);color:#fff;border-radius:11px;padding:4px 7px}
-.hd .ct{top:-3px;right:2px}.oc .ct{left:-5px;bottom:-4px;font-size:12px;padding:3px 5px}.oc .s{font-size:12px;letter-spacing:-.03em}.ct.z{background:var(--red)}
+.hd .ct{top:-3px;right:2px}.ct.z{background:var(--red)}
 .hd[disabled]{cursor:not-allowed}.hd[disabled] .te,.hd[disabled] .pp,.hd[disabled] .mt{opacity:.32;filter:grayscale(1)}
 .hd .ng{position:absolute;top:34px;z-index:2;color:var(--red);border:4px solid var(--red);background:#fffd;font:21px/1 var(--pen);padding:7px 9px;border-radius:6px;transform:rotate(-9deg)}
 /* 対決 */
@@ -127,7 +124,7 @@ button[disabled]{cursor:not-allowed}.sub button[disabled],.sp[disabled]{filter:g
 .top{margin:12px 0 0;padding:0;list-style:none;counter-reset:n;text-align:left;font:15px/1.9 var(--ui)}.top li{display:flex;gap:8px;border-top:1px solid #20242b22;counter-increment:n}.top li::before{content:counter(n) "位";width:2.8em}.top span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #wt{min-height:44px;text-decoration:underline;font-weight:700}
 #say{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-@media(max-height:620px){.oc .pp{min-height:48px;font-size:13px}.sd .pp{font-size:13px;min-height:29px;padding:6px 4px 4px}.hd .pp{height:62px;font-size:14px}.sd{padding-top:17px}#tray{padding-top:17px}#sc{font-size:36px}#home{padding-top:16px}#deco{min-height:96px}#home .poster{padding:14px 12px 12px}#home h1{font-size:12.5vw}#home .poster p{font-size:16px}}
+@media(max-height:620px){.oc{min-height:36px}.sd .pp{font-size:13px;min-height:29px;padding:6px 4px 4px}.hd .pp{height:62px;font-size:14px}.sd{padding-top:17px}#tray{padding-top:17px}#sc{font-size:36px}#home{padding-top:16px}#deco{min-height:96px}#home .poster{padding:14px 12px 12px}#home h1{font-size:12.5vw}#home .poster p{font-size:16px}}
 </style>
 </head>
 <body>
@@ -140,7 +137,7 @@ button[disabled]{cursor:not-allowed}.sub button[disabled],.sp[disabled]{filter:g
   <div id="say2"></div>
   <div id="opp"></div>
   <div id="wall"><div class="sd" id="w1"><span class="tp">相手のルール</span><span class="lg"><b>青</b>は自分に有利、<b>赤</b>は相手に有利</span><div class="g"></div></div><div class="sd" id="w0"><span class="tp">自分のルール</span><div class="g"></div></div></div>
-  <div id="tray"><div id="cap"><span class="tp">この手で負けたら、もらえるルール</span></div><div id="hands"></div><div id="res" hidden></div></div>
+  <div id="tray"><div id="cap"><span class="tp"></span></div><div id="hands"></div><div id="res" hidden></div></div>
   <div id="arena" hidden><div class="te" id="g1"></div><div class="te" id="g0"></div><div id="call"></div><div id="why"></div></div>
   <div id="ban" hidden></div>
   <div id="home"></div>
@@ -187,10 +184,10 @@ addEventListener('pointerdown',()=>{try{ac=ac||new (window.AudioContext||webkitA
 let st,M=null,busy=false,nth=0,clock=0;
 /* だれに効くルールかを頭につける。mine: 自分に効く */
 const tag=(r,mine)=>(J.RULES[r].life==='now'?'':`<u>${mine?'自分':'相手'}</u>`);
-const card=(r,h,p)=>`<span>${J.clash(st,p,h)?'<u class="x">消しあう</u>':''}${tag(r,(J.RULES[r].to==='me')===(p===0))}${J.say(r,J.handOf(r,h))}</span>`;
+const card=(r,h)=>`<span>${tag(r,J.RULES[r].to==='me')}${J.say(r,J.handOf(r,h))}</span>`;
 
 function wall(add){ // add: いま足された紙（使い切りのものは st.notes で live でなくても見せる）
-  for(const p of[0,1]){const N=st.notes.filter(n=>n.p===p&&(n.live||n===add||(add&&add.clash===st.notes.indexOf(n)))),g=$('w'+p).querySelector('.g');
+  for(const p of[0,1]){const N=st.notes.filter(n=>n.p===p&&(n.live||n===add)),g=$('w'+p).querySelector('.g');
     g.innerHTML=N.map(n=>`<div class="pp ${(J.RULES[n.r].to==='me')===(p===0)?'me':'foe'}" data-i="${st.notes.indexOf(n)}">${J.say(n.r,n.h)}</div>`).join('');
     if(!N.length)g.outerHTML='<div class="g"></div><div class="no">まだ、ふつうのじゃんけん</div>';
     const no=$('w'+p).querySelectorAll('.no');no.forEach((x,i)=>(N.length||i)&&x.remove())}
@@ -203,13 +200,13 @@ function matchup(h){ // その手で、相手のどの手に勝ち、どの手�
 }
 function tray(){
   const ok=J.legal(st,0),ob=J.legal(st,1),fin=st.round>=J.LAST,ot=J.over(st);
-  const ct=(p,h)=>ot?'':`<span class="ct ${st.hand[p][h]?'':'z'}">${p?'':'残り'}${st.hand[p][h]}枚</span>`,ng=(p,h)=>ot||st.hand[p][h]?'禁止':'品切れ';
+  const ct=h=>ot?'':`<span class="ct ${st.hand[0][h]?'':'z'}">残り${st.hand[0][h]}枚</span>`;
   $('hands').hidden=false;$('opp').hidden=false;$('res').hidden=true;$('cap').hidden=false;
-  $('cap').firstChild.textContent=fin?(st.round>J.LAST?'ルールなしの、一発勝負':'最終戦。負けても、もう何ももらえない'):'この手で負けたら、もらえるルール';
-  $('hands').innerHTML=[0,1,2].map(h=>{const r=st.cards[0][h],no=!ok.includes(h);
-    return `<button class="hd" data-h="${h}" ${no?'disabled':''} aria-label="${H[h]}を出す">${glove('me',FR[h][3])}<span class="nm">${H[h]}</span>${ct(0,h)}${no?`<span class="ng">${ng(0,h)}</span>`:''}<div class="pp ${r?'me':'none'}">${r?card(r,h,0):'なし'}</div><div class="mt">${matchup(h)}</div></button>`}).join('');
-  $('opp').innerHTML=[0,1,2].map(h=>{const r=st.cards[1][h],no=!ob.includes(h);
-    return `<div class="oc ${no?'no':''} ${r?'':'none'}"><i>${glove(M.glove,FR[h][3])}</i>${ct(1,h)}<div class="pp foe">${no?`<span>${ng(1,h)}</span>`:r?card(r,h,1).replace('<span',J.say(r,h).length>9?'<span class="s"':'<span'):'なし'}</div></div>`}).join('');
+  $('cap').firstChild.textContent=fin?(st.round>J.LAST?'ルールなしの、一発勝負':'最終戦。負けても、もう何ももらえない'):'この手で負けたら、もらえるルール（2人とも同じ）';
+  $('hands').innerHTML=[0,1,2].map(h=>{const r=st.cards[h],no=!ok.includes(h),own=J.owned(st,0,h);
+    return `<button class="hd" data-h="${h}" ${no?'disabled':''} aria-label="${H[h]}を出す">${glove('me',FR[h][3])}<span class="nm">${H[h]}</span>${ct(h)}${no?`<span class="ng">${st.hand[0][h]?'禁止':'品切れ'}</span>`:''}<div class="pp ${r&&!own?'me':'none'}">${own?'もう持っている':r?card(r,h):'なし'}</div><div class="mt">${matchup(h)}</div></button>`}).join('');
+  $('opp').innerHTML=[0,1,2].map(h=>{const n=st.hand[1][h],no=!ob.includes(h);
+    return `<div class="oc ${no?'no':''}" aria-label="相手の${H[h]}"><i>${glove(M.glove,FR[h][3])}</i>${ot?'':`<span>${n}枚</span>`}${no&&n&&!ot?'<em>禁止</em>':''}</div>`}).join('');
 }
 function head(s=st.s){$('s0').textContent=s[0];$('s1').textContent=s[1];$('rd').textContent=st.round>J.LAST?'延長':st.round+'戦目'}
 const speak=t=>{$('say2').innerHTML=t?`<span>${esc(t)}</span>`:''};
@@ -218,8 +215,8 @@ function turn(){ // 手を選ぶ場面
   busy=false;$('arena').hidden=true;head();tray();$('tray').style.transform='';
   if(J.over(st))speak(st.d?'あいこ。もう一回':'')
   else if(st.pot)speak(`持ち越し中。この戦に勝つと${st.pot+1}勝`)
-  else speak(st.round===J.LAST?'最終戦':M.rumor?'うわさ：'+M.rumor:st.round===1?'上が相手のもらうルール、下が自分のもらうルール':'');
-  if(M.mode==='cpu'){sv.m={v:3,st,id:M.id};save()}
+  else speak(st.round===J.LAST?'最終戦':st.round===1&&M.mode!=='cpu'?'もらえるルールは、この試合の最後まで同じ':M.rumor?'うわさ：'+M.rumor:'');
+  if(M.mode==='cpu'){sv.m={v:4,st,id:M.id};save()}
   else{let left=20;clearInterval(clock);const say=$('say2').textContent;
     clock=setInterval(()=>{left--;if(left<=10&&left>=0){speak(`あと${left}秒`+(say?`　${say}`:''));if(left<=5)se('tick')}
       if(left<=0){const a=J.legal(st,0);throwHand(a[Math.floor(rnd()*a.length)])}},1000)}
@@ -281,10 +278,6 @@ async function throwHand(h){
     await anim(el,[{transform:`translate(${x}px,${y0}px) scale(.7) rotate(-20deg)`},{transform:`translate(${x}px,${y1}px) scale(1.6) rotate(3deg)`,offset:.35},{transform:`translate(${x}px,${y1}px) scale(1.6) rotate(2deg)`,offset:.82},{transform:'none'}],{duration:1500,easing:'ease-out'});
     se('slap');$('wall').style.zIndex='';el.style.zIndex='';anim($('app'),[{transform:'translateY(5px)'},{transform:'translateY(-3px)'},{transform:'none'}],{duration:130});
     if(mid.join()!==S.s.join()){head(S.s);for(const i of[0,1])if(mid[i]!==S.s[i])anim($('s'+i),[{transform:'scale(2.1) rotate(-14deg)'},{transform:'none'}],{duration:450})}
-    if(note.clash!==undefined){ // 同じルールが向かいあって、両方消える
-      speak('同じルールがぶつかって、両方消えた');await wait(700);se('peel');
-      await Promise.all([note.clash,S.notes.indexOf(note)].map((i,k)=>$('wall').querySelector(`[data-i="${i}"]`)).filter(Boolean).map((e,k)=>anim(e,[{transform:'none'},{transform:`translateY(60vh) rotate(${k?45:-45}deg)`}],{duration:560,easing:'ease-in',fill:'forwards'})));
-    }
     await wait(note.live?350:900);
   }
   if(M===m)next(S);
@@ -296,8 +289,7 @@ async function leave(){const o={duration:190,easing:'ease-in',fill:'forwards'};
 }
 async function next(S){
   const w=J.winner(S),m=M;
-  if(w>=0){const eq=S.s[0]===S.s[1]&&S.notes.find(n=>n.live&&J.RULES[n.r].tie);st=S;if(eq){head();await banner(`同点！ ${eq.p?'相手':'自分'}「${J.say(eq.r,eq.h)}」`,'all',1700);if(M!==m)return}return finish(w)}
-  J.refill(S,M.rnd(S.round));
+  if(w>=0){st=S;return finish(w)}
   if(S.round===J.LAST+1){st=S;
     await banner('同点！ ルールも手札もなしの、ただのじゃんけんで決着','all',1700);se('peel');
     await Promise.all([...$('wall').querySelectorAll('.pp')].map((e,i)=>anim(e,[{transform:'none'},{transform:`translateY(70vh) rotate(${i%2?50:-40}deg)`}],{duration:520,delay:i*70,easing:'ease-in',fill:'forwards'})));
@@ -374,14 +366,14 @@ async function rematch(m){
 /* ---------- はじめの画面 ---------- */
 let R=null,seek=0;
 /* 手札制より前の画面をひらいたままの相手とは、ルールが合わない */
-const VER=3,OLD='どちらかの画面が古いままです。2人とも、読み込みなおしてください。';
+const VER=4,OLD='どちらかの画面が古いままです。2人とも、読み込みなおしてください。';
 const fits=room=>room.foe.v===VER||(room.close(),false);
 const net=async()=>R=R||await TGRoom.open('janken');
 const show=h=>{seek++;$('home').hidden=false;$('home').innerHTML=h;$('home').scrollTop=0};
 const oops=e=>({none:'その部屋は見つかりません。',full:'その部屋は、もう2人そろっています。',used:'その部屋の勝負は、もう終わっています。',old:OLD})[e&&e.message]||'つながりませんでした。電波を確かめて、もう一度押してください。';
 function home(){
   const off=ONLINE?'':'disabled',won=ids.filter(i=>(sv.cpu[i]||[0])[0]).length;
-  show(`<div class="pp poster"><h1>連戦<br>じゃんけん</h1><p>手札は3種類を2枚ずつ。5戦して、勝ちの多いほうが勝ち。負けると、ルールがもらえる。</p></div>
+  show(`<div class="pp poster"><h1>連戦<br>じゃんけん</h1><p>手札は3種類を2枚ずつ。5戦して、勝ちの多いほうが勝ち。負けると、出した手のルールがもらえる。</p></div>
   <div id="deco">${glove('me',3,'left:9%;rotate:-7deg')}${glove('sato',6,'right:7%;rotate:6deg')}</div>
   <div id="modes"><button class="sp" id="m2" ${off}>レート戦<small>${ONLINE?'知らない人と自動で対戦':'サイトに出すと遊べます'}</small></button>
   <div class="sub"><button id="m0">コンピューター<small>${won}/${ids.length}人に勝った</small></button><button id="m1" ${off}>友だちと<small>${ONLINE?'リンクを送って対戦':'サイトに出すと遊べます'}</small></button></div>
@@ -439,7 +431,7 @@ addEventListener('keydown',e=>{const h='123'.indexOf(e.key);if(h<0||e.repeat||!$
 const q=new URLSearchParams(location.search).get('r');
 /* コンピューター戦は、とちゅうで閉じても、つづきから */
 if(ONLINE&&q&&/^[a-z0-9]{10}$/.test(q))linkJoin(q);
-else if(sv.m&&sv.m.v===3&&J.RIVALS[sv.m.id])cpu(sv.m.id,sv.m.st);else home();
+else if(sv.m&&sv.m.v===4&&J.RIVALS[sv.m.id])cpu(sv.m.id,sv.m.st);else home();
 }
 </script>
 </body>
