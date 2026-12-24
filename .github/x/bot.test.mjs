@@ -259,7 +259,7 @@ test('自分の投稿を、出してから20時間以上たってから、13時�
 });
 
 test('レビュー募集を毎日21時に出し、ゲームを聞くものは、その投稿が出てから引用する', async () => {
-  const asks = [{ id: 'r1', text: '募集1' }, { id: 'r2', text: 'これ、どう？', quote: 'p06' }, { id: 'r3', text: '募集3' }, { id: 'r4', text: '大みそか', only: '2026-12-31' }];
+  const asks = [{ id: 'r1', text: '募集1' }, { id: 'r2', text: 'これ、どう？', quote: 'p06' }, { id: 'r3', text: '募集3' }, { id: 'r4', text: '大みそか', only: '2026-12-31', media: 'img/play/yuenchi-page.png' }];
   const w = await world({ asks });
   for (let d = 28; d <= 31; d++) for (const h of ['03:23', '10:23', '16:23', '22:23']) assert.equal((await w.run(`2026-12-${d}T${h}`)).code, 0);
   const { quotes, posts } = w.log();
@@ -267,6 +267,7 @@ test('レビュー募集を毎日21時に出し、ゲームを聞くものは、
   const made = quotes.map(q => w.posts.find(p => p.id === q.bufferId).quote);
   assert.deepEqual(made, [undefined, undefined, posts.find(p => p.id === 'p06').bufferId, undefined]);
   for (const d of ['28', '29', '30', '31']) assert.equal(posts.filter(p => p.slot.startsWith(`2026-12-${d}`)).length, 5);
+  assert.match(w.posts.find(p => p.id === quotes[3].bufferId).assets, /image: \{ id: "as1" \}/);
   assert.match(L.check([item('a')], CFG, HERE, [{ id: 'x', text: '広告をクリックしてね' }]).join(), /押すお願い/);
   w.close();
 });

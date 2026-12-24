@@ -5,7 +5,7 @@
 <script async src="/lib/tg-ga.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>とうがらしGAMES｜ブラウザですぐ遊べるミニゲーム</title>
-<meta name="description" content="とうがらしGAMESは、スマホやパソコンのブラウザで、登録なし・無料ですぐ遊べるミニゲームのサイトです。遊ぶほど夜祭りがにぎやかになるお祭りのミニゲーム集「祭りばやし」などを公開しています。">
+<meta name="description" content="とうがらしGAMESは、スマホやパソコンのブラウザで、登録なし・無料ですぐ遊べるミニゲームのサイトです。遊ぶほど夜祭りがにぎやかになるお祭りの脳トレ詰め合わせ「祭りばやし」などを公開しています。">
 <meta property="og:title" content="とうがらしGAMES">
 <meta property="og:description" content="ブラウザですぐ遊べる、ちょっと辛口のミニゲーム。">
 <meta property="og:type" content="website">
@@ -159,6 +159,10 @@ section.blk{position:relative;padding:58px 0 0}
 .world::before{content:"";position:absolute;inset:0;background:linear-gradient(transparent 25%,rgba(13,8,7,.88) 84%)}
 .world>*{position:relative}
 .world b{font:clamp(34px,10vw,46px)/1.1 var(--fude);letter-spacing:-.03em;white-space:nowrap}
+.world i{align-self:flex-start;margin-bottom:8px;padding:5px 10px 6px;background:var(--shiro);color:var(--kuro);font:14px/1.2 var(--fude);transform:rotate(-2deg)}
+.world ul{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;margin:12px 0 0;padding:0;list-style:none;max-width:26em}
+.world li{padding:7px 0 6px;border-top:1px solid rgba(255,255,255,.35);font-size:12px;line-height:1.4}
+.world li strong{display:block;font:17px/1.3 var(--fude)}
 .world span{margin-top:6px;font-size:14px;font-weight:500;line-height:1.6;max-width:26em}
 .world u{align-self:flex-start;margin-top:12px;padding:12px 18px 13px;background:var(--aka);color:var(--kuro);text-decoration:none;font:15px/1.2 var(--fude)}
 
@@ -405,9 +409,9 @@ $('esc').innerHTML=esca.items.map(g=>`<li><a href="${esc(link(g.url))}"${ext} da
 /* ---------- ゲーム集：通り道ではなく、育っていく場所として見せる ---------- */
 const LVN=['ひっそり宵宮','提灯ともる','屋台ずらり','花火あがる','神輿がくる','盆踊りの大祭り','伝説の夜祭り'];
 const lv=Math.max(0,Math.min(6,+((jget('tg-fest')||{}).seenLv)||0));
-const WORLD={matsuri:{img:lv?`img/bg-lv${lv+1}.webp`:'img/thumb-matsuri.webp',txt:lv?`いまの祭りは「${LVN[lv]}」。${lv<6?'もっと遊ぶと、もっとにぎやかに。':'ついに伝説になった。'}`:'屋台で遊ぶたびに提灯がともり、花火があがり、神輿がやってくる。',go:'お祭りを見に行く'},
+const WORLD={matsuri:{img:lv?`img/bg-lv${lv+1}.webp`:'img/thumb-matsuri.webp',txt:lv?`いまの祭りは「${LVN[lv]}」。${lv<6?'もっと遊ぶと、もっとにぎやかに。':'ついに伝説になった。'}`:'屋台ごとに、使う頭がちがう。遊ぶたびに提灯がともり、花火があがる。',go:'お祭りを見に行く'},
  yuenchi:{img:'img/thumb-yuenchi.webp',txt:'のりものが、ひとつずつ増えていく。',go:'遊園地を歩く'}};
-$('worlds').innerHTML=colls.map(g=>{const w=WORLD[g.id]||{img:g.thumb,txt:g.hook,go:'見に行く'};return `<a class="world" href="${esc(link(g.url))}"${ext} data-g="${esc(g.id)}" data-w="world" style="background-image:url('${esc(w.img)}')"><b>${esc(g.title)}</b><span>${esc(w.txt)}</span><u>${esc(w.go)}</u></a>`}).join('');
+$('worlds').innerHTML=colls.map(g=>{const w=WORLD[g.id]||{img:g.thumb,txt:g.hook,go:'見に行く'};return `<a class="world" href="${esc(link(g.url))}"${ext} data-g="${esc(g.id)}" data-w="world" style="background-image:url('${esc(w.img)}')">${g.pack?`<i>${esc(g.pack)}</i>`:''}<b>${esc(g.title)}</b><span>${esc(w.txt)}</span>${g.pack?`<ul>${(g.items||[]).filter(x=>x.power).map(x=>`<li><strong>${esc(x.power)}</strong>${esc(x.title)}</li>`).join('')}</ul>`:''}<u>${esc(w.go)}</u></a>`}).join('');
 
 /* どこから遊び始めたかを数える */
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[data-g]');if(a)track('select_game',{game_id:a.dataset.g,from:a.dataset.w})});

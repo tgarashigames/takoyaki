@@ -2,6 +2,7 @@
    新しいゲームを本番に出すときは、ここに1つ足して live:true にする。live:false は試し版のトップでだけ「準備中」として出る。
    置き場所は https://tgarashigames.com/<id>/ （記録部品 lib/tg-record.js の既定と同じ）。
    kind:'collection' はゲーム集。items にその中のゲームを並べる。ひみつのゲームは載せない。
+   pack はゲーム集の中身をひとことで言う札（トップのゲーム集の絵に出る）。items の power は、そのゲームで使う頭（力）。pack の下にゲーム名とならべて出す。
    added は本番に出した日。ミニゲームは新しい順に並ぶ。
    icon はトップのカードに出す正方形のアイコン（img/icon-<id>.webp、400x400）。ゲームの見た目に合わせた背景・タイトル文字・絵を入れる。
    新しいゲームをトップに載せるときは、アイコンも作って icon を入れる（無いときは mark の1文字が出る）。
@@ -9,18 +10,18 @@
    ゲーム集の items も、トップでは1本ずつほかのゲームと同じ大きさで並ぶ（ゲーム集のページを通らずに遊べる）。
    いちばん下の TG_POPULAR は遊ばれている順。先頭がトップのいちばん上に出て、2位からが「よく遊ばれてる」に並ぶ。自動では変わらないので、アクセス解析の game_start を見て書き換える。 */
 window.TG_GAMES = [
- {id:'matsuri', kind:'collection', title:'祭りばやし', url:'matsuri/', live:true, added:'2026-12-15',
+ {id:'matsuri', kind:'collection', title:'祭りばやし', pack:'脳トレの詰め合わせ', url:'matsuri/', live:true, added:'2026-12-15',
   thumb:'img/thumb-matsuri.webp',
-  hook:'遊ぶほどにぎやかになる夜祭りのミニゲーム集。屋台で遊ぶと提灯がともり、花火があがり、神輿がやってきます。',
+  hook:'段取り、切りかえ、記憶、先読み。屋台ごとに使う頭がちがう、夜祭りの脳トレ詰め合わせ。遊ぶほどお祭りがにぎやかになります。',
   items:[
-   {id:'takoyaki', big:['たこ焼き','屋台'], title:'たこ焼き屋台', url:'takoyaki/', added:'2026-12-15', icon:'img/icon-takoyaki.webp', short:'60秒で焼く', clip:true,
-    hook:'60秒でどれだけ売れるか勝負。焼いて、返して、焦がす前に舟へ。', color:'#d9381e'},
-   {id:'kingyo', big:['金魚','すくい'], title:'金魚すくい', url:'kingyo/', added:'2026-12-15', icon:'img/icon-kingyo.webp', short:'45秒ですくう', clip:true,
-    hook:'お題に合う金魚だけをすくう45秒。ポイはすぐ破れる。', color:'#2f6fd0'},
-   {id:'shateki', big:['射的'], title:'射的', url:'shateki/', added:'2026-12-15', icon:'img/icon-shateki.webp', short:'覚えて撃つ', clip:true,
+   {id:'takoyaki', big:['たこ焼き','屋台'], title:'たこ焼き屋台', url:'takoyaki/', added:'2026-12-15', icon:'img/icon-takoyaki.webp', short:'段取りの脳トレ', power:'段取り', clip:true,
+    hook:'12個の焼け具合を、同時に見張る60秒。焼いて、返して、焦がす前に舟へ。', color:'#d9381e'},
+   {id:'kingyo', big:['金魚','すくい'], title:'金魚すくい', url:'kingyo/', added:'2026-12-15', icon:'img/icon-kingyo.webp', short:'切りかえの脳トレ', power:'切りかえ', clip:true,
+    hook:'ころころ変わるお題に、頭を切りかえてすくう45秒。字の色にだまされるな。', color:'#2f6fd0'},
+   {id:'shateki', big:['射的'], title:'射的', url:'shateki/', added:'2026-12-15', icon:'img/icon-shateki.webp', short:'記憶の脳トレ', power:'記憶', clip:true,
     hook:'光った順番を覚えて、コルクで撃ち落とす。', color:'#2f8a5a'},
-   {id:'smartball', title:'スマートボール', url:'smartball/', added:'2026-12-15', icon:'img/icon-smartball.webp', short:'はじいて3つ',
-    hook:'玉をはじいて穴へ。光った穴が3つ並べば大当たり。', color:'#2f5f8a'}]},
+   {id:'smartball', title:'スマートボール', url:'smartball/', added:'2026-12-15', icon:'img/icon-smartball.webp', short:'先読みの脳トレ', power:'先読み',
+    hook:'転がる玉は、どの穴に落ちる？ 転がる前に読み切る60秒。', color:'#2f5f8a'}]},
 
  {id:'yuenchi', kind:'collection', title:'ゆうやけ遊園地', pack:'お絵かきゲームの詰め合わせ', url:'yuenchi/', live:true, added:'2026-12-18',
   thumb:'img/thumb-yuenchi.webp',
@@ -31,12 +32,12 @@ window.TG_GAMES = [
    {id:'coaster', big:['つぎたし','コースター'], title:'つぎたしコースター', url:'coaster/', added:'2026-12-18', icon:'img/icon-coaster.webp', short:'指でレール', power:'レールを描く', clip:true,
     hook:'走るコースターの先に、指でレールを描き足す。止めたら落ちる。', color:'#ef3b2d'}]},
 
- {id:'kanransha', big:['#園長','サボってる'], title:'#園長サボってる', url:'kanransha/', live:true, added:'2026-12-18', mark:'園', color:'#7b4fa8', icon:'img/icon-kanransha.webp', short:'毎日さがす', clip:true,
-  hook:'観覧車1周のあいだに、サボっている園長を探して撮る。場所は毎日変わる。',
-  tags:['さがす','写真']},
+ {id:'kanransha', big:['#園長','サボってる'], title:'#園長サボってる', url:'kanransha/', live:true, added:'2026-12-18', mark:'園', color:'#7b4fa8', icon:'img/icon-kanransha.webp', short:'現行犯で撮る', clip:true,
+  hook:'観覧車から、サボる園長を現行犯で撮る。カメラに気づくと、働くフリをする。',
+  tags:['さがす','タイミング']},
 
  {id:'dogeza', big:['土下座','メテオ'], lead:'長押しで打ち上げて、土下座で落とす。ギリギリほど許される。', title:'土下座メテオ', url:'dogeza/', live:true, added:'2026-12-16', mark:'土', color:'#e0a21b', icon:'img/icon-dogeza.webp', short:'長押しで謝る', clip:true,
-  hook:'長押しで会社員を空へ打ち上げ、土下座の姿勢で隕石のように落とす。地面に当たる瞬間にもう一度押して、ギリギリで許してもらう。',
+  hook:'長押しで会社員を空へ打ち上げ、土下座の姿勢で隕石のように落とす。地面に当たる瞬間にもう一度押し、掘りながら追い土下座。10人に許されるまで、段位と衣装とお宝を集める。',
   tags:['長押し','タイミング']},
 
  {id:'batsu', big:['閉じろ！','ニセ広告'], title:'閉じろ！ニセ広告', url:'batsu/', live:true, added:'2026-12-16', mark:'×', color:'#3a86c8', icon:'img/icon-batsu.webp', short:'×を押すだけ', clip:true,
@@ -44,7 +45,7 @@ window.TG_GAMES = [
   tags:['タップ','反射']},
 
  {id:'chartsurf', big:['チャート','サーフィン'], lead:'株価の波に乗って30秒。谷で買って、山で売る。', title:'チャートサーフィン', url:'chartsurf/', live:true, added:'2026-12-21', mark:'株', color:'#ff4d6d', icon:'img/icon-chartsurf.webp', short:'30秒で株', clip:true,
-  hook:'株価のグラフに乗って走る30秒。最初に好きなだけ株を買って走り出し、谷で買い増して山で売る。10秒ごとの決算で配当、穴に落ちたら持ち株は紙くず。',
+  hook:'株価のグラフに乗って走る30秒。ボタンは「ジャンプ」と「買う／売る」の2つだけ。谷で買って山で売る。穴に落ちたら持ち株は紙くず。',
   tags:['ジャンプ','売り買い']},
 
  /* 脱出ゲームのまとめ。items に1つ足すと、dasshutsu/ のページに扉が増え、トップの脱出ゲームの欄にも出る。

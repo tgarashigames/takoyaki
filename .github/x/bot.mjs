@@ -200,7 +200,7 @@ async function fillQuotes(ch, log, times, room, added, errors) {
     const target = x.src?.link.match(/status\/(\d+)/)?.[1];
     if (x.src && !target) continue;
     const id = `qt:${x.of}`;
-    const quote = { of: x.of, kind: slot.kind, slot: slot.key, at: new Date(slot.at).toISOString(), link: null, text: x.text, ofText: x.src?.text || '' };
+    const quote = { of: x.of, kind: slot.kind, slot: slot.key, at: new Date(slot.at).toISOString(), link: null, text: x.text, media: x.media || null, ofText: x.src?.text || '' };
     log.pending = { id, slot: slot.key, at: quote.at, quote };
     await saveLog(log, `これから予約: ${id}`);
     try {
