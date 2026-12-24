@@ -16,7 +16,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@tgarashigames">
-<meta name="claude:search" content="つぎたしコースターは指1本で遊べる日本語のミニゲーム。レールの先がないジェットコースターを、指でレールを描き足して走らせつづける。スピードはだんだん上がる。左へ描くと画面の進みがゆっくりになるので宙返りが描ける。レールが途切れるか脱線すると終わり。距離・速さ・楽しさ（宙返り、ドロップ、ふわっと浮く、地面スレスレ、星）で得点。走るほど景色が変わり、となり町、海、雪山、激辛火山、雲の上、宇宙、あの世を通って地球を一周する。乗客の落とし物を18個集める「落とし物帳」もある。とうがらしGAMESのゲーム集「ゆうやけ遊園地」の一つ目。">
+<meta name="claude:search" content="つぎたしコースターは指1本で遊べる日本語のミニゲーム。レールの先がないジェットコースターを、指でレールを描き足して走らせつづける。スピードはだんだん上がる。左へ描くと画面の進みがゆっくりになるので宙返りが描ける。レールが途切れるか脱線すると終わり。距離・速さ・楽しさ（宙返り、ドロップ、ふわっと浮く、地面スレスレ、星）で得点。走るほど景色が変わり、となり町、海、雪山、激辛火山、雲の上、宇宙、あの世を通って地球を一周する。乗客の落とし物を40個集める「落とし物帳」もある。とうがらしGAMESのゲーム集「ゆうやけ遊園地」の一つ目。">
 <meta name="theme-color" content="#ff9a5a">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -47,9 +47,13 @@ body{font:16px/1.4 "Dela Gothic One","Hiragino Kaku Gothic StdN","Noto Sans JP",
 .bh h2{font-size:22px;font-weight:400;margin:0}#bcount{color:var(--red);flex:1}#bclose{position:static;min-height:40px}
 #bookD p{font-size:12.5px;margin:2px 0 12px;color:#7a5a70}
 #grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:9px}
-#grid li{display:flex;flex-direction:column;align-items:center;text-align:center;padding:8px 8px 11px;background:#fff;border:2.5px solid var(--ink);border-radius:12px}
+#grid li{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;padding:8px 8px 11px;background:#fff;border:2.5px solid var(--ink);border-radius:12px}
 #grid canvas{position:static;width:64px;height:64px}
 #grid b{font-size:14px;font-weight:400;line-height:1.3}#grid span{font-size:11.5px;line-height:1.5;color:#7a5a70;margin-top:4px}
+#grid i{position:absolute;top:6px;right:9px;font-style:normal;font-size:13px;color:var(--red)}
+#grid .hd{grid-column:1/-1;display:block;padding:5px 12px;border:0;border-radius:8px;color:#fff;font-size:14px;text-align:left;background:#7a6a80;margin-top:6px}
+#grid .hd.r1{background:#2e7de0}#grid .hd.r2{background:#c97a00}#grid .hd.r3{background:linear-gradient(90deg,#d8307a,#7a3ad8,#1f7ae0)}
+#grid li.r1:not(.hd):not(.no){background:#e4f1ff;border-color:#2e7de0}#grid li.r2:not(.hd):not(.no){background:#fff0bd;border-color:#c97a00}#grid li.r3:not(.hd):not(.no){background:linear-gradient(135deg,#ffe0f0,#e6dcff,#d8f0ff);border-color:#c0309a}
 #grid .no{background:#f6ebdd;border-style:dashed;border-color:#b9a4b0}
 #sbar,#rbar{position:fixed;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:8px;flex-wrap:wrap;padding:0 10px}
 #sbar .b,#rbar .b{position:static}
@@ -61,8 +65,8 @@ body{font:16px/1.4 "Dela Gothic One","Hiragino Kaku Gothic StdN","Noto Sans JP",
 </style>
 <script src="../lib/tg-record.js" data-home="off"></script>
 <script src="places.js?v=1225"></script>
-<script src="riders.js?v=1225"></script>
-<script src="ride3d.js?v=1225"></script>
+<script src="riders.js?v=1226"></script>
+<script src="ride3d.js?v=1226"></script>
 </head>
 <body>
 <canvas id="c" tabindex="0" role="img" aria-label="つぎたしコースター。画面を指でなぞってレールを描き足し、ジェットコースターを走らせつづける。"></canvas>
@@ -78,7 +82,7 @@ body{font:16px/1.4 "Dela Gothic One","Hiragino Kaku Gothic StdN","Noto Sans JP",
 </div>
 <dialog id="bookD" aria-labelledby="btitle">
  <div class="bh"><h2 id="btitle">落とし物帳</h2><span id="bcount"></span><button id="bclose" class="b" type="button">とじる</button></div>
- <p>乗客が落としたものと、旅先で乗ってきたもの。</p>
+ <p>乗客が落としたものと、旅先で乗ってきたもの。ほとんどはノーマル。レアから上は、めったに落ちません。</p>
  <ul id="grid"></ul>
 </dialog>
 <div id="sbar" hidden>
@@ -201,6 +205,9 @@ const SFX={
  melt(){noise(.3,.25,5200);tone(1200,.35,'sine',.05,300)},
  wave(){tone(784,.1,'triangle',.06);tone(988,.14,'triangle',.06,0,.1)},
  chime(){[784,988,1175,1568,1319,1568].forEach((f,i)=>{tone(f,.5,'sine',.07,0,i*.13);tone(f*2,.3,'sine',.02,0,i*.13)})},
+ rare1(){[880,1109,1319,1760].forEach((f,i)=>tone(f,.22,'triangle',.08,0,i*.08))},
+ rare2(){[659,880,1109,1319,1760,2217].forEach((f,i)=>{tone(f,.4,'triangle',.08,0,i*.09);tone(f/2,.3,'square',.03,0,i*.09)});noise(.8,.08,7000,.5)},
+ rare3(){tone(110,1.2,'sine',.16,55);[523,659,784,1047,1319,1568,2093,2637].forEach((f,i)=>{tone(f,.9,'sine',.07,0,.35+i*.11);tone(f*1.005,.9,'triangle',.04,0,.35+i*.11)});noise(1.6,.09,8000,1.1)},
  item(){tone(660,.07,'square',.05);tone(990,.07,'square',.05,0,.07);tone(1320,.2,'triangle',.07,0,.14)},
  hammer(){tone(1900+Math.random()*200,.05,'triangle',.05,900);noise(.02,.06,5000)},
  thump(){noise(.25,.3,500)},
@@ -239,7 +246,7 @@ function resetWorld(){
  restS(0);G.liftS=endS();
  car={s:140+120*K,v:0,x:0,y:0,a:0,acc:0,lastA:0,hiY:y,loY:y,air:0,low:0,dead:false,fx:0,fy:0,fvx:0,fvy:0,spin:0,arms:0,boost:0,gt:0,panic:0,bub:null,sc:1,clk:0,tb:0,onRail:false};
  place();
- nextSpawn=W*1.15;ST=stats();ST.mat=MAT0();G.fly=[];G.lost=[];G.lostMsg=null;G.tr=null;G.sign=null;G.zf=0;G.wig=0;G.mad=0;G.snapP=null;
+ nextSpawn=W*1.15;ST=stats();ST.mat=MAT0();G.fly=[];G.lost=[];G.lostMsg=null;G.rare=null;G.dropT=-9;G.tr=null;G.sign=null;G.zf=0;G.wig=0;G.mad=0;G.snapP=null;
  clouds=[];for(let i=0;i<7;i++)clouds.push({x:rnd()*W*1.6,y:CEIL*.4+rnd()*H*.35,r:20+rnd()*30,p:.25+rnd()*.25});
 }
 const MAT0=()=>600*M;   // 最初のレール材（m×M）
@@ -385,22 +392,31 @@ function obRight(o){if(o.k==='kanran')return o.x+o.R+o.gr;if(o.k==='uri')return 
 /* ---------- 落とし物 ---------- */
 const LK='coaster-lost';let LOST=(()=>{try{const a=JSON.parse(localStorage.getItem(LK));return Array.isArray(a)?a:[]}catch(e){return[]}})();
 const ZIT={machi:'sentaku',umi:'tako',yuki:'yuki',kazan:'imo',kumo:'taiko',uchu:'uchu',anoyo:'ano'};
-function lose(id){if(G.lost.some(q=>q.id===id))return;const isNew=!LOST.includes(id);G.lost.push({id,isNew});
+const LNK='coaster-lost-n';let LOSTN=(()=>{try{const a=JSON.parse(localStorage.getItem(LNK));return a&&typeof a==='object'&&!Array.isArray(a)?a:{}}catch(e){return{}}})();
+const itOf=id=>RD2.IT.find(q=>q.id===id),rar=id=>(itOf(id)||{}).r||0;
+/* 技を決めたとき、2秒に1回まで、70%で何か落ちる。落ちたうちの約94%がノーマル、5%がレア、0.9%が激レア、0.1%が幻。
+   点数や動きには関係しないので、コースの乱数（rnd）は使わない */
+const DROP=[.001,.01,.06];
+const rollRar=u=>u<DROP[0]?3:u<DROP[1]?2:u<DROP[2]?1:0;
+function tryDrop(){if(G.state!=='play'||ST.t-(G.dropT??-9)<2)return;G.dropT=ST.t;if(Math.random()>=.7)return;const r=rollRar(Math.random()),L=RD2.IT.filter(q=>q.any&&(q.r||0)===r);lose(pick(L).id)}
+function lose(id){if(G.lost.some(q=>q.id===id))return;const isNew=!LOST.includes(id),r=rar(id);G.lost.push({id,isNew});LOSTN[id]=(LOSTN[id]||(isNew?0:1))+1;try{localStorage.setItem(LNK,JSON.stringify(LOSTN))}catch(e){}
+ if(isNew||r)G.ev.push({t:ST.t,id});if(r){G.rare={id,r,age:0};SFX['rare'+r]();window.tgEvent&&tgEvent('coaster_rare',{item:id,rank:r})}
  G.fly.push({id,x:car.x,y:car.y-(id==='ryoshu'?64:30)*TU,vx:car.v*.35,vy:-300*K,w:(Math.random()-.5)*9,age:0});
- if(isNew){LOST.push(id);try{localStorage.setItem(LK,JSON.stringify(LOST))}catch(e){}G.lostMsg={id,age:0};SFX.item()}}
+ if(isNew){LOST.push(id);try{localStorage.setItem(LK,JSON.stringify(LOST))}catch(e){}if(!r){G.lostMsg={id,age:0};SFX.item()}}}
 function enterZone(p){G.zf=p.from;G.sign={name:PL.nameAt(p.from),next:PL.nextName(p.from),say:p.i===0?'お帰りなさいませ。まさか本当に一周するとは。':p.z.say,age:0};SFX.chime();if(ZIT[p.z.id])lose(ZIT[p.z.id]);if(p.lap)lose('chikyu');
  say.textContent=`${PL.nameAt(p.from)}に着いた。`;window.tgEvent&&tgEvent('coaster_place',{place:p.z.id})}
-function sysStep(dt){for(const f of G.fly){f.age+=dt;f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=620*K*dt}G.fly=G.fly.filter(f=>f.age<2.4&&f.y<GY+30);if(G.sign)G.sign.age+=dt;if(G.tr)G.tr.age+=dt;if(G.lostMsg)G.lostMsg.age+=dt;
+function sysStep(dt){for(const f of G.fly){f.age+=dt;f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=620*K*dt}G.fly=G.fly.filter(f=>f.age<2.4&&f.y<GY+30);if(G.sign)G.sign.age+=dt;if(G.tr)G.tr.age+=dt;if(G.lostMsg)G.lostMsg.age+=dt;if(G.rare)G.rare.age+=dt;
  if(G.state!=='play')return;const p=PL.at(ST.dist);if(p.from!==G.zf)enterZone(p);
  const k=car.v/M*3.6;if(G.wig<2){G.wig=clamp((k-190)/110,0,1);if(k>=300){G.wig=2;lose('zura')}}
  if(ST.ten>=99){G.mad+=dt;if(G.mad>5)lose('risei')}else G.mad=0;
  if(ST.combo>=4)lose('taishoku')}
 /* 落とし物帳 */
 const bookD=$('bookD');
-function openBook(){const g=$('grid');g.textContent='';$('bcount').textContent=`${LOST.length} / ${RD2.IT.length}`;
- for(const it of RD2.IT){const has=LOST.includes(it.id),li=document.createElement('li');li.className=has?'':'no';const cn=document.createElement('canvas');cn.width=cn.height=128;const x=cn.getContext('2d');x.translate(64,64);RD2.item(x,it.id,4.2);
+function openBook(){const g=$('grid');g.textContent='';$('bcount').textContent=`${RD2.IT.filter(q=>LOST.includes(q.id)).length} / ${RD2.IT.length}`;
+ for(const r of [0,1,2,3]){const A=RD2.IT.filter(q=>(q.r||0)===r),hd=document.createElement('li');hd.className='hd r'+r;hd.textContent=`${RD2.RAR[r].n}　${A.filter(q=>LOST.includes(q.id)).length} / ${A.length}`;g.append(hd);
+ for(const it of A){const has=LOST.includes(it.id),li=document.createElement('li');li.className=(has?'':'no ')+'r'+r;const cn=document.createElement('canvas');cn.width=cn.height=128;const x=cn.getContext('2d');x.translate(64,64);RD2.item(x,it.id,4.2);
   if(!has){x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-in';x.fillStyle='#d9c8bc';x.fillRect(0,0,128,128)}
-  const b=document.createElement('b'),s=document.createElement('span');b.textContent=has?it.name:'？？？';s.textContent=has?it.say:it.get;li.append(cn,b,s);g.append(li)}
+  const b=document.createElement('b'),s=document.createElement('span');b.textContent=has?it.name:'？？？';s.textContent=has?it.say:it.get;li.append(cn,b,s);if(has&&LOSTN[it.id]>1){const n=document.createElement('i');n.textContent='×'+LOSTN[it.id];li.append(n)}g.append(li)}}
  bookD.showModal();bookD.scrollTop=0}
 $('bclose').addEventListener('click',()=>bookD.close());bookD.addEventListener('click',e=>{if(e.target===bookD)bookD.close()});
 $('book').addEventListener('click',openBook);$('book2').addEventListener('click',openBook);
@@ -445,7 +461,7 @@ function bonus(kind,pts,label,col,chain){pts=Math.round(pts);if(pts<=0)return;
  let mul=1;if(chain){ST.combo=(ST.t-ST.lastTrick<=3)?ST.combo+1:0;ST.lastTrick=ST.t;mul=1+.05*ST.combo}
  const extra=Math.round(pts*(mul-1));ST.bonus+=pts+extra;ST.bon[kind]=(ST.bon[kind]||0)+pts;if(extra)ST.bon.combo=(ST.bon.combo||0)+extra;
  G.tr={t:label,p:pts+extra,n:chain?ST.combo:0,col:col||PNK,age:0};G.ev.push({t:ST.t,x:label,p:pts+extra,n:chain?ST.combo:0,c:col||PNK})}
-function addFun(n,label,col,kind,pts,chain){n=Math.round(n);if(n<=0)return;ST.fun+=n;ST.ten=Math.min(100,ST.ten+Math.min(18,n*.12));ST.events.push(label);if(kind)bonus(kind,pts,label,col,chain!==false);else pop(`${label} +${n}`,car.x,car.y-46*K,col||PNK,1);car.arms=1.2}
+function addFun(n,label,col,kind,pts,chain){n=Math.round(n);if(n<=0)return;ST.fun+=n;ST.ten=Math.min(100,ST.ten+Math.min(18,n*.12));ST.events.push(label);if(kind){bonus(kind,pts,label,col,chain!==false);tryDrop()}else pop(`${label} +${n}`,car.x,car.y-46*K,col||PNK,1);car.arms=1.2}
 function burst(x,y,n,cols,sp){for(let i=0;i<n;i++){const a=rnd()*6.28,v=(sp||160)*K*(.3+rnd());parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-60*K,life:.6+rnd()*.6,age:0,c:cols[i%cols.length],r:(2+rnd()*3)*K})}}
 
 /* ---------- 進める ---------- */
@@ -621,8 +637,8 @@ function result(){
 $('again').addEventListener('click',()=>intro(true));
 $('cp').addEventListener('click',async()=>{
  if(!R)return;
- const pn=PL.nameAt(R.dist),nl=G.lost.find(q=>q.isNew)||G.lost[0],it=nl&&RD2.IT.find(q=>q.id===nl.id);
- const t=`つぎたしコースター：${R.dist.toLocaleString('ja-JP')}m走って「${pn}」で${CAUSE[R.ck].st}。${R.score.toLocaleString('ja-JP')}点${it?`。落とし物は${it.name}`:''}`;
+ const pn=PL.nameAt(R.dist),nl=G.lost.slice().sort((a,b)=>rar(b.id)-rar(a.id)||b.isNew-a.isNew)[0],it=nl&&itOf(nl.id);
+ const t=`つぎたしコースター：${R.dist.toLocaleString('ja-JP')}m走って「${pn}」で${CAUSE[R.ck].st}。${R.score.toLocaleString('ja-JP')}点${it?`。落とし物は${it.r?`【${RD2.RAR[it.r].n}】`:''}${it.name}`:''}`;
  const z=PL.at(R.dist).z,r=await rec.share(t,G.snapP?{canvas:G.snapP,cut:1,bg:z.sky[1],rays:'rgba(255,255,255,.2)',head:`「${pn}」で${CAUSE[R.ck].st}`,big:`${R.dist.toLocaleString('ja-JP')}m`,sub:`${R.score.toLocaleString('ja-JP')}点・${R.title}`,ng:true}:undefined);
  if(r==='copied')toast('結果をコピーしました');else if(r==='saved')toast('写真を保存しました。投稿に付けてください');else if(r==='fail')toast('コピーできませんでした');
 });
@@ -761,7 +777,7 @@ function drawTrain(){
  if(car.bub&&G.state==='play'){const p=at(car.s);bubble(p.x-camX,p.y-46*TU,car.bub.t,Math.min(230,W*.6),14)}
 }
 /* 飛んでいく落とし物 */
-function drawFly(){for(const f of G.fly){c.save();c.translate(f.x-camX,f.y);c.rotate(f.age*f.w);const s=TU*(1+.5*Math.min(1,f.age*3));RD2.item(c,f.id,s);c.restore()}}
+function drawFly(){for(const f of G.fly){const fr=rar(f.id);c.save();c.translate(f.x-camX,f.y);if(fr){const gl=c.createRadialGradient(0,0,0,0,0,46*TU),q=['','#8ac8ff','#ffd23f','#ff8ae0'][fr];gl.addColorStop(0,'#fff');gl.addColorStop(.35,q);gl.addColorStop(1,q+'00');c.globalAlpha=.8;c.fillStyle=gl;c.fillRect(-46*TU,-46*TU,92*TU,92*TU);c.globalAlpha=1}c.rotate(f.age*f.w);const s=TU*(fr?1.4:1)*(1+.5*Math.min(1,f.age*3));RD2.item(c,f.id,s);c.restore()}}
 const SKIN=['#ffd9b5','#f2c29a','#e8b48a'];
 function drawObs(){
  for(const o of obs){const x=o.x-camX;if(x<-200||x>W+200)continue;
@@ -1006,7 +1022,12 @@ function drawSign(){const g=G.sign;if(!g||G.state!=='play')return;const a=g.age;
  txt(g.name,W/2,y+21,Math.min(24,(w-30)/g.name.length),INK,'center',0);txt(`つぎは ${g.next}`,x+w-12,y+58,11.5,INK,'right',0);txt('ただいまの場所',x+12,y+58,11.5,'#8a6a80','left',0);c.restore();
  if(g.say&&a>.35&&!near&&!(W>H&&H<560))bubble(W/2,y+h+66,`園長「${g.say}」`,Math.min(W-30,320),13,'#fff8ec')}
 /* はじめて落としたもの */
-function drawLost(){const g=G.lostMsg;if(!g||G.state==='result')return;const a=g.age,al=clamp((2.4-a)*4,0,1);if(al<=0)return;const it=RD2.IT.find(q=>q.id===g.id),y=GY+(H-GY-46)/2+(1-Math.min(1,a*5))*70;
+/* レア以上が落ちたとき。画面のふちが光り、下に大きめの札が出る。線を描くじゃまにならないよう、まん中は隠さない */
+function drawRare(){const g=G.rare;if(!g||G.state==='result')return;const D=2.4+g.r*.5,a=g.age,al=clamp((D-a)*4,0,1)*Math.min(1,a*8);if(al<=0)return;const it=itOf(g.id),RR=RD2.RAR[g.r],cs=g.r===3?['#ff5a9a','#ffd23f','#5affc8','#5ab0ff','#c88aff']:g.r===2?['#ffd23f','#fff3b0','#ff9a2a']:['#5ab0ff','#bfe6ff'];
+ c.save();c.globalAlpha=al*(CALM?.6:.65+.35*Math.sin(a*9));const e=3+g.r*2.5;const n=cs.length*2;for(const [x,y,w,h,v] of [[0,0,W,e,0],[0,H-e,W,e,0],[0,0,e,H,1],[W-e,0,e,H,1]]){const gr=v?c.createLinearGradient(0,0,0,H):c.createLinearGradient(0,0,W,0);for(let i=0;i<=n;i++)gr.addColorStop(i/n,cs[(i+(CALM?0:Math.floor(a*8)))%cs.length]);c.fillStyle=gr;c.fillRect(x,y,w,h)}c.globalAlpha=al;
+ const h=58,y=Math.min(H-h-8,GY+(H-GY-h)/2)+(1-Math.min(1,a*6))*90;c.font=`17px ${FONT}`;const w=Math.min(W-16,Math.max(250,c.measureText(it.name).width+96)),x=(W-w)/2;rrect(x,y,w,h,29);c.fillStyle=['','#e4f1ff','#fff0bd','#ffe6f6'][g.r];c.fill();c.strokeStyle=INK;c.lineWidth=6;c.stroke();c.strokeStyle=RR.c;c.lineWidth=3;c.stroke();
+ c.save();c.translate(x+36,y+h/2);if(!CALM)c.rotate(Math.sin(a*5)*.16);RD2.item(c,g.id,1.75);c.restore();txt(RR.n,x+68,y+18,13,RR.c,'left',0);txt(it.name,x+68,y+39,Math.min(17,(w-84)/it.name.length*1.02),INK,'left',0);if(G.lost.some(q=>q.id===g.id&&q.isNew))txt('NEW',x+w-20,y+18,12,RED,'right',0);c.restore()}
+function drawLost(){if(G.rare&&G.rare.age<2.4+G.rare.r*.5)return drawRare();const g=G.lostMsg;if(!g||G.state==='result')return;const a=g.age,al=clamp((2.4-a)*4,0,1);if(al<=0)return;const it=RD2.IT.find(q=>q.id===g.id),y=GY+(H-GY-46)/2+(1-Math.min(1,a*5))*70;
  c.font=`14px ${FONT}`;const w=Math.min(W-20,Math.max(214,c.measureText(it.name).width+84)),x=(W-w)/2;c.save();c.globalAlpha=al;rrect(x,y,w,46,23);c.fillStyle=PAP;c.fill();c.strokeStyle=INK;c.lineWidth=3;c.stroke();c.save();c.translate(x+28,y+23);RD2.item(c,g.id,1.35);c.restore();
  txt('落とし物を記録',x+54,y+14,10.5,'#8a6a80','left',0);txt(it.name,x+54,y+30,14,INK,'left',0);txt('NEW',x+w-16,y+14,12,RED,'right',0);c.restore()}
 /* 描いている間：指とレールの先を細い線でつなぎ、先に輪を出す */
@@ -1071,7 +1092,7 @@ function drawResult(){
  if(!wide&&!small)txt(`距離×2 × 速さ${R.spd.toFixed(2)} × 悲鳴${R.fear.toFixed(2)} ＋ 技`,xc,yy,10.5,'#8a6a80','center',0);yy+=wide||small?24:46;
  route(X0+18,yy,cw-36);yy+=40;
  /* 落とし物 */
- {const L=G.lost.slice(-6),n=L.length;txt(n?'落とし物':'落とし物なし。宙返りや急降下で、何か落ちるかも',n?X0+18:xc,yy+16,n?12:11,'#8a6a80',n?'left':'center',0);L.forEach((q,i)=>{const ix=X0+98+i*Math.min(46,(cw-120)/6),pp=clamp((R.age-.5-i*.12)*5,0,1);if(pp<=0)return;c.save();c.translate(ix,yy+16);c.scale(pp,pp);RD2.item(c,q.id,1.35);c.restore();if(q.isNew)txt('NEW',ix,yy+37,9.5,RED,'center',0)});yy+=46}
+ {const L=G.lost.slice().sort((a,b)=>rar(b.id)-rar(a.id)||b.isNew-a.isNew).slice(0,6),n=L.length;txt(n?'落とし物':'落とし物なし。宙返りや急降下で、何か落ちるかも',n?X0+18:xc,yy+16,n?12:11,'#8a6a80',n?'left':'center',0);L.forEach((q,i)=>{const ix=X0+98+i*Math.min(46,(cw-120)/6),pp=clamp((R.age-.5-i*.12)*5,0,1);if(pp<=0)return;const qr=rar(q.id);c.save();c.translate(ix,yy+16);c.scale(pp,pp);if(qr){c.fillStyle=['','#bfe0ff','#ffe07a','#ffb8ea'][qr];c.beginPath();for(let k=0;k<20;k++){const a=k/20*6.283+R.age*(CALM?0:.5),r=k%2?17:22;c.lineTo(Math.cos(a)*r,Math.sin(a)*r)}c.closePath();c.fill()}RD2.item(c,q.id,1.35);c.restore();if(qr)txt(RD2.RAR[qr].n,ix,yy+37,9.5,RD2.RAR[qr].c,'center',0);else if(q.isNew)txt('NEW',ix,yy+37,9.5,RED,'center',0)});yy+=46}
  /* 園長のひとこと */
  if(!small&&!wide){drawEnchou(x+34,yy+66,.82,false,(R.ck==='end'||R.ck==='taikutsu')?'def':'exc');const bw=w-84;rrect(x+68,yy+6,bw,54,10);c.fillStyle='#fff';c.fill();c.strokeStyle=INK;c.lineWidth=2;c.stroke();c.beginPath();c.moveTo(x+69,yy+26);c.lineTo(x+58,yy+32);c.lineTo(x+69,yy+38);c.fillStyle='#fff';c.fill();c.stroke();
   c.fillStyle=INK;c.font=`13px ${FONT}`;c.textAlign='left';c.textBaseline='middle';const two=c.measureText(CAU.say).width>bw-20;wrap(CAU.say,x+78,yy+(two?24:33),bw-18,18)}
@@ -1262,7 +1283,7 @@ $('rback').addEventListener('click',()=>{rbar.hidden=true;G.state='result';bar.h
 
 intro(false);
 requestAnimationFrame(frame);
-window.__coaster={get K(){return K},get M(){return M},get GY(){return GY},get CEIL(){return CEIL},bgm:BGM,obDist,openSide,startRide,endRide,rideTick,ride3d,R3,drawSide,sideDown,sideMove,sideUp,SV,RD,recAt,get stars(){return stars},get REC(){return REC},get FULL(){return FULL},render,G,get car(){return car},get T(){return T},get ST(){return ST},get obs(){return obs},get camX(){return camX},start,intro,skipIntro,step,addTo,cutNear,down,move,up,result,get R(){return R},CAUSE,
+window.__coaster={get K(){return K},get M(){return M},get GY(){return GY},get CEIL(){return CEIL},bgm:BGM,obDist,openSide,startRide,endRide,rideTick,ride3d,R3,drawSide,sideDown,sideMove,sideUp,SV,RD,recAt,get stars(){return stars},get REC(){return REC},get FULL(){return FULL},render,G,DROP,rollRar,tryDrop,lose,openBook,get car(){return car},get T(){return T},get ST(){return ST},get obs(){return obs},get camX(){return camX},start,intro,skipIntro,step,addTo,cutNear,down,move,up,result,get R(){return R},CAUSE,
  /* 確認用：その場で指定のミスを起こす */
  fail(k){if(G.state!=='play')return;if(k==='kink'||k==='g'||k==='stall')return derail(k);if(k==='end'||k==='endUp')return fallOff();const ob={k,x:car.x+30*K,y:car.y-40*K,y0:car.y-40*K,amp:0,r:20*K,w:60*K,h:60*K,ph:0,n:2,c:RED,vx:0};obs.push(ob);crash(ob)}};
 }
