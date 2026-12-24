@@ -25,10 +25,10 @@ window.TG_GAMES = [
 
  {id:'yuenchi', kind:'collection', title:'ゆうやけ遊園地', pack:'お絵かきゲームの詰め合わせ', url:'yuenchi/', live:true, added:'2026-12-18',
   thumb:'img/thumb-yuenchi.webp',
-  hook:'描いたものが動き出す、お絵かきアクションのミニゲーム集。描いたレールをコースターが走り、描いた馬が逃げ出す。',
+  hook:'描いたものが動き出す、お絵かきアクションのミニゲーム集。描いたレールをコースターが走り、描いた線に人が並ぶ。',
   items:[
-   {id:'mokuba', big:['らくがき','木馬'], title:'らくがき木馬', url:'mokuba/', added:'2026-12-24', icon:'img/icon-mokuba.webp', short:'描いた馬で逃げる', power:'馬を描く', clip:true,
-    hook:'描いた馬が、描いた足で走り出す。足を描き直しながら、園長から逃げろ。', color:'#6a3fb5'},
+   {id:'saikoubi', big:['最後尾は','こちら'], title:'最後尾はこちら', url:'saikoubi/', added:'2026-12-24', icon:'img/icon-saikoubi.webp', short:'行列を描く', power:'行列を描く', clip:true,
+    hook:'札を引っぱると、行列がのびる。すきまなく折りたたんで、何人並ばせられる？', color:'#6a3fb5'},
    {id:'coaster', big:['つぎたし','コースター'], title:'つぎたしコースター', url:'coaster/', added:'2026-12-18', icon:'img/icon-coaster.webp', short:'指でレール', power:'レールを描く', clip:true,
     hook:'走るコースターの先に、指でレールを描き足す。止めたら落ちる。', color:'#ef3b2d'}]},
 

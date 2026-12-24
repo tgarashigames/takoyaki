@@ -6,10 +6,10 @@
 <base href="../">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ゆうやけ遊園地｜お絵かきゲームの詰め合わせ｜とうがらしGAMES</title>
-<meta name="claude:search" content="ゆうやけ遊園地は、お絵かきアクションのミニゲーム集のページ。黄色い夕やけ空の絵に指で線を描くとコースターが走り、丸を描くと観覧車になり、押すと風船が飛ぶ。描いた馬が回るメリーゴーランドもあり、レールを描き足す「つぎたしコースター」と、描いた馬で逃げる「らくがき木馬」へ進める。">
-<meta name="description" content="ゆうやけ遊園地は、指で描いた線が動き出す、お絵かきアクションのミニゲーム集です。レールを描き足す「つぎたしコースター」と、描いた馬で逃げる「らくがき木馬」を、無料・登録なしで遊べます。">
+<meta name="claude:search" content="ゆうやけ遊園地は、お絵かきアクションのミニゲーム集のページ。黄色い夕やけ空の絵に指で線を描くとコースターが走り、丸を描くと観覧車になり、押すと風船が飛ぶ。描いた線に人が並ぶ小さな広場と、描いた馬が回る回転木馬もあり、レールを描き足す「つぎたしコースター」と、行列を描く「最後尾はこちら」へ進める。">
+<meta name="description" content="ゆうやけ遊園地は、指で描いた線が動き出す、お絵かきアクションのミニゲーム集です。レールを描き足す「つぎたしコースター」と、行列を描く「最後尾はこちら」を、無料・登録なしで遊べます。">
 <meta property="og:title" content="ゆうやけ遊園地｜とうがらしGAMES">
-<meta property="og:description" content="指で描いた線が動き出す、お絵かきアクションのミニゲーム集です。レールを描き足す「つぎたしコースター」と、描いた馬で逃げる「らくがき木馬」を、無料・登録なしで遊べます。">
+<meta property="og:description" content="指で描いた線が動き出す、お絵かきアクションのミニゲーム集です。レールを描き足す「つぎたしコースター」と、行列を描く「最後尾はこちら」を、無料・登録なしで遊べます。">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://tgarashigames.com/yuenchi/art/og.jpg">
 <meta property="og:image:width" content="1200">
@@ -22,7 +22,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Rampart+One&family=Yusei+Magic&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
 <style>
 /* ゆうやけ遊園地だけの見た目。共通の style.css は使わない。
-   考え方：夕やけ色の紙に、紺のペン1本で描いた遊園地。下へ行くほど日が暮れる（黄 → 橙 → 紫 → 夜）。描いたものは動き出す */
+   考え方：夕やけ色の紙に、紺のペン1本で描いた遊園地。下へ行くほど日が暮れる（黄 → 橙 → 朱 → 紫 → 夜）。描いたものは動き出す */
 :root{color-scheme:light;--pen:#241645;--sora:#ffc23d;--hi:#ff6a4d;--daidai:#ff9440;--murasaki:#6a3fb5;--yoru:#1e1240;--kami:#fff9ea;
  --title:"Rampart One","Yusei Magic",sans-serif;--tegaki:"Yusei Magic","Zen Maru Gothic",sans-serif;--yugami:26px 9px 30px 12px/11px 28px 10px 25px}
 *{box-sizing:border-box;min-width:0}
@@ -59,10 +59,12 @@ h1,.say{width:fit-content;pointer-events:auto}
 .shot{position:relative;display:block;transform:rotate(-1.6deg);border:5px solid var(--pen);border-radius:var(--yugami);overflow:hidden;background:var(--pen);aspect-ratio:1/1.02}
 .shot video,.shot img{display:block;width:100%;height:100%;object-fit:cover}
 .go{display:flex;align-items:center;justify-content:center;min-height:64px;margin-top:20px;padding:0 26px;background:var(--pen);color:var(--kami);border-radius:var(--yugami);font:23px/1.2 var(--tegaki);text-decoration:none;transition:transform .15s,border-radius .3s}
-.shita .go{background:var(--sora);color:var(--pen)}
 .go:hover{border-radius:10px 28px 12px 30px/26px 11px 28px 10px;transform:rotate(-1deg)}.go:active{transform:scale(.97)}
 .more{display:inline-flex;align-items:center;min-height:44px;margin-top:8px;font-weight:700}
+.naka{background:var(--hi)}
 .shita{background:var(--murasaki);color:var(--kami)}
+#hiroba{display:block;width:100%;height:clamp(300px,82vw,380px);background:var(--sora);border:5px solid var(--pen);border-radius:var(--yugami);touch-action:none;cursor:crosshair}
+#retsu{min-height:1.5em;margin-top:12px;text-align:center;font:18px/1.45 var(--tegaki)}
 .toy{position:relative}
 #merry{display:block;width:100%;height:clamp(260px,72vw,340px)}
 .padbox{position:relative;width:min(100%,420px);margin:-6px auto 0}
@@ -108,20 +110,35 @@ footer p{font-size:13px;margin-top:8px}
   </div>
   <a class="shot" href="coaster/" aria-label="つぎたしコースターであそぶ"><video muted loop playsinline preload="none" poster="img/play/coaster.webp" src="img/play/coaster.mp4"></video></a>
  </div>
- <svg class="wave" viewBox="0 0 400 46" preserveAspectRatio="none" aria-hidden="true"><path fill="#6a3fb5" d="M-6 30C40 4 78 4 120 24S206 44 252 20 350 6 406 26V60H-6Z"/></svg>
+ <svg class="wave" viewBox="0 0 400 46" preserveAspectRatio="none" aria-hidden="true"><path fill="#ff6a4d" d="M-6 30C40 4 78 4 120 24S206 44 252 20 350 6 406 26V60H-6Z"/></svg>
+</section>
+
+<section class="ride naka">
+ <div class="in">
+  <div>
+   <h2>最後尾は<br>こちら</h2>
+   <p class="copy">描いた線に、人が並ぶ。</p>
+   <p>「最後尾」の札を引っぱって、行列を描きます。広場にすきまなく折りたたんで、何人並ばせられるか。団体さまは急に来て、園長のパレードは列のまん中を通ります。</p>
+   <p class="best" id="best2" hidden></p>
+   <a class="go" href="saikoubi/">札を持ちにいく</a>
+   <a class="more" href="guide-saikoubi.html">遊び方と攻略</a>
+  </div>
+  <div class="toy">
+   <canvas id="hiroba" aria-label="線を描くと人が並ぶ、小さな広場"></canvas>
+   <p id="retsu" aria-live="polite">指で線を描くと、並びます。</p>
+  </div>
+ </div>
+ <svg class="wave" viewBox="0 0 400 46" preserveAspectRatio="none" aria-hidden="true"><path fill="#6a3fb5" d="M-6 24C34 44 82 40 128 18S226 8 270 28 362 34 406 12V60H-6Z"/></svg>
 </section>
 
 <section class="ride shita">
  <div class="in">
   <div>
-   <h2>らくがき<br>木馬</h2>
-   <p class="copy">下手なほど、いい走り。</p>
-   <p>描いた馬が逃げ出して、園長が追ってきます。走りながら足を描き直して、壁をまたぎ、低い門をくぐり、ぬかるみを抜けよう。馬に見えなくても走ります。</p>
-   <p class="best" id="best2" hidden></p>
-   <a class="go" href="mokuba/" id="goMokuba">木馬と逃げる</a>
-   <a class="more" href="guide-mokuba.html">遊び方と攻略</a>
+   <h2>回転木馬</h2>
+   <p class="copy">描いた馬が、まわるだけ。</p>
+   <p>点数も終わりもありません。馬に見えなくても、ちゃんとまわります。</p>
   </div>
-  <div class="toy">
+  <div class="toy" id="mawaru">
    <canvas id="merry" role="img" aria-label="描いた馬が回るメリーゴーランド"></canvas>
    <div class="padbox"><canvas id="pad" aria-label="馬を描く紙"></canvas><p id="padHint">ここに馬を描く<br>（足は描かなくていい）</p></div>
    <p id="word" aria-live="polite"></p>
@@ -169,7 +186,7 @@ function up(){if(!now)return;const p=now;now=null;let len=0;for(let i=1;i<p.leng
   /* はじめと終わりが近くて、ふくらんでいれば「丸」 */
   t=gap<len*.22&&ar/(len*len/(4*PI))>.5?{k:'wheel',p:smooth(e),x,y,a:0}:makeTrack(p)}
  t.mine=true;things.push(t);const m=things.filter(q=>q.mine);if(m.length>7)things.splice(things.indexOf(m[0]),1);clearB.hidden=false}
-const at=(e,el)=>{const r=el.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+const at=(e,el)=>{const r=el.getBoundingClientRect();return[e.clientX-r.left-el.clientLeft,e.clientY-r.top-el.clientTop]};
 /* 指でまっすぐ縦に払ったときだけは、描かずにページを送る（描く場所でもスクロールを止めない） */
 let t0=0,sc=null;
 paper.addEventListener('pointerdown',e=>{if(!e.isPrimary)return;now=[at(e,paper)];t0=e.timeStamp;sc=null;if(e.pointerType==='touch')now.y0=e.clientY});
@@ -209,7 +226,25 @@ function land(){const sx=W*.74,sr=min(150,W*.3);c.fillStyle=HI;c.beginPath();c.a
 let tm=0,seen=true,mseen=false,last=0;
 function sky(dt){c.clearRect(0,0,W,H);land();things=things.filter(t=>t.k==='fusen'?fusen(t,dt):(t.k==='wheel'?wheel(t,dt):track(t,dt),true));if(now&&now.length>1)stroke(c,now,6)}
 
-/* ---------- らくがき木馬（試し描き）。描いた馬は、そのままゲームに連れていける（mokuba-ink） ---------- */
+/* ---------- 小さな広場：描いた線に、人が並ぶ（「最後尾はこちら」のさわり） ---------- */
+const hiroba=$('hiroba'),retsu=$('retsu');let h,HW,HH,line=[],draw=null,folk=[],came=0,hseen=false,told=false;
+const len=()=>max(0,Math.floor((line.length*4-14)/15)); /* 線に並べる人数 */
+function hdemo(){const a=[],L=HW*.14,R=HW*.86;for(let k=0;k<3;k++){const y=HH*.3+k*30;a.push([k%2?R:L,y],[k%2?L:R,y])}line=smooth(even(a));told=false}
+function guest(p,k){const[x,y]=[p.x,p.y-(calm?0:abs(sin(tm*(p.on?2.2:11)+p.f))*(p.on?1.5:4))],b=calm||p.on?0:sin(tm*11+p.f)*3;
+ stroke(h,[[x-3,y-7],[x-3-b,p.y]],2.6);stroke(h,[[x+3,y-7],[x+3+b,p.y]],2.6);stroke(h,[[x-6,y-6],[x-5,y-15],[x+5,y-15],[x+6,y-6]],2.6,PEN,COL[p.c],1);stroke(h,ring(x,y-20,6,6,10),2.6,PEN,'#ffe9cf',1);
+ if(p.c)stroke(h,[[x-7,y-23],[x+7,y-23]],3.5);else stroke(h,[[x-6,y-22],[x,y-29],[x+6,y-22]],2.4,PEN,HI,1)}
+function hirobaDraw(dt){h.clearRect(0,0,HW,HH);amp=.8;const n=len();if(line.length>1){h.beginPath();line.forEach((q,i)=>i?h.lineTo(q[0],q[1]):h.moveTo(q[0],q[1]));h.lineCap=h.lineJoin='round';h.strokeStyle=KAMI;h.lineWidth=15;h.stroke();stroke(h,line.filter((_,i)=>i%2===0||i===line.length-1),2.8)}
+ came+=dt;if(folk.length<n&&came>.13){came=0;folk.push({x:HW*(.3+random()*.4),y:HH+30,f:random()*6,c:random()*3|0,on:false})}if(folk.length>n&&!draw)folk.length=n;
+ let on=0;folk.forEach((p,i)=>{const q=line[min(line.length-1,Math.floor((14+i*15)/4))]||[HW/2,HH+30],dx=q[0]-p.x,dy=q[1]-p.y,l=hypot(dx,dy),v=min(l,(calm?900:230)*dt);p.on=l<5;if(l>.5){p.x+=dx/l*v;p.y+=dy/l*v}if(p.on)on++});
+ folk.slice().sort((a,b)=>a.y-b.y).forEach(guest);
+ if(line.length>1){const[x,y]=line[line.length-1],o=max(0,32-x)+min(0,HW-52-x);stroke(h,[[x-6,y+3],[x-5,y-10],[x+5,y-10],[x+6,y+3]],3,PEN,'#8fd6c4',1);stroke(h,ring(x,y-15,6.5,6.5,10),3,PEN,'#ffe9cf',1);stroke(h,[[x-6,y-19],[x+7,y-19]],4);stroke(h,[[x+8,y+3],[x+9,y-31]],4);stroke(h,[[x-25+o,y-58],[x+44+o,y-60],[x+44+o,y-30],[x-24+o,y-29]],3.5,PEN,KAMI,1);h.fillStyle=PEN;h.textAlign='center';h.textBaseline='middle';h.font='17px "Yusei Magic",sans-serif';h.fillText('最後尾',x+10+o,y-50);h.font='12px "Yusei Magic",sans-serif';h.fillText(on*5+'分待ち',x+10+o,y-37)}
+ if(!draw&&!told&&line.mine&&n&&on>=n){told=true;const w=n<8?[`${n}人並んだ。先頭の人は、理由を知らない。`,`${n}人並んだ。まだ友だち同士に見える。`]:n<30?[`${n}人並んだ。何の列かは、誰も知らない。`,`${n}人並んだ。線を描いただけなのに。`]:[`${n}人並んだ。もう、この列が名物です。`,`${n}人並んだ。帰るなら今です。`];retsu.textContent=w[random()*w.length|0]}
+ amp=1.5}
+hiroba.addEventListener('pointerdown',e=>{if(!e.isPrimary)return;hiroba.setPointerCapture(e.pointerId);draw=[at(e,hiroba)]});
+hiroba.addEventListener('pointermove',e=>{if(!draw||!e.isPrimary)return;const q=at(e,hiroba);draw.push([max(12,min(HW-12,q[0])),max(34,min(HH-12,q[1]))]);const l=even(draw);if(l.length>8){line=l;line.mine=true;told=false}});
+for(const n of['pointerup','pointercancel'])hiroba.addEventListener(n,e=>{if(e.isPrimary)draw=null});
+
+/* ---------- 回転木馬：描いた馬が、まわるだけ ---------- */
 const merry=$('merry'),pad=$('pad'),hint=$('padHint'),word=$('word');let m,MW,MH,d,PW,PH,ink=[],cur=null,sendT=0,rot=0,horses=[];
 /* 紙の線を、大きさ1の馬にする。足は胴の下に4本、勝手に生える */
 function toHorse(st){const a=st.flat(),x0=min(...a.map(q=>q[0])),x1=max(...a.map(q=>q[0])),y0=min(...a.map(q=>q[1])),y1=max(...a.map(q=>q[1])),w=max(8,x1-x0),h=max(8,y1-y0),s=1/max(w,h*1.15);
@@ -220,7 +255,7 @@ function padDraw(){d.clearRect(0,0,PW,PH);ink.concat(cur?[cur]:[]).forEach(l=>st
 pad.addEventListener('pointerdown',e=>{if(!e.isPrimary)return;pad.setPointerCapture(e.pointerId);cur=[at(e,pad)];hint.hidden=true;sendT=0;padDraw()});
 pad.addEventListener('pointermove',e=>{if(cur&&e.isPrimary){cur.push(at(e,pad));padDraw()}});
 const pup=e=>{if(!cur||!e.isPrimary)return;ink.push(cur);cur=null;sendT=1.1;padDraw()};pad.addEventListener('pointerup',pup);pad.addEventListener('pointercancel',pup);
-function send(){const h=toHorse(ink);try{localStorage.setItem('mokuba-ink',JSON.stringify(ink.map(l=>l.map(q=>q.map(Math.round)))))}catch(e){}$('goMokuba').textContent='この馬と逃げる';ink=[];padDraw();hint.hidden=false;horses.push(h);if(horses.length>6)horses.splice(horses[0].sample?1:0,1);rot=PI/2-(horses.length-1)/max(1,horses.length)*TAU;const w=WORDS(h);word.textContent=w[random()*w.length|0]}
+function send(){const h=toHorse(ink);ink=[];padDraw();hint.hidden=false;horses.push(h);if(horses.length>6)horses.splice(horses[0].sample?1:0,1);rot=PI/2-(horses.length-1)/max(1,horses.length)*TAU;const w=WORDS(h);word.textContent=w[random()*w.length|0]}
 function merryDraw(dt){rot+=dt*(calm?0:.55);if(sendT&&(sendT-=dt)<=0){sendT=0;send()}
  m.clearRect(0,0,MW,MH);amp=.8;const cx=MW/2,R=min(MW*.4,210),top=MH*.27,fy=MH*.83,ry=R*.16;
  stroke(m,ring(cx,fy+10,R*1.12,ry*1.5,40),4,PEN,HI,1);stroke(m,ring(cx,fy,R*1.12,ry*1.5,40),4,PEN,SORA,1);
@@ -235,16 +270,16 @@ function merryDraw(dt){rot+=dt*(calm?0:.55);if(sendT&&(sendT-=dt)<=0){sendT=0;se
  const n=8,y0=top,ap=MH*.05;for(let i=0;i<n;i++){const a=cx-R*1.16+i*R*2.32/n,b=a+R*2.32/n;stroke(m,[[cx,ap],[a,y0],[a+(b-a)*.25,y0+13],[a+(b-a)*.75,y0+13],[b,y0]],3.5,PEN,i%2?KAMI:HI,1)}
  stroke(m,[[cx,ap],[cx,3],[cx+20,9],[cx,15]],3.5,PEN,SORA);amp=1.5}
 
-function resize(){layout();[m,MW,MH]=fit(merry);const o=[PW,PH];[d,PW,PH]=fit(pad);if(o[0]!==PW)ink=[];padDraw()}
+function resize(){layout();const w0=HW;[h,HW,HH]=fit(hiroba);if(w0!==HW){folk=[];hdemo()}[m,MW,MH]=fit(merry);const o=[PW,PH];[d,PW,PH]=fit(pad);if(o[0]!==PW)ink=[];padDraw()}
 let ow=0;const re=()=>{if(innerWidth!==ow){ow=innerWidth;resize()}};re();addEventListener('resize',re);
 const first=toHorse(SAMPLE);first.sample=true;first.born=1;horses.push(first);
-const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.target.id==='sky')seen=e.isIntersecting;else mseen=e.isIntersecting}));io.observe($('sky'));io.observe(document.querySelector('.toy'));
-function frame(t){const dt=min(.04,(t-(last||t))/1000);last=t;tm+=dt;if(!calm)boil=tm*6|0;if(seen)sky(dt);if(mseen)merryDraw(dt);requestAnimationFrame(frame)}requestAnimationFrame(frame);
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.target.id==='sky')seen=e.isIntersecting;else if(e.target===hiroba)hseen=e.isIntersecting;else mseen=e.isIntersecting}));for(const i of['sky','hiroba','mawaru'])io.observe($(i));
+function frame(t){const dt=min(.04,(t-(last||t))/1000);last=t;tm+=dt;if(!calm)boil=tm*6|0;if(seen)sky(dt);if(hseen)hirobaDraw(dt);if(mseen)merryDraw(dt);requestAnimationFrame(frame)}requestAnimationFrame(frame);
 
 /* 遊んでいる映像は、見えているあいだだけ流す */
 const v=document.querySelector('.shot video');if(!calm)new IntersectionObserver(([e])=>{e.isIntersecting?v.play().catch(()=>{}):v.pause()},{threshold:.3}).observe(v);
 /* 自己ベストは共通の記録部品（tg-records）から */
-try{const g=JSON.parse(localStorage.getItem('tg-records')).games;for(const[id,el,u]of[['coaster','best','点'],['mokuba','best2','m']])if(g[id]&&g[id].best!=null){$(el).textContent=`自己ベスト ${Math.round(g[id].best).toLocaleString('ja-JP')}${u}`;$(el).hidden=false}}catch(e){}
+try{const g=JSON.parse(localStorage.getItem('tg-records')).games;for(const[id,el,u]of[['coaster','best','点'],['saikoubi','best2','人']])if(g[id]&&g[id].best!=null){$(el).textContent=`自己ベスト ${Math.round(g[id].best).toLocaleString('ja-JP')}${u}`;$(el).hidden=false}}catch(e){}
 }
 </script>
 </body>
