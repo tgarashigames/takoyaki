@@ -7,7 +7,8 @@
    勝負のほかに、こんは四つの場所に一度ずつかくれている。ぜんぶ見つけると結末が変わる。
 
    game.js（まとめ済みのファイル）からは window.__jinja を通して部品を借りる。
-   game.js のほうに足してあるのは、JK.got / tap / tick / lock / duel / story / stat / share の呼び出しだけ。 */
+   game.js のほうに足してあるのは、JK.got / act / tap / tick / lock / duel / finale / story / stat / share の呼び出しだけ。
+   謎と「狐の窓」は mado.js（window.MADO）。 */
 (() => {
 const J = window.__jinja;
 if (!J || !J.T) return;
@@ -15,7 +16,7 @@ const {T, W, sfx, scene, cam} = J;
 const v3 = (x, y, z) => new T.V3(x, y, z);
 const $ = id => document.getElementById(id);
 const S = () => J.S;
-const PRIZE = {omen: '狐のお面', kingyo: '金魚', kata: 'ひょうたん'};
+const PRIZE = {omen: '狐のお面', kingyo: '金魚', kata: J.forms[JKS].name + 'の型抜き'};
 const rnd = n => Math.random() * n | 0;
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const ease = t => t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
@@ -299,6 +300,8 @@ function jump(view) { S().view = view; J.cut(J.stations[view]); J.label(); }
 const arrows = on => ['aL', 'aR'].forEach(id => $(id).classList.toggle('off', !on));
 
 /* ---------- 一つめ：化けくらべ ---------- */
+/* しっぽや耳や目玉は、狐の窓の中でだけ見える */
+const hide = o => { o.userData.onlyB = 1; o.visible = false; return o; };
 const FAKES = [
   {view: 0, riddle: '今夜は、空がにぎやかだね。', got: '月がふたつあるわけ、ないか。', r: .7, make() {
     const g = new T.Group();
@@ -307,10 +310,10 @@ const FAKES = [
     const bas = c => new T.Basic({color: c, fog: false});
     face.add(new T.Mesh(new T.Circle(4, 40), bas(0xfff3d0)));
     for (const s of [-1, 1]) {
-      const ear = new T.Mesh(new T.Cone(1.2, 2.6, 3), bas(0xfff3d0)); ear.position.set(s * 2.3, 3.9, -.1); ear.rotation.z = -s * .45; face.add(ear);
-      const eye = new T.Mesh(new T.Circle(.38, 16), bas(0x8a5a20)); eye.position.set(s * 1.3, .5, .1); eye.scale.y = .45; face.add(eye); eye.name = 'eye';
+      const ear = new T.Mesh(new T.Cone(1.2, 2.6, 3), bas(0xfff3d0)); ear.position.set(s * 2.3, 3.9, -.1); ear.rotation.z = -s * .45; face.add(hide(ear));
+      const eye = new T.Mesh(new T.Circle(.38, 16), bas(0x8a5a20)); eye.position.set(s * 1.3, .5, .1); eye.scale.y = .45; face.add(hide(eye)); eye.name = 'eye';
     }
-    const nose = new T.Mesh(new T.Circle(.3, 3), bas(0x8a5a20)); nose.position.set(0, -.7, .1); nose.rotation.z = -Math.PI / 2; face.add(nose);
+    const nose = new T.Mesh(new T.Circle(.3, 3), bas(0x8a5a20)); nose.position.set(0, -.7, .1); nose.rotation.z = -Math.PI / 2; face.add(hide(nose));
     face.lookAt(0, 1.6, 7.4);
     g.userData.live = t => { face.children.forEach(c => { if (c.name === 'eye') c.scale.y = t % 3 < .18 ? .06 : .45; }); };
     return g;
@@ -319,27 +322,28 @@ const FAKES = [
     const g = new T.Group(); g.position.set(-1.75, 0, -7.5); g.rotation.y = .25;
     g.add(mesh(new T.Box(.95, .55, .5), J.mats.woodD, 0, .3, 0), mesh(new T.Box(1.05, .07, .6), J.mats.wood, 0, .6, 0));
     for (let i = -4; i <= 4; i++) g.add(mesh(new T.Box(.04, .05, .52), J.mats.woodL, i * .11, .65, 0));
-    const tail = makeTail(1.5); tail.position.set(.5, .15, -.1); tail.rotation.y = -1.2; g.add(tail);
-    const ears = makeEars(1.3); ears.position.set(0, .72, -.2); g.add(ears);
+    const tail = makeTail(1.5); tail.position.set(.5, .15, -.1); tail.rotation.y = -1.2; g.add(hide(tail));
+    const ears = makeEars(1.3); ears.position.set(0, .72, -.2); g.add(hide(ears));
     g.userData.live = t => { tail.rotation.z = Math.sin(t * 5) * .35; };
     return g;
   }},
   {view: 2, riddle: 'ぶらぶら、ぴかぴか。見られてるのは、そっち。', got: '目玉はしまったつもりだったのに。', r: .5, aim: 0, make() {
     const g = new T.Group(); g.position.set(10.9, 2.25, 1.6);
     const l = J.lantern(J.mats.lanW, 1.5); g.add(l);
-    const eye = new T.Group(); g.add(eye);
+    const eye = new T.Group(); g.add(hide(eye));
     const e1 = mesh(new T.Sphere(.1, 18, 14), M.white, 0, .08, .24), e2 = mesh(new T.Sphere(.052, 14, 10), M.dark, 0, .08, .315);
     eye.add(e1, e2);
-    const to = mesh(new T.Box(.13, .3, .025), M.red, 0, -.3, .22); to.rotation.x = -.25; g.add(to);
-    const tail = makeTail(1.1); tail.position.set(0, -.2, -.2); g.add(tail);
-    g.userData.live = t => { g.rotation.z = Math.sin(t * 1.7) * .1; to.scale.y = 1 + Math.sin(t * 4) * .2; tail.rotation.z = Math.sin(t * 6) * .4; eye.visible = t % 4 > .15; };
+    const to = mesh(new T.Box(.13, .3, .025), M.red, 0, -.3, .22); to.rotation.x = -.25; g.add(hide(to));
+    const tail = makeTail(1.1); tail.position.set(0, -.2, -.2); g.add(hide(tail));
+    g.userData.live = t => { g.rotation.z = Math.sin(t * 1.7) * .1; to.scale.y = 1 + Math.sin(t * 4) * .2; tail.rotation.z = Math.sin(t * 6) * .4; eye.scale.y = t % 4 > .15 ? 1 : .1; };
     return g;
   }},
   {view: 3, riddle: '兄がいて、弟がいて……あとは、だれ？', got: '石のふりは、しっぽがかゆくなる。', r: .75, aim: .9, make() {
     const g = J.statue(false); g.position.set(-10.2, 0, .9); g.scale.setScalar(.72);
     g.traverse(o => { delete o.userData.act; });
-    const tail = makeTail(1.7); tail.position.set(.25, 1.05, -.1); tail.rotation.y = -1; g.add(tail);
+    const tail = makeTail(1.7); tail.position.set(.25, 1.05, -.1); tail.rotation.y = -1; g.add(hide(tail));
     g.userData.live = t => { tail.rotation.z = Math.sin(t * 5) * .4; };
+    g.userData.moss.forEach(m => { m.visible = false; }); g.userData.mossM.visible = false; g.userData.insc.visible = false;
     return g;
   }},
 ];
@@ -349,7 +353,7 @@ function dropFake() { if (fake) scene.remove(fake.o); fake = null; }
 async function bake(item) {
   await talk('それ、いいなあ。……もーらった！');
   J.take(item); hold(kon, item); sfx.no();
-  await talk('返してほしい？ じゃあ、化けくらべ。', '境内のどこかで、わたしが何かに化ける。三つ見やぶったら返したげる。');
+  await talk('返してほしい？ じゃあ、化けくらべ。', '境内に、ひとつ多いものがある。それがわたし。三つ見やぶったら返したげる。', '……窓でのぞけば、しっぽくらいは見えるかもね。');
   vanish(); home(); arrows(true); JK.lock = false;
   const order = [];
   let last = S().view;
@@ -361,7 +365,7 @@ async function bake(item) {
     const f = order[i], o = f.make();
     scene.add(o);
     fake = {f, o, done: null};
-    ask('「' + f.riddle + '」', '化けたこんをさがしてタップ　' + (i + 1) + '／3');
+    ask('「' + f.riddle + '」', 'ひとつ多いものをさがしてタップ　' + (i + 1) + '／3');
     await new Promise(ok => { fake.done = ok; });
     const p = o.position.clone().add(v3(0, f.aim || 0, 0));
     puff(p); sfx.plink(); dropFake();
@@ -527,7 +531,7 @@ async function daruma(item) {
   kon.scale.setScalar(1.12); eyes(kon, false);
   J.move({pos: v3(0, 1.35, KZ - 2.4), look: v3(0, .5, KZ)}, .5); await wait(.6);
   if (!run.miss) J.unlock('daruma');
-  await talk('……さわられた。', 'ずるいよ。みんな景品だけもらって、すぐ帰っちゃう。', 'ほんとはね、遊んでほしかっただけ。');
+  await talk('……さわられた。', 'ずるいよ。みんな景品だけもらって、すぐ帰っちゃう。', '……もうちょっとだけ、遊びたかったのに。');
   music();
 }
 
@@ -536,7 +540,7 @@ const DUELS = [bake, menkurabe, daruma];
 async function duel(item) {
   const me = run;
   JK.lock = true; S().busy = 1;
-  await wait(2.1);
+  await wait(2.1); window.MADO.close();
   await still();
   await until(() => !$('paper'));
   J.selectItem(null);
@@ -551,7 +555,7 @@ async function duel(item) {
   await DUELS[me.won](item);
   me.won++;
   me.back = item;
-  await talk(me.won < 3 ? 'はい、これは返す。' : 'はい、' + PRIZE[item] + '。……台に供えたら、木戸があくよ。');
+  await talk(me.won < 3 ? 'はい、これは返す。' : 'はい、' + PRIZE[item] + '。……台に、供えてきたら。');
   J.give(item);
   vanish();
   document.body.classList.remove('duel'); arrows(true);
@@ -559,6 +563,35 @@ async function duel(item) {
   if (me.won === 3) S().view = 0;
   home(); J.label();
   J.say(me.won < 3 ? PRIZE[item] + 'を取り返した。鳥居の台に供えよう。' : '景品が三つそろった。鳥居の台に供えよう。', 'こん');
+}
+
+/* ---------- 最後の謎：こんの、ほんとの居場所 ---------- */
+async function last(open) {
+  JK.lock = true; S().busy = 1; JK.duel = true; run.busyPeek = true; hidePeek();
+  document.body.classList.add('duel'); arrows(false);
+  J.camS.tyaw = J.camS.tpitch = 0;
+  appear(); await wait(.6);
+  await talk('……ほんとに、三つそろえちゃった。', 'じゃあ、これでさいご。', 'わたしの、ほんとの居場所。どーこだ。');
+  vanish(); home();
+  document.body.classList.remove('duel'); arrows(true);
+  JK.lock = false; S().busy = 0; JK.duel = false;
+  ask('「わたしの、ほんとの居場所。どーこだ」', '境内を歩いて、ここだと思うものをタップ');
+  await new Promise(ok => window.MADO.finale(ok));
+  ask('');
+  window.MADO.close(); JK.lock = true; S().busy = 1; arrows(false); document.body.classList.add('duel');
+  if (S().focus !== 'foxR') J.focus('foxR');
+  await wait(.2); await still();
+  sfx.bell();
+  kon.position.set(-9.35, 0, 1.15); kon.visible = true; faceTo(kon, cam.position); puff(chest(kon));
+  J.move({pos: v3(-9.0, 1.35, 3.6), look: v3(-8.95, cam.aspect > 1 ? .3 : 1, .6)}, .9); await wait(1.1);
+  await talk('……なんで、わかったの。', '弟はね、いつも石のまま留守番。お祭りの夜だけ、こっそり抜けだすんだ。', 'なのに、だれもわたしに気づかない。景品だけもらって、帰っちゃう。', '……見つけてくれたから、もういいや。木戸、あけたげる。');
+  puff(chest(kon)); kon.visible = false; hold(null);
+  S().f.home = 1; const e = W.foxR.userData.eyes; e.forEach(x => { x.visible = true; }); sfx.fox(); sfx.plink();
+  await wait(1.6);
+  J.leaveFocus(true); document.body.classList.remove('duel'); arrows(true);
+  S().view = 0; J.move(J.stations[0], 1.4); J.label(); await wait(1.5); await still();
+  JK.lock = false; S().busy = 0; run.busyPeek = false;
+  open();
 }
 
 /* ---------- はじめの顔見せ ---------- */
@@ -569,12 +602,13 @@ async function hello() {
   document.body.classList.add('duel'); arrows(false);
   J.camS.tyaw = J.camS.tpitch = 0;
   appear(); await wait(.6);
-  await talk('あれ。人間が、ひとりのこってる。', '屋台の景品を三つ集めたら帰れるよ。……取れるもんならね。', 'わたし、こん。一つ取るたびに、勝負しにくるから。');
+  await talk('あれ。人間が、ひとりのこってる。', '屋台の景品を三つ集めたら帰れるよ。……でも、見えないでしょ。ぜんぶ化かしてあるから。', 'しょうがないな。指をこう組んで、のぞくの。「狐の窓」っていうんだ。', 'わたし、こん。景品を一つ取るたびに、勝負しにくるからね。');
   vanish(); home();
   document.body.classList.remove('duel'); arrows(true);
   JK.lock = false; S().busy = 0; JK.duel = false;
   run.met = true;
-  J.say('狐のお面の子どもは、くすくす笑って消えた。まだ、どこかで見ている気がする。', '境内');
+  window.MADO.teach();
+  J.say('狐のお面の子は、くすくす笑って消えた。右下の「狐の窓」で、のぞいてみよう。', '境内');
 }
 
 /* ---------- かくれんぼ（四つの場所に一度ずつ） ---------- */
@@ -623,6 +657,8 @@ window.JK = {
     run.took[item] = 1;
     duel(item);
   },
+  kon, act: (a, h) => window.MADO ? MADO.act(a, h) : false,
+  finale(open) { last(open); },
   tap(x, y) {
     if (!run) return false;
     if (choose) {
@@ -641,6 +677,7 @@ window.JK = {
     return false;
   },
   tick(dt, t) {
+    if (window.MADO) MADO.tick(dt, t);
     const s = S();
     if (s.st === 'play' && (!run || run.S !== s)) { /* はじめから */
       jobs = []; next = null; box.hidden = true; ask(''); chant.textContent = ''; clearKids(); dropFake();

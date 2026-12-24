@@ -67,11 +67,12 @@ body.fever .lan{animation-duration:.7s;filter:drop-shadow(0 0 12px rgba(255,200,
 .talk{flex:1;font-size:14px;line-height:1.35;background:var(--washi),linear-gradient(#f7ecd3,var(--kinari));color:var(--sumi);border-radius:2px;padding:6px 10px;position:relative;box-shadow:0 3px 0 #9d7f4c}
 .talk::before{content:"";position:absolute;left:-7px;top:12px;border:7px solid transparent;border-left:0;border-right-color:var(--kinari)}
 .talk small{display:block;font-size:12px;color:var(--shu2)}
-.boatbtn{display:block;margin:6px auto 0;width:min(100%,360px);border:0;background:none;padding:0;cursor:pointer;border-radius:8px;position:relative}
+.boatbtn{display:block;margin:2px auto 0;touch-action:manipulation;width:min(100%,360px);border:0;background:none;padding:0;cursor:pointer;border-radius:8px;position:relative}
 .boatbtn:focus-visible{outline:3px solid var(--kin);outline-offset:3px}
-.boat{height:38px;background:url(img/boat.png) center/100% 100% no-repeat;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));align-items:center;padding:2px 10% 0;gap:2px;transition:transform .5s,opacity .5s}
+.boat{height:42px;margin-top:6px;background:url(img/boat.png) center/100% 100% no-repeat;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));align-items:center;padding:2px 10% 0;gap:2px;transition:transform .5s,opacity .5s}
 .boat span{aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(120,80,30,.22) 0 55%,transparent 60%);position:relative}
-.boat span.on{background:url(img/top0.png) center/contain no-repeat;border-radius:0;animation:pop .25s}
+.boat span.on{background:url(img/top0.png) center/contain no-repeat;border-radius:0;animation:nori .22s .3s backwards}
+@keyframes nori{from{transform:scale(0)}}
 .boat span.on.gd{filter:drop-shadow(0 0 4px #ffd84a) drop-shadow(0 0 3px #ffd84a)}
 .boat.s1 span.on{background-image:url(img/top1.png)}.boat.s2 span.on{background-image:url(img/top2.png)}.boat.s3 span.on{background-image:url(img/top3.png)}
 .boat.done{transform:translateX(120%) rotate(8deg);opacity:0}
@@ -89,10 +90,17 @@ body.fever .lan{animation-duration:.7s;filter:drop-shadow(0 0 12px rgba(255,200,
 </style>
 <div class="hud"><div><small>売上</small><b id="score">0</b></div><div><small>残り</small><b id="time">60</b></div><div><small>コンボ</small><b id="combo">0</b></div></div>
 <div class="counter"><div class="guest" id="guest"><em></em><i></i></div><div class="talk" id="talk">へい、らっしゃい！</div></div>
-<div class="boatbtn" id="boatbtn" role="button" tabindex="0" aria-label="舟"><div class="boat" id="boat"></div></div>
-<div class="btip" id="btip"></div>
+<div class="boatbtn" id="boatbtn" role="button" tabindex="0" aria-label="舟"><div class="boat" id="boat"></div><div class="btip" id="btip"></div></div>
 
 <style>
+/* 遊んでいるあいだは画面をぴったり使い、上下に動かない。鉄板は空いた高さに合わせて大きくなる（fitPlate） */
+body.playing{overflow:hidden;position:fixed;inset:0;touch-action:none}
+body.playing .stall{height:100vh;height:100dvh;display:flex;flex-direction:column;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+body.playing.tut .stall{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
+body.playing .stall>*{flex:none}
+body.playing .dai{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center}
+body.playing .help,body.playing .tools{display:none}
+@media (max-height:640px){body.playing .yatai{height:12px}body.playing .kanban,body.playing .lanterns{display:none}body.playing .hud{margin-right:46px}body.playing .guest{height:38px}}
 .fbar{height:7px;margin:3px 4px 0;border-radius:4px;background:rgba(0,0,0,.35);overflow:hidden;opacity:.5}
 .fbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--shu),#ffcf7a);border-radius:4px}
 body.fever .fbar{opacity:1}
@@ -104,6 +112,7 @@ body.fever .plate{animation:glow .5s ease-in-out infinite alternate}
 .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 auto;width:min(100%,max(210px,calc((100vh - 384px)*4/3 + 24px)));width:min(100%,max(210px,calc((100dvh - 384px)*4/3 + 24px)))}
 .hole{aspect-ratio:1;border:0;border-radius:50%;padding:7%;cursor:pointer;touch-action:manipulation;position:relative;background:conic-gradient(var(--rc,#555) calc(var(--p,0)*1turn),#1a1a1d 0);box-shadow:inset 0 4px 8px rgba(0,0,0,.6)}
 .hole::before{content:"";position:absolute;inset:6%;border-radius:50%;background:radial-gradient(circle at 50% 60%,#101012,#2b2b30)}
+.grid.tall{grid-template-columns:repeat(3,minmax(0,1fr))}
 .hole:focus-visible{outline:3px solid var(--kin);outline-offset:2px}
 .ball{position:absolute;inset:12%;border-radius:50%;background:var(--bc,#f3e6c4);transition:transform .15s;display:none}
 .hole.p1 .ball,.hole.p2 .ball,.hole.a .ball,.hole.h .ball,.hole.b .ball,.hole.x .ball{display:block}
@@ -137,17 +146,19 @@ body.fever .plate{animation:glow .5s ease-in-out infinite alternate}
 .hole.warn{--rc:#ff8a3c}
 .steam{position:absolute;inset:0;pointer-events:none}
 .pop{position:absolute;transform:translate(-50%,-50%);font:19px var(--fude);white-space:nowrap;-webkit-text-stroke:5px rgba(20,10,5,.9);paint-order:stroke fill;text-shadow:0 3px 6px rgba(0,0,0,.6);pointer-events:none;animation:up .9s forwards;z-index:3}
-.pop.big{font-size:34px;animation-duration:1.3s}
+.pop.big{font:32px var(--fude);animation-duration:1.3s}
+.pop small{display:block;font-size:15px;line-height:1.2;color:#7fd4ff;text-align:center}
 @keyframes up{to{transform:translate(-50%,-160%);opacity:0}}
 </style>
 <div class="fbar"><i id="fbar"></i></div>
-<div class="plate" id="plate"><div class="grid" id="grid"></div><div class="steam" id="fx"></div></div>
+<div class="dai" id="dai"><div class="plate" id="plate"><div class="grid" id="grid"></div><div class="steam" id="fx"></div></div><div class="burner" id="burner"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
 
 <style>
-.burner{position:relative;height:26px;margin:-6px 18px 0;display:flex;justify-content:space-around;align-items:flex-start;background:linear-gradient(#111,#1c1c20);border-radius:0 0 14px 14px;overflow:hidden;--f:0}
-.burner i{width:12px;height:calc(6px + var(--f)*16px);margin-top:4px;border-radius:50% 50% 50% 50%/40% 40% 60% 60%;background:radial-gradient(circle at 50% 30%,color-mix(in srgb,#7fc8ff,#ffe066 calc(var(--f)*100%)),color-mix(in srgb,#2f6bff,#ff5a1e calc(var(--f)*100%)) 70%);box-shadow:0 0 calc(4px + var(--f)*14px) color-mix(in srgb,#2f6bff,#ff7a1e calc(var(--f)*100%));transform:rotate(180deg);transform-origin:50% 50%;animation:flick .18s ease-in-out infinite alternate}
+.burner{position:relative;height:28px;margin:4px 18px 0;display:flex;justify-content:space-around;align-items:flex-end;padding-bottom:4px;background:linear-gradient(#111,#1c1c20);border-radius:0 0 14px 14px;overflow:hidden;--f:0}
+.burner i{position:relative;width:13px;height:calc(9px + var(--f)*15px);margin-top:4px;border-radius:50% 50% 50% 50%/70% 70% 30% 30%;background:radial-gradient(ellipse at 50% 85%,#e6f6ff,#58a8ff 45%,#2358e0);box-shadow:0 0 calc(5px + var(--f)*6px) rgba(70,130,255,.8);transform-origin:50% 100%;animation:flick .18s ease-in-out infinite alternate}
+.burner i::after{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(ellipse at 50% 85%,#fff3b0,#ffae2e 45%,#ff5a1e);box-shadow:0 0 14px rgba(255,120,30,.9);opacity:calc(var(--f)*1.8 - .1)}
 .burner i:nth-child(odd){animation-delay:-.09s}
-@keyframes flick{to{transform:rotate(180deg) scaleY(.82)}}
+@keyframes flick{to{transform:scaleY(.82)}}
 .heat{display:flex;align-items:center;gap:10px;margin:8px 2px 0;background:var(--grain),linear-gradient(#5c3820,#3b2314);border:1px solid #24140a;padding:4px 14px;box-shadow:inset 0 2px 0 rgba(255,220,170,.12)}
 .heat label{flex:none;width:4.5em;text-align:center;font:17px var(--fude);color:var(--kinari)}
 .heat small{flex:none;font-size:13px;color:#f3d9a8;opacity:.85}
@@ -163,7 +174,6 @@ body.fever .plate{animation:glow .5s ease-in-out infinite alternate}
 .sm:active{background:rgba(241,228,198,.12)}
 .sm:focus-visible{outline:3px solid #ffb48a}
 </style>
-<div class="burner" id="burner"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 <div class="heat"><small>弱</small><input type="range" id="fire" min="0" max="100" value="50" aria-label="火加減"><small>強</small><label id="fireL">中火</label></div>
 <p class="help">空いた穴をタップで生地 → 穴の上に出た具材をタップで入れる → お玉が出たらタップで生地を足して焼き始め。生地を流してほっとくと縁が焼けて煙が出て、そのうち黒焦げや。縁が緑に光ったらタップでひっくり返す（2回）→ もう一回緑でタップして舟へ。舟がいっぱいになったら舟をタップしてソース・マヨ・青のりで出来上がり！緑のど真ん中で押すと「神焼き」。金色に光るのは大当たりや！フィーバー中は仕上げが自動になるで。</p>
 <div class="tools"><button class="sm" id="snd">音：ON</button></div>
@@ -247,6 +257,7 @@ body.fever .plate{animation:glow .5s ease-in-out infinite alternate}
 <div id="toast"></div><div id="conf"></div>
 
 <script src="../lib/matsuri-share.js"></script>
+<script src="../lib/matsuri-feel.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -353,12 +364,15 @@ const sndBtn=$('snd');const drawSnd=()=>sndBtn.textContent='音：'+(S.mute?'OFF
 sndBtn.onclick=()=>{S.mute=!S.mute;persist();drawSnd()};
 
 /* ---------- 演出 ---------- */
-function pop(i,text,color,dy=0,big=false){
+function pop(i,text,color,dy=0,big=false,sub=''){
  const p=fx.getBoundingClientRect(),d=document.createElement('div');
  let x=p.width/2,y=p.height/2;
  if(i!=null){const r=els[i].getBoundingClientRect();x=r.left-p.left+r.width/2;y=r.top-p.top+r.height/2}
- d.className='pop'+(big?' big':'');d.textContent=text;d.style.color=color;d.style.left=x+'px';d.style.top=(y+dy)+'px';
- fx.appendChild(d);setTimeout(()=>d.remove(),1300)}
+ d.className='pop'+(big?' big':'');d.textContent=text;if(sub){const s=document.createElement('small');s.textContent=sub;d.append(s)}
+ d.style.color=color;d.style.top=(y+dy)+'px';fx.appendChild(d);
+ /* 端の穴でも、文字が画面からはみ出さないように */
+ const hw=d.offsetWidth/2+4,lo=hw-p.left,hi=document.documentElement.clientWidth-p.left-hw;d.style.left=(lo<hi?Math.max(lo,Math.min(hi,x)):p.width/2)+'px';if(i==null)MFeel.fit(d,p.width,x);
+ setTimeout(()=>d.remove(),1300)}
 function boatPop(text,color){const r=boatBtn.getBoundingClientRect(),p=fx.getBoundingClientRect();
  const d=document.createElement('div');d.className='pop';d.textContent=text;d.style.color=color;d.style.left=(r.left-p.left+r.width/2)+'px';d.style.top=(r.top-p.top)+'px';fx.appendChild(d);setTimeout(()=>d.remove(),1000)}
 function shake(){plate.classList.remove('shake');void plate.offsetWidth;plate.classList.add('shake')}
@@ -401,31 +415,37 @@ function nope(){boatBtn.classList.remove('nope');void boatBtn.offsetWidth;boatBt
 function startFever(){fever=10;ST.fevers++;document.body.classList.add('fever');pop(null,'フィーバー！！','#ffe066',0,true);fanfare();if(ST.fevers>=5)ach('fever3')}
 function pickIng(){if(mode==='tut')return ING[0];const pool=cfg.allIng?ING:unlocked();let t=pool.reduce((a,g)=>a+g.w,0),r=Math.random()*t;for(const g of pool){r-=g.w;if(r<=0)return g}return pool[0]}
 
+const EARLY=.1,REPEAT=.2;   /* 緑になる直前（秒）に押したら、緑になった瞬間に返す。返した直後の二度押しは数えない */
 function tap(i){
  if(!run||paused)return;if(mode==='tut'&&i!==0)return;
  const h=H[i];
+ if(h.st>=3&&h.st<=5){if(gt-h.act<REPEAT||h.soon)return;if(h.c<OK1&&h.c+h.v*EARLY>=OK1&&!(h.st===5&&boat>=8)){h.soon=true;press(i);return}}
+ press(i);
  /* 仕込み：生地 → 具材 → 生地足し */
  if(h.st===0){h.st=1;h.c=0;h.pt=0;h.ing=pickIng();h.gold=Math.random()<cfg.goldRate;noise(.18,900,.08,'lowpass');return}
  if(h.st===1){h.st=2;tone(660,.06,'triangle',.05);return}
  if(h.st===2){h.st=3;h.c=0;h.sp=.8+Math.random()*.45;sizzle();return}
  if(h.st===9){h.st=0;score=Math.max(0,score-cfg.burnPen);$('score').textContent=yen(score);pop(i,'ポイッ −'+cfg.burnPen,'#aaa');tone(120,.15,'sawtooth');return}
- if(h.st===5&&boat>=8){pop(i,pick(lines.full),'#fff');nope();tone(200,.06);return}
- if(h.c<OK1){pop(i,pick(lines.raw),'#fff');ST.early++;setCombo(0);chain=0;tone(200,.06);return}
+ if(h.st===5&&boat>=8){pop(i,pick(lines.full),'#fff');nope();tone(200,.06);MFeel.buzz('bad');return}
+ if(h.c<OK1){pop(i,pick(lines.raw),'#fff');ST.early++;setCombo(0);chain=0;tone(200,.06);MFeel.buzz('bad');return}
  const perfect=h.c<=OK2,kami=Math.abs(h.c-CENTER)<.07;
  if(perfect){setCombo(combo+1);comboSound(combo);if(cfg.feverNeed&&combo%cfg.feverNeed===0)startFever()}else{setCombo(0);tone(330,.1)}
- if(perfect){chain=gt-lastHit<1?chain+1:1;lastHit=gt;if(chain>=2){const b=gain(10*Math.min(chain,10));pop(i,`×${chain}連 +${b}`,'#7fd4ff',-34)}}else chain=0;
+ let sub='';
+ if(perfect){chain=gt-lastHit<1?chain+1:1;lastHit=gt;if(chain>=2){const b=gain(10*Math.min(chain,10));sub=`${chain}連 +${b}`}}else chain=0;
+ MFeel.buzz(kami?'big':'ok');
  if(kami){ST.kami++;shake();if(ST.kami>=30)ach('kami10')}
  if(h.st<5){
   /* ひっくり返す（1回目で半分、2回目でまん丸） */
-  const first=h.st===3;h.st++;h.c=REST;h.flipT=performance.now();
+  const first=h.st===3;h.st++;h.c=REST;h.act=gt;h.flipT=performance.now();
   const g=gain((perfect?(first?15:30):8)+(kami?50:0));
-  pop(i,kami?`神焼き！ +${g}`:perfect?(h.gold?`キラッ +${g}`:`クルッ +${g}`):'ちょい焦げ',kami?'#ffe066':perfect?'#9ff09f':'#ffb36b');
+  pop(i,kami?`神焼き！ +${g}`:perfect?(h.gold?`キラッ +${g}`:`クルッ +${g}`):'ちょい焦げ',kami?'#ffe066':perfect?'#9ff09f':'#ffb36b',0,false,sub);
  }else{
   /* 舟に盛る */
+  {const r=els[i].getBoundingClientRect();MFeel.fly({src:`img/ball_${perfect?'gold':'dark'}.png`,x:r.left+r.width/2,y:r.top+r.height/2,to:boatEl.children[boat],size:r.width*.82})}
   h.st=0;let g=gain((perfect?150:60)*h.ing.v+(kami?50:0));
   S.cooked[h.ing.id]=(S.cooked[h.ing.id]||0)+1;
-  if(h.gold&&perfect){g+=gain(1000);ST.golds++;confetti(30);if(ST.golds>=3)ach('gold');pop(i,'金のたこ焼き！！','#ffd84a',-30,true);fanfare()}
-  else pop(i,(kami?'神焼き！':perfect?pick(lines.good):'ギリギリやな')+` +${g}`,kami?'#ffe066':perfect?'#ffe066':'#ffb36b');
+  if(h.gold&&perfect){g+=gain(1000);ST.golds++;MFeel.buzz('big');confetti(30);if(ST.golds>=3)ach('gold');pop(i,'金のたこ焼き！！','#ffd84a',-30,true);fanfare()}
+  else pop(i,(kami?'神焼き！':perfect?pick(lines.good):'ギリギリやな')+` +${g}`,kami?'#ffe066':perfect?'#ffe066':'#ffb36b',0,false,sub);
   boatGold[boat]=h.gold&&perfect;boat++;cust.got++;ST.balls++;
   if(boat>=8){fullAt=gt;topStep=0;say(pick(lines.ready));tone(988,.12,'triangle',.06)}
   else if(cust.big)say($('talk').firstChild.textContent);
@@ -437,7 +457,7 @@ function topTap(){
  if(!run||paused||sending)return;
  if(mode==='tut'&&tutStep!=='top')return;
  if(boat<8){if(boat>0)boatPop(`あと${8-boat}個で仕上げや`,'#fff');return}
- topStep++;const n=topStep;
+ topStep++;const n=topStep;MFeel.buzz('ok');try{boatEl.animate([{transform:'scale(1.05,.86)'},{transform:'none'}],{duration:180,easing:'ease-out'})}catch(e){}
  if(n===1)noise(.3,700,.1,'lowpass');else if(n===2)tone(1200,.08,'sine',.05);else noise(.2,5000,.06);
  const g=gain(15);boatPop(['ソース','マヨ','青のり'][n-1]+` +${g}`,['#e0a060','#fffbe8','#7fd46a'][n-1]);
  drawBoat();
@@ -456,12 +476,17 @@ function serve(){
   say(pick(lines.thanks));setTimeout(()=>{if(run)newGuest()},700);
  }else{say(pick(lines.more));tone(1175,.15,'triangle',.06)}
 }
-grid.addEventListener('pointerdown',e=>{const b=e.target.closest('.hole');if(b){e.preventDefault();tap(+b.dataset.i)}});
+/* 押した穴がへこむ */
+function press(i){try{els[i].animate([{transform:'scale(.9)'},{transform:'none'}],{duration:140,easing:'ease-out'})}catch(e){}}
+/* 穴と穴のすきまを押しても、いちばん近い穴を押したことにする */
+plate.addEventListener('pointerdown',e=>{if(!run||paused)return;e.preventDefault();let bi=-1,bd=1e9;
+ els.forEach((el,i)=>{const r=el.getBoundingClientRect(),d=Math.hypot(e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2)/r.width;if(d<bd){bd=d;bi=i}});
+ if(bd<.8)tap(bi)});
 grid.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('.hole')){e.preventDefault();tap(+e.target.dataset.i)}});
 boatBtn.addEventListener('pointerdown',e=>{e.preventDefault();topTap()});
 boatBtn.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();topTap()}});
 
-function burnHole(i){const h=H[i];h.st=9;ST.burnt++;setCombo(0);chain=0;pop(i,pick(lines.burn),'#ff6b5b');tone(90,.25,'sawtooth')}
+function burnHole(i){const h=H[i];h.st=9;h.soon=false;MFeel.buzz('bad');ST.burnt++;setCombo(0);chain=0;pop(i,pick(lines.burn),'#ff6b5b');tone(90,.25,'sawtooth')}
 const mix=(a,b,t)=>a.map((v,k)=>Math.round(v+(b[k]-v)*t));
 const RAW=[243,230,196],GOLD=[222,140,48],DARK=[70,40,20];
 const color=c=>`rgb(${c<OK1?mix(RAW,GOLD,c):mix(GOLD,DARK,Math.min(1,(c-OK1)/(BURN-OK1)))})`;
@@ -478,7 +503,7 @@ function frame(t){
  $('fbar').style.width=(fever>0?fever/10*100:Math.min(100,(combo%cfg.feverNeed)/cfg.feverNeed*100))+'%';
  H.forEach((h,i)=>{
   const e=els[i],cook=h.st>=3&&h.st<=5;
-  if(cook){h.c+=dt*speed*h.sp*h.ing.s;if(tut&&h.c>OK2-.08)h.c=OK2-.08;
+  if(cook){h.v=speed*h.sp*h.ing.s;h.c+=dt*h.v;if(h.soon&&h.c>=OK1){h.soon=false;tap(i)}if(tut&&h.c>OK2-.08)h.c=OK2-.08;
    if(h.c>=BURN)burnHole(i)}
   else if(h.st===1||h.st===2){const was=h.pt;h.pt+=dt*cfg.speedMul*fireMul();if(tut&&h.pt>BW-.05)h.pt=BW-.05;
    if(was<BW&&h.pt>=BW)noise(.35,1800,.05);
@@ -522,7 +547,7 @@ function tutTick(){
  if(s!==tutStep){tutStep=s;say(TUT[s]);boatBtn.classList.toggle('focus',s==='top')}
 }
 function tutEnd(){
- S.tut=true;persist();$('skip').hidden=true;$('pz').hidden=true;boatBtn.classList.remove('focus');run=false;bgmStop();
+ S.tut=true;persist();$('skip').hidden=true;$('pz').hidden=true;boatBtn.classList.remove('focus');run=false;bgmStop();setPlaying(false);
  card.innerHTML=`<h1>これで一人前や！</h1>
  <div class="list"><div><span><b>穴はぎょうさんある</b>空いた穴にどんどん生地を入れて、同時に焼くのがコツや</span></div>
  <div><span><b>緑のど真ん中で神焼き</b>ぴったり押すとボーナス。コンボがつながるとフィーバー！</span></div>
@@ -537,13 +562,18 @@ $('skip').onclick=()=>{if(mode!=='tut')return;S.tut=true;persist();run=false;bgm
 
 /* ---------- 一時停止 ---------- */
 function pause(){
+ if(MFeel.cancel())paused=false;
  if(!run||paused)return;paused=true;
  card.innerHTML=`<h1>ちょっと休憩</h1><p>時間は止まっとるで。準備できたら再開してな</p>
  <button class="go" data-act="resume">再開する</button>
- <div class="nav"><button class="sm" data-act="quit">やめてメニューへ</button></div>`;
+ <div class="nav"><button class="sm" data-act="psnd">音：${S.mute?'OFF':'ON'}</button><button class="sm" data-act="quit">やめてメニューへ</button></div>`;
  $('ov').hidden=false;card.scrollTop=0;card.querySelector('.go').focus();
 }
-function resume(){if(!paused)return;paused=false;$('ov').hidden=true;last=performance.now();try{ac&&ac.resume()}catch(e){}requestAnimationFrame(frame)}
+/* 3つ数えてから動きだす。数えているあいだにもう一度止めたら、休憩に戻る */
+function resume(){if(!paused)return;if(MFeel.cancel()){paused=false;pause();return}$('ov').hidden=true;try{ac&&ac.resume()}catch(e){}
+ MFeel.count(()=>{paused=false;last=performance.now();requestAnimationFrame(frame)})}
+MFeel.fonts(lines,ACH.map(a=>a[1]),'神焼きクルッキラッ金のたこ焼きちょい焦げポイッフィーバー手際ええな団体さん完売お会計ソースマヨ青のりあと個で仕上げや');
+MFeel.hud({score:$('score'),time:$('time'),onTick:()=>tone(1760,.05,'sine',.035)});
 function quit(){if(run||paused){S.playSec=(S.playSec||0)+Math.round(gt);persist()}run=false;paused=false;bgmStop();fever=0;document.body.classList.remove('fever');$('pz').hidden=true;$('skip').hidden=true;boatBtn.classList.remove('focus');home()}
 $('pz').addEventListener('click',pause);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
@@ -554,6 +584,14 @@ function buildGrid(N){
  grid.innerHTML=Array.from({length:N},(_,i)=>`<button class="hole" data-i="${i}" aria-label="穴${i+1}"><div class="ball"></div><i class="smk"></i><i class="tip"></i></button>`).join('');
  els=[...grid.children];
 }
+/* 空いている高さと幅から、4列×3段と3列×4段のうち穴が大きくなるほうを選ぶ */
+function fitPlate(){
+ if(!document.body.classList.contains('playing'))return;
+ const d=$('dai'),w=d.clientWidth-20,h=d.clientHeight-20-32-4,g=8;   /* 鉄板のふちと、下の火の分を引く */
+ const s=(c,r)=>Math.min((w-g*(c-1))/c,(h-g*(r-1))/r),a=s(4,3),b=s(3,4),tall=b>a,z=Math.max(40,Math.min(132,tall?b:a)),c=tall?3:4;
+ grid.classList.toggle('tall',tall);grid.style.width=z*c+g*(c-1)+'px'}
+window.addEventListener('resize',fitPlate);
+const setPlaying=on=>{const c=document.body.classList;c.toggle('playing',on);c.toggle('tut',on&&mode==='tut');if(on){scrollTo(0,0);fitPlate()}else{grid.style.width='';grid.classList.remove('tall')}};
 function start(m){
  if(m!=='tut'&&!S.tut){pend=m;m='tut'}
  mode=m;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
@@ -571,7 +609,7 @@ function start(m){
  CENTER=(OK1+OK2)/2;
  document.body.classList.remove('fever');
  const N=12;buildGrid(N);
- H=Array.from({length:N},(_,i)=>({st:0,c:0,pt:0,sp:1,flipT:-1e9,ing:null,gold:false,tipEl:els[i].querySelector('.tip'),tipShown:null}));
+ H=Array.from({length:N},(_,i)=>({st:0,c:0,pt:0,sp:1,flipT:-1e9,act:-9,v:0,soon:false,ing:null,gold:false,tipEl:els[i].querySelector('.tip'),tipShown:null}));
  score=0;left=cfg.len;gt=0;boat=0;boatGold=[];topStep=0;fullAt=0;sending=false;fever=0;chain=0;lastHit=-9;tutStep='';paused=false;
  ST={burnt:0,early:0,kami:0,golds:0,fevers:0,maxCombo:0,served:0,dantai:0,balls:0};
  fireIn.value=50;setFire(50);
@@ -581,7 +619,7 @@ function start(m){
  drawBoat();
  $('time').textContent=m==='tut'?'練習':cfg.len;$('time').classList.remove('low');
  $('skip').hidden=m!=='tut';$('pz').hidden=false;
- $('ov').hidden=true;run=true;last=performance.now();bgmStart();requestAnimationFrame(frame);
+ $('ov').hidden=true;setPlaying(true);run=true;last=performance.now();bgmStart();requestAnimationFrame(frame);
  if(m!=='tut')window.tgEvent&&tgEvent('game_start',{game_id:'takoyaki'});
 }
 
@@ -633,7 +671,7 @@ function msTako(d){
 
 function end(){
  if(mode!=='tut')window.tgEvent&&tgEvent('game_end',{game_id:'takoyaki',play_sec:Math.round(gt),new_best:score>S.best});
- run=false;paused=false;bgmStop();fever=0;$('pz').hidden=true;document.body.classList.remove('fever');
+ run=false;paused=false;bgmStop();fever=0;$('pz').hidden=true;document.body.classList.remove('fever');setPlaying(false);
  const prevTotal=S.total,prevRank=rankIdx(S.total),nb=score>S.best;
  S.total+=score;S.coins+=score;if(nb)S.best=score;
  if(mode!=='tut')S.plays=(S.plays||0)+1;S.playSec=(S.playSec||0)+Math.round(gt);
@@ -833,7 +871,7 @@ function optRow(){
  if(!own.length)return`<p class="ophint">「オプション」を買うと、難しくなるかわりに得をする営業ができるで</p>`;
  const n=optOn().length,m=optMul();
  return`<div class="opts"><p>オプション：${n?`${n}個つけて売上×${m.toFixed(2)}`:'なし'}</p><div class="optl">${own.map(o=>`<button class="opt${S.opt[o.id]?' on':''}" data-act="opt" data-id="${o.id}" aria-pressed="${!!S.opt[o.id]}"><b>${o.n}</b><small>${o.bad}／${o.good}</small></button>`).join('')}</div></div>`}
-function home(){
+function home(){setPlaying(false);
  const bi=rankIdx(S.total);
  card.innerHTML=`<h1>たこ焼き屋台</h1>
  <p>段位：${RANKS[bi][1]}／最高 ${yen(S.best)}円</p>
@@ -861,7 +899,7 @@ function dex(){
 }
 card.addEventListener('click',e=>{
  const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act;
- if(a==='play'){const m=b.dataset.m;start(m)}else if(a==='name')nameCard();else if(a==='setname')setName();else if(a==='ad2x')watchAd(b);else if(a==='repost')autoPost(+b.dataset.sc,b.dataset.m);else if(a==='home')home();else if(a==='resume')resume();else if(a==='send')sendScore(b);else if(a==='board')board(b.dataset.m);else if(a==='quit')quit();else if(a==='tut'){pend='normal';start('tut')}else if(a==='shop')shop();else if(a==='dex')dex();else if(a==='fest')location.href='../matsuri/';
+ if(a==='play'){const m=b.dataset.m;start(m)}else if(a==='name')nameCard();else if(a==='setname')setName();else if(a==='ad2x')watchAd(b);else if(a==='repost')autoPost(+b.dataset.sc,b.dataset.m);else if(a==='home')home();else if(a==='resume')resume();else if(a==='send')sendScore(b);else if(a==='board')board(b.dataset.m);else if(a==='quit')quit();else if(a==='psnd'){sndBtn.onclick();b.textContent='音：'+(S.mute?'OFF':'ON')}else if(a==='tut'){pend='normal';start('tut')}else if(a==='shop')shop();else if(a==='dex')dex();else if(a==='fest')location.href='../matsuri/';
  else if(a==='buy'){const o=OPTS.find(x=>x.id===b.dataset.id);
   if(o&&!S.own[o.id]&&S.coins>=o.c){S.coins-=o.c;S.own[o.id]=true;S.opt[o.id]=true;persist();tone(1046,.15,'triangle',.06);toast(`「${o.n}」を買うたで！メニューでつけ外しできる`);shop()}}
  else if(a==='opt'){const id=b.dataset.id;if(S.own[id]){S.opt[id]=!S.opt[id];persist();tone(S.opt[id]?880:440,.08,'triangle',.05);home()}}
