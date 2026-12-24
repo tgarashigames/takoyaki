@@ -38,7 +38,7 @@ body{font:16px/1.4 "Dela Gothic One","Hiragino Kaku Gothic StdN","Noto Sans JP",
 #bar{position:fixed;left:50%;transform:translateX(-50%);width:min(100%,410px);bottom:calc(12px + env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr 1fr;gap:9px 8px;padding:0 10px}
 #bar .b{position:static;padding:0 6px}
 #again{background:var(--red);color:#fff;grid-column:1/-1;font-size:20px;min-height:52px}
-#cp{background:var(--yel)}
+#cp{background:#0f0f14;color:#fff}
 @media (max-height:699px){#bar{grid-template-columns:repeat(4,1fr);gap:8px 6px}#bar .b{font-size:12px;padding:0 2px}#bar #again{font-size:19px}}
 @media (orientation:landscape) and (max-height:559px){#bar{width:min(100%,780px);grid-template-columns:1.3fr 1fr 1fr 1fr 1fr}#again{grid-column:auto;font-size:16px;min-height:42px}#bar .b{font-size:13px}#bar #again{font-size:16px}}
 #bookD{width:min(calc(100% - 20px),440px);max-height:min(86%,760px);overflow:auto;padding:0 14px 16px;color:var(--ink);background:var(--pap);border:4px solid var(--ink);border-radius:18px;overscroll-behavior:contain}
@@ -75,7 +75,7 @@ body{font:16px/1.4 "Dela Gothic One","Hiragino Kaku Gothic StdN","Noto Sans JP",
 <button id="book" class="b" type="button">落とし物帳</button>
 <div id="bar" hidden>
  <button id="again" class="b" type="button">もう一回</button>
- <button id="cp" class="b" type="button">写真シェア</button>
+ <button id="cp" class="b" type="button">Xにシェア</button>
  <button id="rv" class="b" type="button">3D乗車動画</button>
  <button id="book2" class="b" type="button">落とし物帳</button>
  <button id="rk" class="b" type="button">ランキング</button>
@@ -641,7 +641,7 @@ $('cp').addEventListener('click',async()=>{
  const pn=PL.nameAt(R.dist),nl=G.lost.slice().sort((a,b)=>rar(b.id)-rar(a.id)||b.isNew-a.isNew)[0],it=nl&&itOf(nl.id);
  const t=`つぎたしコースター：${R.dist.toLocaleString('ja-JP')}m走って「${pn}」で${CAUSE[R.ck].st}。${R.score.toLocaleString('ja-JP')}点${it?`。落とし物は${it.r?`【${RD2.RAR[it.r].n}】`:''}${it.name}`:''}`;
  const z=PL.at(R.dist).z,r=await rec.share(t,G.snapP?{canvas:G.snapP,cut:1,bg:z.sky[1],rays:'rgba(255,255,255,.2)',head:`「${pn}」で${CAUSE[R.ck].st}`,big:`${R.dist.toLocaleString('ja-JP')}m`,sub:`${R.score.toLocaleString('ja-JP')}点・${R.title}`,ng:true}:undefined);
- if(r==='copied')toast('結果をコピーしました');else if(r==='saved')toast('写真を保存しました。投稿に付けてください');else if(r==='fail')toast('コピーできませんでした');
+ if(r==='copied')toast('結果をコピーしました');else if(r==='fail')toast('コピーできませんでした');
 });
 $('rk').addEventListener('click',()=>{if(window.TG&&TG.ui&&rec.top)TG.ui.ranking(rec);else toast('ランキングにつながりませんでした')});
 let toastT=null,toastMsg='';function toast(m){toastMsg=m;toastT=2}
@@ -1128,7 +1128,7 @@ function toastDraw(){if(toastT>0){toastT-=1/60;c.globalAlpha=Math.min(1,toastT*2
 /* 記念写真：ぶつかった所のまわりを切り取っておく */
 function snapshot(){
  /* 横長は結果画面用、縦長はシェア画像用。文字や点数の入っていない景色だけを、寄って描き直す */
- const shot=(w,h,vw)=>{const o=document.createElement('canvas');o.width=w;o.height=h;const z=Math.max(W/vw,1,h/w*vw>H?h/w*vw/H:0),q=view(1,Math.min(W,vw),Math.min(H,vw*h/w)),s=w/q.w,oc=c;c=o.getContext('2d');c.setTransform(s,0,0,s,-q.x*s,-q.y*s);try{world()}finally{c=oc}return o};
+ const shot=(w,h,vw)=>{const o=document.createElement('canvas'),fx=G.abd?G.abd.x:car.fx-CSP()*.8*Math.cos(car.a),cam=camX;o.width=w;o.height=h;/* 画面の左端にいても、乗客が写真の真ん中に来るようにする */camX=Math.min(camX,fx-Math.min(W,vw)/2);const z=Math.max(W/vw,1,h/w*vw>H?h/w*vw/H:0),q=view(1,Math.min(W,vw),Math.min(H,vw*h/w)),s=w/q.w,oc=c;c=o.getContext('2d');c.setTransform(s,0,0,s,-q.x*s,-q.y*s);try{world()}finally{c=oc;camX=cam}return o};
  try{G.snap=shot(720,432,Math.min(W,190*TU));G.snapP=shot(640,800,Math.min(W,165*TU))}catch(e){G.snap=G.snapP=null}
 }
 /* ---------- まわす ---------- */
