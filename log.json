@@ -1,5 +1,19 @@
 {
- "pending": null,
+ "pending": {
+  "id": "qt:r-15",
+  "slot": "2026-12-25 21:00",
+  "at": "2026-12-25T12:00:00.000Z",
+  "quote": {
+   "of": "r-15",
+   "kind": "ask",
+   "slot": "2026-12-25 21:00",
+   "at": "2026-12-25T12:00:00.000Z",
+   "link": null,
+   "text": "遊園地のページ、丸ごと作り直しました\n\nマジのレビューください。「どこ押せばいいか分からん」とかでいいです\n\ntgarashigames.com/yuenchi/\n\n#個人開発 #個人開発者と繋がりたい",
+   "media": "img/play/yuenchi-page.png",
+   "ofText": ""
+  }
+ },
  "posts": [
   {
    "id": "k-01d",
@@ -48,7 +62,7 @@
    "bufferId": "6b2bf40bdd84ee16c2071212",
    "slot": "2026-12-24 19:00",
    "at": "2026-12-24T10:00:00.000Z",
-   "link": null,
+   "link": "https://x.com/1492709006565003268/status/2136039484261110095",
    "text": "チュートリアル全部飛ばしてから「操作わからん」って言う人、好き",
    "pattern": "ぼやき",
    "audience": "new",
