@@ -5,10 +5,10 @@
 <script async src="/lib/tg-ga.js"></script>
 <base href="../">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>祭りばやし｜遊ぶほどにぎやかになる夜祭りのミニゲーム集｜とうがらしGAMES</title>
-<meta name="description" content="祭りばやしは、とうがらしGAMESのお祭りのミニゲーム集です。たこ焼き・金魚すくい・射的・スマートボールの屋台で遊ぶほど、夜祭りがにぎやかになります。ブラウザで無料で遊べます。">
-<meta property="og:title" content="祭りばやし｜とうがらしGAMES">
-<meta property="og:description" content="遊ぶほどにぎやかになる夜祭りのミニゲーム集。まずはたこ焼き屋台から。">
+<title>祭りばやし｜屋台ごとに使う頭がちがう、夜祭りの脳トレ詰め合わせ｜とうがらしGAMES</title>
+<meta name="description" content="祭りばやしは、とうがらしGAMESの脳トレの詰め合わせです。段取りのたこ焼き、切りかえの金魚すくい、記憶の射的、先読みのスマートボール。屋台ごとに使う頭がちがい、遊ぶほど夜祭りがにぎやかになります。ブラウザで無料で遊べます。">
+<meta property="og:title" content="祭りばやし｜夜祭りの脳トレ詰め合わせ｜とうがらしGAMES">
+<meta property="og:description" content="段取り、切りかえ、記憶、先読み。屋台ごとに使う頭がちがう、夜祭りの脳トレ詰め合わせ。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://tgarashigames.com/matsuri/">
 <meta property="og:site_name" content="とうがらしGAMES">
@@ -103,6 +103,19 @@ details summary{cursor:pointer;color:var(--momo);font-size:14px;margin-top:8px}
 .mini i{display:block;height:100%;background:var(--shu)}
 .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
 
+/* 今夜の脳トレ：使う頭を大きく書いた4枚の札 */
+.nou h1{margin:22px 0 4px;font:clamp(22px,7vw,27px)/1.3 var(--fude);letter-spacing:.03em;color:var(--kinari);text-shadow:0 2px 0 rgba(0,0,0,.45)}
+.nou>p{margin:0 0 14px;font-size:14.5px;color:var(--sub)}
+.fuda{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.fuda a{display:block;padding:14px 12px 13px;color:#fff4e2;text-decoration:none;background:var(--grain),var(--c);clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%,0 10px);box-shadow:inset 0 2px 0 rgba(255,255,255,.2),inset 0 -4px 0 rgba(0,0,0,.3)}
+.fuda a:active{filter:brightness(.9)}
+.fuda a:focus-visible{outline:3px solid var(--kinari);outline-offset:-5px}
+.fuda b{display:block;font:clamp(23px,7.4vw,29px)/1.15 var(--fude);letter-spacing:.02em;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+.fuda span{display:block;margin-top:7px;font-size:15px;line-height:1.35}
+.fuda small{display:block;text-wrap:balance;margin-top:3px;font-size:12.5px;line-height:1.5}
+@media (min-width:700px){.fuda{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.game .use{font-size:14px;color:var(--momo);margin:4px 0 0}
+
 /* 屋台の一覧：カードを並べず、点線の罫で区切る */
 .games{display:grid;gap:0;border-top:2px dotted var(--rule)}
 .game{display:flex;gap:14px;align-items:flex-start;padding:16px 2px;border-bottom:2px dotted var(--rule)}
@@ -173,6 +186,16 @@ h1.secttl{font-size:27px}
 </div>
 
 <main class="wrap">
+ <section class="nou">
+  <h1>夜祭りの脳トレ詰め合わせ</h1>
+  <p>屋台ごとに、使う頭がちがいます。1回1、2分。</p>
+  <div class="fuda">
+   <a href="takoyaki/" style="--c:#b42a13"><b>段取り</b><span>たこ焼き屋台</span><small>12個の焼け具合を同時に見張る</small></a>
+   <a href="kingyo/" style="--c:#2d5a96"><b>切りかえ</b><span>金魚すくい</span><small>変わるお題にだまされない</small></a>
+   <a href="shateki/" style="--c:#2c6a47"><b>記憶</b><span>射的</span><small>光った順番をおぼえて撃つ</small></a>
+   <a href="smartball/" style="--c:#6a4394"><b>先読み</b><span>スマートボール</span><small>玉が落ちる穴を先に当てる</small></a>
+  </div>
+ </section>
  <section class="panel" id="prog" aria-live="polite">
   <div class="lvrow"><span class="lvbadge" id="lvB">Lv1</span><span class="lvname" id="lvN">ひっそり宵宮</span></div>
   <div class="bar"><i id="lvBar"></i></div>
@@ -186,36 +209,40 @@ h1.secttl{font-size:27px}
 
  <div id="demoSlot"></div>
 
- <h1 class="secttl" style="font-size:20px">祭りばやし</h1>
+ <h2 class="secttl">祭りばやしとは</h2>
  <div class="txt">
-  <p>祭りばやしは、<a href="./">とうがらしGAMES</a>のお祭りのミニゲーム集です。スマホやパソコンのブラウザで、登録なし・無料で遊べます。このページそのものが夜祭りの通りになっていて、屋台のゲームで遊ぶほどお祭りがにぎやかになっていきます。</p>
+  <p>祭りばやしは、<a href="./">とうがらしGAMES</a>の脳トレの詰め合わせです。段取り、切りかえ、記憶、先読みと、屋台ごとに使う頭がちがいます。スマホやパソコンのブラウザで、登録なし・無料で遊べます。このページそのものが夜祭りの通りになっていて、屋台のゲームで遊ぶほどお祭りがにぎやかになっていきます。</p>
   <p>屋台はいつでも全部の店で遊べます。ゲームで売上を伸ばしたり、実績を集めたり、遊んだ時間が増えたりすると「にぎわい」がたまり、提灯がともり、のぼりが立ち、花火があがり、神輿や盆踊りのやぐらが出てきます。</p>
  </div>
 
- <h2 class="secttl">屋台のゲーム</h2>
+ <h2 class="secttl">屋台の脳トレ</h2>
  <div class="games" id="games">
   <article class="game" data-id="takoyaki">
    <div class="ic" style="background:#d9381e">た</div>
    <div><h3>たこ焼き屋台<span class="st open">営業中</span></h3>
-   <p>生地を流して具材を入れ、ちょうどええ焼き色で二回ひっくり返して舟に盛り、ソース・マヨネーズ・青のりで仕上げる関西弁の屋台アクション。火加減は自分で調整。コンボを続けるとフィーバー、金のたこ焼きや団体さんも来ます。オンラインのランキングつき。</p>
+   <p class="use">使う頭：段取り</p>
+   <p>12個の穴の焼け具合を同時に見張って、次の手を決めつづける脳トレ屋台。生地を流して具材を入れ、ちょうどええ焼き色で二回ひっくり返して舟に盛り、ソース・マヨネーズ・青のりで仕上げる関西弁の屋台です。火加減は自分で調整。コンボを続けるとフィーバー、金のたこ焼きや団体さんも来ます。オンラインのランキングつき。</p>
    <p><a href="takoyaki/" class="play">遊ぶ</a>　<a href="guide-takoyaki.html">遊び方と攻略を読む</a></p></div>
   </article>
   <article class="game" data-id="kingyo">
    <div class="ic" style="background:#2d5a96">金</div>
    <div><h3>金魚すくい<span class="st open">営業中</span></h3>
+   <p class="use">使う頭：切りかえ</p>
    <p>「あかい金魚だけ」「くろ以外ぜんぶ」と次々に変わるお題に合う金魚だけを、ポイが破れる前にすくう京都弁の脳トレ屋台。字の色でだましにくるお題や、めったに来ないレア金魚も。オンラインのランキングつき。</p>
    <p class="playrow"><a href="kingyo/" class="play">遊ぶ</a></p></div>
   </article>
   <article class="game" data-id="shateki">
    <div class="ic" style="background:#3b7352">射</div>
    <div><h3>射的<span class="st open">営業中</span></h3>
+   <p class="use">使う頭：記憶</p>
    <p>ぐるぐる回る3段の棚で、景品の上のランプが光った順番を覚えて、同じ順にコルクで撃ち落とす博多弁の記憶の脳トレ屋台。ときどき「逆から撃たんね！」も。めったに通らん大当たりの景品や、難しくなるかわりに得するオプション、オンラインのランキングつき。</p>
    <p class="playrow"><a href="shateki/" class="play">遊ぶ</a></p></div>
   </article>
   <article class="game" data-id="smartball">
    <div class="ic" style="background:#2f5f8a">ス</div>
    <div><h3>スマートボール<span class="st open">営業中</span></h3>
-   <p>長押しでばねを引いて白い玉をはじき、釘と風車の台を転がして穴に入れる名古屋弁の屋台。入った穴は光って、たて・よこ・ななめに3つそろうと大当たり。はなすタイミングで飛ぶ距離をねらう、テンポの速い玉はじき。オンラインのランキングつき。</p>
+   <p class="use">使う頭：先読み</p>
+   <p>板の並んだ台で、玉がどの穴に落ちるかを転がる前に読み切る名古屋弁の脳トレ屋台。穴から逆にたどる「逆読み」、玉が当たると板が裏返る「ふたつ玉」、板がかくれる「おぼえて」と、お題がだんだん増えます。オンラインのランキングつき。</p>
    <p class="playrow"><a href="smartball/" class="play">遊ぶ</a></p></div>
   </article>
  </div>
