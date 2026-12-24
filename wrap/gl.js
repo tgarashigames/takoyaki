@@ -9,7 +9,7 @@ precision highp float; precision highp sampler2D;
 const vec3 CP=vec3(.8,-22.5,24.), CF=vec3(0.,.65968,-.75154), CU=vec3(0.,.75154,.65968);
 const float TH=.180827, ASP=2.173913, R=2.4, XL=-11., XR=3.7, CIRC=15.07964;
 const vec3 A=vec3(.965926,-.258819,0.), F=vec3(-.258819,-.965926,0.), Z=vec3(0.,0.,1.), O=vec3(0.,0.,2.4);
-uniform vec4 uView; uniform float uTheta,uBase,uS,uPull,uTime,uSpeed,uTens;
+uniform vec4 uView; uniform float uTheta,uBase,uS,uPull,uTime,uSpeed,uTens,uVis;
 uniform sampler2D uEdge,uPlate,uEnv,uTex,uScene;
 float h1(float p){p=fract(p*.1031);p*=p+33.33;p*=p+p;return fract(p);}
 float n1(float x){float i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(h1(i),h1(i+1.),f)*2.-1.;}
@@ -75,7 +75,7 @@ void main(){
  vec4 w=textureGrad(uTex,tc,gx,gy), w2=textureGrad(uTex,tc*vec2(1.,1.)+vec2(.37,.41)+vec2(phi*.006),gx*2.,gy*2.);
  vec2 sl=(w.xy-.5)*.8, sl2=(w2.xy-.5)*.8;
  // 端の段差。所々で消える
- float vis=mix(.25,1.,smoothstep(-.35,.5,n1(x*1.3+uBase*3.1)+.4*n1(x*5.)));
+ float vis=mix(.25,1.,smoothstep(-.35,.5,n1(x*1.3+uBase*3.1)+.4*n1(x*5.)))*uVis;
  float e1=exp(-d*d*1100.), e2=exp(-pow(d+.045,2.)*700.);
  float lift=xEdge(x).y;
  sl.y+=e1*.20*vis*(1.+lift);
@@ -90,7 +90,7 @@ void main(){
  vec3 N=normalize(n-A*sl.x+T*sl.y), N2=normalize(n-A*sl2.x*.7+T*sl2.y*.7);
  float ndv=max(dot(n,-rd),0.), c1=max(dot(N,-rd),0.);
  vec3 r1=reflect(rd,N), r2=reflect(rd,N2);
- float fr=.045+.955*pow(1.-c1,5.);
+ float fr=min(.045+.955*pow(1.-c1,5.),.55);
  // 下を向いた反射は、ロール自身の影で暗い
  float oc1=mix(.22,1.,smoothstep(-.55,.15,r1.z)), oc2=mix(.22,1.,smoothstep(-.6,.2,r2.z));
  vec3 col=plate(p+sl.yx*vec2(.02,.03)*ndv);
@@ -109,7 +109,7 @@ void main(){
   float k=s-uS-n1(x*5.+uS*2.)*.025; vec2 b=bound(s); float in_=step(b.x,x)*step(x,b.y);
   col+=in_*exp(-k*k*900.)*(.10+.30*min(uSpeed*.12,1.))*(.6+.4*n1(x*11.+uS*9.));
   col+=in_*smoothstep(.55,0.,k)*step(0.,k)*.05*min(uSpeed*.25,1.)*(1.+n1(x*17.+s*13.)); }
- float cov=smoothstep(.06,.24,ndv)*smoothstep(XR,XR-px*2.5,x);
+ float cov=smoothstep(.10,.32,ndv)*smoothstep(XR,XR-px*2.5,x);
  o=vec4(enc(mix(plate(p),col,cov)),1.);}`;
 
   // はがしたフィルムの形
@@ -220,10 +220,10 @@ void main(){vec2 u=q*.5+.5; vec3 c=dec(texture(uScene,u).rgb);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
     if (mip) gl.generateMipmap(gl.TEXTURE_2D); return t;
   }
-  function resize(cw, ch, dpr) {
+  function resize(cw, ch, dpr, at = .33) {
     W = Math.round(cw*dpr); H = Math.round(ch*dpr); cv.width = W; cv.height = H;
     const A = 2.173913, a = ch/cw;                       // 横幅に合わせ、上下を切る。細長すぎる画面だけ横を切る
-    if (a <= A) { view.sx = 1; view.sy = a/A; const top = Math.min(Math.max(.385*A - .33*a, 0), A - a); view.oy = 1 - 2*(top + a/2)/A; view.ox = 0; }
+    if (a <= A) { view.sx = 1; view.sy = a/A; const top = Math.min(Math.max(.385*A - at*a, 0), A - a); view.oy = 1 - 2*(top + a/2)/A; view.ox = 0; }
     else { view.sy = 1; view.sx = A/a; view.oy = 0; view.ox = 0; }
     sc.forEach(s => { gl.deleteTexture(s.t); gl.deleteFramebuffer(s.f); });
     sc = [0, 1].map(() => { const t = tex(gl.LINEAR, C, C); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGB10_A2, W, H); const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); return {t, f}; });
@@ -234,7 +234,7 @@ void main(){vec2 u=q*.5+.5; vec3 c=dec(texture(uScene,u).rgb);
     NAMES.forEach((n, i) => { if (u[n] !== undefined && ts[i]) { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, ts[i]); gl.uniform1i(u[n], i); } });
     const f = (n, v) => u[n] !== undefined && gl.uniform1f(u[n], v), v4 = (n, v) => u[n] !== undefined && gl.uniform4fv(u[n], v);
     v4('uView', [view.sx, view.sy, view.ox, view.oy]); v4('uHand', [st.hand.x, 0, st.hand.z, 0]); v4('uTouch', st.touch);
-    f('uTheta', st.theta); f('uBase', st.base); f('uS', st.S); f('uPull', st.sheet ? 1 : 0); f('uTime', st.time); f('uSpeed', st.speed); f('uTens', st.tens); f('uRub', st.rub);
+    f('uTheta', st.theta); f('uBase', st.base); f('uS', st.S); f('uPull', st.sheet ? 1 : 0); f('uTime', st.time); f('uSpeed', st.speed); f('uTens', st.tens); f('uRub', st.rub); f('uVis', st.vis);
     f('uDist', st.dist); f('uSag', st.sag); f('uXg', st.xg); f('uEg', st.eg); f('uDrop', st.drop); f('uFade', st.fade); f('uDark', st.dark);
     if (u.uRes !== undefined) gl.uniform2f(u.uRes, W, H); return u;
   }
