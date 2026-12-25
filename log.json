@@ -1,19 +1,5 @@
 {
- "pending": {
-  "id": "qt:s-02",
-  "slot": "2026-12-26 21:00",
-  "at": "2026-12-26T12:00:00.000Z",
-  "quote": {
-   "of": "s-02",
-   "kind": "ask",
-   "slot": "2026-12-26 21:00",
-   "at": "2026-12-26T12:00:00.000Z",
-   "link": null,
-   "text": "お祭り作ったんだけど、屋台の人の方言が全員ちがう\n\nたこ焼きが大阪、金魚が京都、射的が博多、スマートボールが名古屋\n\nどこの祭りだよ\n\ntgarashigames.com/matsuri/",
-   "media": "img/play/matsuri-page.png",
-   "ofText": ""
-  }
- },
+ "pending": null,
  "posts": [
   {
    "id": "k-01d",
@@ -286,6 +272,17 @@
    "media": "img/play/coaster-page.png",
    "ofText": "",
    "bufferId": "6b2dd6563b7750b7ea6185d5"
+  },
+  {
+   "of": "s-02",
+   "kind": "ask",
+   "slot": "2026-12-26 21:00",
+   "at": "2026-12-26T12:00:00.000Z",
+   "link": null,
+   "text": "お祭り作ったんだけど、屋台の人の方言が全員ちがう\n\nたこ焼きが大阪、金魚が京都、射的が博多、スマートボールが名古屋\n\nどこの祭りだよ\n\ntgarashigames.com/matsuri/",
+   "media": "img/play/matsuri-page.png",
+   "ofText": "",
+   "bufferId": "6b2ec28e6a8dfd2bf7e6ef2f"
   }
  ]
 }
