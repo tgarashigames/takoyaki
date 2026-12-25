@@ -235,7 +235,7 @@ test('これから出る投稿の一覧に、予約ずみの分と、そのあ�
   w.close();
 });
 
-test('自分の投稿を、出してから20時間以上たってから、13時に1回ずつ引用する', async () => {
+test('自分の投稿を、出してから20時間以上たってから、13時と21時に1回ずつ引用する', async () => {
   const w = await world({ posts: many(30).map((p, i) => (i % 2 ? p : { ...p, qt: `${p.id}のひとこと` })) });
   for (let d = 28; d <= 31; d++) for (const h of ['03:23', '10:23', '16:23', '22:23']) {
     const r = await w.run(`2026-12-${d}T${h}`);
@@ -248,7 +248,7 @@ test('自分の投稿を、出してから20時間以上たってから、13時�
   assert.equal(new Set(quotes.map(q => q.slot)).size, quotes.length);
   for (const q of quotes) {
     const src = posts.find(p => p.id === q.of);
-    assert.match(q.slot, / 13:00$/);
+    assert.match(q.slot, / (13|21):00$/);
     assert.ok(Date.parse(q.at) - Date.parse(src.at) >= 20 * 3600e3);
     const made = w.posts.find(p => p.id === q.bufferId);
     assert.deepEqual([made.quote, made.text], [src.bufferId, `${src.id}のひとこと`]);
@@ -258,8 +258,8 @@ test('自分の投稿を、出してから20時間以上たってから、13時�
   w.close();
 });
 
-test('レビュー募集を毎日21時に出し、ゲームを聞くものは、その投稿が出てから引用する', async () => {
-  const asks = [{ id: 'r1', text: '募集1' }, { id: 'r2', text: 'これ、どう？', quote: 'p06' }, { id: 'r3', text: '募集3' }, { id: 'r4', text: '大みそか', only: '2026-12-31', media: 'img/play/yuenchi-page.png' }];
+test('ゲーム紹介を毎日21時に出し、引用つきのものは、その投稿が出てから引用する', async () => {
+  const asks = [{ id: 'r1', text: '紹介1' }, { id: 'r2', text: 'これ、どう？', quote: 'p06' }, { id: 'r3', text: '紹介3' }, { id: 'r4', text: '大みそか', only: '2026-12-31', media: 'img/play/yuenchi-page.png' }];
   const w = await world({ asks });
   for (let d = 28; d <= 31; d++) for (const h of ['03:23', '10:23', '16:23', '22:23']) assert.equal((await w.run(`2026-12-${d}T${h}`)).code, 0);
   const { quotes, posts } = w.log();
@@ -272,14 +272,24 @@ test('レビュー募集を毎日21時に出し、ゲームを聞くものは、
   w.close();
 });
 
-test('日付と時刻を指定した募集は、その日の引用の枠に出て、引用は次の日へ回る', async () => {
-  const asks = [{ id: 'r1', text: '募集1' }, { id: 'r2', text: '昼の募集', only: '2026-12-30 13:00' }, { id: 'r3', text: '募集3' }, { id: 'r4', text: '募集4' }, { id: 'r5', text: '募集5' }];
+test('日付と時刻を指定した紹介は、その日の引用の枠に出て、引用は次の日へ回る', async () => {
+  const asks = [{ id: 'r1', text: '紹介1' }, { id: 'r2', text: '昼の紹介', only: '2026-12-30 13:00' }, { id: 'r3', text: '紹介3' }, { id: 'r4', text: '紹介4' }, { id: 'r5', text: '紹介5' }];
   const w = await world({ asks, posts: many(30).map(p => ({ ...p, qt: `${p.id}のひとこと` })) });
   for (let d = 28; d <= 31; d++) for (const h of ['03:23', '10:23', '16:23', '22:23']) assert.equal((await w.run(`2026-12-${d}T${h}`)).code, 0);
   const { quotes } = w.log();
   assert.deepEqual(quotes.filter(q => q.slot.startsWith('2026-12-30')).map(q => [q.kind, q.of, q.slot]), [['ask', 'r2', '2026-12-30 13:00'], ['ask', 'r4', '2026-12-30 21:00']]);
   assert.equal(quotes.find(q => q.slot === '2026-12-31 13:00').kind, 'quote');
   assert.match(L.check([item('a')], CFG, HERE, [{ id: 'x', text: 'どう？', only: '2026-12-30 14:00' }]).join(), /枠にない/);
+  w.close();
+});
+
+test('紹介がなくなったら、21時も自分の投稿を引用する。レビュー募集は通さない', async () => {
+  const w = await world({ asks: [{ id: 'r1', text: '紹介1' }], posts: many(30).map(p => ({ ...p, qt: `${p.id}のひとこと` })) });
+  for (let d = 28; d <= 30; d++) for (const h of ['03:23', '10:23', '16:23', '22:23']) assert.equal((await w.run(`2026-12-${d}T${h}`)).code, 0);
+  const { quotes } = w.log();
+  assert.deepEqual(quotes.filter(q => q.slot.startsWith('2026-12-30')).map(q => [q.kind, q.slot]), [['quote', '2026-12-30 13:00'], ['quote', '2026-12-30 21:00']]);
+  assert.equal(new Set(quotes.map(q => q.of)).size, quotes.length);
+  assert.match(L.check([item('a')], CFG, HERE, [{ id: 'x', text: 'レビューください' }]).join(), /レビュー募集はしない/);
   w.close();
 });
 
