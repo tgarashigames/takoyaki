@@ -36,6 +36,9 @@ const ENV=`uniform sampler2D envL,envC;uniform float lit,can;
  vec3 box(vec3 p,vec3 d){vec3 a=(vec3(1.8,2.7,1.8)-p)/d,b=(vec3(-1.8,0.,-1.8)-p)/d,m=max(a,b);float k=max(min(min(m.x,m.y),m.z),0.);return p+d*k-vec3(0.,1.45,.1);}
  vec3 env(vec3 p,vec3 d,float rough){vec3 q=normalize(box(clamp(p,vec3(-1.78,.02,-1.78),vec3(1.78,2.68,1.78)),d));vec2 u=vec2(atan(q.x,-q.z)*.1591549+.5,asin(clamp(q.y,-1.,1.))*.3183099+.5);float l=rough*6.2;vec3 a=vec3(0.),c=a;if(lit>.01)a=textureLod(envL,u,l).rgb;if(lit<.7)c=textureLod(envC,u,l).rgb;return a*a*__EL__*lit+c*c*__EC__*can;}`;
 const VERT=`uniform mat4 inv;varying vec3 vR,vN,vC;varying vec2 vU;varying vec3 vO;
+#ifdef GIANT
+varying vec3 vG;
+#endif
 #ifdef LM
 attribute vec2 uv1;varying vec2 vL;
 #endif
@@ -50,9 +53,15 @@ vR=(m*vec4(position,1.)).xyz;vN=mat3(m)*normal;vec4 w=modelMatrix*vec4(vR,1.);
 #else
 vec4 w=modelMatrix*vec4(position,1.);vR=(inv*w).xyz;vN=mat3(inv)*mat3(modelMatrix)*normal;
 #endif
+#ifdef GIANT
+vG=w.xyz;
+#endif
 gl_Position=projectionMatrix*viewMatrix*w;}`;
 const FRAG=`precision highp sampler2DShadow;uniform mat4 inv;uniform sampler2D map,nr;uniform vec3 tint,dif,emi;uniform float metal,rgh,bump,hole,real,alphaT,head;uniform vec3 bulb,flame;
  varying vec3 vR,vN,vC,vO;varying vec2 vU;${ENV}${SURF}${CAUS}${TONE}
+#ifdef GIANT
+ varying vec3 vG;
+#endif
 #ifdef LM
  uniform sampler2D lmL,lmC;varying vec2 vL;
 #else
@@ -66,6 +75,10 @@ const FRAG=`precision highp sampler2DShadow;uniform mat4 inv;uniform sampler2D m
 #endif
  float ggx(vec3 N,vec3 L,vec3 E,float r){vec3 h=normalize(L+E);float a=r*r,a2=a*a,d=max(dot(N,h),0.),q=d*d*(a2-1.)+1.;float nl=max(dot(N,L),0.),nv=max(dot(N,E),.02),k=a*.5;return a2/(3.14159*q*q)*nl/(4.*(nl*(1.-k)+k)*(nv*(1.-k)+k));}
  void main(){
+ #ifdef GIANT
+  /* only what comes over the roof, and what comes through the hole in it */
+  if(vO.x>-.06)discard;float gr=length(vG.xz);if(vG.y<2.76&&gr>.36)discard;float gd=length(vG-vec3(0.,4.6,0.));if(gd>4.6)discard;
+ #endif
  #ifdef HEAD
   if(head>.5&&vO.y>1.40)discard;
  #endif
@@ -94,6 +107,11 @@ const FRAG=`precision highp sampler2DShadow;uniform mat4 inv;uniform sampler2D m
   float nv=max(dot(N,E),0.);vec4 k4=ro*vec4(-1.,-.0275,-.572,.022)+vec4(1.,.0425,1.04,-.04);float a4=min(k4.x*k4.x,exp2(-9.28*nv))*k4.x+k4.y;vec2 ab=vec2(-1.04,1.04)*a4+k4.zw;
   /* what a rough face mirrors is soft: from the smooth normal, never the bare bulb, or single points of light sparkle in the dark */vec3 Ne=normalize(mix(normalize(vN)*(gl_FrontFacing?1.:-1.),N,mix(.35,.8,metal)));col+=min(env(vR,reflect(-E,Ne),mix(max(ro,.60),max(ro,.30),metal)),vec3(mix(.05,.6,metal)+.02))*(f0*ab.x+ab.y)*so;
   vec3 h=normalize(L+E);vec3 F=f0+(1.-f0)*pow(1.-max(dot(h,E),0.),5.);col+=li*3.14159*ggx(N,L,E,max(ro,.12))*F;
+  #ifdef GOLD
+  /* the key keeps its shape in any light: a soft light over your shoulder, a bright line along each edge, darker below */
+  {vec3 sd=normalize(cross(vec3(0.,1.,0.),E)),L2=normalize(E*.7+vec3(0.,.9,0.)-sd*.7);float d2=dot(N,L2),s2=max(dot(N,normalize(L2+E)),0.),rim=pow(1.-nv,2.5);float w=lit+.12*can;
+   col=col*.8+al*w*(.050*smoothstep(-.35,1.,d2)+.16*pow(s2,14.)+.55*pow(s2,90.)+.09*rim*smoothstep(-.4,.6,N.y+dot(N,sd)*-.4));}
+  #endif
   col+=emi*lit+vec3(1.,.82,.6)*hole*.10*dc*max(N.y,0.)*exp(-dot(vR.xz,vR.xz)*3.);
   if(lv>0.&&vR.y<3.){if(dep>0.){float cs=caus(vR.xz*2.6+vR.y*1.3);col=col*exp(-vec3(1.25,.42,.44)*min(dep,1.6)*.8)+dc*vec3(.45,.85,.8)*cs*.13*(.10+lit)*exp(-dep*.5);}
    else col+=dc*vec3(.6,.8,.75)*caus(vR.xz*2.+vR.y*2.2)*.06*(.12+lit)*exp(dep*.8);}
@@ -102,16 +120,20 @@ const FRAG=`precision highp sampler2DShadow;uniform mat4 inv;uniform sampler2D m
  #else
   gl_FragColor=vec4(tone(col),1.);
  #endif
+ #ifdef GIANT
+  gl_FragColor.rgb=mix(vec3(.027,.035,.051),gl_FragColor.rgb,1.-smoothstep(1.9,4.5,gd));
+ #endif
  }`;
 const fill=(s,h)=>s.replace(/__(EL|EC|LL|LC|KL|KC)__/g,(_,k)=>h.k[k].toFixed(5));
 const white=(()=>{const t=new THREE.DataTexture(new Uint8Array([255,255,255,255]),1,1);t.colorSpace=THREE.SRGBColorSpace;t.needsUpdate=true;return t})();
 const P={/* name: colour, metal, roughness, bump, tint */
- wood:[1,0,1,.8],oak:[1,0,1,.9],paint:[1,0,1,.8],brass:[1,1,1,.5,[.88,.60,.28]],iron:[1,.8,1,1],leather:[1,0,1,.6],linen:[1,0,1,.7],wool:[1,0,1,1],cork:[1,0,1,.8],rope:[1,0,1,1],print:[2,0,.85],wax:[0,0,.4],black:[0,0,.5],glassy:[0,0,.08],
+ wood:[1,0,1,.8],gold:[1,1,.8,.35,[.95,.66,.27]],oak:[1,0,1,.9],paint:[1,0,1,.8],brass:[1,1,1,.5,[.88,.60,.28]],iron:[1,.8,1,1],leather:[1,0,1,.6],linen:[1,0,1,.7],wool:[1,0,1,1],cork:[1,0,1,.8],rope:[1,0,1,1],print:[2,0,.85],wax:[0,0,.4],black:[0,0,.5],glassy:[0,0,.08],
  skin:[3,0,.50],outfit:[4,0,.92,.9],shoes:[4,0,.6,.7],hair:[5,0,.62],brows:[5,0,.8],lashes:[5,0,.8],eyes:[5,0,.09]};
-const TX={};for(const k in P){const p=P[k];if(p[0]){TX[k]={map:tex(k+'_c',{srgb:true,clamp:p[0]>1&&p[0]!==4&&k!=='print'?false:false})};if(p[3])TX[k].nr=tex(k+'_n')}}
+const TX={};for(const k in P){const p=P[k];if(p[0]&&k!=='gold'){TX[k]={map:tex(k+'_c',{srgb:true,clamp:p[0]>1&&p[0]!==4&&k!=='print'?false:false})};if(p[3])TX[k].nr=tex(k+'_n')}}
+TX.gold=TX.brass;
 const LMX={static:['lm_static_lamp','lm_static_candle'],mov:['lm_mov_lamp','lm_mov_candle']};for(const k in LMX)LMX[k]=LMX[k].map(n=>tex(n,{clamp:true,an:2}));
 let HD=null;
-function solid(name,inv,lm,o={}){const p=P[name],t=TX[name]||{},d={};if(lm)d.LM=1;if(t.nr)d.NR=1;d.NLMIN=p[0]===3?'-.35':'0.';if(p[0]===3){d.SKIN=1}if(p[0]===5)d.CUT=1;if(p[0]>=3)d.HEAD=1;
+function solid(name,inv,lm,o={}){const p=P[name],t=TX[name]||{},d={};if(lm)d.LM=1;if(t.nr)d.NR=1;d.NLMIN=p[0]===3?'-.35':'0.';if(p[0]===3){d.SKIN=1}if(p[0]===5)d.CUT=1;if(p[0]>=3)d.HEAD=1;if(o.giant)d.GIANT=1;if(name==='gold')d.GOLD=1;
  const u={...U,inv,map:{value:t.map||white},tint:{value:new THREE.Color(...(p[4]||[1,1,1]))},emi:{value:o.emi||V()},metal:{value:p[1]},rgh:{value:p[2]},bump:{value:p[3]||0},real:{value:o.real??1},alphaT:{value:name==='hair'?.35:.4},head:o.head||{value:0}};
  if(t.nr)u.nr={value:t.nr};if(lm){u.lmL={value:LMX[lm][0]};u.lmC={value:LMX[lm][1]}}
  const m=new THREE.ShaderMaterial({uniforms:u,defines:d,vertexShader:VERT,fragmentShader:fill(FRAG,HD),vertexColors:true,side:p[0]===5||name==='outfit'||o.two?THREE.DoubleSide:THREE.FrontSide});if(p[0]===5){m.alphaToCoverage=true}return m}

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
 <title>瓶の中の、この部屋</title>
-<meta name="claude:search" content="スマホで遊ぶ3D脱出ゲーム。上には片側の開いた船室と自分、下には両手で持った瓶。瓶の中には、同じ船室と自分がそのまま入っている。部屋は4面に回せて、触れた物は近くで見られる。瓶を傾けると家具が滑り、瓶に小さな物を入れると、巨大になって部屋に落ちてくる。">
+<meta name="claude:search" content="スマホで遊ぶ3D脱出ゲーム。上には片側の開いた船室と自分、下には自分の目で見た、手の中の瓶。瓶の中には、同じ船室と自分がそのまま入っている。部屋は4面に回せる。瓶を傾けると家具がレールの上を滑り、瓶の口へ運んだ物は、同じ瞬間に巨大になって天井の穴から降りてくる。">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&display=swap" rel="stylesheet">
@@ -31,9 +31,12 @@ p,h1{word-break:auto-phrase;text-wrap:balance}h1{font-size:clamp(28px,7.6vw,44px
 #hint p{color:#f1e8d8}
 #end{background:linear-gradient(rgba(12,9,10,0) 58%,rgba(12,9,10,.86) 84%);padding-bottom:6vh}
 @media(max-height:700px){#end{background:linear-gradient(rgba(12,9,10,0) 44%,rgba(12,9,10,.9) 74%);padding-bottom:4vh}#eh{font-size:22px;margin-bottom:4px}}
+#page{position:fixed;inset:0;display:grid;place-items:center;padding:60px 26px 90px;pointer-events:none;background:rgba(9,7,5,.66)}
+#page>div{max-width:30em}#page p{margin:0 0 1.5em;color:#f3e6cb;font-size:clamp(16px,4.4vw,20px);line-height:2;text-wrap:pretty}#page p:last-child{margin:0}#page .f{color:rgba(243,230,203,.42)}
 </style></head><body>
 <canvas id="view" tabindex="0" aria-label="片側の開いた船室と、手に持った瓶。瓶の中にも、同じ船室がある"></canvas>
 <div id="flash"></div><div id="pad"><div id="turn"><button id="tl" aria-label="部屋を左へ回す">◀</button><button id="tr" aria-label="部屋を右へ回す">▶</button></div><div id="acts"><button id="hold" class="main" hidden>戻る</button></div></div>
+<div id="page" role="document" aria-label="日誌" hidden><div><p>部屋のものは、みんなレールの上にある。<br>傾いた方へ行き、端で止まる。<br>わたしも、たぶん。</p><p>栓を抜くと、頭の上で、栓の抜ける音がした。</p><p>夜、天井の穴から指が降りてきた。<br>爪の形に、見覚えがある。<br>あと少し、背が足りない。</p><p class="f">ここから先は、水に濡れて読めない。</p></div></div>
 <div id="bar"><button id="bhint">ヒント</button><button id="bmute" aria-pressed="false">音を消す</button><button id="bre">最初から</button></div>
 <div id="title" class="veil"><div><h1>瓶の中の、<br>この部屋</h1><div class="row"><button id="start" class="main" disabled>読み込み中</button><button id="fresh" hidden>はじめから</button></div></div></div>
 <div id="hint" class="veil" hidden><div role="dialog" aria-label="ヒント"><p id="ht"></p><div class="row"><button id="hmore">次のヒント</button><button id="hclose" class="main">戻る</button></div></div></div>

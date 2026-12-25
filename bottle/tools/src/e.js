@@ -3,11 +3,11 @@
 const DPR=Math.min(devicePixelRatio||1,2),fit=n=>Math.min(DPR,Math.sqrt(n/(innerWidth*innerHeight)));
 let ratio=fit(matchMedia('(pointer:coarse)').matches?1.0e6:2.2e6),w=1,h=1,expo=6,adapt=1,hk=0,sized='';
 /* where on the page each picture goes: the cabin, and the hands with the bottle ([x, y from the top, width, height]) */
-const box_=(a,b,k)=>a.map((v,i)=>mix(v,b[i],k));let rD=[0,0,1,1],rA=[0,0,1,1];
+const box_=(a,b,k)=>a.map((v,i)=>mix(v,b[i],k));let sky=0,skyHold=0,seeUp=1.3;let rD=[0,0,1,1],rA=[0,0,1,1];
 function layout(){w=innerWidth;h=innerHeight;const key=[w,h,ratio].join();if(key!==sized){sized=key;R.setPixelRatio(ratio);R.setSize(w,h,false)}VH.value=h*ratio/2;
- const full=[0,0,w,h],tall=w/h<1,k=ease(hk),a=tall?[0,56,w,h*.88-56]:[w*.06,30,w*.88,h-40],b=tall?[0,50,w,h*.555-94]:[0,30,w*.60,h-40];
+ const full=[0,0,w,h],tall=w/h<1,k=ease(hk),a=tall?[0,0,w,h*.88]:[w*.06,0,w*.88,h-10],b=tall?[0,0,w,h*.555-44]:[0,0,w*.60,h-10];
  rD=box_(box_(a,b,k),full,ease(fk));rA=tall?[0,h*.555,w,h*.445]:[w*.58,h*.10,w*.42,h*.86];
- cD.aspect=rD[2]/rD[3];const see=Math.max(3.02,3.72/cD.aspect);cD.fov=mix(2*Math.atan(see/2/9.4)/RAD,38,ease(fk));cD.near=mix(3,.05,Math.min(1,fk*4));cD.updateProjectionMatrix();
+ cD.aspect=rD[2]/rD[3];const bar=(tall?50:30)/rD[3],see=Math.max(3.02/(1-bar),3.72/cD.aspect)*mix(1,1.62,sky);seeUp=1.30+see*bar/2*(1-sky)+sky*1.32;cD.fov=mix(2*Math.atan(see/2/9.4)/RAD,38,ease(fk));cD.near=mix(4,.05,Math.min(1,fk*4));cD.updateProjectionMatrix();
  cA.aspect=rA[2]/rA[3];cA.fov=clamp(2*Math.atan(Math.max(.172,.208/cA.aspect)/.49)/RAD,20,70);cA.updateProjectionMatrix()}
 const port=(r,on=true)=>{R.setViewport(r[0],h-r[1]-r[3],r[2],r[3])};
 const ndc=(x,y,r)=>new THREE.Vector2((x-r[0])/r[2]*2-1,1-(y-r[1])/r[3]*2),spot=(p,c,r)=>{const n=p.clone().project(c);return{x:r[0]+(n.x+1)/2*r[2],y:r[1]+(1-n.y)/2*r[3],b:n.z>1}};
@@ -17,175 +17,186 @@ function aim(){layout();/* the hands: from your own eyes, always at the bottle *
  cA.updateMatrixWorld(true);
  /* the cabin: from outside, one side open. it leans the way the bottle leans */
  const a=S.vw*Math.PI/2,out=V(-Math.sin(a),0,Math.cos(a)),lx=S.roll*Math.cos(a)+S.pitch*Math.sin(a),lz=-S.roll*Math.sin(a)+S.pitch*Math.cos(a),el=.17+lz*.30;
- cD.position.copy(out).multiplyScalar(11.2*Math.cos(el)).add(V(0,1.30+11.2*Math.sin(el),0)).add(jit(.05));cD.up.set(0,1,0);cD.lookAt(0,1.30,0);cD.quaternion.multiply(q0.setFromAxisAngle(V(0,0,1),lx*.55+Math.PI*S.flip));focusCam();cD.updateMatrixWorld(true)}
+ cD.position.copy(out).multiplyScalar(11.2*Math.cos(el)).add(V(0,seeUp+11.2*Math.sin(el),0)).add(jit(.05));cD.up.set(0,1,0);cD.lookAt(0,seeUp,0);cD.quaternion.multiply(q0.setFromAxisAngle(V(0,0,1),lx*.55));focusCam();cD.updateMatrixWorld(true)}
 const cutNow=()=>{const a=((S.vw+2)%4+4)%4,n=Math.floor(a+.12)%4,m=Math.ceil(a-.12)%4;return n===m?[n]:[n,m]};
 let tick=0,shOnce=false,shKey='',flashV=0;
 const fpHead=v=>A.head.value=v?1:0;
 function render(){if(!HD){layout();return}tick++;R.info.reset();DAY.value=0;aim();
- if(S.lit>0||!shOnce){if(!shOnce){cutWalls(A,[]);castShadows(shS,n=>n==='static');shOnce=true}const key=[S.shelf.x,S.trunk.z,S.chair.x,S.ball.x,S.door,S.ins,S.key?.y,S.key?.z,S.found,S.x,S.z,S.yaw,stride,S.lift,btP.y,S.jug,S.roll,S.pitch,focus?1:0].map(v=>typeof v==='number'?Math.round(v*300):v).join();
-  if(key!==shKey){shKey=key;A.head.value=0;cutWalls(A,[]);castShadows(shD,n=>n!=='static'&&n!=='lamp'&&n!=='pane'&&n!=='lid')}}
- const f=S.flash||0;if(f!==flashV){flashV=f;$('flash').style.opacity=f}U.ex.value=(S.end?.ex??expo*1.35)*mix(4.2,1,clamp(adapt,0,1))*(focus?.id==='me'?mix(1,.4,ease(fk)*S.lit):1);
+ if(S.lit>0||!shOnce){if(!shOnce){cutWalls(A,[]);castShadows(shS,n=>n==='static');shOnce=true}const key=[S.shelf.x,S.trunk.z,S.chair.x,S.door,S.ins,S.key?.y,S.key?.z,S.found,S.x,S.z,S.yaw,stride,S.lift,btP.y,S.jug,S.roll,S.pitch,RH.k,RH.x,RH.y,RH.ok,focus?1:0].map(v=>typeof v==='number'?Math.round(v*300):v).join();
+  if(key!==shKey){shKey=key;A.head.value=0;cutWalls(A,[]);castShadows(shD,n=>n!=='static'&&n!=='lamp'&&n!=='pane')}}
+ const f=S.flash||0;if(f!==flashV){flashV=f;$('flash').style.opacity=f}U.ex.value=(S.end?.ex??expo*1.35)*mix(4.2,1,clamp(adapt,0,1));
  R.setRenderTarget(null);R.setViewport(0,0,w,h);R.setClearColor('#07090d',1);R.clear();
- const kids=A.g.children,vis=kids.map(o=>o.visible);
+ 
  for(const[b,g]of[[bA,glassMid],[bB,glassLow]])for(const m of b.glass)m.geometry=S.end?glassGeo:g;
  if(S.end){coarse(B,false);C2.g.visible=B.g.visible=bA.visible=true;fpHead(false);cutWalls(A,[0,3]);cutWalls(B,[0,3]);cutWalls(C2,[0,3]);drawEnd()}
  else{const cut=cutNow();C2.g.visible=false;bB.visible=true;coarse(B,true);
-  {/* the cabin */B.g.visible=false;coarse(A,fk<.02);fpHead(false);cutWalls(A,fk>.3?WD.map((f,i)=>f(cD.position.toArray())<.03?i:-1):cut);const me=!focus||fk<.25||focus.id==='me';A.o.me.visible=me;const bv=[bA.visible,cork.visible];bA.visible=me&&!(focus&&fk>.25);if(focus&&fk>.25)cork.visible=false;port(rD);R.render(scene,cD);bA.visible=bv[0];cork.visible=bv[1];A.o.me.visible=true}
-  if(S.have&&hk>.02&&fk<.02){/* the hands */R.clearDepth();B.g.visible=true;bA.visible=true;fpHead(true);cutWalls(B,cut);kids.forEach(o=>o.visible=o===A.o.me);port(rA);R.render(scene,cA);kids.forEach((o,i)=>o.visible=vis[i])}}
+  {/* the cabin, and over its roof whatever is at the mouth of the bottle */B.g.visible=false;coarse(A,fk<.02);fpHead(false);const door=focus?.id==='door';cutWalls(A,fk>.3?WD.map((f,i)=>f(cD.position.toArray())<.03?i:-1):cut);const me=!focus||fk<.25||door;A.o.me.visible=me;const bv=[bA.visible,items.visible];bA.visible=items.visible=me;big.visible=sky>.01&&!focus;port(rD);R.render(scene,cD);bA.visible=bv[0];items.visible=bv[1];big.visible=false;A.o.me.visible=true}
+  if(hk>.02&&fk<.02){/* what you see yourself: first the cabin round you, a little darker, then your hands */
+   R.clearDepth();port(rA);R.setScissor(rA[0],h-rA[1]-rA[3],rA[2],rA[3]);coarse(A,true);cutWalls(A,[]);A.o.me.visible=bA.visible=items.visible=false;R.render(scene,cA);R.render(veilS,veilC);R.clearDepth();
+   A.o.me.visible=bA.visible=items.visible=B.g.visible=true;fpHead(true);cutWalls(B,cut);const kids=A.g.children,vis=kids.map(o=>o.visible);kids.forEach(o=>o.visible=o===A.o.me);R.render(scene,cA);kids.forEach((o,i)=>o.visible=vis[i])}}
  R.setViewport(0,0,w,h)}
 
-/* ---------- words: none in play, only behind the hint button ---------- */
+/* laid over the cabin behind the hands, so that the bottle stands out from it */
+const veilS=new THREE.Scene(),veilC=new THREE.OrthographicCamera(-1,1,1,-1,0,1);veilS.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({transparent:true,depthTest:false,depthWrite:false,vertexShader:'varying vec2 v;void main(){v=position.xy;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'varying vec2 v;void main(){float r=length(v*vec2(.75,1.));gl_FragColor=vec4(.012,.016,.022,mix(.30,.62,smoothstep(.2,1.3,r))+.38*smoothstep(.93,1.,v.y));}'})));
+
+/* ---------- words: none in play, only behind the hint button and in the diary ---------- */
 const HINTS=[['光っているひもに触れる。'],
  ['瓶の上で指を動かしてみる。','奥に本棚が見える向きで、指を上へ。トランクの下に何かある。'],
- ['本棚には車輪がついている。','奥に本棚が見える向きで、指を右へ。'],
- ['小さな鍵と、大きな鍵穴。','瓶の口は、この部屋の天井の穴。'],
- ['巨大な鍵も、床の上なら滑る。'],
- ['扉の向こうで、何か光っている。'],
- ['水差しにも、行き先がある。'],
- ['瓶の口から入った水は、この部屋に落ちてくる。','では、この部屋の水を瓶に入れたら。'],
- ['水は増え続ける。'],
- ['出口は、もう頭のすぐ上にある。','瓶の水を出すときは、どうする?'],
- ['せき止めているのは、栓だけだ。']];
-const step=()=>S.flip>.5?10:S.top?9:S.dunk>.5?8:!S.lamp1?0:!S.found?1:S.jug==='gone'?7:S.jug==='hand'?6:S.shelf.x<.95&&S.ins<1?2:!S.key?3:S.ins<1?4:5;
+ ['家具は、床のレールに沿って動く。','奥に本棚が見える向きで、指を右へ。'],
+ ['小さな鍵と、大きな鍵穴。','瓶の口は、この部屋の天井の穴。','まず栓を抜く。それから、右手の鍵を瓶の口へ。'],
+ ['巨大な鍵も、レールの上なら滑る。'],
+ ['扉の向こうに、まだ何か残っている。'],
+ ['水差しの中身を、瓶の口へ。'],
+ ['注ぎ続けると、この部屋はどうなる?'],
+ ['天井の穴は、もう頭のすぐ上にある。','瓶の口に、自分の指を入れてみる。']];
+const step=()=>S.level>=TOP-.01?8:S.level>.05?7:S.jug==='hand'?6:S.ins>=1?5:!S.lamp1?0:!S.found?1:S.shelf.x<.95?2:!S.key?3:4;
 let hs=-1,hl=0;const hintUI=()=>{const s=step();if(s!==hs){hs=s;hl=0}$('ht').textContent=HINTS[s][hl];$('hmore').hidden=hl>=HINTS[s].length-1;$('hint').hidden=false};
 $('bhint').onclick=hintUI;$('hmore').onclick=()=>{hl++;hintUI()};$('hclose').onclick=()=>$('hint').hidden=true;
 $('bmute').onclick=()=>{sound=!sound;$('bmute').textContent=sound?'音を消す':'音を出す';$('bmute').setAttribute('aria-pressed',!sound);if(out)out.gain.value=sound?.7:0};
-function restart(){S=fresh();corkP=1;hs=-1;anims.length=0;busy=0;focus=null;fk=hk=0;corkBusy=false;tray=null;corkW=0;itemA=null;walkTo=null;drag.clear();shKey='';forget();$('end').hidden=true;$('hint').hidden=true;$('bar').classList.add('on');$('pad').classList.add('on')}
+function restart(){S=fresh();corkP=1;hs=-1;anims.length=0;busy=0;focus=null;fk=hk=sky=0;corkBusy=picking=false;aimAt=null;grab=false;corkW=0;Object.assign(RH,{k:0,want:0,tuck:0,tip:0,ok:0,over:null,mode:'key'});walkTo=null;drag.clear();shKey='';forget();$('end').hidden=$('hint').hidden=$('page').hidden=true;$('bar').classList.add('on');$('pad').classList.add('on')}
 $('bre').onclick=restart;$('again').onclick=()=>{audio();restart()};
-function buttons(){const s=(i,v)=>{if($(i).hidden!==!v)$(i).hidden=!v},go=!focus&&!S.fin&&S.flip<.1&&!S.dunk&&!itemA;s('hold',!!focus);s('tl',go);s('tr',go);
-}
+function buttons(){const s=(i,v)=>{if($(i).hidden!==!v)$(i).hidden=!v},go=!focus&&!S.fin;s('hold',focus?.id==='diary'&&!focus.out);s('page',focus?.id==='diary'&&!focus.out&&fk>.75);s('tl',go);s('tr',go)}
 
 /* ---------- things that take time ---------- */
 const anims=[];const tween=(d,f)=>new Promise(r=>anims.push({t:0,d,f,r}));function tweens(d,f){return tween(d,f)}
-let corkP=1,corkBusy=false,itemA=null;
-async function toggleCork(){if(corkBusy||S.dunk)return;const open=S.cork===1;if(open&&S.flip>.9){finale();return}corkBusy=true;
- if(open){S.cork=0;sfx.pop();S.lidHit=.09}else S.cork=1;await tween(.45,k=>S.lid=open?ease(k):1-ease(k));if(!open){sfx.click();sfx.thud(.7);S.shake=.3}corkBusy=false}
+let corkP=1,corkBusy=false,picking=false,corkW=0;
 $('hold').onclick=()=>{sfx.click();if(focus)unlook()};
-const mouthP=()=>V(0,.155,0).applyMatrix4(btl);
-/* what you have picked up waits beside the neck of the bottle. you carry it to the mouth yourself; if the cork is in, it only knocks on it */
-let tray=null,corkW=0;const having=()=>S.found&&!S.key?'key':S.jug==='hand'?'jug':null,REST={key:[.092,.006],jug:[.088,-.012]};
-/* right and up as your eyes have them when they look at the bottle */const side=()=>V(-1,0,0).applyQuaternion(body.quaternion),upA=()=>side().cross(wq(0,.055,0).sub(eyeP).normalize()),neck0=()=>btP.clone().add(V(0,.155,0).applyQuaternion(body.quaternion)),off=(o,x,y)=>o.clone().addScaledVector(side(),x).addScaledVector(upA(),y);
-const trayP=()=>off(neck0(),tray.x,tray.y),perM=()=>{const o=neck0();return Math.abs(scrA(off(o,.1,0)).x-scrA(o).x)*10};
+const mouthP=()=>V(0,.155,0).applyMatrix4(btl),TOP=2.42;
+/* right and up as your eyes have them when they look at the bottle */const side=()=>V(-1,0,0).applyQuaternion(body.quaternion),upA=()=>V(0,1,0).applyQuaternion(body.quaternion),neck0=()=>btP.clone().add(V(0,.155,0).applyQuaternion(body.quaternion)),off=(o,x,y)=>o.clone().addScaledVector(side(),x).addScaledVector(upA(),y);
+const perM=()=>{const o=neck0();return Math.abs(scrA(off(o,.1,0)).x-scrA(o).x)*10};
 const wiggle=()=>{sfx.click();hit(420,.35,.09,'triangle',.9);tween(.6,k=>corkW=1-k)};
-function trayTick(dt){const k=itemA?null:having();if(!k||S.end){if(!itemA)tray=null;return}if(!tray||tray.kind!==k)tray={kind:k,x:REST[k][0],y:REST[k][1]+.12,to:null};const t=tray.to||REST[k],e=1-Math.exp(-dt*(tray.to?30:9));tray.x+=(t[0]-tray.x)*e;tray.y+=(t[1]-tray.y)*e}
-const onTray=(x,y)=>{if(!tray||itemA||focus)return false;const q=scrA(off(neck0(),tray.x,tray.y+(tray.kind==='jug'?.04:0)));return Math.hypot(q.x-x,q.y-y)<Math.max(44,perM()*(tray.kind==='jug'?.062:.042))};
-const trayTo=(x,y,touch)=>{const o=scrA(neck0()),m=perM();tray.to=[(x-o.x)/m,-(y-o.y)/m+(touch?.012:0)-(tray.kind==='jug'?.04:0)]};
-function letGo(x,y,mv){if(!tray)return;tray.to=null;const m=scrA(mouthP());if(mv<10){tray.y+=.012;sfx.click();return}if(Math.hypot(m.x-x,m.y-y)<Math.max(60,perM()*(tray.kind==='jug'?.085:.060))){if(S.cork)wiggle();else carry(tray.kind)}}
-async function carry(kind){if(itemA||corkBusy||S.cork)return;const jug=kind==='jug',a=[tray.x,tray.y],at=(x,y)=>off(mouthP(),x,y),A1=jug?[.080,.020]:[0,.035];itemA={kind,p:trayP(),tip:0};const mv=(a,b)=>k=>{const q=ease(k);itemA.p.copy(at(mix(a[0],b[0],q),mix(a[1],b[1],q)))};await tween(.3,mv(a,A1));
- if(!jug){await tween(.32,k=>itemA.p.copy(at(0,mix(.035,-.075,k*k))));sfx.ting(.5);S.key={y:MOUTH,z:0,v:0,lie:0,n:0,vz:0};itemA=null;/* step out from under the hole */const l=Math.hypot(S.x,S.z);if(l<.95)walkTo={x:S.x/(l||1)*1.0,z:(S.z||.1)/(l||1)*1.0,t:4.6,path:null}}
- else{S.jug='pour';await tween(.4,k=>{itemA.tip=k;itemA.p.copy(at(...A1))});S.goal=.5;await tween(2.7,()=>itemA.p.copy(at(...A1)));S.jug='gone';S.dropIn=1.6;await tween(.6,k=>{itemA.tip=1-k;itemA.p.copy(at(mix(A1[0],.30,k*k),A1[1]))});itemA=null}}
-/* the bottle under the water of its own room: what runs in runs down from the ceiling, and runs in again */
-async function dunk(){if(S.dunk||S.top||corkBusy)return;if(S.cork){wiggle();return}S.sunk=1;S.hTo=1;lookT={y:S.yaw,p:-.62,k:0};S.dunk=.001;tween(1.0,k=>S.dunk=ease(k)).then(()=>{sfx.plop();S.rise=1;S.goal=TOP;S.full=0})}
-const TOP=2.42;
-function liftUp(){if(S.up)return;S.up=1;sfx.plop();S.goal=S.level;tween(1.0,k=>S.dunk=1-ease(k)).then(()=>{S.dunk=0;S.sunk=0;S.up=0;if(S.level>TOP-.1){S.top=1;S.hTo=1;}})}
-async function flipOver(){if(S.over||corkBusy)return;S.over=1;S.tr=S.tp=0;/* open, it only spills a little; the cork beside it stirs */if(!S.cork){sfx.plop();puff(500,.9,.6);wiggle();await tween(1.1,k=>{S.pitchX=Math.sin(k*3.14)*.35;S.level=TOP-Math.sin(k*3.14)*.10});S.pitchX=0;S.level=TOP;S.over=0;return}
- sfx.boom();await tween(2.6,k=>{const q=ease(k);S.flip=q;S.shake=Math.max(S.shake,.3*Math.sin(k*3.14));S.x=mix(S.x,0,.03);S.z=mix(S.z,.10,.03)});S.shake=.5;sfx.thud(1);}
-function finale(){S.fin=1;S.cork=0;sfx.pop();sfx.boom();S.shake=1.6;$('bar').classList.remove('on');$('pad').classList.remove('on');forget();
- tween(1.9,k=>{S.lid=ease(clamp(k*2,0,1));S.shake=1;S.gulp=ease(k);S.flash=ease(clamp((k-.45)/.5,0,1))}).then(()=>{S.gulp=0;Object.assign(S,{level:0,goal:0,flow:0,rise:0,top:0,flip:0,over:0,lid:1,x:0,z:.45,yaw:0,look:-.10,hold:1,hTo:1,pitch:0,roll:0,tr:0,tp:0,shake:0,lift:0,duck:0});S.trunk.z=Math.min(S.trunk.z,1.38);S.end={u:.0,t:0,n:0,beach:0,hold:0,ex:expo};tween(1.6,k=>S.flash=1-ease(k))})}
+/* what the right hand carries. you move the hand; it is the same hand up in the cabin, and the same one coming down over the cabin's roof */
+const having=()=>S.found&&!S.key?'key':S.jug==='hand'?'jug':S.jug==='empty'?'point':null,REST={key:[.096,.022],jug:[.114,-.004],point:[.082,.050]},KG=.040,POUR=[.079,.059];
+let aimAt=null,grab=false,knocked=false;
+function handTick(dt){if(S.fin||S.end||corkBusy||picking)return;const k=having()||(grab||RH.mode==='point'&&RH.y<.01&&Math.abs(RH.x)<.02?'point':null);if(!k){RH.want=0;return}
+ if(RH.k<.02){RH.x=REST[k][0];RH.y=REST[k][1]}RH.mode=k;RH.want=1;let[x,y]=aimAt||REST[k],tip=0;const len=k==='key'?.0745:0,inX=Math.abs(RH.x)<.006,deep=RH.y<len+.004&&Math.abs(RH.x)<.02;
+ if(k==='jug'){if(aimAt&&x<POUR[0]+.018&&y>-.05&&y<.17){x=POUR[0];y=POUR[1];if(Math.hypot(RH.x-x,RH.y-y)<.02)tip=1}}
+ else{const over=Math.abs(x)<.042;if(over||deep){if(S.cork){if(y<len+.010&&Math.abs(RH.x)<.03&&!knocked){knocked=true;wiggle()}y=Math.max(y,len+.008)}else if(over){x=0;y=inX?Math.max(y,k==='key'?.006:-.050):Math.max(y,len+.012)}else{/* out the way it went in */x=0;y=len+.02}}else if(Math.abs(x-RH.x)>.03&&Math.abs(RH.x)<.03)y=Math.max(y,len+.012)}
+ if(!aimAt||y>len+.03)knocked=false;
+ const e=1-Math.exp(-dt*(k==='jug'&&tip?9:aimAt?22:7));RH.x+=(x-RH.x)*e;RH.y+=(y-RH.y)*e;RH.tip+=clamp(tip-RH.tip,-dt*2.2,dt*1.5);
+ if(k==='key'&&!S.cork){if(Math.abs(RH.x)<.03&&aimAt&&!stepped){const l=Math.hypot(S.x,S.z);if(l<.95){stepped=true;const s=S.x>=0?1:-1;walkTo={x:.62*s,z:Math.max(.72,S.z),t:3,path:[[.62*s,Math.max(.72,S.z)]]}}}if(inX&&RH.y<.016)letFall()}
+ if(k==='point'&&!S.cork&&inX&&RH.y<-.043&&S.level>=TOP-.02)finale()}
+let stepped=false;
+/* let go: what falls into the bottle is, that same instant, what falls into the cabin */
+function letFall(){sfx.ting(.5);aimAt=null;drag.clear();S.key={y:(.155+RH.y-KG)*K26,z:0,v:-.6,lie:0,n:0,vz:0};later(()=>{},0)}
+function letGo(){if(RH.mode==='key'&&!S.cork&&Math.abs(RH.x)<.008&&RH.y<.055&&having()==='key')letFall();aimAt=null;grab=false}
+/* down to the floor for something, and up again with it */
+async function pick(kind,at,got){if(picking||corkBusy)return;picking=true;Object.assign(RH,{mode:kind,want:1,over:V(...at),ok:1,x:REST[kind][0],y:REST[kind][1],tip:0,tuck:0});await tween(.55,k=>S.duck=.46*ease(k));got();await tween(.6,k=>{S.duck=.46*(1-ease(k));RH.ok=1-ease(k)});RH.over=null;S.duck=0;picking=false}
+/* the cork, from the neck (1) to the shoulder of the glass (0), where its string lets it lie */
+function corkAt(q){const a=off(neck0(),-.036,-.021),b=wq(0,.105,0),k=ease(q),o=a.lerp(b,k).addScaledVector(upA(),Math.sin(k*3.14)*.062),lie=body.quaternion.clone().multiply(q0.setFromAxisAngle(V(0,0,1),-1.72)),Q=lie.slerp(q0.setFromRotationMatrix(btl),sstep(.05,.8,q)).multiply(q1.setFromAxisAngle(V(0,0,1),corkW*Math.sin(T*52)*.16));return{o,Q,top:V(0,.042,0).applyQuaternion(Q).add(o)}}
+/* the key goes into the palm, under the two last fingers, so that finger and thumb are free for the cork */
+async function pullCork(){if(corkBusy||picking||S.fin||S.end||having()==='jug')return;if(!S.cork){sfx.click();return}corkBusy=true;aimAt=null;const key=having()==='key';if(RH.k<.02){RH.x=.10;RH.y=.05}RH.mode='cork';RH.want=1;const t0=key?1:0;
+ RH.over=corkAt(1).top;await tween(.55,k=>{RH.tuck=Math.max(RH.tuck,t0*ease(clamp(k*1.6,0,1)));RH.over=corkAt(1).top;RH.ok=ease(k)});
+ await tween(.34,k=>{corkW=.55*k;corkP=1-.05*k;RH.over=corkAt(corkP).top});corkW=0;S.cork=0;sfx.pop();S.lidHit=.05;S.shake=.35;
+ await tween(1.0,k=>{corkP=.95*(1-ease(k));RH.over=corkAt(corkP).top});corkP=0;sfx.click();
+ RH.x=REST.key[0];RH.y=REST.key[1];RH.mode=key?'key':'point';RH.want=key?1:0;await tween(.5,k=>{RH.ok=1-ease(k);RH.tuck=t0*(1-ease(clamp(k*1.5-.5,0,1)))});RH.over=null;corkBusy=false}
+async function emptied(){picking=true;S.jug='done';aimAt=null;await tween(.35,k=>RH.tip=1-k);const y=RH.y;await tween(.5,k=>RH.y=mix(y,-.34,k*k));S.jug='empty';RH.mode='point';RH.w=[0,0,1];RH.x=.10;await tween(.6,k=>RH.y=mix(-.30,REST.point[1],ease(k)));picking=false}
+/* your own finger comes down through the hole in the ceiling, and takes you out */
+function finale(){if(S.fin)return;S.fin=1;drag.clear();aimAt=null;sfx.boom();chord();$('bar').classList.remove('on');$('pad').classList.remove('on');forget();const y0=RH.y;RH.x=0;
+ tween(.7,()=>{RH.y=y0}).then(()=>{sfx.plop();return tween(2.3,k=>{const q=k*k*(1.6-.6*k);RH.y=mix(y0,.050,q);S.pull=(RH.y-y0)*K26;S.shake=.25*k;S.flash=ease(clamp((k-.62)/.38,0,1))})}).then(()=>{Object.assign(S,{level:0,flow:0,lid:1,x:0,z:.45,yaw:0,look:-.10,pitch:0,roll:0,tr:0,tp:0,shake:0,lift:0,duck:0,pull:0,wall:0,vw:0,jug:'empty'});Object.assign(RH,{k:0,want:0,over:null,ok:0,tip:0});S.trunk.z=Math.min(S.trunk.z,1.38);S.end={u:.0,t:0,n:0,beach:0,hold:0,ex:expo};tween(1.6,k=>S.flash=1-ease(k))})}
+/* the door: first only lines of light round it, then it opens, very slowly, and the light comes in. what is behind it shows when the light goes */
+async function opening(){S.wall=Math.round(S.wall/4)*4;look('door');focus.show=1;busy++;S.push=0;walkTo={x:.34,z:-.05,t:2,look:V(.1,1.2,-1.8),path:null,go:()=>{}};tween(9,k=>S.push=k);await tween(.7,()=>{});swell(7.6);await tween(1.9,k=>S.glow=.55*ease(k));sfx.thud(1);puff(300,1.6,.5);
+ await tween(4.6,k=>{const q=k*k*(3-2*k);S.door=Math.max(.001,q);S.glow=mix(.55,1,q)});await tween(1.1,()=>{});sfx.ting(.6);await tween(2.4,k=>S.glow=1-ease(k));S.glow=0;S.door=1;sfx.click();hit(1500,.9,.12,'sine',.99);await tween(1.3,()=>{});busy--;if(focus?.id==='door')unlook()}
 
 /* ---------- hands and feet of the player ---------- */
 const drag=new Map();let walkTo=null,lookT=null;const keys={};
 const scr=p=>spot(p,cD,rD),scrA=p=>spot(p,cA,rA),wq=(x,y,z)=>V(x,y,z).applyMatrix4(btl);
-const corkRest=()=>off(neck0(),-.092,-.006);
-const onBottle=(x,y)=>{if(!S.have||hk<.5)return null;if(!S.cork){const q=scrA(off(neck0(),-.092,.020));if(Math.hypot(q.x-x,q.y-y)<Math.max(36,perM()*.034))return'cork'}const c=scrA(wq(0,.055,0)),e=scrA(wq(0,.055,0).add(V(.115,0,0).applyQuaternion(cA.quaternion))),r=Math.abs(e.x-c.x),k=scrA(wq(0,.158,0));if(Math.hypot(k.x-x,k.y-y)<Math.max(30,r*.36))return'cork';return Math.abs(x-c.x)<r*1.5&&Math.abs(y-c.y)<r*1.15?'bottle':null};
+const near=(p,x,y,r)=>{const q=scrA(p);return Math.hypot(q.x-x,q.y-y)<r};
+const onCork=(x,y)=>near(corkAt(corkP).o.lerp(corkAt(corkP).top,.6),x,y,Math.max(32,perM()*.030)),onHand=(x,y)=>{if(corkBusy||picking||S.fin)return false;const m=perM();if(RH.k>.5&&having()){const p=RH.mode==='jug'?off(RH.at,-.045,.0):RH.mode==='key'?off(RH.at,0,-.02):RH.at;return near(p,x,y,Math.max(46,m*(RH.mode==='jug'?.062:.048)))||near(off(RH.at,.045,.02),x,y,m*.045)}const k=V().setFromMatrixPosition(sk.by['finger3-1.R'].matrixWorld);return near(k,x,y,m*.032)&&x>scrA(neck0()).x+m*.112};
+const onBottle=(x,y)=>{if(hk<.5)return false;const c=scrA(wq(0,.055,0)),r=perM()*.115;return Math.abs(x-c.x)<r*1.5&&Math.abs(y-c.y)<r*1.15};
 const ray=new THREE.Raycaster();
 const hitBox=(lo,hi)=>{const t=ray.ray.intersectBox(new THREE.Box3(V(...lo),V(...hi)),V());return t?t.distanceTo(ray.ray.origin):1e9};
 /* what can be touched: a box, how near you must stand, what happens */
-const THINGS=()=>{const f=U.lv.value,L=[];const add=(n,lo,hi,at,go)=>L.push({n,lo,hi,at,go});
+const THINGS=()=>{const L=[],add=(n,lo,hi,at,go)=>L.push({n,lo,hi,at,go});if(S.float>.3)return L;
  add('cord',S.lit?[.76,1.20,-.60]:[.62,1.55,-.75],S.lit?[.87,2.02,-.49]:[1.0,2.15,-.38],[.66,.02],pull);
- const z=S.trunk.z;add('trunk',[-1.0,0,z-.24],[-.24,.62,z+.24],[-.55,z-.62],()=>look('trunk'));
- if(!S.found&&z<1.02)add('key',[-.80,0,1.22],[-.44,.16,1.58],[-.5,.95],()=>{S.found=1;sfx.ting(1)});
- add('bed_',[-1.8,0,-1.75],[-.93,.75,.30],[-.45,-.6],()=>look('bed_'));
- add('chair',[S.chair.x-.22,0,.18],[S.chair.x+.22,.95,.64],[S.chair.x-.3,-.15],()=>look('chair'));
- add('ball',[S.ball.x-.14,0,-1.24],[S.ball.x+.14,.28,-.96],[S.ball.x-.1,-.7],()=>look('ball'));
- if(S.lit)add('lamp',[.52,1.86,-.73],[.76,2.30,-.37],[.5,.1],()=>look('lamp'));
- const sx=S.shelf.x;add('shelf',[sx-.5,0,-1.78],[sx+.5,2.1,-1.38],[sx,-.75],()=>look('shelf'));
- if(sx>.9){if(S.jug==='room'&&S.door>.8)add('jug',[.0,0,-2.2],[.34,.34,-1.82],[.1,-1.15],()=>{S.jug='hand';sfx.ting(.7)});
-  add('door',[-.42,0,S.door>.8?-2.6:-1.86],[.42,2,S.door>.8?-2.4:-1.74],[0,-1.0],()=>look('door'))}
- add('candle',[1.49,.80,-.21],[1.70,1.10,.07],[1.0,-.58],()=>look('candle'));
- if(S.key&&S.ins===0&&S.key.lie>=1)add('bigkey',[-.36,0,S.key.z-.75],[.36,.2,S.key.z+.75],[.0,S.key.z+1.0],()=>look('bigkey'));
- if(f>.1)add('water',[-1.8,f-.04,-1.8],[1.8,f+.01,1.8],null,()=>{if(S.have)dunk()});
- for(const[n,a,b,c]of[['winS',[-.30,1.25,1.72],[.22,1.8,1.9],[-.04,1.15]],['winE',[1.7,1.3,.13],[1.9,1.75,.57],[.95,.35]],['winW',[-1.9,1.3,-.97],[-1.7,1.75,-.53],[-.75,-.75]]])add(n,a,b,c,()=>look(n));
- add('nail',[.35,0,1.68],[1.25,2.05,1.85],[.8,1.1],()=>look('nail'));
- add('desk',[1.1,.0,-.36],[1.8,.80,1.06],[.72,-.05],()=>look('desk'));
- add('sketch',[-1.85,1.38,.15],[-1.72,1.86,.55],[-.75,.35],()=>look('sketch'));
- add('hole',[-.42,2.68,-.42],[.42,2.9,.42],[0,.5],()=>look('hole'));
- if(S.lit||S.have){const y=S.lift||0;add('me',[S.x-.24,y+.05,S.z-.24],[S.x+.24,y+1.68,S.z+.24],null,()=>{if(!S.lit)return;look('me');lookT={y:Math.atan2(-(BULB.x-S.x),-(BULB.z-S.z)),p:.12,k:0}})}
- /* what hangs on the side you look through cannot be touched */const gone=focus?[]:[['shelf','door','tiny'],['winE'],['nail','winS'],['sketch','winW']][((S.wall+2)%4+4)%4];return L.filter(o=>!gone.includes(o.n))};
+ const z=S.trunk.z,sx=S.shelf.x;add('trunk',[-1.0,0,z-.24],[-.24,.62,z+.24],[-.55,z-.62],()=>shove(S.trunk));
+ if(!S.found&&z<1.02)add('key',[-.80,0,1.22],[-.44,.16,1.58],[-.45,.98],()=>pick('key',[-.62,.05,1.36],()=>{S.found=1;sfx.ting(1)}));
+ add('chair',[S.chair.x-.22,0,.18],[S.chair.x+.22,.95,.64],[S.chair.x-.45,-.15],()=>shove(S.chair));
+ add('diary',[1.12,.70,.0],[1.74,.86,.70],[.72,-.05],()=>{puff(1600,.25,.25);look('diary')});
+ add('shelf',[sx-.5,0,-1.78],[sx+.5,2.1,-1.38],[sx,-.75],()=>shove(S.shelf));
+ if(sx>.9){if(S.jug==='room'&&S.door>=1&&!S.glow)add('jug',[-.02,0,-2.2],[.34,.26,-1.82],[.1,-1.15],()=>pick('jug',[.2,.08,-1.9],()=>{S.jug='hand';sfx.ting(.7)}));else if(!S.door)add('door',[-.42,0,-1.86],[.42,2,-1.74],[0,-1.0],()=>{sfx.click();hit(160,.12,.5);later(()=>{sfx.click();hit(150,.12,.45)},170);S.shake=.12})}
+ /* what hangs on the side you look through cannot be touched */return((S.wall%4)+4)%4===2?L.filter(o=>o.n!=='shelf'&&o.n!=='door'):L};
+/* too heavy to push: it only stirs on its rails */
+const shove=o=>{o.v+=.22;sfx.thud(.35);S.shake=Math.max(S.shake,.1)};
 function pull(){sfx.click();S.lvr+=1.2;if(S.lit){if(S.lit<1)return;act(.12,k=>S.lit=1-k).then(()=>S.lit=0);return}S.lamp1=1;S.lit=.01;tween(.6,k=>S.lit=k<.25?k*3:k<.45?.2:ease(k));if(!S.seen.turn){S.seen.turn=1;later(nudge,1400)}}
 /* the bottle rocks by itself, and the cabin with it, until you have tried it */
-function nudge(){if(S.seen.tilt||S.fin)return;tween(1.9,k=>{if(!tilting)S.tr=Math.sin(k*9.42)*9*RAD*(1-k)}).then(()=>{if(!tilting)S.tr=0;later(nudge,9000)})}
+function nudge(){if(S.seen.tilt||S.fin)return;if(focus||RH.k>.3){later(nudge,6000);return}tween(1.9,k=>{if(!tilting)S.tr=Math.sin(k*9.42)*9*RAD*(1-k)}).then(()=>{if(!tilting)S.tr=0;later(nudge,9000)})}
 let tilting=null;
-const SMALL=['key','cord','candle','jug'],BIG=['bed_','lamp','desk','shelf','door','nail','sketch','water','winS','winE','winW','hole'];
-/* while looking closely: what else is under the finger */
-function pickAt(x,y,not){ray.setFromCamera(ndc(x,y,rD),cD);const L=[];for(const o of THINGS()){if(o.n===not||o.n==='me'||o.n==='water')continue;const p=SMALL.includes(o.n)?.02:0,d=hitBox(o.lo.map(v=>v-p),o.hi.map(v=>v+p));if(d<1e8)L.push([d-(SMALL.includes(o.n)?.15:0),o])}L.sort((a,b)=>a[0]-b[0]);const o=L[0]?.[1];return o&&(SMALL.includes(o.n)||!BIG.includes(not))?o:null}
+const SMALL=['key','cord','jug'];
 /* the thing meant by a touch at x, y */
 function meant(x,y){ray.setFromCamera(ndc(x,y,rD),cD);const all=THINGS(),pick=pad=>{const L=[];for(const o of all){const p=SMALL.includes(o.n)?pad:0,d=hitBox(o.lo.map(v=>v-p),o.hi.map(v=>v+p));if(d<1e8)L.push([d,o])}return L.sort((a,b)=>a[0]-b[0])};let L=pick(.03);
- /* water: anywhere in it */if(S.jug==='gone'&&S.level>.1&&!S.top&&hitBox([-1.8,0,-1.8],[1.8,S.level+.05,1.8])<1e8&&!(L[0]&&L[0][1].n==='me'&&L[0][1].hi[1]-.4>S.level&&ray.ray.at(L[0][0],V()).y>S.level))return all.find(o=>o.n==='water');
  if(!L.some(q=>SMALL.includes(q[1].n))){const M=pick(.13).filter(q=>SMALL.includes(q[1].n));if(M.length)L=[M[0],...L]}
- /* a small thing wins over the big one it lies on; you may also be standing in front of what is meant */
- let best=L[0]?.[1];const sm=L.find(q=>SMALL.includes(q[1].n)&&q[0]-L[0][0]<(best.n==='me'?3:.8));if(sm)best=sm[1];else if(best?.n==='me'){const q=L.find(q=>q[1].n!=='me'&&!BIG.includes(q[1].n));if(q)best=q[1]}
- return best}
-function tap(x,y){lookT=null;const best=meant(x,y);if(!best)return;const c=V((best.lo[0]+best.hi[0])/2,(best.lo[1]+best.hi[1])/2,(best.lo[2]+best.hi[2])/2);if(!best.at||S.float>.3||Math.hypot(best.at[0]-S.x,best.at[1]-S.z)<.12){best.go();return}walkTo={x:best.at[0],z:best.at[1],go:best.go,look:c,t:0}}
+ /* a small thing wins over the big one it lies on */
+ let best=L[0]?.[1];const sm=L.find(q=>SMALL.includes(q[1].n)&&q[0]-L[0][0]<.8);return sm?sm[1]:best}
+function tap(x,y){lookT=null;if(picking||S.float>.3)return;const best=meant(x,y);if(!best){/* the floor: go there */const p=ray.ray.intersectPlane(new THREE.Plane(V(0,1,0),0),V());if(p&&Math.abs(p.x)<1.75&&Math.abs(p.z)<1.75)walkTo={x:p.x,z:p.z,t:0};return}const c=V((best.lo[0]+best.hi[0])/2,(best.lo[1]+best.hi[1])/2,(best.lo[2]+best.hi[2])/2);if(Math.hypot(best.at[0]-S.x,best.at[1]-S.z)<.12&&best.n!=='key'&&best.n!=='jug'){best.go();return}walkTo={x:best.at[0],z:best.at[1],go:best.go,look:c,t:0}}
 /* the arrows turn the cabin round */
 const turnBy=d=>{if($('tl').hidden)return;S.wall+=d;puff(420,.18,.12)};
 $('tl').onclick=()=>turnBy(-1);$('tr').onclick=()=>turnBy(1);
-cv.addEventListener('pointerdown',e=>{if(!playing||S.done||S.fin)return;audio();try{cv.setPointerCapture(e.pointerId)}catch(_){}const x=e.clientX,y=e.clientY,d={x,y,sx:x,sy:y,px:x,py:y,mv:0,what:'look',type:e.pointerType};
- if(focus){d.what='focus';drag.set(e.pointerId,d);return}
- const b=onBottle(x,y);if(S.flip>.9||S.dunk>=1)d.what='tapB';else if(onTray(x,y)){d.what='item';sfx.click()}else if(b==='cork')d.what='cork';else if(b&&!S.dunk)d.what='bottle';drag.set(e.pointerId,d)});
-cv.addEventListener('pointermove',e=>{const d=drag.get(e.pointerId);if(!d)return;d.x=e.clientX;d.y=e.clientY;const dx=d.x-d.sx,dy=d.y-d.sy;d.mv=Math.max(d.mv,Math.hypot(dx,dy));if(d.what==='item'){trayTo(d.x,d.y,d.type==='touch');return}
- /* a cork can be pulled as well as touched */if(d.what==='cork'&&d.mv>16){if(S.cork&&-dy>Math.abs(dx)){d.what='done';toggleCork()}else d.what='bottle'}
- if(d.what==='bottle'){const u=Math.min(w,460)*.28;tilting=d;{if(d.mv>u*.5)S.seen.tilt=1;const a=S.wall*Math.PI/2,g=(S.top?32:18)*RAD,sx=clamp(dx/u,-1,1)*g,sy=clamp(dy/u,-1,1)*g;S.tr=sx*Math.cos(a)-sy*Math.sin(a);S.tp=sx*Math.sin(a)+sy*Math.cos(a)}if(-dy>h*.16&&!d.far){if(S.top){d.far=1;flipOver()}else if(S.jug==='gone'&&S.level>.1&&!S.dunk){d.far=1;S.tr=S.tp=0;dunk()}}if(d.far)S.tr=S.tp=0}
- d.px=d.x;d.py=d.y});
-const up_=e=>{const d=drag.get(e.pointerId);if(!d)return;drag.delete(e.pointerId);if(d.what==='focus'){if(focus&&!focus.out&&d.mv<14&&fk>.6)focusTap(d.x,d.y);return}if(d.what==='look'&&d.mv>=36&&Math.abs(d.x-d.sx)>Math.abs(d.y-d.sy)*1.3){turnBy(d.x<d.sx?1:-1);return}if(d===tilting){tilting=null}if(d.what==='item'){letGo(d.x,d.y,d.mv);return}if(d.what==='done')return;if(d.what==='bottle'){S.tr=S.tp=0;if(d.mv<8){hit(1500,.5,.12,'sine',.99);later(()=>{hit(95,.9,.5);S.shake=Math.max(S.shake,.3)},130)}return}
- if(d.what==='tapB'){if(d.mv<14){if(S.flip>.9)toggleCork();else if(S.dunk>=1)liftUp()}return}if(d.mv>=12)return;if(d.what==='cork')toggleCork();else tap(d.x,d.y)};
+const planeAt=(x,y)=>{const o=scrA(neck0()),m=perM();return[(x-o.x)/m,-(y-o.y)/m]};
+cv.addEventListener('pointerdown',e=>{if(!playing||S.done||S.fin)return;audio();try{cv.setPointerCapture(e.pointerId)}catch(_){}const x=e.clientX,y=e.clientY,d={x,y,sx:x,sy:y,mv:0,what:'look'};drag.set(e.pointerId,d);
+ if(focus){d.what='focus';return}
+ if(hk>.5){if(S.cork&&onCork(x,y)&&having()!=='jug')d.what='cork';else if(onHand(x,y)){d.what='item';const p=planeAt(x,y),k=having();if(!k){grab=true;RH.x=REST.point[0]+.02;RH.y=0;d.o=[-.012,.0]}else d.o=[RH.x-p[0],RH.y-p[1]];sfx.click()}else if(!S.cork&&onCork(x,y))d.what='rest';else if(onBottle(x,y))d.what='bottle'}});
+cv.addEventListener('pointermove',e=>{const d=drag.get(e.pointerId);if(!d)return;d.x=e.clientX;d.y=e.clientY;const dx=d.x-d.sx,dy=d.y-d.sy;d.mv=Math.max(d.mv,Math.hypot(dx,dy));if(d.what==='item'){if(d.mv>5&&!picking){const p=planeAt(d.x,d.y);aimAt=[p[0]+d.o[0],p[1]+d.o[1]]}return}
+ /* a cork can be pulled as well as touched */if(d.what==='cork'&&d.mv>16){if(-dy>Math.abs(dx)){d.what='done';pullCork()}else d.what='bottle'}
+ if(d.what==='bottle'){const u=Math.min(w,460)*.28;tilting=d;if(d.mv>u*.5)S.seen.tilt=1;const a=S.wall*Math.PI/2,g=18*RAD,sx=clamp(dx/u,-1,1)*g,sy=clamp(dy/u,-1,1)*g;S.tr=sx*Math.cos(a)-sy*Math.sin(a);S.tp=sx*Math.sin(a)+sy*Math.cos(a)}});
+const up_=e=>{const d=drag.get(e.pointerId);if(!d)return;drag.delete(e.pointerId);if(d.what==='focus'){if(focus?.id==='diary'&&d.mv<14&&fk>.6)unlook();return}if(d.what==='look'&&d.mv>=36&&Math.abs(d.x-d.sx)>Math.abs(d.y-d.sy)*1.3){turnBy(d.x<d.sx?1:-1);return}if(d===tilting)tilting=null;if(d.what==='item'){letGo();return}if(d.what==='done')return;
+ if(d.what==='bottle'){S.tr=S.tp=0;if(d.mv<8){hit(1500,.5,.12,'sine',.99);later(()=>{hit(95,.9,.5);S.shake=Math.max(S.shake,.3)},130)}return}
+ if(d.mv>=12)return;if(d.what==='cork'||d.what==='rest')pullCork();else tap(d.x,d.y)};
 cv.addEventListener('pointerup',up_);cv.addEventListener('pointercancel',up_);
-addEventListener('keydown',e=>{if(e.target.tagName==='BUTTON'&&/Enter|Space/.test(e.code))return;keys[e.code]=1;if(e.code==='ArrowLeft'||e.code==='KeyQ'||e.code==='ArrowRight'){if(!e.repeat&&playing&&!$('tl').hidden)turnBy(e.code==='ArrowRight'?1:-1);return}if(e.code==='KeyE'&&S.have&&!$('hold').hidden)$('hold').click()});addEventListener('keyup',e=>keys[e.code]=0);addEventListener('blur',()=>{for(const k in keys)keys[k]=0});
+addEventListener('keydown',e=>{if(e.target.tagName==='BUTTON'&&/Enter|Space/.test(e.code))return;keys[e.code]=1;if(e.code==='ArrowLeft'||e.code==='KeyQ'||e.code==='ArrowRight'){if(!e.repeat&&playing&&!$('tl').hidden)turnBy(e.code==='ArrowRight'?1:-1);return}if(e.code==='KeyE'&&!$('hold').hidden)$('hold').click()});addEventListener('keyup',e=>keys[e.code]=0);addEventListener('blur',()=>{for(const k in keys)keys[k]=0});
 
 /* ---------- the world's rules ---------- */
 const slide=(o,k,a,lo,hi,dt,hitV)=>{const g=Math.abs(a)>5*RAD?Math.sin(a)*9:0;o.v+=g*dt;if(!g)o.v*=Math.exp(-dt*7);o.v*=Math.exp(-dt*.9);o[k]+=o.v*dt;let b=0;if(o[k]<lo){b=-o.v;o[k]=lo;o.v*=-.18}if(o[k]>hi){b=o.v;o[k]=hi;o.v*=-.18}if(b>.35){sfx.thud(Math.min(1,b*.45)*hitV);S.shake=Math.max(S.shake,Math.min(.5,b*.2)*hitV)}return Math.abs(o.v)};
 const blocks=()=>{const z=S.trunk.z,x=S.shelf.x,c=S.chair.x;return[[-1.8,-.93,-1.8,.35],[1.11,1.8,-.35,1.05],[x-.5,x+.5,-1.8,-1.37],[-1.0,-.24,z-.23,z+.23],[c-.22,c+.22,.2,.62],...(S.door>.3?[[-.52,-.36,-1.8,-1.0]]:[]),]};
 /* find a way round the furniture on a 12 cm grid; ends at the free spot nearest the goal */
-function route(gx,gz){if(S.float>.3)return[[gx,gz]];const N=27,D=.12,bs=blocks(),at=i=>(i-(N-1)/2)*D,ix=v=>clamp(Math.round(v/D+(N-1)/2),0,N-1),free=(i,j)=>{const x=at(i),z=at(j);return bs.every(([a,b,c,d])=>Math.hypot(x-clamp(x,a,b),z-clamp(z,c,d))>=.215)};
+function route(gx,gz){const N=27,D=.12,bs=blocks(),at=i=>(i-(N-1)/2)*D,ix=v=>clamp(Math.round(v/D+(N-1)/2),0,N-1),free=(i,j)=>{const x=at(i),z=at(j);return bs.every(([a,b,c,d])=>Math.hypot(x-clamp(x,a,b),z-clamp(z,c,d))>=.215)};
  const s=ix(S.x)*N+ix(S.z),from=new Int16Array(N*N).fill(-1),q=[s];from[s]=s;let best=s,bd=1e9;for(let k=0;k<q.length;k++){const c=q[k],i=c/N|0,j=c%N,d=Math.hypot(at(i)-gx,at(j)-gz);if(d<bd){bd=d;best=c}if(d<.07)break;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const u=i+a,v=j+b;if(u<0||v<0||u>=N||v>=N)continue;const e=u*N+v;if(from[e]<0&&free(u,v)&&(!a||!b||free(i+a,j)&&free(i,j+b))){from[e]=c;q.push(e)}}}
  const path=[];for(let c=best;c!==s;c=from[c])path.unshift([at(c/N|0),at(c%N)]);if(bd<.2&&path.length)path[path.length-1]=[mix(gx,path.at(-1)[0],bd<.08?0:1),mix(gz,path.at(-1)[1],bd<.08?0:1)];return path}
-function move(dt){let mx=0,mz=0;mx+=(keys.KeyD?1:0)-(keys.KeyA?1:0);mz+=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0);if(S.fin||S.dunk||S.flip||!playing||itemA||focus)mx=mz=0;
- let vx=0,vz=0;const v=S.float>.3?.9:1.65;if(mx||mz){walkTo=null;const c=Math.cos(S.yaw),s=Math.sin(S.yaw);vx=(mx*c+mz*s)*v;vz=(mz*c-mx*s)*v}
+function move(dt){let mx=0,mz=0;mx+=(keys.KeyD?1:0)-(keys.KeyA?1:0);mz+=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0);if(S.fin||S.float>.3||!playing||picking||focus)mx=mz=0;
+ let vx=0,vz=0;const v=1.65;if(S.float>.3)walkTo=null;if(mx||mz){walkTo=null;const c=Math.cos(S.yaw),s=Math.sin(S.yaw);vx=(mx*c+mz*s)*v;vz=(mz*c-mx*s)*v}
  else if(walkTo){const q=walkTo;q.path??=route(q.x,q.z);while(q.path.length>1&&Math.hypot(q.path[0][0]-S.x,q.path[0][1]-S.z)<.10)q.path.shift();const g=q.path[0]||[S.x,S.z],dx=g[0]-S.x,dz=g[1]-S.z,l=Math.hypot(dx,dz);q.t+=dt;if(q.path.length<2&&l<.06||q.t>6||S.fin){walkTo=null;if(q.go&&!S.fin){if(q.look){const e=q.look.clone().sub(eyeP);lookT={y:Math.atan2(-e.x,-e.z),p:clamp(Math.atan2(e.y,Math.hypot(e.x,e.z)),-1,.9),k:0}}if(Math.hypot(q.x-S.x,q.z-S.z)<.85)q.go()}}else{const k=Math.min(v,l/dt*.5);vx=dx/l*k;vz=dz/l*k;const ty=q.turn!==undefined?q.turn:q.look?Math.atan2(-(q.look.x-S.x),-(q.look.z-S.z)):Math.atan2(-dx,-dz);let dy=ty-S.yaw;dy-=Math.round(dy/6.2832)*6.2832;S.yaw+=dy*(1-Math.exp(-dt*3.5))}}
- if(focus){focus.b=Math.min(1,focus.b+dt*1.7);fk=clamp(fk+(focus.out?-dt*2.4:dt*1.7),0,1);if(focus.out&&fk<=0)focus=null}
+ if(focus){fk=clamp(fk+(focus.out?-dt*1.8:dt*1.4),0,1);if(focus.out&&fk<=0)focus=null}
  if(lookT){lookT.k+=dt;let dy=lookT.y-S.yaw;dy-=Math.round(dy/6.2832)*6.2832;const e=1-Math.exp(-dt*5);S.yaw+=dy*e;S.look+=(lookT.p-S.look)*e;if(lookT.k>1.2)lookT=null}
  const ox=S.x,oz=S.z;S.x=clamp(S.x+vx*dt,-1.52,1.52);S.z=clamp(S.z+vz*dt,-1.50,1.52);
- for(const[a,b,c,d]of S.float>.3?[blocks()[3],blocks()[4]]:blocks()){const r=.21,px=clamp(S.x,a,b),pz=clamp(S.z,c,d);let dx=S.x-px,dz=S.z-pz,l=Math.hypot(dx,dz);if(l>=r)continue;if(l>1e-4){S.x=px+dx/l*r;S.z=pz+dz/l*r}else{const e=[[S.x-a+r,-1,0],[b-S.x+r,1,0],[S.z-c+r,0,-1],[d-S.z+r,0,1]].sort((p,q)=>p[0]-q[0])[0];S.x+=e[1]*e[0];S.z+=e[2]*e[0]}}
+ /* afloat you drift to the middle, under the hole */if(S.float>.02){const e=Math.exp(-dt*.9*S.float);S.x*=e;S.z=S.z*e+.04*(1-e)}
+ for(const[a,b,c,d]of S.float>.02||S.fin?[]:blocks()){const r=.21,px=clamp(S.x,a,b),pz=clamp(S.z,c,d);let dx=S.x-px,dz=S.z-pz,l=Math.hypot(dx,dz);if(l>=r)continue;if(l>1e-4){S.x=px+dx/l*r;S.z=pz+dz/l*r}else{const e=[[S.x-a+r,-1,0],[b-S.x+r,1,0],[S.z-c+r,0,-1],[d-S.z+r,0,1]].sort((p,q)=>p[0]-q[0])[0];S.x+=e[1]*e[0];S.z+=e[2]*e[0]}}
  S.x=clamp(S.x,-1.58,1.58);S.z=clamp(S.z,-1.56,1.58);const sp=Math.hypot(S.x-ox,S.z-oz)/Math.max(dt,1e-4);const s0=Math.floor(stride/Math.PI+.5);S.spd=Math.min(sp,1.6);return[s0,S.spd]}
 function update(dt,end=true){T+=dt;if(playing&&!S.done)S.secs+=dt;
  for(const a of[...anims]){a.t+=dt/a.d;a.f(Math.min(1,a.t));if(a.t>=1){const i=anims.indexOf(a);if(i>=0)anims.splice(i,1);a.r()}}
- const sp=(x,v,to,k,c)=>v+((to-x)*k-v*c)*dt;S.vr=sp(S.roll,S.vr,S.tr,90,16);S.roll+=S.vr*dt;const tp=S.tp+(S.pitchX?-S.pitchX:0);S.vp=sp(S.pitch,S.vp,tp,90,16);S.pitch+=S.vp*dt;
+ const sp=(x,v,to,k,c)=>v+((to-x)*k-v*c)*dt;S.vr=sp(S.roll,S.vr,S.tr,90,16);S.roll+=S.vr*dt;const tp=S.tp;S.vp=sp(S.pitch,S.vp,tp,90,16);S.pitch+=S.vp*dt;
  const r=S.roll,p=S.pitch;
  S.lvr=sp(S.lampR,S.lvr,r,22,1.3);S.lampR+=S.lvr*dt;S.lvp=sp(S.lampP,S.lvp,-p,22,1.3);S.lampP+=S.lvp*dt;
  if(S.lidHit>0&&(S.lidHit-=dt)<=0)sfx.lid();
- if(S.have&&!S.end){const wtr=S.level>.45;if(!wtr){slide(S.trunk,'z',p,.20,1.38,dt,1);}if(S.shelf.x<1&&!S.flip){slide(S.shelf,'x',r,0,1,dt,1);if(S.shelf.x>=1){sfx.click();S.shelf.x=1;S.shake=.5;}}slide(S.chair,'x',r,.22,.80,dt,.6);slide(S.ball,'x',r,S.shelf.x>.3?S.shelf.x+.2:-.6,1.62,dt,.3);S.ball.x=Math.max(S.ball.x,-.75)}
+ if(!S.end){if(S.level<=.45){slide(S.trunk,'z',p,.20,1.38,dt,1);slide(S.chair,'x',r,.40,.80,dt,.6)}if(S.shelf.x<1){slide(S.shelf,'x',r,0,1,dt,1);if(S.shelf.x>=1){sfx.click();S.shelf.x=1;S.shake=.5}}else S.shelf.v=0}
  {const v=Math.abs(S.shelf.v)*(S.shelf.x<1?1:0)+Math.abs(S.trunk.v)+Math.abs(S.chair.v)*.4;if(v>.3&&Math.random()<dt*22)puff(130+v*60,.12,Math.min(.5,v*.16),2)}
- const K=S.key;if(K){if(K.y>.11||K.lie<1){K.v-=9.8*dt;K.y+=K.v*dt;const fl=mix(.95,.10,K.lie);if(K.y<fl){K.y=fl;if(K.v<-1&&K.n<3){if(!K.n){sfx.boom();sfx.ting(1);S.shake=1.5;}else sfx.thud(.5);K.n++;K.v*=-.18}else K.v=0}if(K.n)K.lie=Math.min(1,K.lie+dt*2.1);if(K.lie>=1&&K.y<.11)K.y=.10}
-  if(K.lie>=1&&S.ins===0){const o={z:K.z,v:K.vz};slide(o,'z',p,S.shelf.x>=1?-.62:-.35,.75,dt,.8);K.z=o.z;K.vz=o.v;if(K.z<=-.60&&S.shelf.x>=1){S.ins=.001;sfx.ting(.6)}}
-  if(S.ins>0&&S.ins<2){const was=S.ins;S.ins=Math.min(2,S.ins+dt*.85);if(was<1&&S.ins>=1)sfx.click();if(was<1.9&&S.ins>=1.9){sfx.thud(1);tween(2,k=>S.door=Math.max(.001,k))}}}
- trayTick(dt);
- /* water */
- {const pouring=S.jug==='pour',under=S.sunk&&S.dunk>=1&&!S.up;let rate=0;if(S.level<S.goal){if(under)rate=mix(.22,.52,clamp(S.level/1.6,0,1));else if(pouring)rate=.21}S.level=Math.min(S.goal,S.level+rate*dt);const fl=S.over&&!S.cork?S.flow:under?(S.level<S.goal?1+S.level*.15:.5):pouring&&S.level<S.goal?.7:0;S.flow+=(fl-S.flow)*(1-Math.exp(-dt*3));
-  if(under&&S.level>=TOP-.02&&!S.full){S.full=1;later(liftUp,500)}
+ const K=S.key;if(K){const LY=.140;if(K.y>LY+.01||K.lie<1){K.v-=7.5*dt;K.y+=K.v*dt;const fl=mix(.90,LY,K.lie);if(K.y<fl){K.y=fl;if(K.v<-1&&K.n<3){if(!K.n){sfx.boom();sfx.ting(1);S.shake=1.5;}else sfx.thud(.5);K.n++;K.v*=-.18}else K.v=0}if(K.n)K.lie=Math.min(1,K.lie+dt*1.7);if(K.lie>=1&&K.y<LY+.01)K.y=LY}
+  if(K.lie>=1&&S.ins===0){const o={z:K.z,v:K.vz};slide(o,'z',p,S.shelf.x>=1?-.62:-.35,.60,dt,.8);K.z=o.z;K.vz=o.v;if(K.z<=-.60&&S.shelf.x>=1){S.ins=.001;sfx.ting(.6);S.tr=S.tp=0;drag.clear();tilting=null;opening()}}
+  if(S.ins>0&&S.ins<2){const was=S.ins;S.ins=Math.min(2,S.ins+dt*.85);if(was<1&&S.ins>=1)sfx.click();if(was<1.9&&S.ins>=1.9)sfx.thud(1)}}
+ handTick(dt);
+ /* water: as long as you pour here, it falls there */
+ {const run=S.jug==='hand'&&RH.tip>.93&&!S.cork;pouring=run;if(run){pourT+=dt;if(pourT>.35)S.level=Math.min(TOP,S.level+dt*mix(.17,.30,sstep(0,1.2,S.level)));if(S.level>=TOP)emptied()}else pourT=0;const fl=run?.75+S.level*.12:0;S.flow+=(fl-S.flow)*(1-Math.exp(-dt*(run?6:9)));
   S.wvr=sp(S.wr,S.wvr,r,30,2.2);S.wr+=S.wvr*dt;S.wvp=sp(S.wp,S.wvp,p,30,2.2);S.wp+=S.wvp*dt;const fk=1-.75*(S.float||0);
-  U.n.value.set(-Math.sin(clamp(S.wr,-.4,.4)*fk),1,-Math.sin(clamp(S.wp,-.4,.4)*fk)).normalize();U.lv.value=S.flip>.35?.30:S.level>.003?S.level:-9;U.up.value=S.flip>.35?-1:1;U.t.value=T%600;U.flow.value=S.flow;
+  U.n.value.set(-Math.sin(clamp(S.wr,-.4,.4)*fk),1,-Math.sin(clamp(S.wp,-.4,.4)*fk)).normalize();U.lv.value=S.level>.003?S.level:-9;U.t.value=T%600;U.flow.value=S.flow;
   if(pourG&&AC)pourG.gain.setTargetAtTime(S.flow*.34,AC.currentTime,.15);if(S.flow>.4)S.shake=Math.max(S.shake,.04*S.flow)}
- S.float=sstep(1.1,1.5,S.level);S.lift=S.flip?mix(Math.max(0,S.level-1.42),2.55+(S.gulp||0)*1.2,S.flip):Math.max(0,S.level-1.42)+(S.float?Math.sin(T*1.3)*.012*S.float:0);
- S.duck=(S.dunk||0)*(1-sstep(.7,1.25,S.level))*.62;
- /* stops exactly where it is going: overshooting by one frame and coming back shook the right hand */{const d=(S.hTo||S.top?1:0)-S.hold;S.hold+=clamp(d,-1.9*dt,1.9*dt)}if(!S.have)S.hold=0;else if(!S.end)S.hTo=1;hk=clamp(hk+(S.have&&!S.end?dt:-dt)*1.1,0,1);{const d=S.wall-S.vw;S.vw+=d*(1-Math.exp(-dt*7));if(Math.abs(d)<.002)S.vw=S.wall}
- if(S.jug==='gone'&&!S.sunk&&!S.top&&!S.cork&&!S.fin){S.dropIn-=dt;if(S.dropIn<=0&&S.drop===null){S.drop=0;sfx.drip(.3)}if(S.drop!==null){S.drop+=dt;if(MOUTH-4.9*S.drop*S.drop<U.lv.value){S.drop=null;S.dropIn=4.5;sfx.drip(1);S.flow=.25}}}else S.drop=null;
- adapt+=(Math.min(1,S.lit*1.2)-adapt)*(1-Math.exp(-dt*(S.lit>.5?2.2:4)));S.shake*=Math.exp(-dt*5);U.lit.value=S.lit*(1+0);U.can.value=(S.level>1.05?Math.max(0,1-(S.level-1.0)*8):1)*(1+(calm?0:.07*Math.sin(T*11)+.05*Math.sin(T*17.3)*Math.sin(T*3)));U.hole.value=S.lid*(.3+.7*S.lit);
+ S.float=sstep(1.1,1.5,S.level);S.lift=Math.max(0,S.level-1.42)+(S.float?Math.sin(T*1.3)*.012*S.float*(S.fin?0:1):0);
+ {/* look up when something is at the mouth of the bottle */const up=corkBusy||pouring||S.fin||S.key&&S.key.y>1.3||RH.k>.5&&!picking&&aimAt&&Math.abs(RH.x)<(RH.mode==='jug'?.16:.05);if(up)skyHold=.55;else skyHold-=dt;const k=up||skyHold>0?1:0;sky+=(k-sky)*(1-Math.exp(-dt*(k?4.5:2.6)));if(!k&&sky<.004)sky=0}
+ hk=clamp(hk+(S.end?-dt:dt)*1.1,0,1);{const d=S.wall-S.vw;S.vw+=d*(1-Math.exp(-dt*7));if(Math.abs(d)<.002)S.vw=S.wall}
+ S.lid=1-corkP;adapt+=(Math.min(1,S.lit*1.2)-adapt)*(1-Math.exp(-dt*(S.lit>.5?2.2:4)));S.shake*=Math.exp(-dt*5);U.lit.value=S.lit;U.can.value=(S.level>1.05?Math.max(0,1-(S.level-1.0)*8):1)*(1+(calm?0:.07*Math.sin(T*11)+.05*Math.sin(T*17.3)*Math.sin(T*3)));U.hole.value=S.lid*(.3+.7*S.lit);
  const[s0,spd]=move(dt);if(S.end)ending(dt);posture(dt,spd);if(Math.floor(stride/Math.PI+.5)!==s0&&spd>.2&&!S.end){if(S.level>.1)puff(700+Math.random()*300,.25,.2);else{hit(95+Math.random()*20,.09,.22);puff(1400,.04,.05)}}
- corkP+=(S.cork-corkP)*(1-Math.exp(-dt*11));if(end){buttons();settle(dt)}}
+ if(end){buttons();settle(dt)}}
+let pouring=false,pourT=0;
 const mid4=new THREE.Matrix4(),s26=new THREE.Matrix4().makeScale(SC,SC,SC);
 function settle(){if(!A)return;pose(A);pose(B);place(A,m4.identity());mB.copy(btl).multiply(s26);place(B,mB);pose(C2);place(C2,mid4.copy(mB).multiply(mB));
  const set=(o,m)=>{o.matrixAutoUpdate=false;o.matrix.copy(m);o.updateMatrixWorld(true)};set(bA,btl);set(bB,mid4.copy(mB).multiply(btl));bB.glass.forEach(m=>m.material.uniforms.inv.value.copy(mB).invert());
- /* the cork in the neck, or waiting on the left */{const q=ease(corkP),a=corkRest(),b=wq(0,.105,0),sh=corkW*Math.sin(T*52);cork.matrixAutoUpdate=false;a.lerp(b,q).addScaledVector(upA(),Math.sin(q*3.14)*.06);const Q=body.quaternion.clone().slerp(q0.setFromRotationMatrix(btl),q).multiply(q1.setFromAxisAngle(V(0,0,1),sh*.16));cork.visible=!S.end;cork.matrix.compose(a,Q,V(1,1,1));cork.updateMatrixWorld(true)}
- const it=itemA||(tray?{kind:tray.kind,p:trayP(),tip:0}:null);iGlow.visible=!!tray&&!itemA;if(iGlow.visible){iGlow.position.copy(off(trayP(),0,tray.kind==='jug'?.035:.002));iGlow.updateMatrixWorld(true)}iKey.visible=it?.kind==='key';iJug.visible=it?.kind==='jug';stream.visible=false;if(it){const o=iKey.visible?iKey:iJug,e=body.quaternion.clone().multiply(q0.setFromAxisAngle(V(0,1,0),Math.PI));o.matrixAutoUpdate=false;if(o===iJug)o.matrix.compose(it.p,e.multiply(q1.setFromAxisAngle(V(0,0,1),it.tip*1.75)),V(.34,.34,.34));else o.matrix.compose(it.p,e,V(1,1,1));o.updateMatrixWorld(true);
-  if(o===iJug&&it.tip>=1&&S.level<S.goal){stream.visible=true;const tip=V(-.05,.225,0).applyMatrix4(o.matrix),m=wq(0,.10,0);stream.matrixAutoUpdate=false;const L=Math.max(.02,tip.y-m.y);stream.matrix.compose(V((tip.x+m.x)/2,tip.y,(tip.z+m.z)/2),q1.identity(),V(1,L,1));stream.updateMatrixWorld(true)}}
- bead.visible=S.dropIn<.32&&S.drop===null&&S.jug==='gone'&&!S.cork&&!S.sunk&&!S.top;if(bead.visible){const m=mouthP();bead.position.set(m.x,m.y+.30*S.dropIn/.32,m.z);bead.updateMatrixWorld(true)}}
+ cork.visible=twine.visible=!S.end;{const c=corkAt(corkP);cork.matrixAutoUpdate=false;cork.matrix.compose(c.o,c.Q,V(1,1,1));cork.updateMatrixWorld(true);const k=Math.round(corkP*200)+corkW;if(k!==twK){twK=k;tie(c)}set(twine,btl)}
+ /* what the hand holds follows the fingers; out of their way, it lies in the palm */
+ const kind=S.end?null:having()==='key'?'key':S.jug==='hand'||S.jug==='done'?'jug':null;iKey.visible=kind==='key'&&(!picking||S.found);iJug.visible=kind==='jug';stream.visible=false;const e=body.quaternion.clone().multiply(q0.setFromAxisAngle(V(0,1,0),Math.PI));
+ if(iKey.visible){const c=arm.R.curl.clone().applyQuaternion(RH.q),n=arm.R.p.clone().applyQuaternion(RH.q),f=arm.R.f.clone().applyQuaternion(RH.q),pinP=RH.at.clone().addScaledVector(upA(),-KG),pal=V().setFromMatrixPosition(sk.by['finger4-1.R'].matrixWorld).addScaledVector(n,.021).addScaledVector(f,.004).addScaledVector(c,-.004),qp=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(V().crossVectors(c,n),c,n)),k=RH.tuck,q=e.clone().slerp(q0.setFromRotationMatrix(btl),Math.abs(RH.x)<.02?1-sstep(.02,.08,RH.y):0);
+  if(Math.abs(RH.x)<.02&&RH.y<.03&&!RH.ok){const m=neck0(),a=1-sstep(.012,.03,RH.y);pinP.lerp(off(m,0,RH.y-KG),a)}iKey.matrixAutoUpdate=false;iKey.matrix.compose(pinP.lerp(pal,k),q.slerp(qp,k),V(1,1,1));iKey.updateMatrixWorld(true)}
+ if(iJug.visible){const q=e.multiply(q1.setFromAxisAngle(V(0,0,1),RH.tip*1.0));iJug.matrixAutoUpdate=false;iJug.matrix.compose(RH.at.clone().sub(V(.098,.125,0).multiplyScalar(JS).applyQuaternion(q)),q,V(JS,JS,JS));iJug.updateMatrixWorld(true);
+  if(pouring){stream.visible=true;const tip=V(-.066,.226,0).applyMatrix4(iJug.matrix),m=wq(0,.10,0),L=Math.max(.02,tip.y-m.y);stream.matrixAutoUpdate=false;stream.matrix.compose(V(mix(tip.x,m.x,.6),tip.y,mix(tip.z,m.z,.6)),q1.identity(),V(1,L*Math.min(1,pourT*5+.2),1));stream.updateMatrixWorld(true)}}
+ /* the world outside the cabin's bottle is this one, 26 times as large */
+ if(sky>.01&&!S.end)set(big,mid4.copy(mB).invert());bigI.children.forEach((o,i)=>{const s=held_[i];o.visible=s.visible;o.matrixAutoUpdate=false;o.matrix.copy(s.matrix);o.updateMatrixWorld(true)})}
+let twK=-1;
+/* a string from the neck to the cork */
+function tie(c){const I=btl.clone().invert(),e=V(0,.028,0).applyQuaternion(c.Q).add(c.o).applyMatrix4(I),a=V(e.x,0,e.z);if(a.length()<.004)a.set(0,0,1);a.normalize().multiplyScalar(.0172);a.y=.1335;const m=a.clone().lerp(e,.5);m.y-=.010*(1-corkP);m.addScaledVector(V(a.x,0,a.z).normalize(),.010);twine.children[0].geometry.dispose();twine.children[0].geometry=dress(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([a,m,e]),14,.0009,5),[.75,.62,.42])}
