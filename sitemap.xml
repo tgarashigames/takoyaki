@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://tgarashigames.com/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://tgarashigames.com/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://tgarashigames.com/matsuri/</loc><lastmod>2026-12-24</lastmod></url>
   <url><loc>https://tgarashigames.com/takoyaki/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://tgarashigames.com/kingyo/</loc><lastmod>2026-12-15</lastmod></url>
@@ -15,10 +15,11 @@
   <url><loc>https://tgarashigames.com/wrap/</loc><lastmod>2026-12-24</lastmod></url>
   <url><loc>https://tgarashigames.com/janken/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://tgarashigames.com/chartsurf/</loc><lastmod>2026-12-23</lastmod></url>
-  <url><loc>https://tgarashigames.com/dasshutsu/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://tgarashigames.com/dasshutsu/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://tgarashigames.com/bottle/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://tgarashigames.com/jinja/</loc><lastmod>2026-12-24</lastmod></url>
   <url><loc>https://tgarashigames.com/kage/</loc><lastmod>2026-12-24</lastmod></url>
-  <url><loc>https://tgarashigames.com/guide.html</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://tgarashigames.com/guide.html</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://tgarashigames.com/guide-takoyaki.html</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://tgarashigames.com/guide-kingyo.html</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://tgarashigames.com/guide-shateki.html</loc><lastmod>2026-12-23</lastmod></url>
@@ -34,5 +35,5 @@
   <url><loc>https://tgarashigames.com/about.html</loc><lastmod>2026-12-24</lastmod></url>
   <url><loc>https://tgarashigames.com/privacy.html</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://tgarashigames.com/contact.html</loc><lastmod>2026-12-15</lastmod></url>
-  <url><loc>https://tgarashigames.com/updates.html</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://tgarashigames.com/updates.html</loc><lastmod>2026-12-25</lastmod></url>
 </urlset>

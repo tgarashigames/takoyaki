@@ -1,9 +1,23 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
-<title>瓶の中の、この部屋</title>
+<script async src="/lib/tg-ga.js"></script>
+<title>瓶の中の、この部屋｜3D脱出ゲーム｜とうがらしGAMES</title>
+<meta name="description" content="手の中の瓶に、この部屋と自分がそのまま入っている。瓶を傾けると部屋も傾き、瓶に入れた物は巨大になって天井から落ちてくる、スマホで遊べる3D脱出ゲーム。">
+<meta property="og:title" content="瓶の中の、この部屋｜とうがらしGAMES">
+<meta property="og:description" content="手の中の瓶に、この部屋と自分がそのまま入っている。瓶を傾けると部屋も傾き、瓶に入れた物は巨大になって天井から落ちてくる、スマホで遊べる3D脱出ゲーム。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://tgarashigames.com/bottle/">
+<meta property="og:site_name" content="とうがらしGAMES">
+<meta property="og:image" content="https://tgarashigames.com/img/og/bottle.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@tgarashigames">
+<meta name="theme-color" content="#07090d">
+<link rel="icon" href="../img/logo.webp">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1055178121712040" crossorigin="anonymous"></script>
 <meta name="claude:search" content="スマホで遊ぶ3D脱出ゲーム。上には片側の開いた船室と自分、下には自分の目で見た、手の中の瓶。瓶の中には、同じ船室と自分がそのまま入っている。部屋は4面に回せる。瓶を傾けると家具がレールの上を滑り、瓶の口へ運んだ物は、同じ瞬間に巨大になって天井の穴から降りてくる。">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark}
@@ -22,7 +36,7 @@ button:focus-visible{outline:2px solid #ffc978;outline-offset:2px}
 #acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}#pad.on #acts button{pointer-events:auto}
 @media(min-aspect-ratio:1/1){#turn{right:42%;top:auto;bottom:14px}#pad{left:58%}}
 .veil{position:fixed;inset:0;display:grid;place-items:end center;padding:0 24px 9vh;text-align:center;background:linear-gradient(rgba(7,9,13,.1) 35%,rgba(7,9,13,.92) 82%);transition:opacity .9s}
-[hidden]{display:none!important}.veil[hidden]{display:none}.veil.off{opacity:0;pointer-events:none}
+.site{margin:12px 0 0!important}.site a{color:#d9cfbd;font-size:15px;display:inline-grid;place-items:center;min-height:44px;padding:0 12px;text-underline-offset:4px}[hidden]{display:none!important}.veil[hidden]{display:none}.veil.off{opacity:0;pointer-events:none}
 p,h1{word-break:auto-phrase;text-wrap:balance}h1{font-size:clamp(28px,7.6vw,44px);line-height:1.3;margin:0 0 10px;font-weight:700}
 .veil p{margin:0 0 20px;color:#d9cfbd}
 .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
@@ -38,9 +52,9 @@ p,h1{word-break:auto-phrase;text-wrap:balance}h1{font-size:clamp(28px,7.6vw,44px
 <div id="flash"></div><div id="pad"><div id="turn"><button id="tl" aria-label="部屋を左へ回す">◀</button><button id="tr" aria-label="部屋を右へ回す">▶</button></div><div id="acts"><button id="hold" class="main" hidden>戻る</button></div></div>
 <div id="page" role="document" aria-label="書かれていること" hidden><div data-of="diary"><p>部屋のものは、みんなレールの上にある。<br>傾いた方へ行き、端で止まる。<br>わたしも、たぶん。</p><p>栓を抜くと、頭の上で、栓の抜ける音がした。</p><p>夜、部屋が大きく傾いた。<br>気がつくと、手のひらの上にいた。<br>手相に、見覚えがある。</p><p class="f">ここから先は、水に濡れて読めない。</p></div><div data-of="shelf" hidden><p><b>『船室の家具』</b><br>重い物ほど、止め具までは素直に滑る。<br>止まった所に、作った者の都合がある。</p><p><b>『瓶詰めの船』</b><br>口より大きな船は、小さくして入れる。<br>中に入れば、元の大きさに戻る。</p><p><b>『水位の記録』</b><br>足元の水に瓶を沈めた。<br>天井の水が、止まらなくなった。</p></div></div>
 <div id="bar"><button id="bhint">ヒント</button><button id="bmute" aria-pressed="false">音を消す</button><button id="bre">最初から</button></div>
-<div id="title" class="veil"><div><h1>瓶の中の、<br>この部屋</h1><div class="row"><button id="start" class="main" disabled>読み込み中</button><button id="fresh" hidden>はじめから</button></div></div></div>
+<div id="title" class="veil"><div><h1>瓶の中の、<br>この部屋</h1><div class="row"><button id="start" class="main" disabled>読み込み中</button><button id="fresh" hidden>はじめから</button></div><p class="site"><a href="https://tgarashigames.com/dasshutsu/">ほかの脱出ゲームを見る</a></p></div></div>
 <div id="hint" class="veil" hidden><div role="dialog" aria-label="ヒント"><p id="ht"></p><div class="row"><button id="hmore">次のヒント</button><button id="hclose" class="main">戻る</button></div></div></div>
-<div id="end" class="veil" hidden><div><h1 id="eh"></h1><p><span id="et"></span><span id="ec" hidden></span></p><div class="row"><button id="share" class="main">Xにシェア</button><button id="again">もう一度遊ぶ</button></div></div></div>
+<div id="end" class="veil" hidden><div><h1 id="eh"></h1><p><span id="et"></span><span id="ec" hidden></span></p><div class="row"><button id="share" class="main">Xにシェア</button><button id="again">もう一度遊ぶ</button></div><p class="site"><a href="https://tgarashigames.com/dasshutsu/">ほかの脱出ゲームを見る</a></p></div></div>
 <script src="../lib/tg-record.js" data-home="off"></script>
 <script type="module" src="./game.js"></script>
 </body></html>
