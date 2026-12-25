@@ -27,7 +27,7 @@ meta['fg'] = list(P.shape[:2]); add('fp', P*200, '<i2')
 for k in ('foot', 'pants'):
     d = np.load(W+'/'+k+'.npz'); add(k+'p', d['p']*200, '<i2'); add(k+'n', np.concatenate([d['n']*127, d['ao'][:, None]*127], 1).round(), 'i1'); w = d['w']/d['w'].sum(1)[:, None]
     i = np.argsort(-w, 1)[:, :2]; ww = np.take_along_axis(w, i, 1); ww /= ww.sum(1)[:, None]; add(k+'w', np.stack([i[:, 0], i[:, 1], (ww[:, 0]*255).round(), 0*i[:, 0]], 1), 'u1')
-    add(k+'u', d['uv']*65535 if k == 'foot' else np.stack([d['uv'][:, 0]*400, d['s']*300], 1).clip(-32000, 32000), '<u2' if k == 'foot' else '<i2'); add(k+'t', d['t'], '<u2')
+    add(k+'u', np.stack([d['uv'][:, 0], 1-d['uv'][:, 1]], 1)*65535 if k == 'foot' else np.stack([d['uv'][:, 0]*400, d['s']*300], 1).clip(-32000, 32000), '<u2' if k == 'foot' else '<i2'); add(k+'t', d['t'], '<u2')
 Image.open(W+'/foot_c.png').save(O+'/foot.webp', quality=90, method=6, exact=True)
 # リモコンの表面：rgb=色、a=高さ
 K = 40; RW, RL = 5.0, 17.6; w, h = int(RW*K*2), int(RL*K*2); col = Image.new('RGB', (w, h), (21, 21, 23)); hh = Image.new('L', (w, h), 120); dc, dh = ImageDraw.Draw(col), ImageDraw.Draw(hh)

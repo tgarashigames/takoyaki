@@ -1,4 +1,4 @@
-"""足のポーズ。../leg.js の pose() と同じ計算（確認用の書き出しと、ズボンのしわの計算に使う）"""
+"""足の骨組み。ズボンのしわを計算するときのポーズだけに使う（遊ぶときのうつ伏せのポーズは ../leg.js）"""
 import numpy as np
 HIP, KNEE, ANK = np.array([-11.04, 4.86, 1.23]), np.array([-15.81, -36.95, 3.2]), np.array([-21.96, -74.48, -.09])
 BALL = np.array([0, -80.0, 13.3]); L1, L2 = np.linalg.norm(KNEE-HIP), np.linalg.norm(ANK-KNEE); BALLC = np.array([-22., -80.3, 13.0])

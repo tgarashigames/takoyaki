@@ -41,7 +41,7 @@ void main(){mat4 M=uB[int(aW.x)]*(aW.z/255.)+uB[int(aW.y)]*(1.-aW.z/255.);wp=(M*
 void main(){vec4 t=texture(uT,uv/65535.);vec3 c=pow(t.rgb,vec3(2.2)),n=normalize(wn),V=normalize(CP-wp);float nail=clamp((1.-t.a)/.75,0.,1.);
  vec3 l0=irr(n),ls=irr(normalize(n+vec3(0,0,.35))); vec3 E=vec3(mix(l0.r,ls.r,.6)*1.04,l0.g,l0.b); float fl=mix(.42,1.,smoothstep(-.4,4.5,wp.z+n.z*3.2));
  float A=ao*fl; vec3 am=vec3(pow(A,.72),A,pow(A,1.08)); c*=E*am*vec3(.84,.87,.89);
- vec3 r=reflect(-V,n);float f=.028+.5*pow(1.-max(dot(n,V),0.),5.);c+=env(r,mix(3.6,2.3,nail))*f*A*mix(.9,2.4,nail); o=vec4(fin(c,wp),1.);}`],
+ vec3 r=reflect(-V,n);float f=.028+.5*pow(1.-max(dot(n,V),0.),5.);c+=env(r,mix(4.6,2.3,nail))*f*A*mix(.62,2.4,nail); o=vec4(fin(c,wp),1.);}`],
     pants: [SKIN, `in vec3 wp,wn,rp; in vec2 uv; in float ao;
 void main(){vec3 n=normalize(wn),V=normalize(CP-wp);float u=uv.x/400.,s=uv.y/300.; vec2 w=vec2(dFdx(u),dFdy(u));float pw=length(w)+1e-4;
  vec3 T=normalize(cross(n,vec3(0.,1.,.2)));
