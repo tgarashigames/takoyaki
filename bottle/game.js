@@ -290,7 +290,7 @@ function legs(dt,speed){stride+=speed*dt*4.4;gait+=((speed>.05?1:0)-gait)*(1-Mat
 /* ---------- where you, your eyes and the bottle are ---------- */
 const cA=new THREE.PerspectiveCamera(70,1,.03,60),cD=new THREE.PerspectiveCamera(30,1,1,40),scene=new THREE.Scene();scene.matrixWorldAutoUpdate=false;
 const EYE=V(0,1.545,.115);const eyeP=V(),fw=V(),rt=V(),yawQ=new THREE.Quaternion(),btl=new THREE.Matrix4(),tiltQ=new THREE.Quaternion(),btP=V(),btQ=new THREE.Quaternion();
-let A,B,C2,bA,bB,cork,iKey,iJug,stream,twine,big;
+let A,B,C2,bA,bB,cork,iKey,iJug,stream,twine,big,lip;
 const bodyToRoom=p=>p.clone().applyQuaternion(body.quaternion).add(body.position),roomToBody=p=>p.clone().sub(body.position).applyQuaternion(body.quaternion.clone().invert());
 /* how far the arms are let down, to hold the bottle under the water of the cabin */let armDn=0;
 function posture(dt,speed){const bob=legs(dt,speed),duck=S.duck||0;gripTo(dt);
@@ -470,12 +470,12 @@ const HINTS=[['光っているひもに触れる。'],
  ['扉の向こうに、まだ何か残っている。'],
  ['水差しの中身を、瓶の口へ。'],
  ['水差しは空になった。でも、水なら足元にある。','瓶を下へ動かして、この部屋の水に沈めてみる。'],
- ['天井の穴は、もう頭のすぐ上にある。','瓶の口に、自分の指を入れてみる。']];
+ ['天井の穴は、もう頭のすぐ上にある。','下の画面で、光っている瓶の口に触れる。']];
 const step=()=>S.level>=TOP-.01?8:S.jug==='empty'?7:S.jug==='hand'?6:S.ins>=1?5:!S.lamp1?0:!S.found?1:S.shelf.x<.95?2:!S.key?3:4;
 let hs=-1,hl=0;const hintUI=()=>{const s=step();if(s!==hs){hs=s;hl=0}$('ht').textContent=HINTS[s][hl];$('hmore').hidden=hl>=HINTS[s].length-1;$('hint').hidden=false};
 $('bhint').onclick=hintUI;$('hmore').onclick=()=>{hl++;hintUI()};$('hclose').onclick=()=>$('hint').hidden=true;
 $('bmute').onclick=()=>{sound=!sound;$('bmute').textContent=sound?'音を消す':'音を出す';$('bmute').setAttribute('aria-pressed',!sound);if(out)out.gain.value=sound?.7:0};
-function restart(){S=fresh();corkP=1;hs=-1;anims.length=0;busy=0;focus=null;fk=hk=lean=0;corkBusy=picking=false;aimAt=null;dip=dipT=armDn=0;grab=false;corkW=0;Object.assign(RH,{k:0,want:0,tuck:0,tip:0,ok:0,over:null,mode:'key'});walkTo=null;drag.clear();shKey='';forget();$('end').hidden=$('hint').hidden=$('page').hidden=true;$('bar').classList.add('on');$('pad').classList.add('on')}
+function restart(){S=fresh();corkP=1;hs=-1;anims.length=0;busy=0;focus=null;fk=hk=lean=0;corkBusy=picking=auto=false;aimAt=null;dip=dipT=armDn=0;grab=false;corkW=0;Object.assign(RH,{k:0,want:0,tuck:0,tip:0,ok:0,over:null,mode:'key'});walkTo=null;drag.clear();shKey='';forget();$('end').hidden=$('hint').hidden=$('page').hidden=true;$('bar').classList.add('on');$('pad').classList.add('on')}
 $('bre').onclick=restart;$('again').onclick=()=>{audio();restart()};
 function buttons(){const s=(i,v)=>{if($(i).hidden!==!v)$(i).hidden=!v},go=!focus&&!S.fin;const rd=!!focus&&focus.id!=='door'&&!focus.out;s('hold',rd);s('page',rd&&fk>.75);s('tl',go);s('tr',go)}
 
@@ -488,10 +488,11 @@ const mouthP=()=>V(0,.155,0).applyMatrix4(btl),TOP=2.12;
 const perM=()=>{const o=neck0();return Math.abs(scrA(off(o,.1,0)).x-scrA(o).x)*10};
 const wiggle=()=>{sfx.click();hit(420,.35,.09,'triangle',.9);tween(.6,k=>corkW=1-k)};
 /* what the right hand carries. you move the hand; it is the same hand up in the cabin, and the same one coming down over the cabin's roof */
-const having=()=>S.found&&!S.key?'key':S.jug==='hand'?'jug':S.level>=TOP-.02&&S.jug==='empty'?'point':null,REST={key:[.096,.022],jug:[.114,-.004],point:[.082,.050]},KG=.040,POUR=[.079,.059];
-let aimAt=null,grab=false,knocked=false;
+const having=()=>S.found&&!S.key?'key':S.jug==='hand'?'jug':S.level>=TOP-.02&&S.jug==='empty'?'point':null,REST={key:[.096,.022],jug:[.114,-.004],point:[.062,-.014]},KG=.040,POUR=[.079,.059];
+let auto=false;const full=()=>having()==='point'&&!S.fin;let aimAt=null,grab=false,knocked=false;
 function handTick(dt){if(S.fin||S.end||corkBusy||picking)return;const k=having()||(grab||RH.mode==='point'&&RH.y<.01&&Math.abs(RH.x)<.02?'point':null);if(!k){RH.want=0;return}
- if(RH.k<.02){RH.x=REST[k][0];RH.y=REST[k][1]}RH.mode=k;RH.want=1;let[x,y]=aimAt||REST[k],tip=0;const len=k==='key'?.0745:0,inX=Math.abs(RH.x)<.006,deep=RH.y<len+.004&&Math.abs(RH.x)<.02;
+ if(RH.k<.02){RH.x=REST[k][0];RH.y=REST[k][1]}RH.mode=k;RH.want=1;if(auto){/* touched once: the finger goes over the mouth and in, by itself */if(k!=='point'||S.cork)auto=false;else aimAt=Math.abs(RH.x)<.006&&RH.y<.03?[0,-.08]:[0,.016]}
+ let[x,y]=aimAt||REST[k],tip=0;if(k==='point'&&!aimAt&&full()){/* it leans to the mouth and back, until you take it there */const b=Math.max(0,Math.sin(T*2.1))**2;x-=.018*b;y+=.022*b}const len=k==='key'?.0745:0,inX=Math.abs(RH.x)<.006,deep=RH.y<len+.004&&Math.abs(RH.x)<.02;
  if(k==='jug'){if(aimAt&&x<POUR[0]+.018&&y>-.05&&y<.17){x=POUR[0];y=POUR[1];if(Math.hypot(RH.x-x,RH.y-y)<.02)tip=1}}
  else{const over=Math.abs(x)<.042;if(over||deep){if(S.cork){if(y<len+.010&&Math.abs(RH.x)<.03&&!knocked){knocked=true;wiggle()}y=Math.max(y,len+.008)}else if(over){x=0;y=inX?Math.max(y,k==='key'?.045:-.066):Math.max(y,len+.012)}else{/* out the way it went in */x=0;y=len+.02}}else if(Math.abs(x-RH.x)>.03&&Math.abs(RH.x)<.03)y=Math.max(y,len+.012)}
  if(!aimAt||y>len+.03)knocked=false;
@@ -502,7 +503,7 @@ function handTick(dt){if(S.fin||S.end||corkBusy||picking)return;const k=having()
 let stepped=false;
 /* let go: what falls into the bottle is, that same instant, what falls into the cabin */
 function letFall(){sfx.ting(.5);aimAt=null;drag.clear();S.key={y:(.155+RH.y-KG)*K26,z:0,v:-5.2,lie:0,n:0,vz:0};puff(500,.35,.5)}
-function letGo(){if(RH.mode==='key'&&!S.cork&&Math.abs(RH.x)<.012&&RH.y<.082&&having()==='key')letFall();aimAt=null;grab=false}
+function letGo(tapped){if(full()&&(tapped||Math.abs(RH.x)<.05)){auto=true;grab=false;return}if(RH.mode==='key'&&!S.cork&&Math.abs(RH.x)<.012&&RH.y<.082&&having()==='key')letFall();aimAt=null;grab=false}
 /* down to the floor for something, and up again with it */
 async function pick(kind,at,got){if(picking||corkBusy)return;picking=true;Object.assign(RH,{mode:kind,want:1,over:V(...at),ok:1,x:REST[kind][0],y:REST[kind][1],tip:0,tuck:0});await tween(.55,k=>S.duck=.46*ease(k));got();await tween(.6,k=>{S.duck=.46*(1-ease(k));RH.ok=1-ease(k)});RH.over=null;S.duck=0;picking=false}
 /* the cork, from the neck (1) to the shoulder of the glass (0), where its string lets it lie */
@@ -515,7 +516,7 @@ async function pullCork(){if(corkBusy||picking||S.fin||S.end||having()==='jug')r
  RH.x=REST.key[0];RH.y=REST.key[1];RH.mode=key?'key':'point';RH.want=key?1:0;await tween(.5,k=>{RH.ok=1-ease(k);RH.tuck=t0*(1-ease(clamp(k*1.5-.5,0,1)))});RH.over=null;corkBusy=false}
 async function emptied(){picking=true;S.jug='done';aimAt=null;await tween(.35,k=>RH.tip=1-k);const y=RH.y;await tween(.5,k=>RH.y=mix(y,-.34,k*k));S.jug='empty';RH.want=0;picking=false}
 /* your own finger comes down through the hole in the ceiling, and takes you out */
-function finale(){if(S.fin)return;S.fin=1;drag.clear();aimAt=null;sfx.boom();chord();$('bar').classList.remove('on');$('pad').classList.remove('on');forget();const y0=RH.y;RH.x=0;
+function finale(){if(S.fin)return;S.fin=1;auto=false;drag.clear();aimAt=null;sfx.boom();chord();$('bar').classList.remove('on');$('pad').classList.remove('on');forget();const y0=RH.y;RH.x=0;
  tween(1.5,()=>{RH.y=y0}).then(()=>{sfx.plop();return tween(2.3,k=>{const q=k*k*(1.6-.6*k);RH.y=mix(y0,.040,q);S.pull=(RH.y-y0)*K26;S.shake=.25*k;S.flash=ease(clamp((k-.62)/.38,0,1))})}).then(()=>{Object.assign(S,{level:0,flow:0,lid:1,x:0,z:.45,yaw:0,look:-.10,pitch:0,roll:0,tr:0,tp:0,shake:0,lift:0,duck:0,pull:0,wall:0,vw:0,jug:'empty'});Object.assign(RH,{k:0,want:0,over:null,ok:0,tip:0});S.trunk.z=Math.min(S.trunk.z,1.38);S.end={u:.0,t:0,n:0,beach:0,hold:0,ex:expo};tween(1.6,k=>S.flash=1-ease(k))})}
 /* the door: first only lines of light round it, then it opens, very slowly, and the light comes in. what is behind it shows when the light goes */
 /* never stand between the eye and the jug */
@@ -560,12 +561,12 @@ $('tl').onclick=()=>turnBy(-1);$('tr').onclick=()=>turnBy(1);
 const planeAt=(x,y)=>{const o=scrA(neck0()),m=perM();return[(x-o.x)/m,-(y-o.y)/m]};
 cv.addEventListener('pointerdown',e=>{if(!playing||S.done||S.fin)return;audio();try{cv.setPointerCapture(e.pointerId)}catch(_){}const x=e.clientX,y=e.clientY,d={x,y,sx:x,sy:y,mv:0,what:'look'};drag.set(e.pointerId,d);
  if(focus){d.what='focus';return}
- if(hk>.5){if(S.cork&&onCork(x,y)&&having()!=='jug')d.what='cork';else if(onHand(x,y)){d.what='item';const p=planeAt(x,y),k=having();if(!k){grab=true;RH.x=REST.point[0]+.02;RH.y=0;d.o=[-.012,.0]}else d.o=[RH.x-p[0],RH.y-p[1]];sfx.click()}else if(!S.cork&&onCork(x,y))d.what='rest';else if(onBottle(x,y))d.what='bottle'}});
+ if(hk>.5){if(S.cork&&onCork(x,y)&&having()!=='jug')d.what='cork';else if(onHand(x,y)||full()&&RH.k>.5&&x>rA[0]&&y>rA[1]){d.what='item';auto=false;const p=planeAt(x,y),k=having();if(!k){grab=true;RH.x=REST.point[0]+.02;RH.y=0;d.o=[-.012,.0]}else d.o=[RH.x-p[0],RH.y-p[1]];sfx.click()}else if(!S.cork&&onCork(x,y))d.what='rest';else if(onBottle(x,y))d.what='bottle'}});
 cv.addEventListener('pointermove',e=>{const d=drag.get(e.pointerId);if(!d)return;d.x=e.clientX;d.y=e.clientY;const dx=d.x-d.sx,dy=d.y-d.sy;d.mv=Math.max(d.mv,Math.hypot(dx,dy));if(d.what==='item'){if(d.mv>5&&!picking){const p=planeAt(d.x,d.y);aimAt=[p[0]+d.o[0],p[1]+d.o[1]]}return}
  /* a cork can be pulled as well as touched */if(d.what==='cork'&&d.mv>16){if(-dy>Math.abs(dx)){d.what='done';pullCork()}else d.what='bottle'}
  if(d.what==='bottle'){const u=Math.min(w,460)*.28;tilting=d;if(d.mv>u*.5)S.seen.tilt=1;const a=S.wall*Math.PI/2,g=18*RAD,sx=clamp(dx/u,-1,1)*g,sy=clamp(dy/u,-1,1)*g;S.tr=sx*Math.cos(a)-sy*Math.sin(a);S.tp=sx*Math.sin(a)+sy*Math.cos(a);
-  /* down, and further down: into the water you stand in */if(S.jug==='empty'){dipT=dy>u*.45&&dy>Math.abs(dx)*.8?clamp((dy-u*.45)/(u*.55),0,1):0;S.tr*=1-dipT;S.tp*=1-Math.min(1,dipT*1.6)}}});
-const up_=e=>{const d=drag.get(e.pointerId);if(!d)return;drag.delete(e.pointerId);if(d.what==='focus'){if(focus&&focus.id!=='door'&&d.mv<14&&fk>.6)unlook();return}if(d.what==='look'&&d.mv>=36&&Math.abs(d.x-d.sx)>Math.abs(d.y-d.sy)*1.3){turnBy(d.x<d.sx?1:-1);return}if(d===tilting){tilting=null;dipT=0}if(d.what==='item'){letGo();return}if(d.what==='done')return;
+  /* down, and further down: into the water you stand in */if(S.jug==='empty'&&S.level<TOP){dipT=dy>u*.45&&dy>Math.abs(dx)*.8?clamp((dy-u*.45)/(u*.55),0,1):0;S.tr*=1-dipT;S.tp*=1-Math.min(1,dipT*1.6)}}});
+const up_=e=>{const d=drag.get(e.pointerId);if(!d)return;drag.delete(e.pointerId);if(d.what==='focus'){if(focus&&focus.id!=='door'&&d.mv<14&&fk>.6)unlook();return}if(d.what==='look'&&d.mv>=36&&Math.abs(d.x-d.sx)>Math.abs(d.y-d.sy)*1.3){turnBy(d.x<d.sx?1:-1);return}if(d===tilting){tilting=null;dipT=0}if(d.what==='item'){letGo(d.mv<10);return}if(d.what==='done')return;
  if(d.what==='bottle'){S.tr=S.tp=0;if(d.mv<8){hit(1500,.5,.12,'sine',.99);later(()=>{hit(95,.9,.5);S.shake=Math.max(S.shake,.3)},130)}return}
  if(d.mv>=12)return;if(d.what==='cork'||d.what==='rest')pullCork();else tap(d.x,d.y)};
 cv.addEventListener('pointerup',up_);cv.addEventListener('pointercancel',up_);
@@ -621,6 +622,7 @@ const mid4=new THREE.Matrix4(),s26=new THREE.Matrix4().makeScale(SC,SC,SC);
 function settle(){if(!A)return;pose(A);pose(B);place(A,m4.identity());mB.copy(btl).multiply(s26);place(B,mB);pose(C2);place(C2,mid4.copy(mB).multiply(mB));
  const set=(o,m)=>{o.matrixAutoUpdate=false;o.matrix.copy(m);o.updateMatrixWorld(true)};set(bA,btl);set(bB,mid4.copy(mB).multiply(btl));bB.glass.forEach(m=>m.material.uniforms.inv.value.copy(mB).invert());
  cork.visible=twine.visible=!S.end;{const c=corkAt(corkP);cork.matrixAutoUpdate=false;cork.matrix.compose(c.o,c.Q,V(1,1,1));cork.updateMatrixWorld(true);const k=Math.round(corkP*200)+corkW;if(k!==twK){twK=k;tie(c)}set(twine,btl)}
+ lip.visible=!S.end&&full();if(lip.visible){lip.position.copy(neck0());lip.material.opacity=.62+.34*Math.sin(T*4.2);lip.updateMatrixWorld(true)}
  /* what the hand holds follows the fingers; out of their way, it lies in the palm */
  const kind=S.end?null:having()==='key'?'key':S.jug==='hand'||S.jug==='done'?'jug':null;iKey.visible=kind==='key'&&(!picking||S.found);iJug.visible=kind==='jug';stream.visible=false;const e=body.quaternion.clone().multiply(q0.setFromAxisAngle(V(0,1,0),Math.PI));
  if(iKey.visible){const c=arm.R.curl.clone().applyQuaternion(RH.q),n=arm.R.p.clone().applyQuaternion(RH.q),f=arm.R.f.clone().applyQuaternion(RH.q),pinP=RH.at.clone().addScaledVector(upA(),-KG),pal=V().setFromMatrixPosition(sk.by['finger4-1.R'].matrixWorld).addScaledVector(n,.021).addScaledVector(f,.004).addScaledVector(c,-.004),qp=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(V().crossVectors(c,n),c,n)),k=RH.tuck,q=e.clone().slerp(q0.setFromRotationMatrix(btl),Math.abs(RH.x)<.02?1-sstep(.02,.08,RH.y):0);
@@ -706,7 +708,7 @@ async function boot(){HD=await track(unpack());for(const m of HD.mesh)if(m.g==='
  const part=(g,o={})=>{const q=new THREE.Group();for(const m of HD.mesh)if(m.g===g){const x=new THREE.Mesh(m.geo,solid(m.m,inv,null,{two:true,...o}));x.frustumCulled=false;q.add(x)}return q};
  iKey=part('key');iJug=part('jug');cork=new THREE.Mesh(new THREE.CylinderGeometry(.0150,.0136,.052,28).translate(0,.026,0),solid('cork',inv,null));{const c=cork.geometry;c.setAttribute('color',new THREE.BufferAttribute(new Uint8Array(c.attributes.position.count*3).fill(255),3,true));const u=c.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,u.getX(i)*.25,u.getY(i)*.14)}cork.renderOrder=2;
  stream=new THREE.Mesh(new THREE.CylinderGeometry(.0034,.0052,1,14,1,true).translate(0,-.5,0),fallMat());twine=new THREE.Group();{const rope=solid('rope',inv,null);twine.add(new THREE.Mesh(new THREE.BufferGeometry(),rope),new THREE.Mesh(dress(new THREE.TorusGeometry(.0172,.0011,6,28),[.75,.62,.42]).rotateX(Math.PI/2).translate(0,.1335,0),rope),new THREE.Mesh(dress(new THREE.TorusGeometry(.0170,.0010,6,28),[.66,.54,.36]).rotateX(Math.PI/2+.1).translate(0,.1352,0),rope))}
- items.add(cork,twine,iKey,iJug,stream);
+ lip=halo('#ffd48c',.13);lip.material.depthTest=false;lip.visible=false;items.add(cork,twine,iKey,iJug,stream,lip);
  big=new THREE.Group();big.visible=false;
  for(const m of HD.mesh)if(m.g==='me'){const o=new THREE.SkinnedMesh(m.geo,solid(m.m,inv,null,{giant:1}));o.bindMode='detached';o.bind(sk.skel,new THREE.Matrix4());o.frustumCulled=false;big.add(o)}
  scene.add(A.g,B.g,C2.g,bA,bB,items,big);makeEnd();
