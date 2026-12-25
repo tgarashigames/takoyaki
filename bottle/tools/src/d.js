@@ -57,7 +57,7 @@ const cA=new THREE.PerspectiveCamera(70,1,.03,60),cD=new THREE.PerspectiveCamera
 const EYE=V(0,1.545,.115);const eyeP=V(),fw=V(),rt=V(),yawQ=new THREE.Quaternion(),btl=new THREE.Matrix4(),tiltQ=new THREE.Quaternion(),btP=V(),btQ=new THREE.Quaternion();
 let A,B,C2,bA,bB,cork,iPaper,iBtn,iKey,iJug,stream,bead;
 const bodyToRoom=p=>p.clone().applyQuaternion(body.quaternion).add(body.position),roomToBody=p=>p.clone().sub(body.position).applyQuaternion(body.quaternion.clone().invert());
-let armOut={L:0,R:0},hand=null;/* hand: what the right hand is doing just now {p:room point, k:0..1} */
+let armOut={L:0,R:0};
 function posture(dt,speed){const bob=legs(dt,speed),duck=S.duck||0;
  body.position.set(S.x,(S.lift||0)-0,S.z);body.quaternion.setFromAxisAngle(V(0,1,0),S.yaw+Math.PI);if(S.flip)body.quaternion.multiply(q0.setFromAxisAngle(V(0,0,1),-Math.PI*S.flip));
  sk.by.root.position.y=sk.rest.root.h.y-duck-bob*.6;
@@ -72,10 +72,8 @@ function posture(dt,speed){const bob=legs(dt,speed),duck=S.duck||0;
  for(const s of['L','R']){const A=arm[s],sg=A.sg;let to,fd,pd,c,th,out=.55;
   const free=()=>{to=V(sg*.235,.80,.05+Math.sin(stride+(sg>0?Math.PI:0))*.13*gait);to.y-=duck;fd=V(sg*.05,-1,.22).normalize();pd=V(-sg,-.05,-.1).normalize();c=.42;th=.25;out=.35};
   if(S.have){const r=.106,lp=(x,y,z)=>roomToBody(V(-x,y,-z).applyQuaternion(qh).add(base));/* bottle frame faces the other way round */
-   to=lp(sg*(r+.030),.020-.05*ease(pk),-.075);const a=lp(sg*(r+.012),.030,.04),up=lp(0,.03,0);fd=a.sub(to).normalize();pd=up.sub(to);pd.addScaledVector(fd,-pd.dot(fd)).normalize();c=.40;th=.55;if(s==='R'&&h<1&&!S.dunk){const a=[to,fd,pd];free();to.lerp(a[0],h);fd.lerp(a[1],h).normalize();pd.lerp(a[2],h);pd.addScaledVector(fd,-pd.dot(fd)).normalize()}
-   /* resting beside the body while the other hand works */
+   to=lp(sg*(r+.030),.020,-.075);const a=lp(sg*(r+.012),.030,.04),up=lp(0,.03,0);fd=a.sub(to).normalize();pd=up.sub(to);pd.addScaledVector(fd,-pd.dot(fd)).normalize();c=.40;th=.55;if(s==='R'&&h<1&&!S.dunk){const a=[to,fd,pd];free();to.lerp(a[0],h);fd.lerp(a[1],h).normalize();pd.lerp(a[2],h);pd.addScaledVector(fd,-pd.dot(fd)).normalize()}
   }else{free();if(S.float){to.set(sg*.42,1.12+.05*Math.sin(T*2+sg),.24);fd.set(sg*.5,.05,.8).normalize();pd.set(0,-1,0)}}
-  if(hand&&s==='R'){const k=ease(clamp(hand.k,0,1)),p=roomToBody(hand.p),d=p.clone().sub(A.sh).normalize();const w=p.clone().addScaledVector(d,-.14);to.lerp(w,k);fd.lerp(d,k).normalize();const pn=V(.75,-.6,0);pd.lerp(pn.addScaledVector(d,-pn.dot(d)).normalize(),k).normalize();c=mix(c,hand.c??.5,k);th=mix(th,.5,k)}
   reach(s,to,fd,pd,c,th,out)}
  body.updateMatrixWorld(true);sk.skel.update()}
 
@@ -85,7 +83,7 @@ function float(o,x,z,draft,bob){const s=surfAt(x,z)-draft+Math.sin(T*1.7+bob)*.0
 function pose(r){const o=r.o,L=S.lit;
  o.shelf.position.x=S.shelf.x;
  float(o.trunk,-.62,S.trunk.z,.17,0);o.trunk.position.x=-.62;o.trunk.position.z=S.trunk.z;
- {const t=o.trunk;o.trunklid.position.copy(V(0,.385,.22).applyEuler(t.rotation).add(t.position));o.trunklid.rotation.set(t.rotation.x+ease(S.lidO)*1.75,t.rotation.y,t.rotation.z)}
+ {const t=o.trunk;o.trunklid.position.copy(V(0,.385,.22).applyEuler(t.rotation).add(t.position));o.trunklid.rotation.set(t.rotation.x,t.rotation.y,t.rotation.z)}
  float(o.chair,S.chair.x,.40,.40,2);o.chair.position.x=S.chair.x;o.ball.position.set(S.ball.x,Math.max(.13,surfAt(S.ball.x,-1.1)+.05),-1.1);o.ball.rotation.z=-S.ball.x/.13;
  o.lamp.rotation.set(S.lampP,0,S.lampR);r.bulb.material.color.setRGB(14*L,9.5*L,5*L);r.halo.material.opacity=.42*L;r.pull.material.opacity=(1-Math.min(1,L))*(.5+.35*Math.sin(T*3));r.fh.material.opacity=.30*U.can.value;
  o.lid.position.set(S.lid*1.6,H+S.lid*1.5,0);o.lid.visible=S.lid<.98;
@@ -120,5 +118,5 @@ function castShadows(t,want){coarse(A,t===shD);const mid=V(S.x,.95+(S.lift||0),S
  shCam.forEach((c,i)=>{t.viewport.set((i%3)*TILE,(i/3|0)*TILE,TILE,TILE);t.scissor.copy(t.viewport);R.setRenderTarget(t);shF.setFromProjectionMatrix(m4.multiplyMatrices(c.projectionMatrix,c.matrixWorldInverse));const near=want('me')&&!focus&&shF.intersectsSphere(new THREE.Sphere(mid,1.0));for(const o of mine)o.visible=near;R.render(scene,c)});coarse(A,false);t.scissorTest=false;scene.overrideMaterial=null;bA.visible=bv[0];B.g.visible=bv[1];items.visible=bv[2];for(const[o,v]of vis)o.visible=v}
 const items=new THREE.Group();
 /* leave out the walls you look through; props that hang on them go too */
-const cutWalls=(r,cut)=>{r.near.forEach((L,i)=>{for(const o of L)o.visible=!cut.includes(i)});if(r.shutDoor)for(const o of r.near[0])if(o===r.beyond)o.visible=false;const n=cut.includes(0);r.o.shelf.visible=r.o.door.visible=!n;r.p.count.visible=!cut.includes(2);r.p.cab.visible=!cut.includes(1);if(n)r.p.crate.visible=r.p.tiny.visible=r.p.tglint.visible=false};
+const cutWalls=(r,cut)=>{r.near.forEach((L,i)=>{for(const o of L)o.visible=!cut.includes(i)});if(r.shutDoor)for(const o of r.near[0])if(o===r.beyond)o.visible=false;const n=cut.includes(0);r.o.shelf.visible=r.o.door.visible=!n;if(n)r.p.crate.visible=r.p.tiny.visible=r.p.tglint.visible=false};
 const coarse=(r,v)=>{for(const o of r.solid)o.geometry=v?o.userData.lod:o.userData.full};

@@ -14,10 +14,10 @@ const cv=$('view'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPref
 R.autoClear=false;R.toneMapping=THREE.NoToneMapping;R.info.autoReset=false;
 
 /* ---------- state ---------- */
-const fresh=()=>({lit:0,wall:0,vw:0,x:.05,z:.55,yaw:2.7,look:-.05,have:1,hold:1,lidO:0,
+const fresh=()=>({lit:0,wall:0,vw:0,x:.05,z:.55,yaw:2.7,look:-.05,have:1,hold:1,
  roll:0,pitch:0,vr:0,vp:0,tr:0,tp:0,trunk:{z:1.38,v:0},shelf:{x:0,v:0},chair:{x:.72,v:0},ball:{x:1.35,v:0},lampR:0,lampP:0,lvr:0,lvp:0,
  found:0,key:null,ins:0,door:0,jug:'room',cork:1,lid:0,level:0,goal:0,flow:0,wr:0,wp:0,wvr:0,wvp:0,
- dl:{trunk:[0,0,0],desk:[0,0,0],bed:[0,0,0,0]},ul:{trunk:0,desk:0,bed:0},dr:{desk:0,bed:0},wax:1,melt:0,cab:0,lever:0,shut:0,sq:'',btn:'hand',bt:0,paper:'room',pp:null,lamp1:0,peer:0,
+ dl:{bed:[0,0,0]},ul:{bed:0},dr:{bed:0},btn:'hand',bt:0,paper:'room',pp:null,lamp1:0,
  drop:null,dropIn:6,sunk:0,rise:0,top:0,full:0,flip:0,over:0,fin:0,shake:0,flash:0,done:false,end:null,secs:0,seen:{}});
 let S=fresh(),playing=false,T=0;
 
