@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
-<title>こたつから出たら負け</title>
+<title>こたつ</title>
 <meta name="claude:search" content="スマホで遊ぶ、本物みたいな見た目のゲーム。赤い光のこたつの中で、足だけでリモコンを探ってたぐり寄せる。伸ばしすぎて足がつったら負け。Realistic kotatsu game: drag the remote closer with your foot.">
 <meta name="robots" content="noindex">
 <meta name="description" content="赤い光のこたつの中で、足だけでリモコンをたぐり寄せるゲーム。足がつったら負け。">
@@ -32,7 +32,7 @@ button:focus-visible{outline:2px solid currentColor}
 <script>{
 const $ = i => document.getElementById(i), box = $('box'), cv = $('c');
 const cl = (v, a, b) => Math.min(b, Math.max(a, v)), ss = (a, b, x) => { x = cl((x - a)/(b - a), 0, 1); return x*x*(3 - 2*x); }, rnd = (a, b) => a + (b - a)*Math.random(), ease = (dt, k) => 1 - Math.exp(-dt*k);
-const rec = window.TG ? TG.game('kotatsu', {title: 'こたつから出たら負け', auto: false}) : null;   // シェアだけに使う。ランキングはなし
+const rec = window.TG ? TG.game('kotatsu', {title: 'こたつ', auto: false}) : null;   // シェアだけに使う。ランキングはなし
 const snd = KotatsuSnd(), buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
 // 難しさ。grip=指の力 creep=足の指が表面で滑る割合 fast=これより速いと指が離れる(cm/s) reach=腰が前へ出られる限界 stretch=伸ばすと足がつる速さ work=引く疲れ haul=座布団を引く疲れ heal=休むと戻る速さ tire=休んでも戻らない疲れの割合
 const LV = {grip: 520, creep: .7, fast: 27, reach: -10, rest: -40, squirt: 1, stretch: .24, work: .09, haul: .34, heal: .15, tire: .36};
@@ -172,7 +172,7 @@ function card() {
   const t = (s, y, px, w, col = '#f6efe2') => { let q = px; do g.font = `${w} ${q}px ${F}`; while (g.measureText(s).width > 662 && --q > 20); g.fillStyle = col; g.fillText(s, x, y); };
   if (S.mode === 'win') { t(say(S.clk) + 'かけて、', 188, 104, 700); t(`${Math.round(S.from)}cm先の`, 316, 84, 600); t('リモコンを取った。', 420, 84, 600); t(yatto(), 508, 36, 400, '#d9ccb6'); }
   else { t('足がつった。', 208, 120, 700); t('リモコンまで、', 338, 76, 600); t(`あと${left()}cm。`, 440, 84, 600); t(`${kai()}の挑戦`, 520, 36, 400, '#d9ccb6'); }
-  t('こたつから出たら負け', 624, 32, 600, '#d9ccb6'); return c;
+  t('こたつ', 624, 32, 600, '#d9ccb6'); return c;
 }
 const left = () => Math.max(1, Math.round(S.r.y));
 const line = () => S.mode === 'win' ? `${say(S.clk)}かけて、${Math.round(S.from)}cm先のリモコンを、足の指で取った。${yatto()}` : `足がつった。リモコンまで、あと${left()}cm。`;
