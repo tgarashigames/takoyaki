@@ -7,7 +7,7 @@ function startLoop(){S.end={t:0,p:0,u:0,n:0,k:-1};spin=null}
 function ending(dt){const E=S.end;E.t+=dt;S.tr=S.tp=0;E.p+=dt/LOOP*sstep(0,1.6,E.t);E.n=Math.floor(E.p);const k=E.p-E.n;E.u=k-.105*Math.sin(k*6.28318);if(E.k!==E.n&&k>.10){E.k=E.n;note(E.n)}
  if(!E.done&&E.p>2.02){E.done=1;finish()}}
 /* each turn a chord, always rising, always the same */
-function note(){if(!AC)return;[130.8,196,261.6,392,523.3].forEach((f,i)=>{const t=AC.currentTime+i*.32,o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.07,t+1);g.gain.linearRampToValueAtTime(0,t+4.6);o.connect(g).connect(out);o.start(t);o.stop(t+4.8)})}
+function note(){if(!AC)return;[196,293.7,392,493.9,587.3].forEach((f,i)=>{const t=AC.currentTime+i*.32,o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.07,t+1);g.gain.linearRampToValueAtTime(0,t+4.6);o.connect(g).connect(out);o.start(t);o.stop(t+4.8)})}
 let tiny;
 const facing=d=>new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().lookAt(d,V(),V(0,1,0)));
 function drawLoop(cut){const E=S.end;
@@ -50,7 +50,7 @@ function frame(t){if(!manual)requestAnimationFrame(frame);const dt=Math.min(.05,
  if(raw<200&&full){acc+=raw;if(++n===40){const a=acc/n;acc=n=0;if(a>21&&a<29||a>38){ratio=Math.max(Math.min(DPR,fit(4e5)),ratio*.85)}}}}
 let since=0,last_='';
 document.addEventListener('visibilitychange',()=>{if(AC)document.hidden?AC.suspend():AC.resume()});
-const begin=()=>{audio();startBgm();playing=true;rec?.start();$('title').classList.add('off');$('bar').classList.add('on');$('pad').classList.add('on');};
+const begin=()=>{audio();playing=true;rec?.start();$('title').classList.add('off');$('bar').classList.add('on');$('pad').classList.add('on');};
 $('start').onclick=()=>{if(old){S=Object.assign(fresh(),old,{tr:0,tp:0,flash:0,shake:0});corkP=S.cork}begin()};$('fresh').onclick=()=>{old=null;forget();begin()};
 async function boot(){HD=await track(unpack());for(const m of HD.mesh)if(m.g==='key'){m.m='gold';m.geo=keyShape(22);m.lod=keyShape(8)}else if(m.g==='jug')m.m='gold';makeSkeleton();measure();shadowCams();
  {const c=[];for(const k of['lamp','candle'])c.push(HD.sh[k].map(v=>V(...v)));U.shL.value=c[0];U.shC.value=c[1]}
@@ -61,8 +61,8 @@ async function boot(){HD=await track(unpack());for(const m of HD.mesh)if(m.g==='
  makeJets();makeLimp();items.wash=jet.group(1);items.add(cork,twine,iKey,iJug,stream,items.wash);
  /* the same body twice more: 26 times as large, and 26 times as small */const copyMe=(sk_,w_,lift)=>{const g=new THREE.Group(),v={value:new THREE.Matrix4()},ds={value:0};for(const m of HD.mesh)if(m.g==='me'){const o=new THREE.SkinnedMesh(m.geo,solid(m.m,v,null,{dist:ds,w:w_,emi:lift}));o.bindMode='detached';o.bind(sk_,new THREE.Matrix4());o.frustumCulled=false;g.add(o)}g.visible=false;g.inv=v;g.dist=ds;g.emi=lift;return g};big=copyMe(sk.skel,waterOf());big.wash=jet.group(K26);big.add(big.wash);{const w_=waterOf();tiny=copyMe(limpSk,w_,LIFT.clone());tiny.w=w_}self=copyMe(sk.skel,waterOf());gG=bottleOf(1);gG.visible=false;scene.add(tiny,self,gG);
  scene.add(A.g,B.g,C2.g,bA,bB,items,big);
- await Promise.all(need);ready=true;fetchBgm();$('start').disabled=false;$('start').textContent=old?'つづきから':'はじめる';$('fresh').hidden=!old;layout();
- window.__g={bgm:Object.assign(bgm,{out:()=>out}),aim,look,setCork:v=>corkP=v,corkAt,RH,off,neck0,having,get busy(){return corkBusy||picking},get focus(){return focus},get walk(){return walkTo},route,get T(){return T},get S(){return S},set S(v){S=v},update,render,scr,scrA,cA,cD,cL,get rD(){return rD},get rA(){return rA},A,B,C2,R,V,step,U,THINGS,tap,hit:(x,y)=>meant(x,y)?.n,wq,finale,Wz,jet,HD,body,sk,scene,set expo(v){expo=v},get P(){return{mB,btl,eyeP}}};
+ await Promise.all(need);ready=true;$('start').disabled=false;$('start').textContent=old?'つづきから':'はじめる';$('fresh').hidden=!old;layout();
+ window.__g={aim,look,setCork:v=>corkP=v,corkAt,RH,off,neck0,having,get busy(){return corkBusy||picking},get focus(){return focus},get walk(){return walkTo},route,get T(){return T},get S(){return S},set S(v){S=v},update,render,scr,scrA,cA,cD,cL,get rD(){return rD},get rA(){return rA},A,B,C2,R,V,step,U,THINGS,tap,hit:(x,y)=>meant(x,y)?.n,wq,finale,Wz,jet,HD,body,sk,scene,set expo(v){expo=v},get P(){return{mB,btl,eyeP}}};
  if(manual){update(.016);render()}else requestAnimationFrame(frame)}
 const fail=e=>{console.error(e);$('start').disabled=false;$('start').textContent='もう一度読み込む';$('start').onclick=()=>location.reload()};
 let lost=false;cv.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true;location.reload()});
