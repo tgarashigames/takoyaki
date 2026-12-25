@@ -1,9 +1,5 @@
 {
- "pending": {
-  "id": "k-48",
-  "slot": "2026-12-26 23:00",
-  "at": "2026-12-26T14:00:00.000Z"
- },
+ "pending": null,
  "posts": [
   {
    "id": "k-01d",
@@ -199,6 +195,20 @@
    "game": null,
    "media": null,
    "hook": "静岡に旅行に行った川端康成が買ってきたお土産ってな〜んだ",
+   "qt": null
+  },
+  {
+   "id": "k-48",
+   "bufferId": "6b2e1f121444d0e1aa339785",
+   "slot": "2026-12-26 23:00",
+   "at": "2026-12-26T14:00:00.000Z",
+   "link": null,
+   "text": "「最後尾」の札を引っぱって、行列を描くゲーム作った\n\nきれいに並ばせたのに、園長がパレードで列のまん中を通ってくる。どいて\n\ntgarashigames.com/saikoubi/",
+   "pattern": "一文ゲーム",
+   "audience": "new",
+   "game": "saikoubi",
+   "media": "img/play/saikoubi.mp4",
+   "hook": "「最後尾」の札を引っぱって、行列を描くゲーム作った",
    "qt": null
   }
  ],
