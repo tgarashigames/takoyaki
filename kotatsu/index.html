@@ -1,9 +1,19 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
+<script async src="/lib/tg-ga.js"></script>
 <title>こたつ</title>
 <meta name="claude:search" content="スマホで遊ぶ、本物みたいな見た目のゲーム。赤い光のこたつの中で、足だけでリモコンを探ってたぐり寄せる。伸ばしすぎて足がつったら負け。Realistic kotatsu game: drag the remote closer with your foot.">
-<meta name="robots" content="noindex">
-<meta name="description" content="赤い光のこたつの中で、足だけでリモコンをたぐり寄せるゲーム。足がつったら負け。">
+<meta name="description" content="こたつ は、赤い光のこたつの中で、座布団の上のリモコンを足だけでたぐり寄せる無料のブラウザゲーム。足がつったら負け。登録なしですぐ遊べる。">
+<meta property="og:title" content="こたつ｜とうがらしGAMES">
+<meta property="og:description" content="赤い光のこたつの中で、座布団の上のリモコンを足だけでたぐり寄せる。欲ばって伸ばすと、足がつる。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://tgarashigames.com/kotatsu/">
+<meta property="og:site_name" content="とうがらしGAMES">
+<meta property="og:image" content="https://tgarashigames.com/img/og/kotatsu.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@tgarashigames">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#14110e">
 <style>
@@ -32,7 +42,8 @@ button:focus-visible{outline:2px solid currentColor}
 <script>{
 const $ = i => document.getElementById(i), box = $('box'), cv = $('c');
 const cl = (v, a, b) => Math.min(b, Math.max(a, v)), ss = (a, b, x) => { x = cl((x - a)/(b - a), 0, 1); return x*x*(3 - 2*x); }, rnd = (a, b) => a + (b - a)*Math.random(), ease = (dt, k) => 1 - Math.exp(-dt*k);
-const rec = window.TG ? TG.game('kotatsu', {title: 'こたつ', auto: false}) : null;   // シェアだけに使う。ランキングはなし
+const rec = window.TG ? TG.game('kotatsu', {title: 'こたつ', auto: false}) : null;   // シェアと、遊んだ回数に使う。ランキングはなし
+if (rec) $('share').textContent = 'Xにシェア';
 const snd = KotatsuSnd(), buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
 // 難しさ。grip=指の力 creep=足の指が表面で滑る割合 fast=これより速いと指が離れる(cm/s) reach=腰が前へ出られる限界 stretch=伸ばすと足がつる速さ work=引く疲れ haul=座布団を引く疲れ heal=休むと戻る速さ tire=休んでも戻らない疲れの割合
 const LV = {grip: 520, creep: .7, fast: 27, reach: -10, rest: -40, squirt: 1, stretch: .24, work: .09, haul: .34, heal: .15, tire: .36};
@@ -178,13 +189,13 @@ const left = () => Math.max(1, Math.round(S.r.y));
 const line = () => S.mode === 'win' ? `${say(S.clk)}かけて、${Math.round(S.from)}cm先のリモコンを、足の指で取った。${yatto()}` : `足がつった。リモコンまで、あと${left()}cm。`;
 $('share').onclick = () => { const c = card(); if (rec) return rec.share(line(), {image: c}); $('pic').querySelector('img').src = c.toDataURL('image/jpeg', .93); $('pic').classList.add('on'); };
 $('shut').onclick = () => $('pic').classList.remove('on');
-function finish(h, ms) { ptr = S.goal = null; const s = S; setTimeout(() => { if (s === S) { $('txt').innerHTML = h; box.classList.add('end'); } }, ms); }
+function finish(h, ms) { ptr = S.goal = null; if (rec) rec.finish(null); const s = S; setTimeout(() => { if (s === S) { $('txt').innerHTML = h; box.classList.add('end'); } }, ms); }
 function lose() { S.mode = 'lose'; S.end = 0; S.lost = [S.toe[0], S.toe[1]]; snd.lose(); buzz([40, 60, 90]); finish(`<b>足がつった。</b>リモコンまで、あと${left()}cm。<br>${kai()}の挑戦。`, 1500); }
 function win() { S.mode = 'win'; S.end = 0; snd.win(); buzz([10, 40, 20]); finish(`<b>${tm(S.clk)}</b>かけて、${Math.round(S.from)}cm先のリモコンを取った。<br>${yatto()}`, 1900); }
 
 // 指は足の甲を持つつもり。つま先は指より少し奥に出る
 function goal(e) { const b = cv.getBoundingClientRect(), p = gl.floorAt((e.clientX - b.left)/b.width*2 - 1, 1 - (e.clientY - b.top - b.height*.062)/b.height*2); return [cl(p[0], -24, 24), cl(p[1], 1, 100)]; }
-cv.addEventListener('pointerdown', e => { e.preventDefault(); snd.start(); wake(); if (ptr !== null || !gl || S.mode !== 'play') return; ptr = e.pointerId; try { cv.setPointerCapture(ptr); } catch (_) {} S.goal = goal(e); S.run = true; S.down = false; S.onTop = false; S.zg = null; });
+cv.addEventListener('pointerdown', e => { e.preventDefault(); snd.start(); wake(); if (ptr !== null || !gl || S.mode !== 'play') return; ptr = e.pointerId; try { cv.setPointerCapture(ptr); } catch (_) {} if (rec) rec.start(); S.goal = goal(e); S.run = true; S.down = false; S.onTop = false; S.zg = null; });
 cv.addEventListener('pointermove', e => { if (e.pointerId === ptr && S.goal) { S.goal = goal(e); wake(); } });
 const up = e => { if (e.pointerId === ptr) { ptr = null; if (S.mode === 'play') { S.goal = null; S.onTop = false; S.zg = null; S.down = false; S.idle = 0; } } };
 ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(n => cv.addEventListener(n, up)); cv.addEventListener('contextmenu', e => e.preventDefault());
