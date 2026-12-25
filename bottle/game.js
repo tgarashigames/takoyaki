@@ -20,7 +20,7 @@ const fresh=()=>({lit:0,lamp1:0,wall:0,vw:0,x:.05,z:.55,yaw:2.7,look:-.05,have:1
  pr:0,fin:0,shake:0,flash:0,done:false,end:null,secs:0,seen:{}});
 let S=fresh(),playing=false,T=0;
 
-/* ---------- sound: made here, except the music ---------- */
+/* ---------- sound: made here, no files ---------- */
 let AC=null,out,noise,sound=true,pourG,seaG;
 function audio(){if(AC){AC.resume();return}try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return}
  out=AC.createGain();out.gain.value=sound?.7:0;out.connect(AC.destination);
@@ -28,20 +28,13 @@ function audio(){if(AC){AC.resume();return}try{AC=new (window.AudioContext||wind
  const loop=(type,f,q)=>{const s=AC.createBufferSource(),b=AC.createBiquadFilter(),g=AC.createGain();s.buffer=noise;s.loop=true;b.type=type;b.frequency.value=f;b.Q.value=q;g.gain.value=0;s.connect(b).connect(g).connect(out);s.start();return g};
  seaG=loop('lowpass',320,.4);seaG.gain.value=.09;const l=AC.createOscillator(),lg=AC.createGain();l.frequency.value=.11;lg.gain.value=.05;l.connect(lg).connect(seaG.gain);l.start();
  pourG=loop('bandpass',900,.5)}
-/* the music, one file that goes round. The file has a little more than one round at both ends, so that whatever a decoder adds or drops there, the join is not heard.
-   It sounds as you would hear it where you are: dull in the dark, duller still with the water over your head */
-const ROUND_=[.4,116.571],bgm={raw:null,on:false};
-async function fetchBgm(){try{bgm.raw=await(await fetch('./bgm.mp3')).arrayBuffer();startBgm()}catch(e){}}
-async function startBgm(){if(!AC||!bgm.raw||bgm.on)return;bgm.on=true;try{/* kept at half the rate: nothing in it lies higher, and a phone has less to hold */const OC=window.OfflineAudioContext||window.webkitOfflineAudioContext,raw=bgm.raw;bgm.raw=null;let b;try{b=await new OC(2,1,24000).decodeAudioData(raw.slice(0))}catch(e){b=await AC.decodeAudioData(raw)}
- const s=bgm.s=AC.createBufferSource(),f=bgm.f=AC.createBiquadFilter(),g=bgm.g=AC.createGain();s.buffer=b;s.loop=true;s.loopStart=ROUND_[0];s.loopEnd=ROUND_[0]+ROUND_[1];f.type='lowpass';f.frequency.value=600;f.Q.value=.5;g.gain.value=0;s.connect(f).connect(g).connect(out);s.start(0,ROUND_[0])}catch(e){}}
-function tuneBgm(lit,deep){if(!bgm.g)return;const t=AC.currentTime,k=clamp(lit,0,1),d=clamp(deep,0,1);bgm.g.gain.setTargetAtTime(mix(.36,.55,k)*mix(1,.85,d),t,1.2);bgm.f.frequency.setTargetAtTime(mix(1100,11000,k)*Math.pow(.075,d),t,.35)}
 function hit(f,len,v,type='sine',end=.5){if(!AC)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*end,t+len);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+len);o.connect(g).connect(out);o.start(t);o.stop(t+len+.05)}
 function puff(f,len,v,q=1){if(!AC)return;const t=AC.currentTime,s=AC.createBufferSource(),b=AC.createBiquadFilter(),g=AC.createGain();s.buffer=noise;b.type='bandpass';b.frequency.value=f;b.Q.value=q;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+len);s.connect(b).connect(g).connect(out);s.start(t,Math.random()*2);s.stop(t+len)}
 const later=(f,ms)=>tweens(ms/1000,()=>{}).then(f);
 const sfx={thud:v=>{hit(78,.5,.7*v);puff(180,.3,.6*v);puff(2400,.05,.12*v)},ting:v=>{hit(2300,.9,.16*v,'sine',.98);hit(3480,.6,.08*v,'sine',.98)},boom:()=>{hit(52,1.4,1);puff(140,.7,1);hit(392,2.2,.14,'triangle',.97);hit(587,1.7,.07,'triangle',.98)},
  pop:()=>{hit(420,.09,.5,'sine',2.2);puff(900,.06,.3)},lid:()=>{puff(210,.6,.8);hit(64,.5,.6)},drip:v=>{hit(900,.12,.3*v,'sine',1.9)},plop:()=>{hit(240,.3,.5,'sine',1.7);puff(700,.5,.4)},click:()=>{puff(1900,.04,.3);hit(700,.05,.12)}};
 /* one long breath in: low to high, louder and wider, and gone when it is let go */
-function swell(len){if(!AC)return;const t=AC.currentTime,f=AC.createBiquadFilter(),g=AC.createGain();f.type='lowpass';f.frequency.setValueAtTime(260,t);f.frequency.exponentialRampToValueAtTime(3400,t+len);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.30,t+len*.92);g.gain.linearRampToValueAtTime(0,t+len+1.6);f.connect(g).connect(out);/* C and G only: at home in the music */[65.4,98,130.8,196,261.6,392,523.3,784].forEach((h,i)=>{for(const d of[-3,3]){const o=AC.createOscillator(),v=AC.createGain(),s=t+i*len*.085;o.type=i<3?'triangle':'sawtooth';o.frequency.value=h;o.detune.value=d;v.gain.setValueAtTime(0,s);v.gain.linearRampToValueAtTime(i<3?.16:.045,s+1.8);o.connect(v).connect(f);o.start(s);o.stop(t+len+1.7)}})}
+function swell(len){if(!AC)return;const t=AC.currentTime,f=AC.createBiquadFilter(),g=AC.createGain();f.type='lowpass';f.frequency.setValueAtTime(260,t);f.frequency.exponentialRampToValueAtTime(3400,t+len);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.30,t+len*.92);g.gain.linearRampToValueAtTime(0,t+len+1.6);f.connect(g).connect(out);[98,146.8,196,246.9,293.7,392,493.9,587.3].forEach((h,i)=>{for(const d of[-3,3]){const o=AC.createOscillator(),v=AC.createGain(),s=t+i*len*.085;o.type=i<3?'triangle':'sawtooth';o.frequency.value=h;o.detune.value=d;v.gain.setValueAtTime(0,s);v.gain.linearRampToValueAtTime(i<3?.16:.045,s+1.8);o.connect(v).connect(f);o.start(s);o.stop(t+len+1.7)}})}
 
 /* ---------- loading: one packed file for shapes, plain pictures for surfaces ---------- */
 const SRC=window.ASSETS||{},url=n=>SRC[n]||new URL('./'+n,document.baseURI).href;
@@ -613,7 +606,6 @@ function update(dt,end=true){T+=dt;if(playing&&!S.done)S.secs+=dt;
   const fl=run||drink?.75+S.level*.12:0;S.flow+=(fl-S.flow)*(1-Math.exp(-dt*(run||drink?6:9)));
   S.wvr=sp(S.wr,S.wvr,r,30,2.2);S.wr+=S.wvr*dt;S.wvp=sp(S.wp,S.wvp,p,30,2.2);S.wp+=S.wvp*dt;const fk=1-.75*(S.float||0);
   U.n.value.set(-Math.sin(clamp(S.wr,-.4,.4)*fk),1,-Math.sin(clamp(S.wp,-.4,.4)*fk)).normalize();U.lv.value=S.level>.003?S.level:-9;U.t.value=T%600;U.flow.value=S.flow;if(!washing())for(const r of[A,B,C2]){r.w.lv.value=U.lv.value;r.w.pk.value=0;r.w.th=0}
-  if(playing)tuneBgm(S.lit,S.end?0:drink?1:sstep(.9,2.0,S.level)*.75);
   if(pourG&&AC)pourG.gain.setTargetAtTime((S.fin?Wz.q*(S.end?.12:.42):S.flow*.34),AC.currentTime,.15);if(S.flow>.4)S.shake=Math.max(S.shake,.04*S.flow)}
  S.float=sstep(1.1,1.5,S.level);S.lift=Math.max(0,S.level-1.40)+(S.float?Math.sin(T*1.3)*.012*S.float*(S.fin?0:1):0);
  if(S.jug==='room'&&S.door>=1&&!S.glow&&!focus&&!walkTo&&!picking&&((S.wall%4)+4)%4===0&&Math.abs(S.x-.10)<.42){if((asideT+=dt)>1){asideT=0;aside()}}else asideT=0;
@@ -741,7 +733,7 @@ function startLoop(){S.end={t:0,p:0,u:0,n:0,k:-1};spin=null}
 function ending(dt){const E=S.end;E.t+=dt;S.tr=S.tp=0;E.p+=dt/LOOP*sstep(0,1.6,E.t);E.n=Math.floor(E.p);const k=E.p-E.n;E.u=k-.105*Math.sin(k*6.28318);if(E.k!==E.n&&k>.10){E.k=E.n;note(E.n)}
  if(!E.done&&E.p>2.02){E.done=1;finish()}}
 /* each turn a chord, always rising, always the same */
-function note(){if(!AC)return;[130.8,196,261.6,392,523.3].forEach((f,i)=>{const t=AC.currentTime+i*.32,o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.07,t+1);g.gain.linearRampToValueAtTime(0,t+4.6);o.connect(g).connect(out);o.start(t);o.stop(t+4.8)})}
+function note(){if(!AC)return;[196,293.7,392,493.9,587.3].forEach((f,i)=>{const t=AC.currentTime+i*.32,o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.07,t+1);g.gain.linearRampToValueAtTime(0,t+4.6);o.connect(g).connect(out);o.start(t);o.stop(t+4.8)})}
 let tiny;
 const facing=d=>new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().lookAt(d,V(),V(0,1,0)));
 function drawLoop(cut){const E=S.end;
@@ -784,7 +776,7 @@ function frame(t){if(!manual)requestAnimationFrame(frame);const dt=Math.min(.05,
  if(raw<200&&full){acc+=raw;if(++n===40){const a=acc/n;acc=n=0;if(a>21&&a<29||a>38){ratio=Math.max(Math.min(DPR,fit(4e5)),ratio*.85)}}}}
 let since=0,last_='';
 document.addEventListener('visibilitychange',()=>{if(AC)document.hidden?AC.suspend():AC.resume()});
-const begin=()=>{audio();startBgm();playing=true;rec?.start();$('title').classList.add('off');$('bar').classList.add('on');$('pad').classList.add('on');};
+const begin=()=>{audio();playing=true;rec?.start();$('title').classList.add('off');$('bar').classList.add('on');$('pad').classList.add('on');};
 $('start').onclick=()=>{if(old){S=Object.assign(fresh(),old,{tr:0,tp:0,flash:0,shake:0});corkP=S.cork}begin()};$('fresh').onclick=()=>{old=null;forget();begin()};
 async function boot(){HD=await track(unpack());for(const m of HD.mesh)if(m.g==='key'){m.m='gold';m.geo=keyShape(22);m.lod=keyShape(8)}else if(m.g==='jug')m.m='gold';makeSkeleton();measure();shadowCams();
  {const c=[];for(const k of['lamp','candle'])c.push(HD.sh[k].map(v=>V(...v)));U.shL.value=c[0];U.shC.value=c[1]}
@@ -795,8 +787,8 @@ async function boot(){HD=await track(unpack());for(const m of HD.mesh)if(m.g==='
  makeJets();makeLimp();items.wash=jet.group(1);items.add(cork,twine,iKey,iJug,stream,items.wash);
  /* the same body twice more: 26 times as large, and 26 times as small */const copyMe=(sk_,w_,lift)=>{const g=new THREE.Group(),v={value:new THREE.Matrix4()},ds={value:0};for(const m of HD.mesh)if(m.g==='me'){const o=new THREE.SkinnedMesh(m.geo,solid(m.m,v,null,{dist:ds,w:w_,emi:lift}));o.bindMode='detached';o.bind(sk_,new THREE.Matrix4());o.frustumCulled=false;g.add(o)}g.visible=false;g.inv=v;g.dist=ds;g.emi=lift;return g};big=copyMe(sk.skel,waterOf());big.wash=jet.group(K26);big.add(big.wash);{const w_=waterOf();tiny=copyMe(limpSk,w_,LIFT.clone());tiny.w=w_}self=copyMe(sk.skel,waterOf());gG=bottleOf(1);gG.visible=false;scene.add(tiny,self,gG);
  scene.add(A.g,B.g,C2.g,bA,bB,items,big);
- await Promise.all(need);ready=true;fetchBgm();$('start').disabled=false;$('start').textContent=old?'つづきから':'はじめる';$('fresh').hidden=!old;layout();
- window.__g={bgm:Object.assign(bgm,{out:()=>out}),aim,look,setCork:v=>corkP=v,corkAt,RH,off,neck0,having,get busy(){return corkBusy||picking},get focus(){return focus},get walk(){return walkTo},route,get T(){return T},get S(){return S},set S(v){S=v},update,render,scr,scrA,cA,cD,cL,get rD(){return rD},get rA(){return rA},A,B,C2,R,V,step,U,THINGS,tap,hit:(x,y)=>meant(x,y)?.n,wq,finale,Wz,jet,HD,body,sk,scene,set expo(v){expo=v},get P(){return{mB,btl,eyeP}}};
+ await Promise.all(need);ready=true;$('start').disabled=false;$('start').textContent=old?'つづきから':'はじめる';$('fresh').hidden=!old;layout();
+ window.__g={aim,look,setCork:v=>corkP=v,corkAt,RH,off,neck0,having,get busy(){return corkBusy||picking},get focus(){return focus},get walk(){return walkTo},route,get T(){return T},get S(){return S},set S(v){S=v},update,render,scr,scrA,cA,cD,cL,get rD(){return rD},get rA(){return rA},A,B,C2,R,V,step,U,THINGS,tap,hit:(x,y)=>meant(x,y)?.n,wq,finale,Wz,jet,HD,body,sk,scene,set expo(v){expo=v},get P(){return{mB,btl,eyeP}}};
  if(manual){update(.016);render()}else requestAnimationFrame(frame)}
 const fail=e=>{console.error(e);$('start').disabled=false;$('start').textContent='もう一度読み込む';$('start').onclick=()=>location.reload()};
 let lost=false;cv.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true;location.reload()});
