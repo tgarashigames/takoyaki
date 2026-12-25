@@ -68,13 +68,13 @@ export const stockLeft = (posts, log) => {
   return posts.filter(p => !used.has(p.id) && !p.only).length;
 };
 
-/** 引用（quote）とレビュー募集（ask）の枠を、早い順に返す */
+/** 引用（quote）とゲーム紹介（ask）の枠を、早い順に返す */
 export const quoteSlots = (now, cfg, days = cfg.lookaheadDays) => ['quote', 'ask']
   .flatMap(kind => (cfg[kind] ? nextSlots(now, { ...cfg, slots: cfg[kind].slots, lookaheadDays: days })
     .filter(s => s.day >= cfg[kind].from).map(s => ({ ...s, kind })) : []))
   .sort((a, b) => a.at - b.at);
 
-/** その枠に出すもの。ask は募集の文を上から順に、quote は自分の投稿へのひとことを返す。日付と時刻を指定した募集（only が 2027-01-01 13:00 の形）は、引用の枠でも先に出す。src は引用する投稿（なければ、ふつうの投稿） */
+/** その枠に出すもの。ask は紹介の文を上から順に、quote は自分の投稿へのひとことを返す。日付と時刻を指定した紹介（only が 2027-01-01 13:00 の形）は、引用の枠でも先に出す。紹介がない日は、紹介の枠でも引用を出す。src は引用する投稿（なければ、ふつうの投稿） */
 export function pickExtra(slot, asks, sent, log, cfg) {
   const used = new Set([...(log.quotes || []).map(q => q.of), ...log.failed.map(f => f.id)]);
   const ready = asks.filter(a => !used.has(a.id) && !used.has(`qt:${a.id}`) && (!a.only || a.only === slot.day || a.only === slot.key))
@@ -82,11 +82,10 @@ export function pickExtra(slot, asks, sent, log, cfg) {
     .filter(a => !a.wants || a.src);
   const timed = ready.find(a => a.only === slot.key);
   if (timed) return timed;
-  if (slot.kind === 'quote') {
-    const src = pickQuote(sent, log, slot.at, cfg);
-    return src && { kind: 'quote', of: src.id, text: src.qt, src };
-  }
-  return ready.find(a => a.only) || ready[0] || null;
+  const intro = slot.kind === 'ask' && (ready.find(a => a.only) || ready[0]);
+  if (intro) return intro;
+  const src = pickQuote(sent, log, slot.at, cfg);
+  return src && { kind: 'quote', of: src.id, text: src.qt, src };
 }
 
 /** 次に引用する自分の投稿。qt（ひとこと）があり、出してから minAgeHours〜maxAgeDays で、まだ引用していないものを古い順に選ぶ */
@@ -144,7 +143,7 @@ export function schedulePage(posts, log, scheduled, now, cfg, asks = []) {
     const d = `${t.getUTCMonth() + 1}月${t.getUTCDate()}日（${'日月火水木金土'[t.getUTCDay()]}）`;
     if (d !== day) out.push(`## ${day = d}`, '');
     const min = t.getUTCMinutes();
-    out.push(`**${t.getUTCHours()}時${min ? `${min}分` : ''}**${r.booked ? '　予約ずみ' : ''}${r.media ? (/\.mp4$/i.test(r.media) ? '　動画つき' : '　画像つき') : ''}${r.ask ? '　レビュー募集' : ''}${r.quoted ? `　自分の投稿「${r.quoted}」を引用` : ''}`, '', ...r.text.split('\n').map(l => (l ? `> ${l}  ` : '>')), '');
+    out.push(`**${t.getUTCHours()}時${min ? `${min}分` : ''}**${r.booked ? '　予約ずみ' : ''}${r.media ? (/\.mp4$/i.test(r.media) ? '　動画つき' : '　画像つき') : ''}${r.ask ? '　ゲーム紹介' : ''}${r.quoted ? `　自分の投稿「${r.quoted}」を引用` : ''}`, '', ...r.text.split('\n').map(l => (l ? `> ${l}  ` : '>')), '');
   }
   return out.join('\n');
 }
@@ -154,17 +153,18 @@ export function check(posts, cfg, root, asks = []) {
   const bad = [];
   const seen = new Set();
   asks.forEach((a, i) => {
-    const no = msg => bad.push(`募集 ${a.id || i + 1}: ${msg}`);
+    const no = msg => bad.push(`紹介 ${a.id || i + 1}: ${msg}`);
     if (!a.id || seen.has(a.id)) no('id がないか、重なっている');
     seen.add(a.id);
     const w = weight(a.text || '');
     if (!w || w > 280) no(`文字数が ${w}/280`);
     if (/[@＠]/.test(a.text)) no('ほかの人への @ は入れない');
+    if (/レビュー|ダメ出し/.test(a.text)) no('レビュー募集はしない（本人が 2026-12-25 にやめると決めた）');
     if (/広告.{0,8}(押し|クリック|タップ)/.test(a.text)) no('広告を押すお願いは書かない');
     if ((a.text.match(TAG_RE) || []).length > cfg.rules.maxHashtags) no('ハッシュタグが多い');
     if (a.only && !/^\d{4}-\d\d-\d\d( \d\d:\d\d)?$/.test(a.only)) no('only は 2027-01-01 か 2027-01-01 13:00 の形');
-    if (a.only?.includes(' ') && ![...(cfg.quote?.slots || []), ...(cfg.ask?.slots || [])].includes(a.only.slice(11))) no('only の時刻が、引用と募集の枠にない');
-    if (a.only && asks.slice(0, i).some(b => b.only === a.only)) no(`${a.only} の募集が、もう1本ある`);
+    if (a.only?.includes(' ') && ![...(cfg.quote?.slots || []), ...(cfg.ask?.slots || [])].includes(a.only.slice(11))) no('only の時刻が、引用と紹介の枠にない');
+    if (a.only && asks.slice(0, i).some(b => b.only === a.only)) no(`${a.only} の紹介が、もう1本ある`);
     if (a.media && (!/^img\/.+\.(mp4|jpe?g|png)$/i.test(a.media) || !fs.existsSync(path.resolve(root, a.media)))) no(`${a.media} がないか、付けられない形`);
     if (a.media && a.quote) no('引用に画像や動画は付けない');
     if (a.quote && !posts.some(p => p.id === a.quote)) no(`引用する ${a.quote} がストックにない`);
