@@ -8,12 +8,12 @@ function layout(){w=innerWidth;h=innerHeight;const key=[w,h,ratio].join();if(key
  const full=[0,0,w,h],tall=w/h<1,k=ease(hk),a=tall?[0,56,w,h*.88-56]:[w*.06,30,w*.88,h-40],b=tall?[0,50,w,h*.555-94]:[0,30,w*.60,h-40];
  rD=box_(box_(a,b,k),full,ease(fk));rA=tall?[0,h*.555,w,h*.445]:[w*.58,h*.10,w*.42,h*.86];
  cD.aspect=rD[2]/rD[3];const see=Math.max(3.02,3.72/cD.aspect);cD.fov=mix(2*Math.atan(see/2/9.4)/RAD,38,ease(fk));cD.near=mix(3,.05,Math.min(1,fk*4));cD.updateProjectionMatrix();
- cA.aspect=rA[2]/rA[3];cA.fov=clamp(2*Math.atan(Math.max(.150,.176/cA.aspect)/.49)/RAD,20,70);cA.updateProjectionMatrix()}
+ cA.aspect=rA[2]/rA[3];cA.fov=clamp(2*Math.atan(Math.max(.172,.208/cA.aspect)/.49)/RAD,20,70);cA.updateProjectionMatrix()}
 const port=(r,on=true)=>{R.setViewport(r[0],h-r[1]-r[3],r[2],r[3])};
 const ndc=(x,y,r)=>new THREE.Vector2((x-r[0])/r[2]*2-1,1-(y-r[1])/r[3]*2),spot=(p,c,r)=>{const n=p.clone().project(c);return{x:r[0]+(n.x+1)/2*r[2],y:r[1]+(1-n.y)/2*r[3],b:n.z>1}};
 function aim(){layout();/* the hands: from your own eyes, always at the bottle */
  const j=calm?0:S.shake,jit=s=>V((Math.random()-.5)*j*s,(Math.random()-.5)*j*s,(Math.random()-.5)*j*s);
- cA.position.copy(eyeP).add(jit(.010));cA.up.set(0,1,0).applyQuaternion(body.quaternion);cA.lookAt(wq(0,.055,0).add(V(0,.011,0).applyQuaternion(body.quaternion)));
+ cA.position.copy(eyeP).add(jit(.010));cA.up.set(0,1,0).applyQuaternion(body.quaternion);cA.lookAt(wq(0,.055,0).add(V(0,.026,0).applyQuaternion(body.quaternion)));
  cA.updateMatrixWorld(true);
  /* the cabin: from outside, one side open. it leans the way the bottle leans */
  const a=S.vw*Math.PI/2,out=V(-Math.sin(a),0,Math.cos(a)),lx=S.roll*Math.cos(a)+S.pitch*Math.sin(a),lz=-S.roll*Math.sin(a)+S.pitch*Math.cos(a),el=.17+lz*.30;
@@ -22,7 +22,7 @@ const cutNow=()=>{const a=((S.vw+2)%4+4)%4,n=Math.floor(a+.12)%4,m=Math.ceil(a-.
 let tick=0,shOnce=false,shKey='',flashV=0;
 const fpHead=v=>A.head.value=v?1:0;
 function render(){if(!HD){layout();return}tick++;R.info.reset();DAY.value=0;aim();
- if(S.lit>0||!shOnce){if(!shOnce){cutWalls(A,[]);castShadows(shS,n=>n==='static');shOnce=true}const key=[S.shelf.x,S.trunk.z,S.chair.x,S.ball.x,S.door,S.ins,S.key?.y,S.key?.z,S.bt,S.found,S.x,S.z,S.yaw,stride,S.lift,btP.y,S.jug,S.dr.bed,S.pp?.y,S.roll,S.pitch,focus?1:0].map(v=>typeof v==='number'?Math.round(v*300):v).join();
+ if(S.lit>0||!shOnce){if(!shOnce){cutWalls(A,[]);castShadows(shS,n=>n==='static');shOnce=true}const key=[S.shelf.x,S.trunk.z,S.chair.x,S.ball.x,S.door,S.ins,S.key?.y,S.key?.z,S.found,S.x,S.z,S.yaw,stride,S.lift,btP.y,S.jug,S.roll,S.pitch,focus?1:0].map(v=>typeof v==='number'?Math.round(v*300):v).join();
   if(key!==shKey){shKey=key;A.head.value=0;cutWalls(A,[]);castShadows(shD,n=>n!=='static'&&n!=='lamp'&&n!=='pane'&&n!=='lid')}}
  const f=S.flash||0;if(f!==flashV){flashV=f;$('flash').style.opacity=f}U.ex.value=(S.end?.ex??expo*1.35)*mix(4.2,1,clamp(adapt,0,1))*(focus?.id==='me'?mix(1,.4,ease(fk)*S.lit):1);
  R.setRenderTarget(null);R.setViewport(0,0,w,h);R.setClearColor('#07090d',1);R.clear();
@@ -34,31 +34,26 @@ function render(){if(!HD){layout();return}tick++;R.info.reset();DAY.value=0;aim(
   if(S.have&&hk>.02&&fk<.02){/* the hands */R.clearDepth();B.g.visible=true;bA.visible=true;fpHead(true);cutWalls(B,cut);kids.forEach(o=>o.visible=o===A.o.me);port(rA);R.render(scene,cA);kids.forEach((o,i)=>o.visible=vis[i])}}
  R.setViewport(0,0,w,h)}
 
-/* ---------- words ---------- */
-let sayT=0;function say(s,d=3.4){$('say').textContent=s;$('say').classList.add('on');sayT=d}
-const HINTS=[['暗い部屋で、何かが光って揺れている。','ランプのひもだ。触れてみよう。'],
- ['瓶の中に、この部屋と自分がいる。手には、取れた上着のボタン。','「ボタンを入れる」を押してみよう。瓶の口は、この部屋の天井の穴だ。'],
- ['瓶を傾けると、この部屋の物も滑る。','奥に本棚が見える向きで、瓶の上の指を上へ動かす。トランクが滑って、下から鍵が出てくる。触れて拾う。'],
- ['出口らしい扉は、板でふさがれている。ほかに扉はないだろうか。','本棚には車輪がついている。','奥に本棚が見える向きで、瓶の上の指を右へ動かす。'],
- ['鍵穴は大きすぎる。でも形は、小さな鍵と同じだ。','瓶に入れたボタンは、この部屋でどうなった?','「小さな鍵を入れる」を押す。'],
- ['巨大な鍵は、重くて持てない。','瓶を傾けて、足もとの鍵穴まで滑らせる。奥に扉が見える向きで、指を上へ動かす。'],
- ['扉とガラスのすきまに、何か置いてある。','木箱の上に、豆粒のような紙がある。触れて拾う。'],
- ['紙の字は、小さすぎて読めない。','「小さな紙を入れる」を押す。'],
- ['しるしと数字の表だ。しるしが3つ並んだ物が、どこかにあるはず。','自分では見えない場所に、書いてある。部屋にいる自分に触れて、よく見よう。','額のしるしは、月、魚、星。表で数字に直すと269。寝台の引き出しの錠に合わせる。'],
- ['引き出しに、水差しが入っている。','触れて、手に取る。'],
- ['出口は、天井の穴しかない。でも高すぎる。','体を浮かせるものがあればいい。「水差しを注ぐ」を押す。'],
- ['水が足りない。','瓶に入った水は、この部屋に落ちてくる。この部屋の水を、瓶に入れたらどうなるだろう。','部屋の水に触れて、瓶を沈める。'],
- ['水は増え続ける。もう少し待とう。'],
- ['天井の穴までは、あと少し届かない。','水ごと、外へ流れ出られないだろうか。','瓶の上で指を大きく上へ動かして、逆さにする。'],
- ['部屋がさかさまになった。水をせき止めているのは、丸い板だけだ。','瓶に触れて、栓を抜く。']];
-const step=()=>S.flip>.5?14:S.top?13:S.dunk>.5?12:!S.lamp1?0:S.btn==='hand'?1:!S.found?2:S.jug==='gone'?11:S.jug==='hand'?10:S.shelf.x<.95&&S.ins<1?3:!S.key?4:S.ins<1?5:S.paper==='room'?6:S.paper==='hand'?7:!S.ul.bed?8:9;
+/* ---------- words: none in play, only behind the hint button ---------- */
+const HINTS=[['光っているひもに触れる。'],
+ ['瓶の上で指を動かしてみる。','奥に本棚が見える向きで、指を上へ。トランクの下に何かある。'],
+ ['本棚には車輪がついている。','奥に本棚が見える向きで、指を右へ。'],
+ ['小さな鍵と、大きな鍵穴。','瓶の口は、この部屋の天井の穴。'],
+ ['巨大な鍵も、床の上なら滑る。'],
+ ['扉の向こうで、何か光っている。'],
+ ['水差しにも、行き先がある。'],
+ ['瓶の口から入った水は、この部屋に落ちてくる。','では、この部屋の水を瓶に入れたら。'],
+ ['水は増え続ける。'],
+ ['出口は、もう頭のすぐ上にある。','瓶の水を出すときは、どうする?'],
+ ['せき止めているのは、栓だけだ。']];
+const step=()=>S.flip>.5?10:S.top?9:S.dunk>.5?8:!S.lamp1?0:!S.found?1:S.jug==='gone'?7:S.jug==='hand'?6:S.shelf.x<.95&&S.ins<1?2:!S.key?3:S.ins<1?4:5;
 let hs=-1,hl=0;const hintUI=()=>{const s=step();if(s!==hs){hs=s;hl=0}$('ht').textContent=HINTS[s][hl];$('hmore').hidden=hl>=HINTS[s].length-1;$('hint').hidden=false};
 $('bhint').onclick=hintUI;$('hmore').onclick=()=>{hl++;hintUI()};$('hclose').onclick=()=>$('hint').hidden=true;
 $('bmute').onclick=()=>{sound=!sound;$('bmute').textContent=sound?'音を消す':'音を出す';$('bmute').setAttribute('aria-pressed',!sound);if(out)out.gain.value=sound?.7:0};
-function restart(){S=fresh();corkP=1;hs=-1;anims.length=0;busy=0;focus=null;fk=hk=0;dialsAt();corkBusy=false;itemA=null;walkTo=null;drag.clear();shKey='';forget();$('end').hidden=true;$('hint').hidden=true;$('bar').classList.add('on');$('pad').classList.add('on')}
+function restart(){S=fresh();corkP=1;hs=-1;anims.length=0;busy=0;focus=null;fk=hk=0;corkBusy=false;tray=null;corkW=0;itemA=null;walkTo=null;drag.clear();shKey='';forget();$('end').hidden=true;$('hint').hidden=true;$('bar').classList.add('on');$('pad').classList.add('on')}
 $('bre').onclick=restart;$('again').onclick=()=>{audio();restart()};
-function buttons(){const s=(i,v)=>{if($(i).hidden!==!v)$(i).hidden=!v},go=!focus&&!S.fin&&S.flip<.1&&!S.dunk&&!itemA,it=go&&!corkBusy;s('hold',!!focus);s('tl',go);s('tr',go);
- s('useBtn',S.btn==='hand'&&S.lit>.5&&it);s('useKey',S.found&&!S.key&&it);s('usePaper',S.paper==='hand'&&it);s('useJug',S.jug==='hand'&&it)}
+function buttons(){const s=(i,v)=>{if($(i).hidden!==!v)$(i).hidden=!v},go=!focus&&!S.fin&&S.flip<.1&&!S.dunk&&!itemA;s('hold',!!focus);s('tl',go);s('tr',go);
+}
 
 /* ---------- things that take time ---------- */
 const anims=[];const tween=(d,f)=>new Promise(r=>anims.push({t:0,d,f,r}));function tweens(d,f){return tween(d,f)}
@@ -67,61 +62,61 @@ async function toggleCork(){if(corkBusy||S.dunk)return;const open=S.cork===1;if(
  if(open){S.cork=0;sfx.pop();S.lidHit=.09}else S.cork=1;await tween(.45,k=>S.lid=open?ease(k):1-ease(k));if(!open){sfx.click();sfx.thud(.7);S.shake=.3}corkBusy=false}
 $('hold').onclick=()=>{sfx.click();if(focus)unlook()};
 const mouthP=()=>V(0,.155,0).applyMatrix4(btl);
-/* what goes in comes from the right, over the mouth, and down the neck; both hands stay on the bottle */
-async function carry(kind){if(itemA||corkBusy)return;if(S.cork){await toggleCork();if(S.cork||itemA)return}
- const jug=kind==='jug',side=()=>V(1,0,0).applyQuaternion(cA.quaternion),up=()=>V(0,1,0).applyQuaternion(body.quaternion),at=(x,y)=>mouthP().addScaledVector(side(),x).addScaledVector(up(),y),A0=jug?[.24,-.02]:[.125,-.035],A1=jug?[.13,.035]:[0,.035];
- itemA={kind,p:at(...A0),k:0,tip:0};const mv=(a,b)=>k=>{const q=ease(k);itemA.k=q;itemA.p.copy(at(mix(a[0],b[0],q),mix(a[1],b[1],q)+Math.sin(q*3.14)*.02))};await tween(.8,mv(A0,A1));
- if(!jug){await tween(.32,k=>itemA.p.copy(at(0,mix(.035,-.075,k*k))));itemA=null;
-  if(kind==='btn'){sfx.ting(.3);S.btn='gone';S.bt=.001;act(3.0,k=>S.bt=Math.max(.001,k)).then(()=>{say('瓶に入れたボタンが、巨大になって、この部屋に落ちてきた。',5);nudge()});later(()=>{sfx.boom();sfx.thud(.8);S.shake=.6},700)}
-  else if(kind==='paper'){S.paper='gone';const g=S.x*S.x+S.z*S.z<.7&&S.z<.2;S.pp={x:0,z:0,y:MOUTH-.3,v:.3,t:0,gx:.05,gz:g?.55:-.45,a:0,b:0,r:0}}else{sfx.ting(.5);S.key={y:MOUTH,z:0,v:0,lie:0,n:0,vz:0}}
-  /* step out from under the hole */const l=Math.hypot(S.x,S.z);if(kind==='btn')walkTo={x:-.15,z:-.95,t:3,path:null};else if(l<.95)walkTo={x:S.x/(l||1)*1.0,z:(S.z||.1)/(l||1)*1.0,t:4.6,path:null}}
- else{S.jug='pour';await tween(.4,k=>{itemA.tip=k;itemA.p.copy(at(...A1))});S.goal=.5;await tween(2.7,()=>itemA.p.copy(at(...A1)));S.jug='gone';S.dropIn=1.6;await tween(.5,k=>{itemA.tip=1-k;itemA.p.copy(at(mix(A1[0],A0[0],k),mix(A1[1],A0[1],k)))});itemA=null;say('水は、ひざまで。',3)}}
-$('useBtn').onclick=()=>carry('btn');$('useKey').onclick=()=>carry('key');$('usePaper').onclick=()=>carry('paper');$('useJug').onclick=()=>carry('jug');
+/* what you have picked up waits beside the neck of the bottle. you carry it to the mouth yourself; if the cork is in, it only knocks on it */
+let tray=null,corkW=0;const having=()=>S.found&&!S.key?'key':S.jug==='hand'?'jug':null,REST={key:[.092,.006],jug:[.088,-.012]};
+/* right and up as your eyes have them when they look at the bottle */const side=()=>V(-1,0,0).applyQuaternion(body.quaternion),upA=()=>side().cross(wq(0,.055,0).sub(eyeP).normalize()),neck0=()=>btP.clone().add(V(0,.155,0).applyQuaternion(body.quaternion)),off=(o,x,y)=>o.clone().addScaledVector(side(),x).addScaledVector(upA(),y);
+const trayP=()=>off(neck0(),tray.x,tray.y),perM=()=>{const o=neck0();return Math.abs(scrA(off(o,.1,0)).x-scrA(o).x)*10};
+const wiggle=()=>{sfx.click();hit(420,.35,.09,'triangle',.9);tween(.6,k=>corkW=1-k)};
+function trayTick(dt){const k=itemA?null:having();if(!k||S.end){if(!itemA)tray=null;return}if(!tray||tray.kind!==k)tray={kind:k,x:REST[k][0],y:REST[k][1]+.12,to:null};const t=tray.to||REST[k],e=1-Math.exp(-dt*(tray.to?30:9));tray.x+=(t[0]-tray.x)*e;tray.y+=(t[1]-tray.y)*e}
+const onTray=(x,y)=>{if(!tray||itemA||focus)return false;const q=scrA(off(neck0(),tray.x,tray.y+(tray.kind==='jug'?.04:0)));return Math.hypot(q.x-x,q.y-y)<Math.max(44,perM()*(tray.kind==='jug'?.062:.042))};
+const trayTo=(x,y,touch)=>{const o=scrA(neck0()),m=perM();tray.to=[(x-o.x)/m,-(y-o.y)/m+(touch?.012:0)-(tray.kind==='jug'?.04:0)]};
+function letGo(x,y,mv){if(!tray)return;tray.to=null;const m=scrA(mouthP());if(mv<10){tray.y+=.012;sfx.click();return}if(Math.hypot(m.x-x,m.y-y)<Math.max(60,perM()*(tray.kind==='jug'?.085:.060))){if(S.cork)wiggle();else carry(tray.kind)}}
+async function carry(kind){if(itemA||corkBusy||S.cork)return;const jug=kind==='jug',a=[tray.x,tray.y],at=(x,y)=>off(mouthP(),x,y),A1=jug?[.080,.020]:[0,.035];itemA={kind,p:trayP(),tip:0};const mv=(a,b)=>k=>{const q=ease(k);itemA.p.copy(at(mix(a[0],b[0],q),mix(a[1],b[1],q)))};await tween(.3,mv(a,A1));
+ if(!jug){await tween(.32,k=>itemA.p.copy(at(0,mix(.035,-.075,k*k))));sfx.ting(.5);S.key={y:MOUTH,z:0,v:0,lie:0,n:0,vz:0};itemA=null;/* step out from under the hole */const l=Math.hypot(S.x,S.z);if(l<.95)walkTo={x:S.x/(l||1)*1.0,z:(S.z||.1)/(l||1)*1.0,t:4.6,path:null}}
+ else{S.jug='pour';await tween(.4,k=>{itemA.tip=k;itemA.p.copy(at(...A1))});S.goal=.5;await tween(2.7,()=>itemA.p.copy(at(...A1)));S.jug='gone';S.dropIn=1.6;await tween(.6,k=>{itemA.tip=1-k;itemA.p.copy(at(mix(A1[0],.30,k*k),A1[1]))});itemA=null}}
 /* the bottle under the water of its own room: what runs in runs down from the ceiling, and runs in again */
-async function dunk(){if(S.dunk||S.top||corkBusy)return;if(S.cork)await toggleCork();S.sunk=1;S.hTo=1;lookT={y:S.yaw,p:-.62,k:0};S.dunk=.001;tween(1.0,k=>S.dunk=ease(k)).then(()=>{sfx.plop();S.rise=1;S.goal=TOP;S.full=0})}
+async function dunk(){if(S.dunk||S.top||corkBusy)return;if(S.cork){wiggle();return}S.sunk=1;S.hTo=1;lookT={y:S.yaw,p:-.62,k:0};S.dunk=.001;tween(1.0,k=>S.dunk=ease(k)).then(()=>{sfx.plop();S.rise=1;S.goal=TOP;S.full=0})}
 const TOP=2.42;
-function liftUp(){if(S.up)return;S.up=1;sfx.plop();S.goal=S.level;tween(1.0,k=>S.dunk=1-ease(k)).then(()=>{S.dunk=0;S.sunk=0;S.up=0;if(S.level>TOP-.1){S.top=1;S.hTo=1;say('天井の穴に、あと少し届かない。瓶ごと、逆さにできたら。',6)}else say('水が止まった。まだ低い。')})}
-async function flipOver(){if(S.over||corkBusy)return;S.over=1;S.tr=S.tp=0;if(!S.cork)await toggleCork();
- sfx.boom();say('部屋が、ひっくり返る。',3);await tween(2.6,k=>{const q=ease(k);S.flip=q;S.shake=Math.max(S.shake,.3*Math.sin(k*3.14));S.x=mix(S.x,0,.03);S.z=mix(S.z,.10,.03)});S.shake=.5;sfx.thud(1);later(()=>{if(S.flip>.9&&!S.fin)say('水が、足もとの丸い板を押している。瓶に触れて、栓を抜こう。',5)},700)}
+function liftUp(){if(S.up)return;S.up=1;sfx.plop();S.goal=S.level;tween(1.0,k=>S.dunk=1-ease(k)).then(()=>{S.dunk=0;S.sunk=0;S.up=0;if(S.level>TOP-.1){S.top=1;S.hTo=1;}})}
+async function flipOver(){if(S.over||corkBusy)return;S.over=1;S.tr=S.tp=0;/* open, it only spills a little; the cork beside it stirs */if(!S.cork){sfx.plop();puff(500,.9,.6);wiggle();await tween(1.1,k=>{S.pitchX=Math.sin(k*3.14)*.35;S.level=TOP-Math.sin(k*3.14)*.10});S.pitchX=0;S.level=TOP;S.over=0;return}
+ sfx.boom();await tween(2.6,k=>{const q=ease(k);S.flip=q;S.shake=Math.max(S.shake,.3*Math.sin(k*3.14));S.x=mix(S.x,0,.03);S.z=mix(S.z,.10,.03)});S.shake=.5;sfx.thud(1);}
 function finale(){S.fin=1;S.cork=0;sfx.pop();sfx.boom();S.shake=1.6;$('bar').classList.remove('on');$('pad').classList.remove('on');forget();
  tween(1.9,k=>{S.lid=ease(clamp(k*2,0,1));S.shake=1;S.gulp=ease(k);S.flash=ease(clamp((k-.45)/.5,0,1))}).then(()=>{S.gulp=0;Object.assign(S,{level:0,goal:0,flow:0,rise:0,top:0,flip:0,over:0,lid:1,x:0,z:.45,yaw:0,look:-.10,hold:1,hTo:1,pitch:0,roll:0,tr:0,tp:0,shake:0,lift:0,duck:0});S.trunk.z=Math.min(S.trunk.z,1.38);S.end={u:.0,t:0,n:0,beach:0,hold:0,ex:expo};tween(1.6,k=>S.flash=1-ease(k))})}
 
 /* ---------- hands and feet of the player ---------- */
 const drag=new Map();let walkTo=null,lookT=null;const keys={};
 const scr=p=>spot(p,cD,rD),scrA=p=>spot(p,cA,rA),wq=(x,y,z)=>V(x,y,z).applyMatrix4(btl);
-const onBottle=(x,y)=>{if(!S.have||hk<.5)return null;const c=scrA(wq(0,.055,0)),e=scrA(wq(0,.055,0).add(V(.115,0,0).applyQuaternion(cA.quaternion))),r=Math.abs(e.x-c.x),k=scrA(wq(0,.158,0));if(Math.hypot(k.x-x,k.y-y)<Math.max(30,r*.36))return'cork';return Math.abs(x-c.x)<r*1.5&&Math.abs(y-c.y)<r*1.15?'bottle':null};
+const corkRest=()=>off(neck0(),-.092,-.006);
+const onBottle=(x,y)=>{if(!S.have||hk<.5)return null;if(!S.cork){const q=scrA(off(neck0(),-.092,.020));if(Math.hypot(q.x-x,q.y-y)<Math.max(36,perM()*.034))return'cork'}const c=scrA(wq(0,.055,0)),e=scrA(wq(0,.055,0).add(V(.115,0,0).applyQuaternion(cA.quaternion))),r=Math.abs(e.x-c.x),k=scrA(wq(0,.158,0));if(Math.hypot(k.x-x,k.y-y)<Math.max(30,r*.36))return'cork';return Math.abs(x-c.x)<r*1.5&&Math.abs(y-c.y)<r*1.15?'bottle':null};
 const ray=new THREE.Raycaster();
 const hitBox=(lo,hi)=>{const t=ray.ray.intersectBox(new THREE.Box3(V(...lo),V(...hi)),V());return t?t.distanceTo(ray.ray.origin):1e9};
 /* what can be touched: a box, how near you must stand, what happens */
 const THINGS=()=>{const f=U.lv.value,L=[];const add=(n,lo,hi,at,go)=>L.push({n,lo,hi,at,go});
  add('cord',S.lit?[.76,1.20,-.60]:[.62,1.55,-.75],S.lit?[.87,2.02,-.49]:[1.0,2.15,-.38],[.66,.02],pull);
- const z=S.trunk.z;add('trunk',[-1.0,0,z-.24],[-.24,.62,z+.24],[-.55,z-.62],()=>zoom('trunk','重いトランクだ。手で押しても動かない。瓶を傾けたら、滑りそうだ。'));
- if(!S.found&&z<1.02)add('key',[-.80,0,1.22],[-.44,.16,1.58],[-.5,.95],()=>{S.found=1;sfx.ting(1);say('小さな鍵を拾った。')});
- if(S.bt>=1)add('btn',[BTN[0]-.2,0,BTN[1]-.2],[BTN[0]+.2,.08,BTN[1]+.2],[.62,1.2],()=>zoom('btn','瓶に入れたボタンだ。小さかったのに、鍋のふたほどある。'));
- add('bed_',[-1.8,0,-1.75],[-.93,.75,.30],[-.45,-.6],()=>zoom('bed_','寝台だ。引き出しに、月のしるしの錠がある。'));
- add('chair',[S.chair.x-.22,0,.18],[S.chair.x+.22,.95,.64],[S.chair.x-.3,-.15],()=>zoom('chair','木の椅子だ。瓶を傾けると、床を滑る。'));
- add('ball',[S.ball.x-.14,0,-1.24],[S.ball.x+.14,.28,-.96],[S.ball.x-.1,-.7],()=>zoom('ball','ガラスの浮き玉だ。瓶を傾けると転がる。'));
- if(S.lit)add('lamp',[.52,1.86,-.73],[.76,2.30,-.37],[.5,.1],()=>zoom('lamp','つり下げたランプ。瓶を傾けると揺れる。'));
- const sx=S.shelf.x;add('shelf',[sx-.5,0,-1.78],[sx+.5,2.1,-1.38],[sx,-.75],()=>zoom('shelf',sx<.9?'車輪のついた本棚。手で押しても動かない。':'本棚は、壁の端で止まっている。'));
- if(sx>.9){if(S.paper==='room'&&S.door>.8)add('tiny',[.0,0,-2.15],[.32,.32,-1.85],[.1,-1.15],()=>{S.paper='hand';puff(900,.1,.2);say('豆粒のような紙を拾った。字が小さすぎて、読めない。',4)});
-  add('door',[-.42,0,S.door>.8?-2.6:-1.86],[.42,2,S.door>.8?-2.4:-1.74],[0,-1.0],()=>zoom('door',S.door>.8?'外じゃない。ガラスの壁だ。向こうに、巨大な部屋がある。':S.found?'鍵穴が、人の頭ほどある。小さな鍵では、まるで合わない。':'扉だ。鍵穴が、人の頭ほどある。'))}
- if(S.dr.bed<1)add('lbed',[-.99,.12,-1.06],[-.87,.39,-.39],[-.38,-.725],()=>useLock('bed'));else if(S.jug==='room')add('jug',[-.95,.1,-1.06],[-.55,.42,-.39],[-.30,-.725],()=>{S.jug='hand';sfx.ting(.7);say('水差しだ。水が少し残っている。')});
- add('candle',[1.49,.80,-.21],[1.70,1.10,.07],[1.0,-.58],()=>zoom('candle','ろうそくが燃えている。'));
- if(S.pp&&S.pp.y<.1&&S.level<.3)add('paper',[S.pp.x-.36,0,S.pp.z-.47],[S.pp.x+.36,Math.max(.03,f+.03),S.pp.z+.47],[S.pp.x,S.pp.z+.72],()=>look('paper'));
- if(S.key&&S.ins===0&&S.key.lie>=1)add('bigkey',[-.36,0,S.key.z-.75],[.36,.2,S.key.z+.75],[.0,S.key.z+1.0],()=>zoom('bigkey','巨大な鍵だ。重くて、びくともしない。'));
+ const z=S.trunk.z;add('trunk',[-1.0,0,z-.24],[-.24,.62,z+.24],[-.55,z-.62],()=>look('trunk'));
+ if(!S.found&&z<1.02)add('key',[-.80,0,1.22],[-.44,.16,1.58],[-.5,.95],()=>{S.found=1;sfx.ting(1)});
+ add('bed_',[-1.8,0,-1.75],[-.93,.75,.30],[-.45,-.6],()=>look('bed_'));
+ add('chair',[S.chair.x-.22,0,.18],[S.chair.x+.22,.95,.64],[S.chair.x-.3,-.15],()=>look('chair'));
+ add('ball',[S.ball.x-.14,0,-1.24],[S.ball.x+.14,.28,-.96],[S.ball.x-.1,-.7],()=>look('ball'));
+ if(S.lit)add('lamp',[.52,1.86,-.73],[.76,2.30,-.37],[.5,.1],()=>look('lamp'));
+ const sx=S.shelf.x;add('shelf',[sx-.5,0,-1.78],[sx+.5,2.1,-1.38],[sx,-.75],()=>look('shelf'));
+ if(sx>.9){if(S.jug==='room'&&S.door>.8)add('jug',[.0,0,-2.2],[.34,.34,-1.82],[.1,-1.15],()=>{S.jug='hand';sfx.ting(.7)});
+  add('door',[-.42,0,S.door>.8?-2.6:-1.86],[.42,2,S.door>.8?-2.4:-1.74],[0,-1.0],()=>look('door'))}
+ add('candle',[1.49,.80,-.21],[1.70,1.10,.07],[1.0,-.58],()=>look('candle'));
+ if(S.key&&S.ins===0&&S.key.lie>=1)add('bigkey',[-.36,0,S.key.z-.75],[.36,.2,S.key.z+.75],[.0,S.key.z+1.0],()=>look('bigkey'));
  if(f>.1)add('water',[-1.8,f-.04,-1.8],[1.8,f+.01,1.8],null,()=>{if(S.have)dunk()});
- for(const[n,a,b,c]of[['winS',[-.30,1.25,1.72],[.22,1.8,1.9],[-.04,1.15]],['winE',[1.7,1.3,.13],[1.9,1.75,.57],[.95,.35]],['winW',[-1.9,1.3,-.97],[-1.7,1.75,-.53],[-.75,-.75]]])add(n,a,b,c,()=>zoom(n,'丸窓の外は、まっ暗だ。'));
- add('nail',[.35,0,1.68],[1.25,2.05,1.85],[.8,1.1],()=>zoom('nail','板でふさがれた扉。びくともしない。'));
- add('desk',[1.1,.0,-.36],[1.8,.80,1.06],[.72,-.05],()=>zoom('desk','航海日誌がある。「瓶にしたことは、この部屋にも起きる」'));
- add('sketch',[-1.85,1.38,.15],[-1.72,1.86,.55],[-.75,.35],()=>zoom('sketch','瓶の中に部屋がある絵。その部屋の人も、瓶を持っている。'));
- add('hole',[-.42,2.68,-.42],[.42,2.9,.42],[0,.5],()=>zoom('hole',S.lid>.5?'穴の向こうで、巨大な何かが動いた。':'天井に、丸い板がはまっている。瓶の栓に似ている。'));
- if(S.lit||S.have){const y=S.lift||0;add('me',[S.x-.24,y+.05,S.z-.24],[S.x+.24,y+1.68,S.z+.24],null,()=>{if(!S.lit){say('自分だ。暗くて、よく見えない。');return}look('me');lookT={y:Math.atan2(-(BULB.x-S.x),-(BULB.z-S.z)),p:.12,k:0};say(S.pp?'自分だ。額に、しるしが3つある。':'自分だ。額に、見覚えのないしるしがある。',4)})}
+ for(const[n,a,b,c]of[['winS',[-.30,1.25,1.72],[.22,1.8,1.9],[-.04,1.15]],['winE',[1.7,1.3,.13],[1.9,1.75,.57],[.95,.35]],['winW',[-1.9,1.3,-.97],[-1.7,1.75,-.53],[-.75,-.75]]])add(n,a,b,c,()=>look(n));
+ add('nail',[.35,0,1.68],[1.25,2.05,1.85],[.8,1.1],()=>look('nail'));
+ add('desk',[1.1,.0,-.36],[1.8,.80,1.06],[.72,-.05],()=>look('desk'));
+ add('sketch',[-1.85,1.38,.15],[-1.72,1.86,.55],[-.75,.35],()=>look('sketch'));
+ add('hole',[-.42,2.68,-.42],[.42,2.9,.42],[0,.5],()=>look('hole'));
+ if(S.lit||S.have){const y=S.lift||0;add('me',[S.x-.24,y+.05,S.z-.24],[S.x+.24,y+1.68,S.z+.24],null,()=>{if(!S.lit)return;look('me');lookT={y:Math.atan2(-(BULB.x-S.x),-(BULB.z-S.z)),p:.12,k:0}})}
  /* what hangs on the side you look through cannot be touched */const gone=focus?[]:[['shelf','door','tiny'],['winE'],['nail','winS'],['sketch','winW']][((S.wall+2)%4+4)%4];return L.filter(o=>!gone.includes(o.n))};
-function pull(){sfx.click();S.lvr+=1.2;if(S.lit){if(S.lit<1)return;act(.12,k=>S.lit=1-k).then(()=>S.lit=0);return}S.lamp1=1;S.lit=.01;tween(.6,k=>S.lit=k<.25?k*3:k<.45?.2:ease(k));if(!S.seen.turn){S.seen.turn=1;later(()=>say('◀ ▶ で部屋を回す。気になる物に触れる。',5),1500)}}
-/* the bottle rocks once by itself, to show that it can */
-function nudge(){tween(1.7,k=>{if(!tilting)S.tr=Math.sin(k*9.42)*4*RAD*(1-k)}).then(()=>{if(!tilting){S.tr=0;say('瓶の上で指を動かすと、瓶が傾く。部屋の物も滑る。',5)}})}
+function pull(){sfx.click();S.lvr+=1.2;if(S.lit){if(S.lit<1)return;act(.12,k=>S.lit=1-k).then(()=>S.lit=0);return}S.lamp1=1;S.lit=.01;tween(.6,k=>S.lit=k<.25?k*3:k<.45?.2:ease(k));if(!S.seen.turn){S.seen.turn=1;later(nudge,1400)}}
+/* the bottle rocks by itself, and the cabin with it, until you have tried it */
+function nudge(){if(S.seen.tilt||S.fin)return;tween(1.9,k=>{if(!tilting)S.tr=Math.sin(k*9.42)*9*RAD*(1-k)}).then(()=>{if(!tilting)S.tr=0;later(nudge,9000)})}
 let tilting=null;
-const SMALL=['key','cord','candle','tiny','lbed','jug','paper','btn'],BIG=['bed_','lamp','desk','shelf','door','nail','sketch','water','winS','winE','winW','hole'];
+const SMALL=['key','cord','candle','jug'],BIG=['bed_','lamp','desk','shelf','door','nail','sketch','water','winS','winE','winW','hole'];
 /* while looking closely: what else is under the finger */
 function pickAt(x,y,not){ray.setFromCamera(ndc(x,y,rD),cD);const L=[];for(const o of THINGS()){if(o.n===not||o.n==='me'||o.n==='water')continue;const p=SMALL.includes(o.n)?.02:0,d=hitBox(o.lo.map(v=>v-p),o.hi.map(v=>v+p));if(d<1e8)L.push([d-(SMALL.includes(o.n)?.15:0),o])}L.sort((a,b)=>a[0]-b[0]);const o=L[0]?.[1];return o&&(SMALL.includes(o.n)||!BIG.includes(not))?o:null}
 /* the thing meant by a touch at x, y */
@@ -137,18 +132,19 @@ const turnBy=d=>{if($('tl').hidden)return;S.wall+=d;puff(420,.18,.12)};
 $('tl').onclick=()=>turnBy(-1);$('tr').onclick=()=>turnBy(1);
 cv.addEventListener('pointerdown',e=>{if(!playing||S.done||S.fin)return;audio();try{cv.setPointerCapture(e.pointerId)}catch(_){}const x=e.clientX,y=e.clientY,d={x,y,sx:x,sy:y,px:x,py:y,mv:0,what:'look',type:e.pointerType};
  if(focus){d.what='focus';drag.set(e.pointerId,d);return}
- const b=onBottle(x,y);if(S.flip>.9||S.dunk>=1)d.what='tapB';else if(b==='cork')d.what='cork';else if(b&&!S.dunk)d.what='bottle';drag.set(e.pointerId,d)});
-cv.addEventListener('pointermove',e=>{const d=drag.get(e.pointerId);if(!d)return;d.x=e.clientX;d.y=e.clientY;const dx=d.x-d.sx,dy=d.y-d.sy;d.mv=Math.max(d.mv,Math.hypot(dx,dy));if(d.what==='cork'&&d.mv>12)d.what='bottle';if(d.what==='low'&&d.mv>12)d.what='look';
- if(d.what==='bottle'){const u=Math.min(w,460)*.28;tilting=d;{const a=S.wall*Math.PI/2,sx=clamp(dx/u,-1,1)*18*RAD,sy=clamp(dy/u,-1,1)*18*RAD;S.tr=sx*Math.cos(a)-sy*Math.sin(a);S.tp=sx*Math.sin(a)+sy*Math.cos(a)}if(S.top&&-dy>h*.16)flipOver()}
+ const b=onBottle(x,y);if(S.flip>.9||S.dunk>=1)d.what='tapB';else if(onTray(x,y)){d.what='item';sfx.click()}else if(b==='cork')d.what='cork';else if(b&&!S.dunk)d.what='bottle';drag.set(e.pointerId,d)});
+cv.addEventListener('pointermove',e=>{const d=drag.get(e.pointerId);if(!d)return;d.x=e.clientX;d.y=e.clientY;const dx=d.x-d.sx,dy=d.y-d.sy;d.mv=Math.max(d.mv,Math.hypot(dx,dy));if(d.what==='item'){trayTo(d.x,d.y,d.type==='touch');return}
+ /* a cork can be pulled as well as touched */if(d.what==='cork'&&d.mv>16){if(S.cork&&-dy>Math.abs(dx)){d.what='done';toggleCork()}else d.what='bottle'}
+ if(d.what==='bottle'){const u=Math.min(w,460)*.28;tilting=d;{if(d.mv>u*.5)S.seen.tilt=1;const a=S.wall*Math.PI/2,g=(S.top?32:18)*RAD,sx=clamp(dx/u,-1,1)*g,sy=clamp(dy/u,-1,1)*g;S.tr=sx*Math.cos(a)-sy*Math.sin(a);S.tp=sx*Math.sin(a)+sy*Math.cos(a)}if(-dy>h*.16&&!d.far){if(S.top){d.far=1;flipOver()}else if(S.jug==='gone'&&S.level>.1&&!S.dunk){d.far=1;S.tr=S.tp=0;dunk()}}if(d.far)S.tr=S.tp=0}
  d.px=d.x;d.py=d.y});
-const up_=e=>{const d=drag.get(e.pointerId);if(!d)return;drag.delete(e.pointerId);if(d.what==='focus'){if(focus&&!focus.out&&d.mv<14&&fk>.6)focusTap(d.x,d.y);return}if(d.what==='look'&&d.mv>=36&&Math.abs(d.x-d.sx)>Math.abs(d.y-d.sy)*1.3){turnBy(d.x<d.sx?1:-1);return}if(d===tilting){tilting=null}if(d.what==='bottle'){S.tr=S.tp=0;if(d.mv<8){hit(1500,.5,.12,'sine',.99);later(()=>{hit(95,.9,.5);S.shake=Math.max(S.shake,.3)},130)}return}
+const up_=e=>{const d=drag.get(e.pointerId);if(!d)return;drag.delete(e.pointerId);if(d.what==='focus'){if(focus&&!focus.out&&d.mv<14&&fk>.6)focusTap(d.x,d.y);return}if(d.what==='look'&&d.mv>=36&&Math.abs(d.x-d.sx)>Math.abs(d.y-d.sy)*1.3){turnBy(d.x<d.sx?1:-1);return}if(d===tilting){tilting=null}if(d.what==='item'){letGo(d.x,d.y,d.mv);return}if(d.what==='done')return;if(d.what==='bottle'){S.tr=S.tp=0;if(d.mv<8){hit(1500,.5,.12,'sine',.99);later(()=>{hit(95,.9,.5);S.shake=Math.max(S.shake,.3)},130)}return}
  if(d.what==='tapB'){if(d.mv<14){if(S.flip>.9)toggleCork();else if(S.dunk>=1)liftUp()}return}if(d.mv>=12)return;if(d.what==='cork')toggleCork();else tap(d.x,d.y)};
 cv.addEventListener('pointerup',up_);cv.addEventListener('pointercancel',up_);
 addEventListener('keydown',e=>{if(e.target.tagName==='BUTTON'&&/Enter|Space/.test(e.code))return;keys[e.code]=1;if(e.code==='ArrowLeft'||e.code==='KeyQ'||e.code==='ArrowRight'){if(!e.repeat&&playing&&!$('tl').hidden)turnBy(e.code==='ArrowRight'?1:-1);return}if(e.code==='KeyE'&&S.have&&!$('hold').hidden)$('hold').click()});addEventListener('keyup',e=>keys[e.code]=0);addEventListener('blur',()=>{for(const k in keys)keys[k]=0});
 
 /* ---------- the world's rules ---------- */
 const slide=(o,k,a,lo,hi,dt,hitV)=>{const g=Math.abs(a)>5*RAD?Math.sin(a)*9:0;o.v+=g*dt;if(!g)o.v*=Math.exp(-dt*7);o.v*=Math.exp(-dt*.9);o[k]+=o.v*dt;let b=0;if(o[k]<lo){b=-o.v;o[k]=lo;o.v*=-.18}if(o[k]>hi){b=o.v;o[k]=hi;o.v*=-.18}if(b>.35){sfx.thud(Math.min(1,b*.45)*hitV);S.shake=Math.max(S.shake,Math.min(.5,b*.2)*hitV)}return Math.abs(o.v)};
-const blocks=()=>{const z=S.trunk.z,x=S.shelf.x,c=S.chair.x;return[[-1.8,-.93,-1.8,.35],[1.11,1.8,-.35,1.05],[x-.5,x+.5,-1.8,-1.37],[-1.0,-.24,z-.23,z+.23],[c-.22,c+.22,.2,.62],...(S.door>.3?[[-.52,-.36,-1.8,-1.0]]:[]),...(S.bt?[[BTN[0]-.16,BTN[0]+.16,BTN[1]-.16,BTN[1]+.16]]:[]),...(S.dr.bed>.3?[[-.93,-.58,-1.05,-.40]]:[]),]};
+const blocks=()=>{const z=S.trunk.z,x=S.shelf.x,c=S.chair.x;return[[-1.8,-.93,-1.8,.35],[1.11,1.8,-.35,1.05],[x-.5,x+.5,-1.8,-1.37],[-1.0,-.24,z-.23,z+.23],[c-.22,c+.22,.2,.62],...(S.door>.3?[[-.52,-.36,-1.8,-1.0]]:[]),]};
 /* find a way round the furniture on a 12 cm grid; ends at the free spot nearest the goal */
 function route(gx,gz){if(S.float>.3)return[[gx,gz]];const N=27,D=.12,bs=blocks(),at=i=>(i-(N-1)/2)*D,ix=v=>clamp(Math.round(v/D+(N-1)/2),0,N-1),free=(i,j)=>{const x=at(i),z=at(j);return bs.every(([a,b,c,d])=>Math.hypot(x-clamp(x,a,b),z-clamp(z,c,d))>=.215)};
  const s=ix(S.x)*N+ix(S.z),from=new Int16Array(N*N).fill(-1),q=[s];from[s]=s;let best=s,bd=1e9;for(let k=0;k<q.length;k++){const c=q[k],i=c/N|0,j=c%N,d=Math.hypot(at(i)-gx,at(j)-gz);if(d<bd){bd=d;best=c}if(d<.07)break;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const u=i+a,v=j+b;if(u<0||v<0||u>=N||v>=N)continue;const e=u*N+v;if(from[e]<0&&free(u,v)&&(!a||!b||free(i+a,j)&&free(i,j+b))){from[e]=c;q.push(e)}}}
@@ -163,17 +159,16 @@ function move(dt){let mx=0,mz=0;mx+=(keys.KeyD?1:0)-(keys.KeyA?1:0);mz+=(keys.Ke
  S.x=clamp(S.x,-1.58,1.58);S.z=clamp(S.z,-1.56,1.58);const sp=Math.hypot(S.x-ox,S.z-oz)/Math.max(dt,1e-4);const s0=Math.floor(stride/Math.PI+.5);S.spd=Math.min(sp,1.6);return[s0,S.spd]}
 function update(dt,end=true){T+=dt;if(playing&&!S.done)S.secs+=dt;
  for(const a of[...anims]){a.t+=dt/a.d;a.f(Math.min(1,a.t));if(a.t>=1){const i=anims.indexOf(a);if(i>=0)anims.splice(i,1);a.r()}}
- if(sayT>0&&(sayT-=dt)<=0)$('say').classList.remove('on');
  const sp=(x,v,to,k,c)=>v+((to-x)*k-v*c)*dt;S.vr=sp(S.roll,S.vr,S.tr,90,16);S.roll+=S.vr*dt;const tp=S.tp+(S.pitchX?-S.pitchX:0);S.vp=sp(S.pitch,S.vp,tp,90,16);S.pitch+=S.vp*dt;
  const r=S.roll,p=S.pitch;
  S.lvr=sp(S.lampR,S.lvr,r,22,1.3);S.lampR+=S.lvr*dt;S.lvp=sp(S.lampP,S.lvp,-p,22,1.3);S.lampP+=S.lvp*dt;
  if(S.lidHit>0&&(S.lidHit-=dt)<=0)sfx.lid();
- if(S.have&&!S.end){const wtr=S.level>.45;if(!wtr){slide(S.trunk,'z',p,.20,1.38,dt,1);if(S.trunk.z<.95&&!S.found&&!S.seen.glint){S.seen.glint=1;say('トランクの下に、鍵が落ちている。',4)}}if(S.shelf.x<1&&!S.flip){slide(S.shelf,'x',r,0,1,dt,1);if(S.shelf.x>=1){sfx.click();S.shelf.x=1;S.shake=.5;if(!S.key)say('本棚の裏に、扉がある。',4)}}slide(S.chair,'x',r,.22,.80,dt,.6);slide(S.ball,'x',r,S.shelf.x>.3?S.shelf.x+.2:-.6,1.62,dt,.3);S.ball.x=Math.max(S.ball.x,-.75)}
+ if(S.have&&!S.end){const wtr=S.level>.45;if(!wtr){slide(S.trunk,'z',p,.20,1.38,dt,1);}if(S.shelf.x<1&&!S.flip){slide(S.shelf,'x',r,0,1,dt,1);if(S.shelf.x>=1){sfx.click();S.shelf.x=1;S.shake=.5;}}slide(S.chair,'x',r,.22,.80,dt,.6);slide(S.ball,'x',r,S.shelf.x>.3?S.shelf.x+.2:-.6,1.62,dt,.3);S.ball.x=Math.max(S.ball.x,-.75)}
  {const v=Math.abs(S.shelf.v)*(S.shelf.x<1?1:0)+Math.abs(S.trunk.v)+Math.abs(S.chair.v)*.4;if(v>.3&&Math.random()<dt*22)puff(130+v*60,.12,Math.min(.5,v*.16),2)}
- const K=S.key;if(K){if(K.y>.11||K.lie<1){K.v-=9.8*dt;K.y+=K.v*dt;const fl=mix(.95,.10,K.lie);if(K.y<fl){K.y=fl;if(K.v<-1&&K.n<3){if(!K.n){sfx.boom();sfx.ting(1);S.shake=1.5;later(()=>say('天井から、巨大な鍵が落ちてきた。',4),500)}else sfx.thud(.5);K.n++;K.v*=-.18}else K.v=0}if(K.n)K.lie=Math.min(1,K.lie+dt*2.1);if(K.lie>=1&&K.y<.11)K.y=.10}
+ const K=S.key;if(K){if(K.y>.11||K.lie<1){K.v-=9.8*dt;K.y+=K.v*dt;const fl=mix(.95,.10,K.lie);if(K.y<fl){K.y=fl;if(K.v<-1&&K.n<3){if(!K.n){sfx.boom();sfx.ting(1);S.shake=1.5;}else sfx.thud(.5);K.n++;K.v*=-.18}else K.v=0}if(K.n)K.lie=Math.min(1,K.lie+dt*2.1);if(K.lie>=1&&K.y<.11)K.y=.10}
   if(K.lie>=1&&S.ins===0){const o={z:K.z,v:K.vz};slide(o,'z',p,S.shelf.x>=1?-.62:-.35,.75,dt,.8);K.z=o.z;K.vz=o.v;if(K.z<=-.60&&S.shelf.x>=1){S.ins=.001;sfx.ting(.6)}}
-  if(S.ins>0&&S.ins<2){const was=S.ins;S.ins=Math.min(2,S.ins+dt*.85);if(was<1&&S.ins>=1)sfx.click();if(was<1.9&&S.ins>=1.9){sfx.thud(1);tween(2,k=>S.door=Math.max(.001,k)).then(()=>{say('扉の向こうは、ガラスの壁だ。すきまに、何か置いてある。',5)})}}}
- propsTick(dt);
+  if(S.ins>0&&S.ins<2){const was=S.ins;S.ins=Math.min(2,S.ins+dt*.85);if(was<1&&S.ins>=1)sfx.click();if(was<1.9&&S.ins>=1.9){sfx.thud(1);tween(2,k=>S.door=Math.max(.001,k))}}}
+ trayTick(dt);
  /* water */
  {const pouring=S.jug==='pour',under=S.sunk&&S.dunk>=1&&!S.up;let rate=0;if(S.level<S.goal){if(under)rate=mix(.22,.52,clamp(S.level/1.6,0,1));else if(pouring)rate=.21}S.level=Math.min(S.goal,S.level+rate*dt);const fl=S.over&&!S.cork?S.flow:under?(S.level<S.goal?1+S.level*.15:.5):pouring&&S.level<S.goal?.7:0;S.flow+=(fl-S.flow)*(1-Math.exp(-dt*3));
   if(under&&S.level>=TOP-.02&&!S.full){S.full=1;later(liftUp,500)}
@@ -190,7 +185,7 @@ function update(dt,end=true){T+=dt;if(playing&&!S.done)S.secs+=dt;
 const mid4=new THREE.Matrix4(),s26=new THREE.Matrix4().makeScale(SC,SC,SC);
 function settle(){if(!A)return;pose(A);pose(B);place(A,m4.identity());mB.copy(btl).multiply(s26);place(B,mB);pose(C2);place(C2,mid4.copy(mB).multiply(mB));
  const set=(o,m)=>{o.matrixAutoUpdate=false;o.matrix.copy(m);o.updateMatrixWorld(true)};set(bA,btl);set(bB,mid4.copy(mB).multiply(btl));bB.glass.forEach(m=>m.material.uniforms.inv.value.copy(mB).invert());
- {const q=ease(corkP),t=V(0,.105,0).lerp(V(.155,.02,-.02),1-q);t.y+=Math.sin(q*3.14)*.08;cork.visible=true;cork.matrixAutoUpdate=false;const loose=V(.0,EYE.y-.70,.12);const cm=new THREE.Matrix4().makeTranslation(t.x,t.y,t.z);if(q<.02)cork.visible=false;cork.matrix.copy(btl).multiply(cm);cork.updateMatrixWorld(true)}
- iKey.visible=itemA?.kind==='key';iPaper.visible=itemA?.kind==='paper';iBtn.visible=itemA?.kind==='btn';iJug.visible=itemA?.kind==='jug';stream.visible=false;if(itemA){const o=itemA.kind==='key'?iKey:itemA.kind==='paper'?iPaper:itemA.kind==='btn'?iBtn:iJug;o.matrixAutoUpdate=false;const e=new THREE.Quaternion();if(o===iJug){e.copy(btQ).multiply(q1.setFromAxisAngle(V(0,0,1),itemA.tip*1.75));o.matrix.compose(itemA.p.clone().add(V(0,-.05,0)),e,V(.55,.55,.55))}else o.matrix.compose(itemA.p.clone().add(V(0,-.035,0)),btQ,V(1,1,1));o.updateMatrixWorld(true);
-  if(o===iJug&&itemA.tip>=1&&S.level<S.goal){stream.visible=true;const tip=V(-.05,.225,0).applyMatrix4(o.matrix),m=wq(0,.10,0);stream.matrixAutoUpdate=false;const L=Math.max(.02,tip.y-m.y);stream.matrix.compose(V((tip.x+m.x)/2,tip.y,(tip.z+m.z)/2),q1.identity(),V(1,L,1));stream.updateMatrixWorld(true)}}
+ /* the cork in the neck, or waiting on the left */{const q=ease(corkP),a=corkRest(),b=wq(0,.105,0),sh=corkW*Math.sin(T*52);cork.matrixAutoUpdate=false;a.lerp(b,q).addScaledVector(upA(),Math.sin(q*3.14)*.06);const Q=body.quaternion.clone().slerp(q0.setFromRotationMatrix(btl),q).multiply(q1.setFromAxisAngle(V(0,0,1),sh*.16));cork.visible=!S.end;cork.matrix.compose(a,Q,V(1,1,1));cork.updateMatrixWorld(true)}
+ const it=itemA||(tray?{kind:tray.kind,p:trayP(),tip:0}:null);iGlow.visible=!!tray&&!itemA;if(iGlow.visible){iGlow.position.copy(off(trayP(),0,tray.kind==='jug'?.035:.002));iGlow.updateMatrixWorld(true)}iKey.visible=it?.kind==='key';iJug.visible=it?.kind==='jug';stream.visible=false;if(it){const o=iKey.visible?iKey:iJug,e=body.quaternion.clone().multiply(q0.setFromAxisAngle(V(0,1,0),Math.PI));o.matrixAutoUpdate=false;if(o===iJug)o.matrix.compose(it.p,e.multiply(q1.setFromAxisAngle(V(0,0,1),it.tip*1.75)),V(.34,.34,.34));else o.matrix.compose(it.p,e,V(1,1,1));o.updateMatrixWorld(true);
+  if(o===iJug&&it.tip>=1&&S.level<S.goal){stream.visible=true;const tip=V(-.05,.225,0).applyMatrix4(o.matrix),m=wq(0,.10,0);stream.matrixAutoUpdate=false;const L=Math.max(.02,tip.y-m.y);stream.matrix.compose(V((tip.x+m.x)/2,tip.y,(tip.z+m.z)/2),q1.identity(),V(1,L,1));stream.updateMatrixWorld(true)}}
  bead.visible=S.dropIn<.32&&S.drop===null&&S.jug==='gone'&&!S.cork&&!S.sunk&&!S.top;if(bead.visible){const m=mouthP();bead.position.set(m.x,m.y+.30*S.dropIn/.32,m.z);bead.updateMatrixWorld(true)}}

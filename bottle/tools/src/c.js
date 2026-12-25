@@ -51,7 +51,7 @@ vR=(m*vec4(position,1.)).xyz;vN=mat3(m)*normal;vec4 w=modelMatrix*vec4(vR,1.);
 vec4 w=modelMatrix*vec4(position,1.);vR=(inv*w).xyz;vN=mat3(inv)*mat3(modelMatrix)*normal;
 #endif
 gl_Position=projectionMatrix*viewMatrix*w;}`;
-const FRAG=`precision highp sampler2DShadow;uniform mat4 inv;uniform sampler2D map,nr,mark;uniform vec3 tint,dif,emi;uniform float metal,rgh,bump,hole,real,alphaT,head;uniform vec3 bulb,flame;
+const FRAG=`precision highp sampler2DShadow;uniform mat4 inv;uniform sampler2D map,nr;uniform vec3 tint,dif,emi;uniform float metal,rgh,bump,hole,real,alphaT,head;uniform vec3 bulb,flame;
  varying vec3 vR,vN,vC,vO;varying vec2 vU;${ENV}${SURF}${CAUS}${TONE}
 #ifdef LM
  uniform sampler2D lmL,lmC;varying vec2 vL;
@@ -70,9 +70,6 @@ const FRAG=`precision highp sampler2DShadow;uniform mat4 inv;uniform sampler2D m
   if(head>.5&&vO.y>1.40)discard;
  #endif
   vec4 tx=texture2D(map,vU);
- #ifdef SKIN
-  {vec2 q=vec2(vO.x/.090+.5,(vO.y-MARKY)/.030+.5);if(vO.z>.05&&q.x>0.&&q.x<1.&&q.y>0.&&q.y<1.)tx.rgb=mix(tx.rgb,vec3(.055,.012,.010),texture2D(mark,q).a*.88);}
- #endif
  #ifdef CUT
   tx.a=(tx.a-alphaT)/max(fwidth(tx.a),1e-4)+.5;if(tx.a<=0.)discard;
  #endif
@@ -114,9 +111,9 @@ const P={/* name: colour, metal, roughness, bump, tint */
 const TX={};for(const k in P){const p=P[k];if(p[0]){TX[k]={map:tex(k+'_c',{srgb:true,clamp:p[0]>1&&p[0]!==4&&k!=='print'?false:false})};if(p[3])TX[k].nr=tex(k+'_n')}}
 const LMX={static:['lm_static_lamp','lm_static_candle'],mov:['lm_mov_lamp','lm_mov_candle']};for(const k in LMX)LMX[k]=LMX[k].map(n=>tex(n,{clamp:true,an:2}));
 let HD=null;
-function solid(name,inv,lm,o={}){const p=P[name],t=TX[name]||{},d={};if(lm)d.LM=1;if(t.nr)d.NR=1;d.NLMIN=p[0]===3?'-.35':'0.';if(p[0]===3){d.SKIN=1;d.MARKY='1.5575'}if(p[0]===5)d.CUT=1;if(p[0]>=3)d.HEAD=1;
+function solid(name,inv,lm,o={}){const p=P[name],t=TX[name]||{},d={};if(lm)d.LM=1;if(t.nr)d.NR=1;d.NLMIN=p[0]===3?'-.35':'0.';if(p[0]===3){d.SKIN=1}if(p[0]===5)d.CUT=1;if(p[0]>=3)d.HEAD=1;
  const u={...U,inv,map:{value:t.map||white},tint:{value:new THREE.Color(...(p[4]||[1,1,1]))},emi:{value:o.emi||V()},metal:{value:p[1]},rgh:{value:p[2]},bump:{value:p[3]||0},real:{value:o.real??1},alphaT:{value:name==='hair'?.35:.4},head:o.head||{value:0}};
- if(t.nr)u.nr={value:t.nr};if(p[0]===3)u.mark={value:markTex};if(lm){u.lmL={value:LMX[lm][0]};u.lmC={value:LMX[lm][1]}}
+ if(t.nr)u.nr={value:t.nr};if(lm){u.lmL={value:LMX[lm][0]};u.lmC={value:LMX[lm][1]}}
  const m=new THREE.ShaderMaterial({uniforms:u,defines:d,vertexShader:VERT,fragmentShader:fill(FRAG,HD),vertexColors:true,side:p[0]===5||name==='outfit'||o.two?THREE.DoubleSide:THREE.FrontSide});if(p[0]===5){m.alphaToCoverage=true}return m}
 
 /* ---------- water ---------- */
