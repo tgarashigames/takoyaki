@@ -8,7 +8,7 @@ const beamMat=new THREE.ShaderMaterial({uniforms:{t:U.t,k:{value:0}},transparent
  fragmentShader:'uniform float t,k;varying vec2 v;varying vec3 N,E;void main(){float f=pow(abs(dot(normalize(N),normalize(E))),1.6);float s=.8+.2*sin(v.x*50.+t*.4)*sin(v.x*23.-t*.3);gl_FragColor=vec4(vec3(1.,.86,.62)*(.10+.30*v.y*v.y)*f*s*k,1.);}'});
 const star=paint(128,128,g=>{g.translate(64,64);for(const[a,l,w]of[[0,62,5],[Math.PI/2,62,5],[Math.PI/4,30,3],[-Math.PI/4,30,3]]){g.save();g.rotate(a);const q=g.createLinearGradient(-l,0,l,0);q.addColorStop(0,'rgba(255,255,255,0)');q.addColorStop(.5,'rgba(255,255,255,1)');q.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=q;g.beginPath();g.moveTo(-l,0);g.lineTo(0,-w/2);g.lineTo(l,0);g.lineTo(0,w/2);g.fill();g.restore()}});
 function room(kind){/* 0 the room you are in, 1 the one in the bottle, 2 the one in the bottle in the bottle */
- const inv={value:new THREE.Matrix4()},r={g:new THREE.Group(),inv,kind,head:{value:0},o:{},solid:[],near:[[],[],[],[]]};const M={},mat=(m,lm,o={})=>{const k=m+(lm||'')+(o.k||'');return M[k]||(M[k]=solid(m,inv,lm,{...o,head:r.head,mini:kind>0}))};
+ const inv={value:new THREE.Matrix4()},r={g:new THREE.Group(),inv,kind,head:{value:0},dist:{value:0},o:{},solid:[],near:[[],[],[],[]]};const M={},mat=(m,lm,o={})=>{const k=m+(lm||'')+(o.k||'');return M[k]||(M[k]=solid(m,inv,lm,{...o,head:r.head,dist:r.dist,mini:kind>0}))};
  for(const n of ORDER){const g=r.o[n]=new THREE.Group();r.g.add(g)}
  for(const m of HD.mesh){const g=r.o[m.g];if(!g)continue;let mt,ob;if(m.g==='me'){ob=new THREE.SkinnedMesh(m.geo,mat(m.m,null));ob.bindMode='detached';ob.bind(sk.skel,new THREE.Matrix4());ob.frustumCulled=false;ob.isMe=1}
   else{const lm=m.g==='static'?'static':m.g==='pane'||m.g==='key'?null:'mov';if(m.g==='pane')mt=paneMat(inv);else if(m.g==='lamp')mt=mat(m.m,lm,{k:'L',real:0,emi:V()});else mt=mat(m.m,lm);if(m.g==='static'||m.g==='pane'){const f=byWall(m.geo),l=byWall(m.lod);f.forEach((q,i)=>{if(!q)return;const o=new THREE.Mesh(q,mt);o.userData={n:m.g,full:q,lod:l[i]||q};if(kind)o.geometry=o.userData.lod;g.add(o);r.solid.push(o);if(i<4)r.near[i].push(o)});continue}
@@ -58,12 +58,12 @@ const TH=[.37,.19,-.02,-.15,.46,-.11,-.4,.5,.19];
 const HANDS={key:{f:[.52,-.42,.74],p:[.25,-.85,-.45],c:[.62,.70,.95,1.1],t:TH,w:[1,0,0]},
  cork:{f:[.52,-.42,.74],p:[.25,-.85,-.45],c:[.50,.95,1.45,1.55],t:[.38,-.08,.17,-.22,.61,-.28,-.44,.67,-.06],w:[1,0,0]},
  jug:{f:[.42,.05,.9],p:[.75,-.25,-.4],c:[1.15,1.2,1.25,1.3],t:[.3,.3,.1,-.2,.6,-.1,-.3,.6,.1],w:[0,1,0]},
- point:{f:[.24,-.74,.62],p:[.2,-.7,-.7],c:[.22,1.45,1.55,1.6],t:[.5,.2,.1,-.2,.9,-.2,-.5,.8,0],w:[0,0,1]}};
+ palm:{f:[.62,-.10,.78],p:[-.10,1,.10],c:[.24,.26,.30,.36],t:[.55,.10,.10,0,.1,0,0,0,0],w:[0,0,1]}};
 const RH={x:.1,y:0,k:0,want:0,mode:'key',tuck:0,tip:0,over:null,ok:0,at:V(),f:V(0,-1,0),p:V(0,0,-1),c:[1,1,1,1],t:[...TH],w:[1,0,0],q:new THREE.Quaternion()};
 function gripTo(dt){const g=HANDS[RH.mode],e=RH.k<.01?1:1-Math.exp(-dt*11),l=(a,b)=>b.forEach((v,i)=>a[i]+=(v-a[i])*e);RH.f.lerp(V(...g.f),e);RH.p.lerp(V(...g.p),e);l(RH.c,g.c);l(RH.t,g.t);l(RH.w,g.w);RH.k+=clamp(RH.want-RH.k,-1.9*dt,1.9*dt)}
 const endOf=n=>{const b=sk.by[n+'.R'],r=sk.rest[n+'.R'];return b.localToWorld(r.t.clone().sub(r.h))};
 /* the point of the hand that does the holding: between finger and thumb, inside the fist, or the end of the finger */
-function holdPt(){const o=V(),a=endOf('finger2-3');if(RH.w[0]>.001)o.addScaledVector(a.clone().add(endOf('finger1-3')).multiplyScalar(.5),RH.w[0]);if(RH.w[1]>.001)o.addScaledVector(V().setFromMatrixPosition(sk.by['finger3-1.R'].matrixWorld).lerp(endOf('finger3-3'),.5),RH.w[1]);if(RH.w[2]>.001)o.addScaledVector(a,RH.w[2]);return o.multiplyScalar(1/(RH.w[0]+RH.w[1]+RH.w[2]))}
+function holdPt(){const o=V(),a=endOf('finger2-3');if(RH.w[0]>.001)o.addScaledVector(a.clone().add(endOf('finger1-3')).multiplyScalar(.5),RH.w[0]);if(RH.w[1]>.001)o.addScaledVector(V().setFromMatrixPosition(sk.by['finger3-1.R'].matrixWorld).lerp(endOf('finger3-3'),.5),RH.w[1]);if(RH.w[2]>.001){/* the hollow of the open hand */const p=n=>V().setFromMatrixPosition(sk.by[n+'.R'].matrixWorld),q=new THREE.Quaternion().setFromRotationMatrix(sk.by['wrist.R'].matrixWorld);o.addScaledVector(p('wrist').lerp(p('finger3-1'),.78).addScaledVector(arm.R.p.clone().applyQuaternion(q),.016),RH.w[2])}return o.multiplyScalar(1/(RH.w[0]+RH.w[1]+RH.w[2]))}
 let stride=0,gait=0;
 function legs(dt,speed){stride+=speed*dt*4.4;gait+=((speed>.05?1:0)-gait)*(1-Math.exp(-dt*9));const fl=S.float||0,duck=S.duck||0;const kn=duck>0?Math.acos(clamp(1-duck/.40,-1,1)):0;
  for(const[s,o]of[['L',0],['R',Math.PI]]){const a=stride+o,sw=Math.sin(a)*.42*gait,kb=(Math.max(0,Math.cos(a))*.75+.06)*gait,fk=fl*(.25*Math.sin(T*2.2+o)),fn=fl*(.55+.3*Math.sin(T*2.2+o+1));
@@ -73,19 +73,20 @@ function legs(dt,speed){stride+=speed*dt*4.4;gait+=((speed>.05?1:0)-gait)*(1-Mat
 /* ---------- where you, your eyes and the bottle are ---------- */
 const cA=new THREE.PerspectiveCamera(70,1,.03,60),cD=new THREE.PerspectiveCamera(30,1,1,40),scene=new THREE.Scene();scene.matrixWorldAutoUpdate=false;
 const EYE=V(0,1.545,.115);const eyeP=V(),fw=V(),rt=V(),yawQ=new THREE.Quaternion(),btl=new THREE.Matrix4(),tiltQ=new THREE.Quaternion(),btP=V(),btQ=new THREE.Quaternion();
-let A,B,C2,bA,bB,cork,iKey,iJug,stream,twine,big,lip;
+let A,B,C2,bA,bB,cork,iKey,iJug,stream,twine,big,pourOut;
 const bodyToRoom=p=>p.clone().applyQuaternion(body.quaternion).add(body.position),roomToBody=p=>p.clone().sub(body.position).applyQuaternion(body.quaternion.clone().invert());
 /* how far the arms are let down, to hold the bottle under the water of the cabin */let armDn=0;
+const tiltK=()=>ease(clamp(S.pr/1.6,0,1));
 function posture(dt,speed){const bob=legs(dt,speed),duck=S.duck||0;gripTo(dt);
- body.position.set(S.x,(S.lift||0)+S.pull,S.z);body.quaternion.setFromAxisAngle(V(0,1,0),S.yaw+Math.PI);
+ body.position.set(S.x,S.lift||0,S.z);body.quaternion.setFromAxisAngle(V(0,1,0),S.yaw+Math.PI);
  sk.by.root.position.y=sk.rest.root.h.y-duck-bob*.6;
  const lk=S.look;sk.by.head.quaternion.setFromAxisAngle(V(1,0,0),-lk*.55+.18);sk.by.neck01.quaternion.setFromAxisAngle(V(1,0,0),-lk*.3+.12);
  eyeP.copy(EYE);eyeP.y-=duck+bob;eyeP.copy(bodyToRoom(eyeP));
- btP.copy(bodyToRoom(V(0,EYE.y-.240-duck-bob-armDn,mix(.425,.37,clamp(armDn*4,0,1)))));btQ.copy(body.quaternion).multiply(q0.setFromAxisAngle(V(0,1,0),Math.PI));
- tiltQ.setFromEuler(new THREE.Euler(S.pitch,0,-S.roll,'XYZ'));const th=q3.setFromAxisAngle(V(0,1,0),S.vw*Math.PI/2).clone(),q=btQ.clone().multiply(th).multiply(tiltQ),qh=q.clone().multiply(th.clone().invert());
+ btP.copy(bodyToRoom(V(.035*tiltK(),EYE.y-.240-duck-bob-armDn+.060*tiltK(),mix(.425,.37,clamp(armDn*4,0,1)))));btQ.copy(body.quaternion).multiply(q0.setFromAxisAngle(V(0,1,0),Math.PI));
+ tiltQ.setFromEuler(new THREE.Euler(S.pitch,0,-S.roll,'XYZ'));const th=q3.setFromAxisAngle(V(0,1,0),S.vw*Math.PI/2).clone(),rl=k=>new THREE.Quaternion().setFromAxisAngle(V(0,0,1),-S.pr*k),q=btQ.clone().multiply(rl(1)).multiply(th).multiply(tiltQ),/* it rolls in the left hand, which itself turns only a little */qh=btQ.clone().multiply(rl(.20)).multiply(th).multiply(tiltQ).multiply(th.clone().invert());
  /* turn it about its middle, not its foot */
- const mid=V(0,.055,0),base=btP.clone().add(mid).sub(mid.clone().applyQuaternion(q));btl.compose(base,q,V(1,1,1));
- for(const s of['L','R']){const sg=arm[s].sg,r=.106,lp=(x,y,z)=>roomToBody(V(-x,y,-z).applyQuaternion(qh).add(base));/* bottle frame faces the other way round */
+ const mid=V(0,.055,0),base=btP.clone().add(mid).sub(mid.clone().applyQuaternion(q));btl.compose(base,q,V(1,1,1));const baseH=btP.clone().add(mid).sub(mid.clone().applyQuaternion(qh));
+ for(const s of['L','R']){const sg=arm[s].sg,r=.106,lp=(x,y,z)=>roomToBody(V(-x,y,-z).applyQuaternion(qh).add(baseH));/* bottle frame faces the other way round */
   const to=lp(sg*(r+.030),.020,-.075),a=lp(sg*(r+.012),.030,.04),up=lp(0,.03,0),fd=a.sub(to).normalize(),pd=up.sub(to);pd.addScaledVector(fd,-pd.dot(fd)).normalize();
   if(s==='L'||RH.k<=.001){reach(s,to,fd,pd,.40,.55);continue}
   /* the right hand leaves the bottle to carry something: turn it, see where its fingers end up, then move it so that they are where they should be */
@@ -129,7 +130,7 @@ function shadowCams(){const D=[[0,-1,0],[1,0,0],[-1,0,0],[0,0,1],[0,0,-1]];D.for
   const x=i%3,y=i/3|0,b=new THREE.Matrix4().set(1/6,0,0,(x+.5)/3,0,.25,0,(y+.5)/2,0,0,.5,.5,0,0,0,1);U.shM.value.push(b.multiply(c.projectionMatrix).multiply(c.matrixWorldInverse))});U.shS.value=shS.depthTexture;U.shD.value=shD.depthTexture}
 const shF=new THREE.Frustum();
 function castShadows(t,want){coarse(A,t===shD);const mid=V(S.x,.95+(S.lift||0),S.z),mine=[];const vis=[];A.g.traverse(o=>{if(o.isMesh||o.isPoints||o.isSprite){vis.push([o,o.visible]);if(o.isMe)mine.push(o);const n=o.userData.n;o.visible=o.visible&&!!n&&want(n)&&!!o.parent.visible}});
- R.setRenderTarget(t);R.setClearColor(0xffffff,1);R.clear();scene.overrideMaterial=deep;t.scissorTest=true;const bv=[bA?.visible,B.g.visible,items.visible];if(bA)bA.visible=want('me')&&false;B.g.visible=false;items.visible=false;if(C2)C2.g.visible=false;if(big)big.visible=false;
+ R.setRenderTarget(t);R.setClearColor(0xffffff,1);R.clear();scene.overrideMaterial=deep;t.scissorTest=true;const bv=[bA?.visible,B.g.visible,items.visible];if(bA)bA.visible=want('me')&&false;B.g.visible=false;items.visible=false;if(C2)C2.g.visible=false;
  shCam.forEach((c,i)=>{t.viewport.set((i%3)*TILE,(i/3|0)*TILE,TILE,TILE);t.scissor.copy(t.viewport);R.setRenderTarget(t);shF.setFromProjectionMatrix(m4.multiplyMatrices(c.projectionMatrix,c.matrixWorldInverse));const near=want('me')&&!focus&&shF.intersectsSphere(new THREE.Sphere(mid,1.0));for(const o of mine)o.visible=near;R.render(scene,c)});coarse(A,false);t.scissorTest=false;scene.overrideMaterial=null;bA.visible=bv[0];B.g.visible=bv[1];items.visible=bv[2];for(const[o,v]of vis)o.visible=v}
 const items=new THREE.Group();
 /* leave out the walls you look through; props that hang on them go too */

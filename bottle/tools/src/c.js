@@ -36,9 +36,6 @@ const ENV=`uniform sampler2D envL,envC;uniform float lit,can;
  vec3 box(vec3 p,vec3 d){vec3 a=(vec3(1.8,2.7,1.8)-p)/d,b=(vec3(-1.8,0.,-1.8)-p)/d,m=max(a,b);float k=max(min(min(m.x,m.y),m.z),0.);return p+d*k-vec3(0.,1.45,.1);}
  vec3 env(vec3 p,vec3 d,float rough){vec3 q=normalize(box(clamp(p,vec3(-1.78,.02,-1.78),vec3(1.78,2.68,1.78)),d));vec2 u=vec2(atan(q.x,-q.z)*.1591549+.5,asin(clamp(q.y,-1.,1.))*.3183099+.5);float l=rough*6.2;vec3 a=vec3(0.),c=a;if(lit>.01)a=textureLod(envL,u,l).rgb;if(lit<.7)c=textureLod(envC,u,l).rgb;return a*a*__EL__*lit+c*c*__EC__*can;}`;
 const VERT=`uniform mat4 inv;varying vec3 vR,vN,vC;varying vec2 vU;varying vec3 vO;
-#ifdef GIANT
-varying vec3 vG;
-#endif
 #ifdef LM
 attribute vec2 uv1;varying vec2 vL;
 #endif
@@ -53,15 +50,9 @@ vR=(m*vec4(position,1.)).xyz;vN=mat3(m)*normal;vec4 w=modelMatrix*vec4(vR,1.);
 #else
 vec4 w=modelMatrix*vec4(position,1.);vR=(inv*w).xyz;vN=mat3(inv)*mat3(modelMatrix)*normal;
 #endif
-#ifdef GIANT
-vG=w.xyz;
-#endif
 gl_Position=projectionMatrix*viewMatrix*w;}`;
-const FRAG=`precision highp sampler2DShadow;uniform mat4 inv;uniform sampler2D map,nr;uniform vec3 tint,dif,emi;uniform float metal,rgh,bump,hole,real,alphaT,head;uniform vec3 bulb,flame;uniform float roof;
+const FRAG=`precision highp sampler2DShadow;uniform mat4 inv;uniform sampler2D map,nr;uniform vec3 tint,dif,emi;uniform float metal,rgh,bump,hole,real,alphaT,head;uniform vec3 bulb,flame;uniform float roof,dist;
  varying vec3 vR,vN,vC,vO;varying vec2 vU;${ENV}${SURF}${CAUS}${TONE}
-#ifdef GIANT
- varying vec3 vG;
-#endif
 #ifdef LM
  uniform sampler2D lmL,lmC;varying vec2 vL;
 #else
@@ -75,16 +66,15 @@ const FRAG=`precision highp sampler2DShadow;uniform mat4 inv;uniform sampler2D m
 #endif
  float ggx(vec3 N,vec3 L,vec3 E,float r){vec3 h=normalize(L+E);float a=r*r,a2=a*a,d=max(dot(N,h),0.),q=d*d*(a2-1.)+1.;float nl=max(dot(N,L),0.),nv=max(dot(N,E),.02),k=a*.5;return a2/(3.14159*q*q)*nl/(4.*(nl*(1.-k)+k)*(nv*(1.-k)+k));}
  void main(){
- #ifdef GIANT
-  /* only what comes in through the hole in the ceiling */
-  if(vO.x>-.06||vG.y>2.72||length(vG.xz)>.36)discard;
- #endif
  #ifndef LM
-  #ifndef GIANT
   if(vR.y>roof)discard;
-  #endif
  #endif
  #ifdef HEAD
+  /* only in the last scene: whoever stands between the eye and the bottle melts away */if(dist>0.){float g=smoothstep(.46,.64,length((inv*vec4(cameraPosition,1.)).xyz-vR)/dist);if(vO.y>1.40){/* a head comes all at once, and only when you are well away from it */g=smoothstep(.62,.86,dist);if(!gl_FrontFacing)g-=.5;
+   #ifdef CUT
+   g=g*2.-1.;
+   #endif
+  }if(g<fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584)))))discard;}
   if(head>.5&&vO.y>1.40)discard;
  #endif
   vec4 tx=texture2D(map,vU);
@@ -125,6 +115,7 @@ const FRAG=`precision highp sampler2DShadow;uniform mat4 inv;uniform sampler2D m
  #else
   gl_FragColor=vec4(tone(col),1.);
  #endif
+  /* and what is far behind it is lost in the dark */if(dist>0.)gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(.027,.035,.051),smoothstep(1.35,2.3,length(eye-vR)/dist));
  }`;
 const fill=(s,h)=>s.replace(/__(EL|EC|LL|LC|KL|KC)__/g,(_,k)=>h.k[k].toFixed(5));
 const white=(()=>{const t=new THREE.DataTexture(new Uint8Array([255,255,255,255]),1,1);t.colorSpace=THREE.SRGBColorSpace;t.needsUpdate=true;return t})();
@@ -135,8 +126,8 @@ const TX={};for(const k in P){const p=P[k];if(p[0]&&k!=='gold'){TX[k]={map:tex(k
 TX.gold=TX.brass;
 const LMX={static:['lm_static_lamp','lm_static_candle'],mov:['lm_mov_lamp','lm_mov_candle']};for(const k in LMX)LMX[k]=LMX[k].map(n=>tex(n,{clamp:true,an:2}));
 let HD=null;
-function solid(name,inv,lm,o={}){const p=P[name],t=TX[name]||{},d={};if(lm)d.LM=1;if(t.nr)d.NR=1;d.NLMIN=p[0]===3?'-.35':'0.';if(p[0]===3){d.SKIN=1}if(p[0]===5)d.CUT=1;if(p[0]>=3)d.HEAD=1;if(o.giant)d.GIANT=1;if(name==='gold')d.GOLD=1;
- const u={...U,inv,map:{value:t.map||white},tint:{value:new THREE.Color(...(p[4]||[1,1,1]))},emi:{value:o.emi||V()},metal:{value:p[1]},rgh:{value:p[2]},bump:{value:p[3]||0},real:{value:o.real??1},alphaT:{value:name==='hair'?.35:.4},head:o.head||{value:0}};
+function solid(name,inv,lm,o={}){const p=P[name],t=TX[name]||{},d={};if(lm)d.LM=1;if(t.nr)d.NR=1;d.NLMIN=p[0]===3?'-.35':'0.';if(p[0]===3){d.SKIN=1}if(p[0]===5)d.CUT=1;if(p[0]>=3)d.HEAD=1;if(name==='gold')d.GOLD=1;
+ const u={...U,inv,map:{value:t.map||white},tint:{value:new THREE.Color(...(p[4]||[1,1,1]))},emi:{value:o.emi||V()},metal:{value:p[1]},rgh:{value:p[2]},bump:{value:p[3]||0},real:{value:o.real??1},alphaT:{value:name==='hair'?.35:.4},head:o.head||{value:0},dist:o.dist||{value:0}};
  if(t.nr)u.nr={value:t.nr};if(lm){u.lmL={value:LMX[lm][0]};u.lmC={value:LMX[lm][1]}}
  const m=new THREE.ShaderMaterial({uniforms:u,defines:d,vertexShader:VERT,fragmentShader:fill(FRAG,HD),vertexColors:true,side:p[0]===5||name==='outfit'||o.two?THREE.DoubleSide:THREE.FrontSide});if(p[0]===5){m.alphaToCoverage=true}return m}
 
@@ -167,14 +158,13 @@ const flameMat=new THREE.ShaderMaterial({uniforms:U,transparent:true,depthWrite:
 const paneMat=inv=>new THREE.ShaderMaterial({uniforms:{...U,inv},side:2,vertexShader:`uniform mat4 inv;varying vec3 vR,vN;void main(){vec4 w=modelMatrix*vec4(position,1.);vR=(inv*w).xyz;vN=mat3(inv)*mat3(modelMatrix)*normal;gl_Position=projectionMatrix*viewMatrix*w;}`,
  fragmentShader:`uniform mat4 inv;varying vec3 vR,vN;${fill(ENV,HD)}${TONE}void main(){vec3 E=normalize((inv*vec4(cameraPosition,1.)).xyz-vR),N=normalize(vN);if(dot(N,E)<0.)discard;float f=.04+.96*pow(1.-max(dot(N,E),0.),5.);gl_FragColor=vec4(tone(vec3(.0008,.0014,.0020)*(1.+lit)+env(vR,reflect(-E,N),.05)*f),1.);}`});
 /* the bottle's own glass: clear in the middle, bright and green where it turns away */
-const DAY={value:0};
-const glassMat=(side,k,R0)=>new THREE.ShaderMaterial({side,transparent:true,depthWrite:false,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,uniforms:{...U,k:{value:k},day:DAY,inv:R0||{value:new THREE.Matrix4()}},
+const glassMat=(side,k,R0)=>new THREE.ShaderMaterial({side,transparent:true,depthWrite:false,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,uniforms:{...U,k:{value:k},inv:R0||{value:new THREE.Matrix4()}},
  vertexShader:'uniform mat4 inv;varying vec3 N,P,O;void main(){O=position;vec4 w=modelMatrix*vec4(position,1.);P=(inv*w).xyz;N=normalize(mat3(inv)*mat3(modelMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*w;}',
- fragmentShader:`uniform mat4 inv;uniform float k,day;varying vec3 N,P,O;${fill(ENV,HD)}${TONE}
+ fragmentShader:`uniform mat4 inv;uniform float k;varying vec3 N,P,O;${fill(ENV,HD)}${TONE}
  void main(){vec3 n=normalize(N),E=normalize((inv*vec4(cameraPosition,1.)).xyz-P);if(dot(n,E)<0.)n=-n;float d=max(dot(n,E),0.),f=.04+.96*pow(1.-d,5.);vec3 r=reflect(-E,n);
- vec3 c=day>.5?mix(vec3(.55,.62,.66),vec3(.95,.75,.6),smoothstep(-.2,.5,r.y))*f*1.2:env(P,r,.04)*f*1.3+env(P,r,.0)*.02;float rim=1.-smoothstep(.0,.40,d),rm=rim*rim;
- vec3 through=day>.5?vec3(0.):env(P,normalize(refract(-E,n,.72)+vec3(0.,.15,0.)),.45);c+=through*vec3(.45,.85,.76)*rm*.55;
- float base=1.-smoothstep(-.004,.010,O.y);c+=through*vec3(.4,.8,.7)*base*.5;float a=clamp(rm*.72+.02+base*.35,0.,.9);a=clamp(a+day*(rim*.34+.03),0.,.92);c=c*(1.+day)+day*vec3(.02,.09,.09)*rim;gl_FragColor=day>.5?vec4(tone(c/max(a,.10))*a*k,a*k):vec4(tone(c*k),a*k);}`});
+ vec3 c=env(P,r,.04)*f*1.3+env(P,r,.0)*.02;float rim=1.-smoothstep(.0,.40,d),rm=rim*rim;
+ vec3 through=env(P,normalize(refract(-E,n,.72)+vec3(0.,.15,0.)),.45);c+=through*vec3(.45,.85,.76)*rm*.55;
+ float base=1.-smoothstep(-.004,.010,O.y);c+=through*vec3(.4,.8,.7)*base*.5;float a=clamp(rm*.72+.02+base*.35,0.,.9);gl_FragColor=vec4(tone(c*k),a*k);}`});
 const PROF=[[0,-.008],[.088,-.008],[.101,-.004],[.1055,.006],[.106,.02],[.106,.098],[.105,.106],[.098,.1125],[.080,.1165],[.045,.119],[.024,.1215],[.0178,.126],[.0165,.131],[.0165,.142],[.0200,.1435],[.0208,.148],[.019,.1515],[.0150,.1510],[.0140,.146],[.0140,.122]];
 const lathe=(n,seg)=>new THREE.LatheGeometry(new THREE.CatmullRomCurve3(PROF.map(q=>V(q[0],q[1],0)),false,'centripetal').getPoints(n).map(q=>new THREE.Vector2(Math.max(0,q.x),q.y)),seg);
 const glassGeo=lathe(110,96),glassMid=lathe(56,64),glassLow=lathe(22,24);

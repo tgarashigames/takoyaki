@@ -17,6 +17,6 @@ R.autoClear=false;R.toneMapping=THREE.NoToneMapping;R.info.autoReset=false;
 const fresh=()=>({lit:0,lamp1:0,wall:0,vw:0,x:.05,z:.55,yaw:2.7,look:-.05,have:1,
  roll:0,pitch:0,vr:0,vp:0,tr:0,tp:0,trunk:{z:1.38,v:0},shelf:{x:0,v:0},chair:{x:.72,v:0},lampR:0,lampP:0,lvr:0,lvp:0,
  found:0,key:null,ins:0,door:0,glow:0,jug:'room',cork:1,lid:0,level:0,flow:0,wr:0,wp:0,wvr:0,wvp:0,
- pull:0,fin:0,shake:0,flash:0,done:false,end:null,secs:0,seen:{}});
+ pr:0,fin:0,shake:0,flash:0,done:false,end:null,secs:0,seen:{}});
 let S=fresh(),playing=false,T=0;
 
