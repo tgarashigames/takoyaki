@@ -59,7 +59,7 @@ let old=null;try{old=JSON.parse(localStorage.getItem(SAVE)||'null')}catch(e){}if
 let lastT=0,acc=0,n=0;
 function frame(t){if(!manual)requestAnimationFrame(frame);const dt=Math.min(.05,(t-lastT)/1000||.016);const raw=t-lastT;lastT=t;if(document.hidden)return;let d=dt;while(d>1e-4){const s=Math.min(d,1/60);d-=s;update(s,d<=1e-4)}keep(dt);
  /* draw only when something has moved; the candle alone is worth twelve pictures a second */
- const moving=S.end||anims.length||walkTo||S.flow>.01||S.level>.01||sky>0&&sky<.998||RH.k>0&&RH.k<1||RH.ok>0||fk>0&&fk<1||hk>0&&hk<1||S.shake>.02,k=[S.roll,S.pitch,S.vw,S.x,S.z,S.yaw,S.look,S.lampR,S.lampP,S.trunk.z,S.shelf.x,S.chair.x,RH.x*5,RH.y*5,RH.tip,corkP,adapt,gait,w,innerWidth,innerHeight,ratio].map(v=>Math.round(v*900)).join()+(S.key?.y??'')+(S.key?.z??'');
+ const moving=S.end||anims.length||walkTo||S.flow>.01||S.level>.01||RH.k>0&&RH.k<1||lean>0&&lean<1||RH.ok>0||fk>0&&fk<1||hk>0&&hk<1||S.shake>.02,k=[S.roll,S.pitch,S.vw,S.x,S.z,S.yaw,S.look,S.lampR,S.lampP,S.trunk.z,S.shelf.x,S.chair.x,RH.x*5,RH.y*5,RH.tip,corkP,adapt,gait,w,innerWidth,innerHeight,ratio].map(v=>Math.round(v*900)).join()+(S.key?.y??'')+(S.key?.z??'');
  since+=raw;if(!moving&&k===last_&&since<83)return;const full=since<40;last_=k;since=0;render();
  if(raw<200&&full){acc+=raw;if(++n===40){const a=acc/n;acc=n=0;if(a>21&&a<29||a>38){ratio=Math.max(Math.min(DPR,fit(4e5)),ratio*.85)}}}}
 let since=0,last_='';
@@ -73,11 +73,11 @@ async function boot(){HD=await track(unpack());for(const m of HD.mesh)if(m.g==='
  iKey=part('key');iJug=part('jug');cork=new THREE.Mesh(new THREE.CylinderGeometry(.0150,.0136,.052,28).translate(0,.026,0),solid('cork',inv,null));{const c=cork.geometry;c.setAttribute('color',new THREE.BufferAttribute(new Uint8Array(c.attributes.position.count*3).fill(255),3,true));const u=c.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,u.getX(i)*.25,u.getY(i)*.14)}cork.renderOrder=2;
  stream=new THREE.Mesh(new THREE.CylinderGeometry(.0034,.0052,1,14,1,true).translate(0,-.5,0),fallMat());twine=new THREE.Group();{const rope=solid('rope',inv,null);twine.add(new THREE.Mesh(new THREE.BufferGeometry(),rope),new THREE.Mesh(dress(new THREE.TorusGeometry(.0172,.0011,6,28),[.75,.62,.42]).rotateX(Math.PI/2).translate(0,.1335,0),rope),new THREE.Mesh(dress(new THREE.TorusGeometry(.0170,.0010,6,28),[.66,.54,.36]).rotateX(Math.PI/2+.1).translate(0,.1352,0),rope))}
  items.add(cork,twine,iKey,iJug,stream);
- big=new THREE.Group();bigI=new THREE.Group();big.add(bigI);big.visible=false;held_=[cork,iKey,iJug,stream];for(const o of held_)bigI.add(o.isGroup?o.clone():new THREE.Mesh(o.geometry,o.material));bigI.traverse(o=>o.frustumCulled=false);
+ big=new THREE.Group();big.visible=false;
  for(const m of HD.mesh)if(m.g==='me'){const o=new THREE.SkinnedMesh(m.geo,solid(m.m,inv,null,{giant:1}));o.bindMode='detached';o.bind(sk.skel,new THREE.Matrix4());o.frustumCulled=false;big.add(o)}
  scene.add(A.g,B.g,C2.g,bA,bB,items,big);makeEnd();
  await Promise.all(need);ready=true;$('start').disabled=false;$('start').textContent=old?'つづきから':'はじめる';$('fresh').hidden=!old;layout();
- window.__g={aim,look,setCork:v=>corkP=v,corkAt,RH,off,neck0,having,get sky(){return sky},get busy(){return corkBusy||picking},get focus(){return focus},get walk(){return walkTo},route,get T(){return T},get S(){return S},set S(v){S=v},update,render,scr,scrA,cA,cD,cE,get rD(){return rD},get rA(){return rA},A,B,C2,R,V,step,U,THINGS,tap,hit:(x,y)=>meant(x,y)?.n,wq,finale,HD,body,sk,scene,set expo(v){expo=v},get P(){return{mB,btl,eyeP}}};
+ window.__g={aim,look,setCork:v=>corkP=v,corkAt,RH,off,neck0,having,get busy(){return corkBusy||picking},get focus(){return focus},get walk(){return walkTo},route,get T(){return T},get S(){return S},set S(v){S=v},update,render,scr,scrA,cA,cD,cE,get rD(){return rD},get rA(){return rA},A,B,C2,R,V,step,U,THINGS,tap,hit:(x,y)=>meant(x,y)?.n,wq,finale,HD,body,sk,scene,set expo(v){expo=v},get P(){return{mB,btl,eyeP}}};
  if(manual){update(.016);render()}else requestAnimationFrame(frame)}
 const fail=e=>{console.error(e);$('start').disabled=false;$('start').textContent='もう一度読み込む';$('start').onclick=()=>location.reload()};
 let lost=false;cv.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true;location.reload()});

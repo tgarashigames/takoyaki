@@ -4,7 +4,9 @@ const ORDER=['static','pane','shelf','trunk','trunklid','chair','door','lamp','k
 const sk={bones:[],by:{},rest:{},skel:null},body=new THREE.Group();
 function makeSkeleton(){const bs=HD.bones.map(([n,p,x,y,z,tx,ty,tz])=>{const b=new THREE.Bone();b.name=n;sk.by[n]=b;sk.rest[n]={h:V(x,y,z),t:V(tx,ty,tz)};return b});HD.bones.forEach(([n,p],i)=>{const h=sk.rest[n].h;if(p<0){bs[i].position.copy(h);body.add(bs[i])}else{bs[i].position.copy(h).sub(sk.rest[HD.bones[p][0]].h);bs[p].add(bs[i])}});
  sk.bones=bs;sk.skel=new THREE.Skeleton(bs,HD.bones.map(b=>new THREE.Matrix4().makeTranslation(-b[2],-b[3],-b[4])))}
-const plate=[];
+const beamMat=new THREE.ShaderMaterial({uniforms:{t:U.t,k:{value:0}},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:2,vertexShader:'varying vec2 v;varying vec3 N,E;void main(){v=uv;vec4 w=modelMatrix*vec4(position,1.);N=normalize(mat3(modelMatrix)*normal);E=cameraPosition-w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
+ fragmentShader:'uniform float t,k;varying vec2 v;varying vec3 N,E;void main(){float f=pow(abs(dot(normalize(N),normalize(E))),1.6);float s=.8+.2*sin(v.x*50.+t*.4)*sin(v.x*23.-t*.3);gl_FragColor=vec4(vec3(1.,.86,.62)*(.10+.30*v.y*v.y)*f*s*k,1.);}'});
+const star=paint(128,128,g=>{g.translate(64,64);for(const[a,l,w]of[[0,62,5],[Math.PI/2,62,5],[Math.PI/4,30,3],[-Math.PI/4,30,3]]){g.save();g.rotate(a);const q=g.createLinearGradient(-l,0,l,0);q.addColorStop(0,'rgba(255,255,255,0)');q.addColorStop(.5,'rgba(255,255,255,1)');q.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=q;g.beginPath();g.moveTo(-l,0);g.lineTo(0,-w/2);g.lineTo(l,0);g.lineTo(0,w/2);g.fill();g.restore()}});
 function room(kind){/* 0 the room you are in, 1 the one in the bottle, 2 the one in the bottle in the bottle */
  const inv={value:new THREE.Matrix4()},r={g:new THREE.Group(),inv,kind,head:{value:0},o:{},solid:[],near:[[],[],[],[]]};const M={},mat=(m,lm,o={})=>{const k=m+(lm||'')+(o.k||'');return M[k]||(M[k]=solid(m,inv,lm,{...o,head:r.head,mini:kind>0}))};
  for(const n of ORDER){const g=r.o[n]=new THREE.Group();r.g.add(g)}
@@ -23,8 +25,11 @@ function room(kind){/* 0 the room you are in, 1 the one in the bottle, 2 the one
  r.fall=new THREE.Group();r.fall.position.y=MOUTH;r.fallM=new THREE.Mesh(new THREE.CylinderGeometry(.13,.2,1,24,1,true).translate(0,-.5,0),fallMat());r.fallM.renderOrder=5;r.fallM.frustumCulled=false;r.fall.add(r.fallM);r.g.add(r.fall);r.spray=new THREE.Points(sprayGeo,sprayMat(kind?SC:1));r.spray.renderOrder=6;r.g.add(r.spray);
  /* past the door, and up the hole: curved glass, then the outside */
  {const m=paneMat(inv),a=new THREE.Mesh(new THREE.CylinderGeometry(2.72,2.72,2.1,24,1,true,Math.PI-.18,.36),m);a.position.set(0,1.0,0);r.beyond=a;r.g.add(a);r.near[0].push(a)}
- props(r,m=>mat(m,null));
- r.glint=halo('#ffcf86',.22);r.glint.position.set(-.62,.05,1.40);r.g.add(r.glint);
+ props(r,(m,o)=>mat(m,null,o));
+ r.glint=halo('#ffc66a',1.0);r.glint.material.depthTest=false;r.glint.position.set(-.62,.10,1.36);r.star=halo('#fff1cf',.5);r.star.material.map=star;r.star.material.depthTest=false;r.star.position.copy(r.glint.position);r.g.add(r.glint,r.star);
+ /* the hole in the ceiling: stopped by the cork, or letting the daylight of your own cabin in */
+ r.plug=new THREE.Mesh(dress(new THREE.CylinderGeometry(.325,.325,.10,28),[.55,.42,.30]),mat('cork',null));r.plug.position.y=2.715;r.g.add(r.plug);
+ r.beam=new THREE.Mesh(new THREE.CylinderGeometry(.31,.52,2.69,40,1,true).translate(0,1.345,0),beamMat);r.beam.renderOrder=8;r.g.add(r.beam);r.pool=new THREE.Mesh(new THREE.PlaneGeometry(1.9,1.9).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:glow,color:'#ffdca8',transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending}));r.pool.position.y=.036;r.pool.renderOrder=2;r.g.add(r.pool);
  return r}
 /* the bottle: glass, cork, and in it the room */
 function bottleOf(k){const g=new THREE.Group(),b=new THREE.Mesh(glassGeo,glassMat(THREE.BackSide,.8)),f=new THREE.Mesh(glassGeo,glassMat(THREE.FrontSide,1));b.renderOrder=1;f.renderOrder=20;b.raycast=f.raycast=()=>{};g.add(b,f);g.glass=[b,f];g.frustumCulled=false;return g}
@@ -68,7 +73,7 @@ function legs(dt,speed){stride+=speed*dt*4.4;gait+=((speed>.05?1:0)-gait)*(1-Mat
 /* ---------- where you, your eyes and the bottle are ---------- */
 const cA=new THREE.PerspectiveCamera(70,1,.03,60),cD=new THREE.PerspectiveCamera(30,1,1,40),scene=new THREE.Scene();scene.matrixWorldAutoUpdate=false;
 const EYE=V(0,1.545,.115);const eyeP=V(),fw=V(),rt=V(),yawQ=new THREE.Quaternion(),btl=new THREE.Matrix4(),tiltQ=new THREE.Quaternion(),btP=V(),btQ=new THREE.Quaternion();
-let A,B,C2,bA,bB,cork,iKey,iJug,stream,twine,big,bigI,held_;
+let A,B,C2,bA,bB,cork,iKey,iJug,stream,twine,big;
 const bodyToRoom=p=>p.clone().applyQuaternion(body.quaternion).add(body.position),roomToBody=p=>p.clone().sub(body.position).applyQuaternion(body.quaternion.clone().invert());
 function posture(dt,speed){const bob=legs(dt,speed),duck=S.duck||0;gripTo(dt);
  body.position.set(S.x,(S.lift||0)+S.pull,S.z);body.quaternion.setFromAxisAngle(V(0,1,0),S.yaw+Math.PI);
@@ -93,17 +98,18 @@ const surfAt=(x,z)=>U.lv.value-(U.n.value.x*x+U.n.value.z*z)/U.n.value.y;
 function float(o,x,z,draft,bob){const s=surfAt(x,z)-draft+Math.sin(T*1.7+bob)*.02,f=s>0;o.position.y=Math.max(0,s);o.rotation.z=f?Math.sin(T*1.3+bob)*.05-U.n.value.x*.8:0;o.rotation.x=f?Math.cos(T*1.1+bob)*.04+U.n.value.z*.8:0;return f}
 function pose(r){const o=r.o,L=S.lit;
  o.shelf.position.x=S.shelf.x;
- float(o.trunk,-.62,S.trunk.z,.17,0);o.trunk.position.x=-.62;o.trunk.position.z=S.trunk.z;
+ float(o.trunk,-.62,S.trunk.z,.17,0);{const f=S.float||0;/* afloat, things drift to the back and leave the middle free */o.trunk.position.x=-.62-.42*f;o.trunk.position.z=mix(S.trunk.z,-1.15,f)}
  {const t=o.trunk;o.trunklid.position.copy(V(0,.385,.22).applyEuler(t.rotation).add(t.position));o.trunklid.rotation.set(t.rotation.x,t.rotation.y,t.rotation.z)}
- float(o.chair,S.chair.x,.40,.40,2);o.chair.position.x=S.chair.x;
+ float(o.chair,S.chair.x,.40,.40,2);o.chair.position.x=S.chair.x+.35*(S.float||0);o.chair.position.z=r.home.chair.z-.9*(S.float||0);
  o.lamp.rotation.set(S.lampP,0,S.lampR);r.bulb.material.color.setRGB(14*L,9.5*L,5*L);r.halo.material.opacity=.42*L;r.pull.material.opacity=(1-Math.min(1,L))*(.5+.35*Math.sin(T*3));r.fh.material.opacity=.30*U.can.value;
  r.shutDoor=!(S.door>0);
  const k=S.key;o.key.visible=!!k;if(k){o.key.scale.setScalar(K26);o.key.rotation.set(Math.PI/2*k.lie,0,0);o.key.position.set(0,k.y,k.z);if(S.ins>0){const e=ease(clamp(S.ins*1.6,0,1));o.key.position.set(0,mix(k.y,.235,e),mix(k.z,-1.22,e));o.key.rotation.set(Math.PI/2,0,0);if(S.ins>1){o.key.rotation.set(Math.PI/2,ease(S.ins-1)*1.57,0)}
    if(S.door>0){const a=-ease(S.door)*1.75,h=V(-.41,0,-W),p=o.key.position.sub(h).applyAxisAngle(V(0,1,0),a).add(h);o.key.position.copy(p);o.key.quaternion.premultiply(q0.setFromAxisAngle(V(0,1,0),a))}}}
  o.door.rotation.y=-ease(S.door)*1.75;
- r.glint.material.opacity=!S.found&&S.have&&S.trunk.z<1.05?.35+.3*Math.sin(T*4):0;
+ {/* the small key twinkles as soon as the trunk is off it */const on=!S.found&&S.trunk.z<1.05,k=(T%1.7)/1.7,tw=Math.max(0,1-Math.abs(k-.25)*5);r.glint.visible=r.star.visible=on;r.glint.material.opacity=.55+.3*Math.sin(T*4);r.star.material.opacity=tw;r.star.material.rotation=k*.5;r.star.scale.setScalar(.3+.9*tw)}
+ {const o=S.lid;r.plug.visible=o<.02;r.beam.visible=r.pool.visible=o>.01;beamMat.uniforms.k.value=o*(.35+.65*S.lit)*(S.end?0:1)*(1-.7*(S.float||0));const lv=Math.max(0,U.lv.value);r.pool.position.y=Math.max(.036,lv+.01);r.pool.material.opacity=.30*beamMat.uniforms.k.value}
  const wet=S.level>.003;for(const w of r.wet)w.visible=wet;const fl=S.flow;r.fall.visible=r.spray.visible=fl>.02;
- if(fl>.02){q1.setFromUnitVectors(V(0,1,0),U.n.value);r.fall.quaternion.copy(q1);const bot=Math.max(0,U.lv.value);r.fallM.scale.set(.35+fl*.75,MOUTH-bot,.35+fl*.75);const t=V(0,-(MOUTH-bot),0).applyQuaternion(q1);r.spray.position.set(t.x,bot,t.z)}
+ if(fl>.02){q1.setFromUnitVectors(V(0,1,0),U.n.value);r.fall.quaternion.copy(q1);const bot=Math.max(0,U.lv.value);r.fall.position.y=r.kind?MOUTH:H;r.fallM.scale.set(.35+fl*.75,(r.kind?MOUTH:H)-bot,.35+fl*.75);const t=V(0,-(MOUTH-bot),0).applyQuaternion(q1);r.spray.position.set(t.x,bot,t.z)}
  poseProps(r);}
 const place=(r,m)=>{r.g.matrixAutoUpdate=false;r.g.matrix.copy(m);r.g.updateMatrixWorld(true);r.inv.value.copy(m).invert()};
 
@@ -126,5 +132,5 @@ function castShadows(t,want){coarse(A,t===shD);const mid=V(S.x,.95+(S.lift||0),S
  shCam.forEach((c,i)=>{t.viewport.set((i%3)*TILE,(i/3|0)*TILE,TILE,TILE);t.scissor.copy(t.viewport);R.setRenderTarget(t);shF.setFromProjectionMatrix(m4.multiplyMatrices(c.projectionMatrix,c.matrixWorldInverse));const near=want('me')&&!focus&&shF.intersectsSphere(new THREE.Sphere(mid,1.0));for(const o of mine)o.visible=near;R.render(scene,c)});coarse(A,false);t.scissorTest=false;scene.overrideMaterial=null;bA.visible=bv[0];B.g.visible=bv[1];items.visible=bv[2];for(const[o,v]of vis)o.visible=v}
 const items=new THREE.Group();
 /* leave out the walls you look through; props that hang on them go too */
-const cutWalls=(r,cut)=>{r.near.forEach((L,i)=>{for(const o of L)o.visible=!cut.includes(i)});if(r.shutDoor)for(const o of r.near[0])if(o===r.beyond)o.visible=false;const n=cut.includes(0);r.o.shelf.visible=r.o.door.visible=!n;if(n)r.o.jug.visible=r.p.jglint.visible=false};
+const cutWalls=(r,cut)=>{r.near.forEach((L,i)=>{for(const o of L)o.visible=!cut.includes(i)});if(r.shutDoor)for(const o of r.near[0])if(o===r.beyond)o.visible=false;const n=cut.includes(0);r.o.shelf.visible=r.o.door.visible=!n;if(n)r.o.jug.visible=r.p.jglint.visible=r.p.jstar.visible=false};
 const coarse=(r,v)=>{for(const o of r.solid)o.geometry=v?o.userData.lod:o.userData.full};

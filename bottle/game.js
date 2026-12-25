@@ -61,7 +61,7 @@ function light(g,ix){const q=new THREE.BufferGeometry();for(const n in g.attribu
 /* ---------- light and surface, one shader for everything solid ---------- */
 const BULB=V(.70,2.045,-.55),FLAME=V(1.595,.985,-.07);
 const U={lit:{value:0},can:{value:1},t:{value:0},lv:{value:-9},n:{value:V(0,1,0)},flow:{value:0},bulb:{value:BULB},flame:{value:FLAME},
- envL:{value:tex('env_lamp',{clamp:false,an:1})},envC:{value:tex('env_candle',{clamp:false,an:1})},shS:{value:null},shD:{value:null},shM:{value:[]},shL:{value:[]},shC:{value:[]},hole:{value:0},ex:{value:6},up:{value:1},glowk:{value:0}};
+ envL:{value:tex('env_lamp',{clamp:false,an:1})},envC:{value:tex('env_candle',{clamp:false,an:1})},shS:{value:null},shD:{value:null},shM:{value:[]},shL:{value:[]},shC:{value:[]},hole:{value:0},ex:{value:6},roof:{value:99},up:{value:1},glowk:{value:0}};
 /* light to screen colour, done where each thing is drawn */
 const TONE=`uniform float ex;vec3 fit_(vec3 x){vec3 p=x*(x+.0245786)-.000090537,q=x*(.983729*x+.4329510)+.238081;return p/q;}
  vec3 tone(vec3 c){const mat3 I=mat3(.59719,.07600,.02840,.35458,.90834,.13383,.04823,.01566,.83777),O=mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602);c=clamp(O*fit_(I*(min(c,vec3(40.))*ex*vec3(.90,1.,1.20))),0.,1.);return mix(c*12.92,1.055*pow(max(c,vec3(1e-5)),vec3(1./2.4))-.055,step(.0031308,c));}`;
@@ -94,7 +94,7 @@ vec4 w=modelMatrix*vec4(position,1.);vR=(inv*w).xyz;vN=mat3(inv)*mat3(modelMatri
 vG=w.xyz;
 #endif
 gl_Position=projectionMatrix*viewMatrix*w;}`;
-const FRAG=`precision highp sampler2DShadow;uniform mat4 inv;uniform sampler2D map,nr;uniform vec3 tint,dif,emi;uniform float metal,rgh,bump,hole,real,alphaT,head;uniform vec3 bulb,flame;
+const FRAG=`precision highp sampler2DShadow;uniform mat4 inv;uniform sampler2D map,nr;uniform vec3 tint,dif,emi;uniform float metal,rgh,bump,hole,real,alphaT,head;uniform vec3 bulb,flame;uniform float roof;
  varying vec3 vR,vN,vC,vO;varying vec2 vU;${ENV}${SURF}${CAUS}${TONE}
 #ifdef GIANT
  varying vec3 vG;
@@ -113,8 +113,13 @@ const FRAG=`precision highp sampler2DShadow;uniform mat4 inv;uniform sampler2D m
  float ggx(vec3 N,vec3 L,vec3 E,float r){vec3 h=normalize(L+E);float a=r*r,a2=a*a,d=max(dot(N,h),0.),q=d*d*(a2-1.)+1.;float nl=max(dot(N,L),0.),nv=max(dot(N,E),.02),k=a*.5;return a2/(3.14159*q*q)*nl/(4.*(nl*(1.-k)+k)*(nv*(1.-k)+k));}
  void main(){
  #ifdef GIANT
-  /* only what comes over the roof, and what comes through the hole in it */
-  if(vO.x>-.06)discard;float gr=length(vG.xz);if(vG.y<2.76&&gr>.36)discard;float gd=length(vG-vec3(0.,4.6,0.));if(gd>4.6)discard;
+  /* only what comes in through the hole in the ceiling */
+  if(vO.x>-.06||vG.y>2.72||length(vG.xz)>.36)discard;
+ #endif
+ #ifndef LM
+  #ifndef GIANT
+  if(vR.y>roof)discard;
+  #endif
  #endif
  #ifdef HEAD
   if(head>.5&&vO.y>1.40)discard;
@@ -156,9 +161,6 @@ const FRAG=`precision highp sampler2DShadow;uniform mat4 inv;uniform sampler2D m
   gl_FragColor=vec4(tone(col),clamp(tx.a,0.,1.));
  #else
   gl_FragColor=vec4(tone(col),1.);
- #endif
- #ifdef GIANT
-  gl_FragColor.rgb=mix(vec3(.027,.035,.051),gl_FragColor.rgb,1.-smoothstep(1.9,4.5,gd));
  #endif
  }`;
 const fill=(s,h)=>s.replace(/__(EL|EC|LL|LC|KL|KC)__/g,(_,k)=>h.k[k].toFixed(5));
@@ -219,7 +221,9 @@ const ORDER=['static','pane','shelf','trunk','trunklid','chair','door','lamp','k
 const sk={bones:[],by:{},rest:{},skel:null},body=new THREE.Group();
 function makeSkeleton(){const bs=HD.bones.map(([n,p,x,y,z,tx,ty,tz])=>{const b=new THREE.Bone();b.name=n;sk.by[n]=b;sk.rest[n]={h:V(x,y,z),t:V(tx,ty,tz)};return b});HD.bones.forEach(([n,p],i)=>{const h=sk.rest[n].h;if(p<0){bs[i].position.copy(h);body.add(bs[i])}else{bs[i].position.copy(h).sub(sk.rest[HD.bones[p][0]].h);bs[p].add(bs[i])}});
  sk.bones=bs;sk.skel=new THREE.Skeleton(bs,HD.bones.map(b=>new THREE.Matrix4().makeTranslation(-b[2],-b[3],-b[4])))}
-const plate=[];
+const beamMat=new THREE.ShaderMaterial({uniforms:{t:U.t,k:{value:0}},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:2,vertexShader:'varying vec2 v;varying vec3 N,E;void main(){v=uv;vec4 w=modelMatrix*vec4(position,1.);N=normalize(mat3(modelMatrix)*normal);E=cameraPosition-w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
+ fragmentShader:'uniform float t,k;varying vec2 v;varying vec3 N,E;void main(){float f=pow(abs(dot(normalize(N),normalize(E))),1.6);float s=.8+.2*sin(v.x*50.+t*.4)*sin(v.x*23.-t*.3);gl_FragColor=vec4(vec3(1.,.86,.62)*(.10+.30*v.y*v.y)*f*s*k,1.);}'});
+const star=paint(128,128,g=>{g.translate(64,64);for(const[a,l,w]of[[0,62,5],[Math.PI/2,62,5],[Math.PI/4,30,3],[-Math.PI/4,30,3]]){g.save();g.rotate(a);const q=g.createLinearGradient(-l,0,l,0);q.addColorStop(0,'rgba(255,255,255,0)');q.addColorStop(.5,'rgba(255,255,255,1)');q.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=q;g.beginPath();g.moveTo(-l,0);g.lineTo(0,-w/2);g.lineTo(l,0);g.lineTo(0,w/2);g.fill();g.restore()}});
 function room(kind){/* 0 the room you are in, 1 the one in the bottle, 2 the one in the bottle in the bottle */
  const inv={value:new THREE.Matrix4()},r={g:new THREE.Group(),inv,kind,head:{value:0},o:{},solid:[],near:[[],[],[],[]]};const M={},mat=(m,lm,o={})=>{const k=m+(lm||'')+(o.k||'');return M[k]||(M[k]=solid(m,inv,lm,{...o,head:r.head,mini:kind>0}))};
  for(const n of ORDER){const g=r.o[n]=new THREE.Group();r.g.add(g)}
@@ -238,8 +242,11 @@ function room(kind){/* 0 the room you are in, 1 the one in the bottle, 2 the one
  r.fall=new THREE.Group();r.fall.position.y=MOUTH;r.fallM=new THREE.Mesh(new THREE.CylinderGeometry(.13,.2,1,24,1,true).translate(0,-.5,0),fallMat());r.fallM.renderOrder=5;r.fallM.frustumCulled=false;r.fall.add(r.fallM);r.g.add(r.fall);r.spray=new THREE.Points(sprayGeo,sprayMat(kind?SC:1));r.spray.renderOrder=6;r.g.add(r.spray);
  /* past the door, and up the hole: curved glass, then the outside */
  {const m=paneMat(inv),a=new THREE.Mesh(new THREE.CylinderGeometry(2.72,2.72,2.1,24,1,true,Math.PI-.18,.36),m);a.position.set(0,1.0,0);r.beyond=a;r.g.add(a);r.near[0].push(a)}
- props(r,m=>mat(m,null));
- r.glint=halo('#ffcf86',.22);r.glint.position.set(-.62,.05,1.40);r.g.add(r.glint);
+ props(r,(m,o)=>mat(m,null,o));
+ r.glint=halo('#ffc66a',1.0);r.glint.material.depthTest=false;r.glint.position.set(-.62,.10,1.36);r.star=halo('#fff1cf',.5);r.star.material.map=star;r.star.material.depthTest=false;r.star.position.copy(r.glint.position);r.g.add(r.glint,r.star);
+ /* the hole in the ceiling: stopped by the cork, or letting the daylight of your own cabin in */
+ r.plug=new THREE.Mesh(dress(new THREE.CylinderGeometry(.325,.325,.10,28),[.55,.42,.30]),mat('cork',null));r.plug.position.y=2.715;r.g.add(r.plug);
+ r.beam=new THREE.Mesh(new THREE.CylinderGeometry(.31,.52,2.69,40,1,true).translate(0,1.345,0),beamMat);r.beam.renderOrder=8;r.g.add(r.beam);r.pool=new THREE.Mesh(new THREE.PlaneGeometry(1.9,1.9).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:glow,color:'#ffdca8',transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending}));r.pool.position.y=.036;r.pool.renderOrder=2;r.g.add(r.pool);
  return r}
 /* the bottle: glass, cork, and in it the room */
 function bottleOf(k){const g=new THREE.Group(),b=new THREE.Mesh(glassGeo,glassMat(THREE.BackSide,.8)),f=new THREE.Mesh(glassGeo,glassMat(THREE.FrontSide,1));b.renderOrder=1;f.renderOrder=20;b.raycast=f.raycast=()=>{};g.add(b,f);g.glass=[b,f];g.frustumCulled=false;return g}
@@ -283,7 +290,7 @@ function legs(dt,speed){stride+=speed*dt*4.4;gait+=((speed>.05?1:0)-gait)*(1-Mat
 /* ---------- where you, your eyes and the bottle are ---------- */
 const cA=new THREE.PerspectiveCamera(70,1,.03,60),cD=new THREE.PerspectiveCamera(30,1,1,40),scene=new THREE.Scene();scene.matrixWorldAutoUpdate=false;
 const EYE=V(0,1.545,.115);const eyeP=V(),fw=V(),rt=V(),yawQ=new THREE.Quaternion(),btl=new THREE.Matrix4(),tiltQ=new THREE.Quaternion(),btP=V(),btQ=new THREE.Quaternion();
-let A,B,C2,bA,bB,cork,iKey,iJug,stream,twine,big,bigI,held_;
+let A,B,C2,bA,bB,cork,iKey,iJug,stream,twine,big;
 const bodyToRoom=p=>p.clone().applyQuaternion(body.quaternion).add(body.position),roomToBody=p=>p.clone().sub(body.position).applyQuaternion(body.quaternion.clone().invert());
 function posture(dt,speed){const bob=legs(dt,speed),duck=S.duck||0;gripTo(dt);
  body.position.set(S.x,(S.lift||0)+S.pull,S.z);body.quaternion.setFromAxisAngle(V(0,1,0),S.yaw+Math.PI);
@@ -308,17 +315,18 @@ const surfAt=(x,z)=>U.lv.value-(U.n.value.x*x+U.n.value.z*z)/U.n.value.y;
 function float(o,x,z,draft,bob){const s=surfAt(x,z)-draft+Math.sin(T*1.7+bob)*.02,f=s>0;o.position.y=Math.max(0,s);o.rotation.z=f?Math.sin(T*1.3+bob)*.05-U.n.value.x*.8:0;o.rotation.x=f?Math.cos(T*1.1+bob)*.04+U.n.value.z*.8:0;return f}
 function pose(r){const o=r.o,L=S.lit;
  o.shelf.position.x=S.shelf.x;
- float(o.trunk,-.62,S.trunk.z,.17,0);o.trunk.position.x=-.62;o.trunk.position.z=S.trunk.z;
+ float(o.trunk,-.62,S.trunk.z,.17,0);{const f=S.float||0;/* afloat, things drift to the back and leave the middle free */o.trunk.position.x=-.62-.42*f;o.trunk.position.z=mix(S.trunk.z,-1.15,f)}
  {const t=o.trunk;o.trunklid.position.copy(V(0,.385,.22).applyEuler(t.rotation).add(t.position));o.trunklid.rotation.set(t.rotation.x,t.rotation.y,t.rotation.z)}
- float(o.chair,S.chair.x,.40,.40,2);o.chair.position.x=S.chair.x;
+ float(o.chair,S.chair.x,.40,.40,2);o.chair.position.x=S.chair.x+.35*(S.float||0);o.chair.position.z=r.home.chair.z-.9*(S.float||0);
  o.lamp.rotation.set(S.lampP,0,S.lampR);r.bulb.material.color.setRGB(14*L,9.5*L,5*L);r.halo.material.opacity=.42*L;r.pull.material.opacity=(1-Math.min(1,L))*(.5+.35*Math.sin(T*3));r.fh.material.opacity=.30*U.can.value;
  r.shutDoor=!(S.door>0);
  const k=S.key;o.key.visible=!!k;if(k){o.key.scale.setScalar(K26);o.key.rotation.set(Math.PI/2*k.lie,0,0);o.key.position.set(0,k.y,k.z);if(S.ins>0){const e=ease(clamp(S.ins*1.6,0,1));o.key.position.set(0,mix(k.y,.235,e),mix(k.z,-1.22,e));o.key.rotation.set(Math.PI/2,0,0);if(S.ins>1){o.key.rotation.set(Math.PI/2,ease(S.ins-1)*1.57,0)}
    if(S.door>0){const a=-ease(S.door)*1.75,h=V(-.41,0,-W),p=o.key.position.sub(h).applyAxisAngle(V(0,1,0),a).add(h);o.key.position.copy(p);o.key.quaternion.premultiply(q0.setFromAxisAngle(V(0,1,0),a))}}}
  o.door.rotation.y=-ease(S.door)*1.75;
- r.glint.material.opacity=!S.found&&S.have&&S.trunk.z<1.05?.35+.3*Math.sin(T*4):0;
+ {/* the small key twinkles as soon as the trunk is off it */const on=!S.found&&S.trunk.z<1.05,k=(T%1.7)/1.7,tw=Math.max(0,1-Math.abs(k-.25)*5);r.glint.visible=r.star.visible=on;r.glint.material.opacity=.55+.3*Math.sin(T*4);r.star.material.opacity=tw;r.star.material.rotation=k*.5;r.star.scale.setScalar(.3+.9*tw)}
+ {const o=S.lid;r.plug.visible=o<.02;r.beam.visible=r.pool.visible=o>.01;beamMat.uniforms.k.value=o*(.35+.65*S.lit)*(S.end?0:1)*(1-.7*(S.float||0));const lv=Math.max(0,U.lv.value);r.pool.position.y=Math.max(.036,lv+.01);r.pool.material.opacity=.30*beamMat.uniforms.k.value}
  const wet=S.level>.003;for(const w of r.wet)w.visible=wet;const fl=S.flow;r.fall.visible=r.spray.visible=fl>.02;
- if(fl>.02){q1.setFromUnitVectors(V(0,1,0),U.n.value);r.fall.quaternion.copy(q1);const bot=Math.max(0,U.lv.value);r.fallM.scale.set(.35+fl*.75,MOUTH-bot,.35+fl*.75);const t=V(0,-(MOUTH-bot),0).applyQuaternion(q1);r.spray.position.set(t.x,bot,t.z)}
+ if(fl>.02){q1.setFromUnitVectors(V(0,1,0),U.n.value);r.fall.quaternion.copy(q1);const bot=Math.max(0,U.lv.value);r.fall.position.y=r.kind?MOUTH:H;r.fallM.scale.set(.35+fl*.75,(r.kind?MOUTH:H)-bot,.35+fl*.75);const t=V(0,-(MOUTH-bot),0).applyQuaternion(q1);r.spray.position.set(t.x,bot,t.z)}
  poseProps(r);}
 const place=(r,m)=>{r.g.matrixAutoUpdate=false;r.g.matrix.copy(m);r.g.updateMatrixWorld(true);r.inv.value.copy(m).invert()};
 
@@ -341,7 +349,7 @@ function castShadows(t,want){coarse(A,t===shD);const mid=V(S.x,.95+(S.lift||0),S
  shCam.forEach((c,i)=>{t.viewport.set((i%3)*TILE,(i/3|0)*TILE,TILE,TILE);t.scissor.copy(t.viewport);R.setRenderTarget(t);shF.setFromProjectionMatrix(m4.multiplyMatrices(c.projectionMatrix,c.matrixWorldInverse));const near=want('me')&&!focus&&shF.intersectsSphere(new THREE.Sphere(mid,1.0));for(const o of mine)o.visible=near;R.render(scene,c)});coarse(A,false);t.scissorTest=false;scene.overrideMaterial=null;bA.visible=bv[0];B.g.visible=bv[1];items.visible=bv[2];for(const[o,v]of vis)o.visible=v}
 const items=new THREE.Group();
 /* leave out the walls you look through; props that hang on them go too */
-const cutWalls=(r,cut)=>{r.near.forEach((L,i)=>{for(const o of L)o.visible=!cut.includes(i)});if(r.shutDoor)for(const o of r.near[0])if(o===r.beyond)o.visible=false;const n=cut.includes(0);r.o.shelf.visible=r.o.door.visible=!n;if(n)r.o.jug.visible=r.p.jglint.visible=false};
+const cutWalls=(r,cut)=>{r.near.forEach((L,i)=>{for(const o of L)o.visible=!cut.includes(i)});if(r.shutDoor)for(const o of r.near[0])if(o===r.beyond)o.visible=false;const n=cut.includes(0);r.o.shelf.visible=r.o.door.visible=!n;if(n)r.o.jug.visible=r.p.jglint.visible=r.p.jstar.visible=false};
 const coarse=(r,v)=>{for(const o of r.solid)o.geometry=v?o.userData.lod:o.userData.full};
 
 /* ---------- small things added to the cabin ---------- */
@@ -377,12 +385,19 @@ const under=paint(128,256,g=>{g.shadowColor='#000';g.shadowBlur=11;g.shadowOffse
 const gleam=paint(64,128,g=>{const q=g.createLinearGradient(0,0,0,128);q.addColorStop(0,'rgba(255,255,255,1)');q.addColorStop(.35,'rgba(255,255,255,.45)');q.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=q;g.fillRect(0,0,64,128);const s=g.createLinearGradient(0,0,64,0);s.addColorStop(0,'rgba(0,0,0,1)');s.addColorStop(.3,'rgba(0,0,0,0)');s.addColorStop(.7,'rgba(0,0,0,0)');s.addColorStop(1,'rgba(0,0,0,1)');g.globalCompositeOperation='destination-out';g.fillStyle=s;g.fillRect(0,0,64,128)});
 const streak=paint(32,128,g=>{const q=g.createLinearGradient(0,0,0,128);q.addColorStop(0,'rgba(255,255,255,0)');q.addColorStop(.25,'rgba(255,255,255,1)');q.addColorStop(.6,'rgba(255,255,255,.5)');q.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=q;g.fillRect(4,0,24,128)});
 const shine=(geo,map,col,k=1)=>{const o=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({map,color:col,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,side:2}));o.renderOrder=8;o.userData.k=k;return o};
+/* the open pages of the diary: the same words that are shown when you read it */
+const WORDS=[['部屋のものは、みんなレールの上にある。','傾いた方へ行き、端で止まる。','わたしも、たぶん。'],['栓を抜くと、頭の上で、','栓の抜ける音がした。'],['夜、天井の穴から指が降りてきた。','爪の形に、見覚えがある。','あと少し、背が足りない。']];
+const PAGE=(()=>{const g=new THREE.PlaneGeometry(.42,.30,24,1),p=g.attributes.position;for(let i=0;i<p.count;i++){const a=p.getX(i)/.42+.5;p.setXYZ(i,p.getY(i),.014*(1-Math.abs(2*a-1)**2.2)*(Math.abs(a-.5)>.02?1:.55),p.getX(i))}g.computeVertexNormals();return g})();
+const write=(g,w,h)=>{g.clearRect(0,0,w,h);g.fillStyle='#2a1a10';g.font='500 34px "Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif';g.textAlign='center';g.textBaseline='middle';let x=w-74;for(const s of WORDS){for(const l of s){let y=74;for(const c of l){if('、。'.includes(c)){g.fillText(c,x+13,y-13)}else g.fillText(c,x,y);y+=33}x-=62;if(x>w/2-52&&x<w/2+52)x=w/2-62}x-=22}
+ /* water got at the rest */g.fillStyle='rgba(60,52,40,.20)';for(const[a,b,r]of[[90,440,120],[190,600,95],[60,620,130]]){g.beginPath();g.arc(a,b,r,0,7);g.fill()}};
+const ink=paint(1024,731,write);document.fonts?.load('500 34px "Shippori Mincho"',WORDS.flat().join('')).then(()=>{write(ink.image.getContext('2d'),1024,731);ink.needsUpdate=true}).catch(()=>{});
 function props(r,mat){const q=r.p={},add=(p,geo,m,x=0,y=0,z=0)=>{const o=new THREE.Mesh(geo,typeof m==='string'?mat(m):m);o.position.set(x,y,z);if(typeof m==='string')o.userData.n='prop';p.add(o);return o},grp=(p,x,y,z,ry=0)=>{const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=ry;p.add(g);return g};
  q.desk=grp(r.g,1.133,.640,-.10,-Math.PI/2);add(q.desk,SHAPE.desk.wood,'wood');add(q.desk,SHAPE.desk.brass,'brass');
  q.bed=grp(r.g,-.917,.255,-.725,Math.PI/2);add(q.bed,SHAPE.bed.wood,'wood');add(q.bed,SHAPE.bed.brass,'brass');
  q.rail=grp(r.g,0,0,0);add(q.rail,RAIL.brass,'brass');add(q.rail,RAIL.wood,'wood');
- q.jglint=halo('#ffcf86',.2);q.jglint.position.set(.16,.10,-1.95);r.g.add(q.jglint);
- q.small=grp(r.g,-.62,.007,1.36,.5);{const k=grp(q.small,0,0,0);k.rotation.x=Math.PI/2;for(const m of HD.mesh)if(m.g==='key')add(k,m.geo,m.m)}
+ q.jglint=halo('#ffcf86',.75);q.jglint.position.set(.10,.26,-1.80);q.jstar=halo('#fff1cf',.5);q.jstar.material.map=star;q.jstar.position.set(.06,.42,-1.78);r.g.add(q.jglint,q.jstar);
+ q.small=grp(r.g,-.62,.007,1.36,.5);{const k=grp(q.small,0,0,0);k.rotation.x=Math.PI/2-.55;k.scale.setScalar(2.4);k.position.y=.045;for(const m of HD.mesh)if(m.g==='key')add(k,m.geo,mat(m.m,{k:'E',emi:V(.075,.050,.016)})).userData.n='prop'}
+ {const o=new THREE.Mesh(PAGE,new THREE.MeshBasicMaterial({map:ink,transparent:true,opacity:.86,depthWrite:false}));o.position.set(1.405,.7872,.37);o.rotation.y=.05;o.renderOrder=1;r.g.add(o);q.dglint=halo('#ffd48c',.55);q.dglint.position.set(1.36,.84,.37);r.g.add(q.dglint)}
  q.under=new THREE.Mesh(new THREE.PlaneGeometry(1.7,3.4).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:under,transparent:true,opacity:0,depthWrite:false}));q.under.renderOrder=1;r.g.add(q.under);
  /* light: a bright field beyond the door, lines of it round the shut door, and a long patch on the floor */
  const lg=q.light=grp(r.g,0,0,0),warm='#ffdca6';q.field=new THREE.Mesh(new THREE.PlaneGeometry(1.06,2.02),new THREE.MeshBasicMaterial({color:'#fff3d8',transparent:true,opacity:0,depthWrite:false}));q.field.position.set(0,1.02,-2.12);lg.add(q.field);
@@ -391,7 +406,7 @@ function props(r,mat){const q=r.p={},add=(p,geo,m,x=0,y=0,z=0)=>{const o=new THR
  q.bloom=halo('#ffc887',8);q.bloom.material.depthTest=false;q.bloom.position.set(0,1.0,-1.2);lg.add(q.bloom);
  /* once the light is gone: glass, bent round, with a streak of the lamp down each side */q.streak=[[-.115,.030,.8],[-.06,.010,.5],[.085,.018,.7]].map(([a,wd,k])=>{const o=shine(new THREE.CylinderGeometry(2.70,2.70,1.9,4,1,true,Math.PI+a,wd),streak,'#a9e0cf',k);o.position.set(0,1.05,0);r.g.add(o);return o});
 }
-function poseProps(r){const q=r.p,j=r.o.jug;q.small.visible=!S.found;j.position.set(.16,0,-2.0);j.scale.setScalar(JS);j.visible=S.jug==='room'&&S.ins>0;q.jglint.visible=j.visible&&S.door>.8&&S.glow<.05;q.jglint.material.opacity=.3+.22*Math.sin(T*4);
+function poseProps(r){const q=r.p,j=r.o.jug;q.small.visible=!S.found;j.position.set(.10,.05,-1.88);j.scale.setScalar(JS*2);j.visible=S.jug==='room'&&S.ins>0;q.jglint.visible=j.visible&&S.door>.8&&S.glow<.05;{const k=(T%1.9)/1.9,tw=Math.max(0,1-Math.abs(k-.25)*5);q.jstar.visible=q.jglint.visible;q.jstar.material.opacity=tw;q.jstar.scale.setScalar(.2+.6*tw)}q.jglint.material.opacity=.42+.3*Math.sin(T*4);q.dglint.material.opacity=S.lit>=1&&!S.seen.diary&&!focus?.22+.16*Math.sin(T*2.4):0;
  {const k=S.key,o=q.under;o.visible=!!k&&k.y<1.2&&S.door<=0;if(o.visible){o.position.set(0,.03,r.o.key.position.z);o.material.opacity=.85*k.lie*clamp(1.4-k.y*2,0,1);o.rotation.y=0}}
  const G=S.glow,d=ease(S.door);q.light.visible=G>.003;if(q.light.visible){q.field.material.opacity=Math.min(1,G*1.4);for(const o of q.lines)o.material.opacity=Math.min(1,G*2.2)*o.userData.k*(1-sstep(0,.12,S.door));q.spill.material.opacity=.75*G*(.12+.88*d);q.bloom.material.opacity=.8*G*(.06+.94*d)}
  for(const o of q.streak){o.visible=S.door>.02&&G<.98&&r.o.door.visible;o.material.opacity=o.userData.k*.42*(1-G)*S.lit}}
@@ -400,8 +415,8 @@ let busy=0;const act=(d,f)=>{busy++;return tween(d,f).then(()=>{busy--})};
 
 /* ---------- looking closely: only at the open diary; and you are made to look when the door opens ---------- */
 let focus=null,fk=0;
-const ZF={diary:()=>[[1.43,.74,.35],[-1,1.5,0],.62,.52],door:()=>[[0,1.02,-1.5],[0,.10,1],1.9,2.5]};
-function look(id){focus={id};fk=0;walkTo=null}
+const ZF={shelf:()=>[[S.shelf.x,1.30,-1.45],[0,.06,1],.98,1.5],diary:()=>[[1.43,.74,.35],[-1,1.5,0],.62,.52],door:()=>[[0,1.02,-1.5],[0,.10,1],1.9,2.5]};
+function look(id){if(id==='diary'||id==='shelf'){S.seen[id]=1;for(const o of $('page').children)o.hidden=o.dataset.of!==id}focus={id};fk=0;walkTo=null}
 const unlook=()=>{if(focus)focus.out=1;$('page').hidden=true};
 function focusCam(){if(!focus)return;const z=ZF[focus.id](),Q=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().lookAt(V(...z[1]).normalize(),V(),V(0,1,0))),c=V(...z[0]),N=V(0,0,1).applyQuaternion(Q),up=V(0,1,0).applyQuaternion(Q),t=Math.tan(cD.fov*RAD/2),d=Math.max(z[3]/2/t,z[2]/2/(t*cD.aspect))*1.12*(focus.id==='door'?mix(1.12,.80,ease(S.push||0)):1),p=c.clone().addScaledVector(N,d),q=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().lookAt(p,c,up)),k=ease(fk);cD.position.lerp(p,k);cD.quaternion.slerp(q,k)}
 
@@ -409,11 +424,11 @@ function focusCam(){if(!focus)return;const z=ZF[focus.id](),Q=new THREE.Quaterni
 const DPR=Math.min(devicePixelRatio||1,2),fit=n=>Math.min(DPR,Math.sqrt(n/(innerWidth*innerHeight)));
 let ratio=fit(matchMedia('(pointer:coarse)').matches?1.0e6:2.2e6),w=1,h=1,expo=6,adapt=1,hk=0,sized='';
 /* where on the page each picture goes: the cabin, and the hands with the bottle ([x, y from the top, width, height]) */
-const box_=(a,b,k)=>a.map((v,i)=>mix(v,b[i],k));let sky=0,skyHold=0,seeUp=1.3;let rD=[0,0,1,1],rA=[0,0,1,1];
+const box_=(a,b,k)=>a.map((v,i)=>mix(v,b[i],k));let seeUp=1.3,lean=0;let rD=[0,0,1,1],rA=[0,0,1,1];
 function layout(){w=innerWidth;h=innerHeight;const key=[w,h,ratio].join();if(key!==sized){sized=key;R.setPixelRatio(ratio);R.setSize(w,h,false)}VH.value=h*ratio/2;
  const full=[0,0,w,h],tall=w/h<1,k=ease(hk),a=tall?[0,0,w,h*.88]:[w*.06,0,w*.88,h-10],b=tall?[0,0,w,h*.555-44]:[0,0,w*.60,h-10];
  rD=box_(box_(a,b,k),full,ease(fk));rA=tall?[0,h*.555,w,h*.445]:[w*.58,h*.10,w*.42,h*.86];
- cD.aspect=rD[2]/rD[3];const bar=(tall?50:30)/rD[3],see=Math.max(3.02/(1-bar),3.72/cD.aspect)*mix(1,1.62,sky);seeUp=1.30+see*bar/2*(1-sky)+sky*1.32;cD.fov=mix(2*Math.atan(see/2/9.4)/RAD,38,ease(fk));cD.near=mix(4,.05,Math.min(1,fk*4));cD.updateProjectionMatrix();
+ cD.aspect=rD[2]/rD[3];const bar=(tall?50:30)/rD[3],see=Math.max(3.02/(1-bar),3.72/cD.aspect)*mix(1,.42,ease(lean));seeUp=mix(1.30,2.06,ease(lean))+see*bar/2;cD.fov=mix(2*Math.atan(see/2/9.4)/RAD,38,ease(fk));cD.near=mix(4,.05,Math.min(1,fk*4));cD.updateProjectionMatrix();
  cA.aspect=rA[2]/rA[3];cA.fov=clamp(2*Math.atan(Math.max(.172,.208/cA.aspect)/.49)/RAD,20,70);cA.updateProjectionMatrix()}
 const port=(r,on=true)=>{R.setViewport(r[0],h-r[1]-r[3],r[2],r[3])};
 const ndc=(x,y,r)=>new THREE.Vector2((x-r[0])/r[2]*2-1,1-(y-r[1])/r[3]*2),spot=(p,c,r)=>{const n=p.clone().project(c);return{x:r[0]+(n.x+1)/2*r[2],y:r[1]+(1-n.y)/2*r[3],b:n.z>1}};
@@ -422,7 +437,7 @@ function aim(){layout();/* the hands: from your own eyes, always at the bottle *
  cA.position.copy(eyeP).add(jit(.010));cA.up.set(0,1,0).applyQuaternion(body.quaternion);cA.lookAt(wq(0,.055,0).add(V(0,.026,0).applyQuaternion(body.quaternion)));
  cA.updateMatrixWorld(true);
  /* the cabin: from outside, one side open. it leans the way the bottle leans */
- const a=S.vw*Math.PI/2,out=V(-Math.sin(a),0,Math.cos(a)),lx=S.roll*Math.cos(a)+S.pitch*Math.sin(a),lz=-S.roll*Math.sin(a)+S.pitch*Math.cos(a),el=.17+lz*.30;
+ const a=S.vw*Math.PI/2,out=V(-Math.sin(a),0,Math.cos(a)),lx=S.roll*Math.cos(a)+S.pitch*Math.sin(a),lz=-S.roll*Math.sin(a)+S.pitch*Math.cos(a),el=mix(.17,-.015,ease(lean))+lz*.30;
  cD.position.copy(out).multiplyScalar(11.2*Math.cos(el)).add(V(0,seeUp+11.2*Math.sin(el),0)).add(jit(.05));cD.up.set(0,1,0);cD.lookAt(0,seeUp,0);cD.quaternion.multiply(q0.setFromAxisAngle(V(0,0,1),lx*.55));focusCam();cD.updateMatrixWorld(true)}
 const cutNow=()=>{const a=((S.vw+2)%4+4)%4,n=Math.floor(a+.12)%4,m=Math.ceil(a-.12)%4;return n===m?[n]:[n,m]};
 let tick=0,shOnce=false,shKey='',flashV=0;
@@ -436,7 +451,7 @@ function render(){if(!HD){layout();return}tick++;R.info.reset();DAY.value=0;aim(
  for(const[b,g]of[[bA,glassMid],[bB,glassLow]])for(const m of b.glass)m.geometry=S.end?glassGeo:g;
  if(S.end){coarse(B,false);C2.g.visible=B.g.visible=bA.visible=true;fpHead(false);cutWalls(A,[0,3]);cutWalls(B,[0,3]);cutWalls(C2,[0,3]);drawEnd()}
  else{const cut=cutNow();C2.g.visible=false;bB.visible=true;coarse(B,true);
-  {/* the cabin, and over its roof whatever is at the mouth of the bottle */B.g.visible=false;coarse(A,fk<.02);fpHead(false);const door=focus?.id==='door';cutWalls(A,fk>.3?WD.map((f,i)=>f(cD.position.toArray())<.03?i:-1):cut);const me=!focus||fk<.25||door;A.o.me.visible=me;const bv=[bA.visible,items.visible];bA.visible=items.visible=me;big.visible=sky>.01&&!focus;port(rD);R.render(scene,cD);bA.visible=bv[0];items.visible=bv[1];big.visible=false;A.o.me.visible=true}
+  {/* the cabin, and in the hole of its ceiling whatever is at the mouth of the bottle */B.g.visible=false;coarse(A,fk<.02);fpHead(false);const door=focus?.id==='door';cutWalls(A,fk>.3?WD.map((f,i)=>f(cD.position.toArray())<.03?i:-1):cut);const me=!focus||fk<.25||door;A.o.me.visible=me;const bv=[bA.visible,items.visible];bA.visible=items.visible=me&&btP.y<2.62;big.visible=RH.k>.5&&RH.mode==='point'&&RH.y<.01&&!focus;U.roof.value=2.74;port(rD);R.render(scene,cD);U.roof.value=99;bA.visible=bv[0];items.visible=bv[1];big.visible=false;A.o.me.visible=true}
   if(hk>.02&&fk<.02){/* what you see yourself: first the cabin round you, a little darker, then your hands */
    R.clearDepth();port(rA);R.setScissor(rA[0],h-rA[1]-rA[3],rA[2],rA[3]);coarse(A,true);cutWalls(A,[]);A.o.me.visible=bA.visible=items.visible=false;R.render(scene,cA);R.render(veilS,veilC);R.clearDepth();
    A.o.me.visible=bA.visible=items.visible=B.g.visible=true;fpHead(true);cutWalls(B,cut);const kids=A.g.children,vis=kids.map(o=>o.visible);kids.forEach(o=>o.visible=o===A.o.me);R.render(scene,cA);kids.forEach((o,i)=>o.visible=vis[i])}}
@@ -459,15 +474,15 @@ const step=()=>S.level>=TOP-.01?8:S.level>.05?7:S.jug==='hand'?6:S.ins>=1?5:!S.l
 let hs=-1,hl=0;const hintUI=()=>{const s=step();if(s!==hs){hs=s;hl=0}$('ht').textContent=HINTS[s][hl];$('hmore').hidden=hl>=HINTS[s].length-1;$('hint').hidden=false};
 $('bhint').onclick=hintUI;$('hmore').onclick=()=>{hl++;hintUI()};$('hclose').onclick=()=>$('hint').hidden=true;
 $('bmute').onclick=()=>{sound=!sound;$('bmute').textContent=sound?'音を消す':'音を出す';$('bmute').setAttribute('aria-pressed',!sound);if(out)out.gain.value=sound?.7:0};
-function restart(){S=fresh();corkP=1;hs=-1;anims.length=0;busy=0;focus=null;fk=hk=sky=0;corkBusy=picking=false;aimAt=null;grab=false;corkW=0;Object.assign(RH,{k:0,want:0,tuck:0,tip:0,ok:0,over:null,mode:'key'});walkTo=null;drag.clear();shKey='';forget();$('end').hidden=$('hint').hidden=$('page').hidden=true;$('bar').classList.add('on');$('pad').classList.add('on')}
+function restart(){S=fresh();corkP=1;hs=-1;anims.length=0;busy=0;focus=null;fk=hk=lean=0;corkBusy=picking=false;aimAt=null;grab=false;corkW=0;Object.assign(RH,{k:0,want:0,tuck:0,tip:0,ok:0,over:null,mode:'key'});walkTo=null;drag.clear();shKey='';forget();$('end').hidden=$('hint').hidden=$('page').hidden=true;$('bar').classList.add('on');$('pad').classList.add('on')}
 $('bre').onclick=restart;$('again').onclick=()=>{audio();restart()};
-function buttons(){const s=(i,v)=>{if($(i).hidden!==!v)$(i).hidden=!v},go=!focus&&!S.fin;s('hold',focus?.id==='diary'&&!focus.out);s('page',focus?.id==='diary'&&!focus.out&&fk>.75);s('tl',go);s('tr',go)}
+function buttons(){const s=(i,v)=>{if($(i).hidden!==!v)$(i).hidden=!v},go=!focus&&!S.fin;const rd=!!focus&&focus.id!=='door'&&!focus.out;s('hold',rd);s('page',rd&&fk>.75);s('tl',go);s('tr',go)}
 
 /* ---------- things that take time ---------- */
 const anims=[];const tween=(d,f)=>new Promise(r=>anims.push({t:0,d,f,r}));function tweens(d,f){return tween(d,f)}
 let corkP=1,corkBusy=false,picking=false,corkW=0;
 $('hold').onclick=()=>{sfx.click();if(focus)unlook()};
-const mouthP=()=>V(0,.155,0).applyMatrix4(btl),TOP=2.42;
+const mouthP=()=>V(0,.155,0).applyMatrix4(btl),TOP=2.12;
 /* right and up as your eyes have them when they look at the bottle */const side=()=>V(-1,0,0).applyQuaternion(body.quaternion),upA=()=>V(0,1,0).applyQuaternion(body.quaternion),neck0=()=>btP.clone().add(V(0,.155,0).applyQuaternion(body.quaternion)),off=(o,x,y)=>o.clone().addScaledVector(side(),x).addScaledVector(upA(),y);
 const perM=()=>{const o=neck0();return Math.abs(scrA(off(o,.1,0)).x-scrA(o).x)*10};
 const wiggle=()=>{sfx.click();hit(420,.35,.09,'triangle',.9);tween(.6,k=>corkW=1-k)};
@@ -477,15 +492,16 @@ let aimAt=null,grab=false,knocked=false;
 function handTick(dt){if(S.fin||S.end||corkBusy||picking)return;const k=having()||(grab||RH.mode==='point'&&RH.y<.01&&Math.abs(RH.x)<.02?'point':null);if(!k){RH.want=0;return}
  if(RH.k<.02){RH.x=REST[k][0];RH.y=REST[k][1]}RH.mode=k;RH.want=1;let[x,y]=aimAt||REST[k],tip=0;const len=k==='key'?.0745:0,inX=Math.abs(RH.x)<.006,deep=RH.y<len+.004&&Math.abs(RH.x)<.02;
  if(k==='jug'){if(aimAt&&x<POUR[0]+.018&&y>-.05&&y<.17){x=POUR[0];y=POUR[1];if(Math.hypot(RH.x-x,RH.y-y)<.02)tip=1}}
- else{const over=Math.abs(x)<.042;if(over||deep){if(S.cork){if(y<len+.010&&Math.abs(RH.x)<.03&&!knocked){knocked=true;wiggle()}y=Math.max(y,len+.008)}else if(over){x=0;y=inX?Math.max(y,k==='key'?.006:-.050):Math.max(y,len+.012)}else{/* out the way it went in */x=0;y=len+.02}}else if(Math.abs(x-RH.x)>.03&&Math.abs(RH.x)<.03)y=Math.max(y,len+.012)}
+ else{const over=Math.abs(x)<.042;if(over||deep){if(S.cork){if(y<len+.010&&Math.abs(RH.x)<.03&&!knocked){knocked=true;wiggle()}y=Math.max(y,len+.008)}else if(over){x=0;y=inX?Math.max(y,k==='key'?.045:-.066):Math.max(y,len+.012)}else{/* out the way it went in */x=0;y=len+.02}}else if(Math.abs(x-RH.x)>.03&&Math.abs(RH.x)<.03)y=Math.max(y,len+.012)}
  if(!aimAt||y>len+.03)knocked=false;
  const e=1-Math.exp(-dt*(k==='jug'&&tip?9:aimAt?22:7));RH.x+=(x-RH.x)*e;RH.y+=(y-RH.y)*e;RH.tip+=clamp(tip-RH.tip,-dt*2.2,dt*1.5);
- if(k==='key'&&!S.cork){if(Math.abs(RH.x)<.03&&aimAt&&!stepped){const l=Math.hypot(S.x,S.z);if(l<.95){stepped=true;const s=S.x>=0?1:-1;walkTo={x:.62*s,z:Math.max(.72,S.z),t:3,path:[[.62*s,Math.max(.72,S.z)]]}}}if(inX&&RH.y<.016)letFall()}
- if(k==='point'&&!S.cork&&inX&&RH.y<-.043&&S.level>=TOP-.02)finale()}
+ if(k==='key'&&!S.cork){if(Math.abs(RH.x)<.03&&aimAt&&!stepped){const l=Math.hypot(S.x,S.z);if(l<.95){stepped=true;const s=S.x>=0?1:-1;walkTo={x:.62*s,z:Math.max(.72,S.z),t:3,path:[[.62*s,Math.max(.72,S.z)]]}}}if(inX&&RH.y<.064)letFall()}
+ /* the you in the cabin turns to the side you look in from, so that you see the same finger go into the same bottle */if(k==='point'&&(aimAt||S.level>=TOP-.02))lookT={y:Math.PI-S.wall*Math.PI/2-.50,p:-.2,k:0};
+ if(k==='point'&&!S.cork&&inX&&RH.y<-.0635&&S.level>=TOP-.02)finale()}
 let stepped=false;
 /* let go: what falls into the bottle is, that same instant, what falls into the cabin */
-function letFall(){sfx.ting(.5);aimAt=null;drag.clear();S.key={y:(.155+RH.y-KG)*K26,z:0,v:-.6,lie:0,n:0,vz:0};later(()=>{},0)}
-function letGo(){if(RH.mode==='key'&&!S.cork&&Math.abs(RH.x)<.008&&RH.y<.055&&having()==='key')letFall();aimAt=null;grab=false}
+function letFall(){sfx.ting(.5);aimAt=null;drag.clear();S.key={y:(.155+RH.y-KG)*K26,z:0,v:-5.2,lie:0,n:0,vz:0};puff(500,.35,.5)}
+function letGo(){if(RH.mode==='key'&&!S.cork&&Math.abs(RH.x)<.012&&RH.y<.082&&having()==='key')letFall();aimAt=null;grab=false}
 /* down to the floor for something, and up again with it */
 async function pick(kind,at,got){if(picking||corkBusy)return;picking=true;Object.assign(RH,{mode:kind,want:1,over:V(...at),ok:1,x:REST[kind][0],y:REST[kind][1],tip:0,tuck:0});await tween(.55,k=>S.duck=.46*ease(k));got();await tween(.6,k=>{S.duck=.46*(1-ease(k));RH.ok=1-ease(k)});RH.over=null;S.duck=0;picking=false}
 /* the cork, from the neck (1) to the shoulder of the glass (0), where its string lets it lie */
@@ -493,16 +509,18 @@ function corkAt(q){const a=off(neck0(),-.036,-.021),b=wq(0,.105,0),k=ease(q),o=a
 /* the key goes into the palm, under the two last fingers, so that finger and thumb are free for the cork */
 async function pullCork(){if(corkBusy||picking||S.fin||S.end||having()==='jug')return;if(!S.cork){sfx.click();return}corkBusy=true;aimAt=null;const key=having()==='key';if(RH.k<.02){RH.x=.10;RH.y=.05}RH.mode='cork';RH.want=1;const t0=key?1:0;
  RH.over=corkAt(1).top;await tween(.55,k=>{RH.tuck=Math.max(RH.tuck,t0*ease(clamp(k*1.6,0,1)));RH.over=corkAt(1).top;RH.ok=ease(k)});
- await tween(.34,k=>{corkW=.55*k;corkP=1-.05*k;RH.over=corkAt(corkP).top});corkW=0;S.cork=0;sfx.pop();S.lidHit=.05;S.shake=.35;
- await tween(1.0,k=>{corkP=.95*(1-ease(k));RH.over=corkAt(corkP).top});corkP=0;sfx.click();
+ await tween(.34,k=>{corkW=.55*k;corkP=1-.018*k;RH.over=corkAt(corkP).top});corkW=0;S.cork=0;sfx.pop();sfx.lid();S.shake=.35;
+ await tween(1.0,k=>{corkP=.98*(1-ease(k));RH.over=corkAt(corkP).top});corkP=0;sfx.click();
  RH.x=REST.key[0];RH.y=REST.key[1];RH.mode=key?'key':'point';RH.want=key?1:0;await tween(.5,k=>{RH.ok=1-ease(k);RH.tuck=t0*(1-ease(clamp(k*1.5-.5,0,1)))});RH.over=null;corkBusy=false}
 async function emptied(){picking=true;S.jug='done';aimAt=null;await tween(.35,k=>RH.tip=1-k);const y=RH.y;await tween(.5,k=>RH.y=mix(y,-.34,k*k));S.jug='empty';RH.mode='point';RH.w=[0,0,1];RH.x=.10;await tween(.6,k=>RH.y=mix(-.30,REST.point[1],ease(k)));picking=false}
 /* your own finger comes down through the hole in the ceiling, and takes you out */
 function finale(){if(S.fin)return;S.fin=1;drag.clear();aimAt=null;sfx.boom();chord();$('bar').classList.remove('on');$('pad').classList.remove('on');forget();const y0=RH.y;RH.x=0;
- tween(.7,()=>{RH.y=y0}).then(()=>{sfx.plop();return tween(2.3,k=>{const q=k*k*(1.6-.6*k);RH.y=mix(y0,.050,q);S.pull=(RH.y-y0)*K26;S.shake=.25*k;S.flash=ease(clamp((k-.62)/.38,0,1))})}).then(()=>{Object.assign(S,{level:0,flow:0,lid:1,x:0,z:.45,yaw:0,look:-.10,pitch:0,roll:0,tr:0,tp:0,shake:0,lift:0,duck:0,pull:0,wall:0,vw:0,jug:'empty'});Object.assign(RH,{k:0,want:0,over:null,ok:0,tip:0});S.trunk.z=Math.min(S.trunk.z,1.38);S.end={u:.0,t:0,n:0,beach:0,hold:0,ex:expo};tween(1.6,k=>S.flash=1-ease(k))})}
+ tween(1.5,()=>{RH.y=y0}).then(()=>{sfx.plop();return tween(2.3,k=>{const q=k*k*(1.6-.6*k);RH.y=mix(y0,.040,q);S.pull=(RH.y-y0)*K26;S.shake=.25*k;S.flash=ease(clamp((k-.62)/.38,0,1))})}).then(()=>{Object.assign(S,{level:0,flow:0,lid:1,x:0,z:.45,yaw:0,look:-.10,pitch:0,roll:0,tr:0,tp:0,shake:0,lift:0,duck:0,pull:0,wall:0,vw:0,jug:'empty'});Object.assign(RH,{k:0,want:0,over:null,ok:0,tip:0});S.trunk.z=Math.min(S.trunk.z,1.38);S.end={u:.0,t:0,n:0,beach:0,hold:0,ex:expo};tween(1.6,k=>S.flash=1-ease(k))})}
 /* the door: first only lines of light round it, then it opens, very slowly, and the light comes in. what is behind it shows when the light goes */
+/* never stand between the eye and the jug */
+const aside=()=>{walkTo={x:.66,z:-.30,t:2,path:null}};
 async function opening(){S.wall=Math.round(S.wall/4)*4;look('door');focus.show=1;busy++;S.push=0;walkTo={x:.34,z:-.05,t:2,look:V(.1,1.2,-1.8),path:null,go:()=>{}};tween(9,k=>S.push=k);await tween(.7,()=>{});swell(7.6);await tween(1.9,k=>S.glow=.55*ease(k));sfx.thud(1);puff(300,1.6,.5);
- await tween(4.6,k=>{const q=k*k*(3-2*k);S.door=Math.max(.001,q);S.glow=mix(.55,1,q)});await tween(1.1,()=>{});sfx.ting(.6);await tween(2.4,k=>S.glow=1-ease(k));S.glow=0;S.door=1;sfx.click();hit(1500,.9,.12,'sine',.99);await tween(1.3,()=>{});busy--;if(focus?.id==='door')unlook()}
+ await tween(4.6,k=>{const q=k*k*(3-2*k);S.door=Math.max(.001,q);S.glow=mix(.55,1,q)});await tween(1.1,()=>{});sfx.ting(.6);await tween(2.4,k=>S.glow=1-ease(k));S.glow=0;S.door=1;aside();sfx.click();hit(1500,.9,.12,'sine',.99);await tween(1.3,()=>{});busy--;if(focus?.id==='door')unlook()}
 
 /* ---------- hands and feet of the player ---------- */
 const drag=new Map();let walkTo=null,lookT=null;const keys={};
@@ -519,8 +537,8 @@ const THINGS=()=>{const L=[],add=(n,lo,hi,at,go)=>L.push({n,lo,hi,at,go});if(S.f
  if(!S.found&&z<1.02)add('key',[-.80,0,1.22],[-.44,.16,1.58],[-.45,.98],()=>pick('key',[-.62,.05,1.36],()=>{S.found=1;sfx.ting(1)}));
  add('chair',[S.chair.x-.22,0,.18],[S.chair.x+.22,.95,.64],[S.chair.x-.45,-.15],()=>shove(S.chair));
  add('diary',[1.12,.70,.0],[1.74,.86,.70],[.72,-.05],()=>{puff(1600,.25,.25);look('diary')});
- add('shelf',[sx-.5,0,-1.78],[sx+.5,2.1,-1.38],[sx,-.75],()=>shove(S.shelf));
- if(sx>.9){if(S.jug==='room'&&S.door>=1&&!S.glow)add('jug',[-.02,0,-2.2],[.34,.26,-1.82],[.1,-1.15],()=>pick('jug',[.2,.08,-1.9],()=>{S.jug='hand';sfx.ting(.7)}));else if(!S.door)add('door',[-.42,0,-1.86],[.42,2,-1.74],[0,-1.0],()=>{sfx.click();hit(160,.12,.5);later(()=>{sfx.click();hit(150,.12,.45)},170);S.shake=.12})}
+ add('shelf',[sx-.5,0,-1.78],[sx+.5,2.1,-1.38],[sx,-.75],()=>{puff(1600,.25,.25);look('shelf')});
+ if(sx>.9){if(S.jug==='room'&&S.door>=1&&!S.glow)add('jug',[-.10,0,-2.1],[.34,.52,-1.70],[.1,-1.15],()=>pick('jug',[.14,.08,-1.85],()=>{S.jug='hand';sfx.ting(.7)}));else if(!S.door)add('door',[-.42,0,-1.86],[.42,2,-1.74],[0,-1.0],()=>{sfx.click();hit(160,.12,.5);later(()=>{sfx.click();hit(150,.12,.45)},170);S.shake=.12})}
  /* what hangs on the side you look through cannot be touched */return((S.wall%4)+4)%4===2?L.filter(o=>o.n!=='shelf'&&o.n!=='door'):L};
 /* too heavy to push: it only stirs on its rails */
 const shove=o=>{o.v+=.22;sfx.thud(.35);S.shake=Math.max(S.shake,.1)};
@@ -545,7 +563,7 @@ cv.addEventListener('pointerdown',e=>{if(!playing||S.done||S.fin)return;audio();
 cv.addEventListener('pointermove',e=>{const d=drag.get(e.pointerId);if(!d)return;d.x=e.clientX;d.y=e.clientY;const dx=d.x-d.sx,dy=d.y-d.sy;d.mv=Math.max(d.mv,Math.hypot(dx,dy));if(d.what==='item'){if(d.mv>5&&!picking){const p=planeAt(d.x,d.y);aimAt=[p[0]+d.o[0],p[1]+d.o[1]]}return}
  /* a cork can be pulled as well as touched */if(d.what==='cork'&&d.mv>16){if(-dy>Math.abs(dx)){d.what='done';pullCork()}else d.what='bottle'}
  if(d.what==='bottle'){const u=Math.min(w,460)*.28;tilting=d;if(d.mv>u*.5)S.seen.tilt=1;const a=S.wall*Math.PI/2,g=18*RAD,sx=clamp(dx/u,-1,1)*g,sy=clamp(dy/u,-1,1)*g;S.tr=sx*Math.cos(a)-sy*Math.sin(a);S.tp=sx*Math.sin(a)+sy*Math.cos(a)}});
-const up_=e=>{const d=drag.get(e.pointerId);if(!d)return;drag.delete(e.pointerId);if(d.what==='focus'){if(focus?.id==='diary'&&d.mv<14&&fk>.6)unlook();return}if(d.what==='look'&&d.mv>=36&&Math.abs(d.x-d.sx)>Math.abs(d.y-d.sy)*1.3){turnBy(d.x<d.sx?1:-1);return}if(d===tilting)tilting=null;if(d.what==='item'){letGo();return}if(d.what==='done')return;
+const up_=e=>{const d=drag.get(e.pointerId);if(!d)return;drag.delete(e.pointerId);if(d.what==='focus'){if(focus&&focus.id!=='door'&&d.mv<14&&fk>.6)unlook();return}if(d.what==='look'&&d.mv>=36&&Math.abs(d.x-d.sx)>Math.abs(d.y-d.sy)*1.3){turnBy(d.x<d.sx?1:-1);return}if(d===tilting)tilting=null;if(d.what==='item'){letGo();return}if(d.what==='done')return;
  if(d.what==='bottle'){S.tr=S.tp=0;if(d.mv<8){hit(1500,.5,.12,'sine',.99);later(()=>{hit(95,.9,.5);S.shake=Math.max(S.shake,.3)},130)}return}
  if(d.mv>=12)return;if(d.what==='cork'||d.what==='rest')pullCork();else tap(d.x,d.y)};
 cv.addEventListener('pointerup',up_);cv.addEventListener('pointercancel',up_);
@@ -575,7 +593,7 @@ function update(dt,end=true){T+=dt;if(playing&&!S.done)S.secs+=dt;
  if(S.lidHit>0&&(S.lidHit-=dt)<=0)sfx.lid();
  if(!S.end){if(S.level<=.45){slide(S.trunk,'z',p,.20,1.38,dt,1);slide(S.chair,'x',r,.40,.80,dt,.6)}if(S.shelf.x<1){slide(S.shelf,'x',r,0,1,dt,1);if(S.shelf.x>=1){sfx.click();S.shelf.x=1;S.shake=.5}}else S.shelf.v=0}
  {const v=Math.abs(S.shelf.v)*(S.shelf.x<1?1:0)+Math.abs(S.trunk.v)+Math.abs(S.chair.v)*.4;if(v>.3&&Math.random()<dt*22)puff(130+v*60,.12,Math.min(.5,v*.16),2)}
- const K=S.key;if(K){const LY=.140;if(K.y>LY+.01||K.lie<1){K.v-=7.5*dt;K.y+=K.v*dt;const fl=mix(.90,LY,K.lie);if(K.y<fl){K.y=fl;if(K.v<-1&&K.n<3){if(!K.n){sfx.boom();sfx.ting(1);S.shake=1.5;}else sfx.thud(.5);K.n++;K.v*=-.18}else K.v=0}if(K.n)K.lie=Math.min(1,K.lie+dt*1.7);if(K.lie>=1&&K.y<LY+.01)K.y=LY}
+ const K=S.key;if(K){const LY=.140;if(K.y>LY+.01||K.lie<1){K.v-=11*dt;K.y+=K.v*dt;const fl=mix(.90,LY,K.lie);if(K.y<fl){K.y=fl;if(K.v<-1&&K.n<3){if(!K.n){sfx.boom();sfx.ting(1);S.shake=1.5;}else sfx.thud(.5);K.n++;K.v*=-.18}else K.v=0}if(K.n)K.lie=Math.min(1,K.lie+dt*1.7);if(K.lie>=1&&K.y<LY+.01)K.y=LY}
   if(K.lie>=1&&S.ins===0){const o={z:K.z,v:K.vz};slide(o,'z',p,S.shelf.x>=1?-.62:-.35,.60,dt,.8);K.z=o.z;K.vz=o.v;if(K.z<=-.60&&S.shelf.x>=1){S.ins=.001;sfx.ting(.6);S.tr=S.tp=0;drag.clear();tilting=null;opening()}}
   if(S.ins>0&&S.ins<2){const was=S.ins;S.ins=Math.min(2,S.ins+dt*.85);if(was<1&&S.ins>=1)sfx.click();if(was<1.9&&S.ins>=1.9)sfx.thud(1)}}
  handTick(dt);
@@ -584,13 +602,14 @@ function update(dt,end=true){T+=dt;if(playing&&!S.done)S.secs+=dt;
   S.wvr=sp(S.wr,S.wvr,r,30,2.2);S.wr+=S.wvr*dt;S.wvp=sp(S.wp,S.wvp,p,30,2.2);S.wp+=S.wvp*dt;const fk=1-.75*(S.float||0);
   U.n.value.set(-Math.sin(clamp(S.wr,-.4,.4)*fk),1,-Math.sin(clamp(S.wp,-.4,.4)*fk)).normalize();U.lv.value=S.level>.003?S.level:-9;U.t.value=T%600;U.flow.value=S.flow;
   if(pourG&&AC)pourG.gain.setTargetAtTime(S.flow*.34,AC.currentTime,.15);if(S.flow>.4)S.shake=Math.max(S.shake,.04*S.flow)}
- S.float=sstep(1.1,1.5,S.level);S.lift=Math.max(0,S.level-1.42)+(S.float?Math.sin(T*1.3)*.012*S.float*(S.fin?0:1):0);
- {/* look up when something is at the mouth of the bottle */const up=corkBusy||pouring||S.fin||S.key&&S.key.y>1.3||RH.k>.5&&!picking&&aimAt&&Math.abs(RH.x)<(RH.mode==='jug'?.16:.05);if(up)skyHold=.55;else skyHold-=dt;const k=up||skyHold>0?1:0;sky+=(k-sky)*(1-Math.exp(-dt*(k?4.5:2.6)));if(!k&&sky<.004)sky=0}
+ S.float=sstep(1.1,1.5,S.level);S.lift=Math.max(0,S.level-1.40)+(S.float?Math.sin(T*1.3)*.012*S.float*(S.fin?0:1):0);
+ if(S.jug==='room'&&S.door>=1&&!S.glow&&!focus&&!walkTo&&!picking&&((S.wall%4)+4)%4===0&&Math.abs(S.x-.10)<.42){if((asideT+=dt)>1){asideT=0;aside()}}else asideT=0;
+ /* the last thing you do is small and high up: come nearer for it */{const a=!S.end&&(S.fin||S.level>=TOP-.02&&RH.mode==='point'&&!picking&&!!aimAt)?1:0;lean=clamp(lean+(a?dt:-dt)*.9,0,1)}
  hk=clamp(hk+(S.end?-dt:dt)*1.1,0,1);{const d=S.wall-S.vw;S.vw+=d*(1-Math.exp(-dt*7));if(Math.abs(d)<.002)S.vw=S.wall}
  S.lid=1-corkP;adapt+=(Math.min(1,S.lit*1.2)-adapt)*(1-Math.exp(-dt*(S.lit>.5?2.2:4)));S.shake*=Math.exp(-dt*5);U.lit.value=S.lit;U.can.value=(S.level>1.05?Math.max(0,1-(S.level-1.0)*8):1)*(1+(calm?0:.07*Math.sin(T*11)+.05*Math.sin(T*17.3)*Math.sin(T*3)));U.hole.value=S.lid*(.3+.7*S.lit);
  const[s0,spd]=move(dt);if(S.end)ending(dt);posture(dt,spd);if(Math.floor(stride/Math.PI+.5)!==s0&&spd>.2&&!S.end){if(S.level>.1)puff(700+Math.random()*300,.25,.2);else{hit(95+Math.random()*20,.09,.22);puff(1400,.04,.05)}}
  if(end){buttons();settle(dt)}}
-let pouring=false,pourT=0;
+let pouring=false,pourT=0,asideT=0;
 const mid4=new THREE.Matrix4(),s26=new THREE.Matrix4().makeScale(SC,SC,SC);
 function settle(){if(!A)return;pose(A);pose(B);place(A,m4.identity());mB.copy(btl).multiply(s26);place(B,mB);pose(C2);place(C2,mid4.copy(mB).multiply(mB));
  const set=(o,m)=>{o.matrixAutoUpdate=false;o.matrix.copy(m);o.updateMatrixWorld(true)};set(bA,btl);set(bB,mid4.copy(mB).multiply(btl));bB.glass.forEach(m=>m.material.uniforms.inv.value.copy(mB).invert());
@@ -602,7 +621,7 @@ function settle(){if(!A)return;pose(A);pose(B);place(A,m4.identity());mB.copy(bt
  if(iJug.visible){const q=e.multiply(q1.setFromAxisAngle(V(0,0,1),RH.tip*1.0));iJug.matrixAutoUpdate=false;iJug.matrix.compose(RH.at.clone().sub(V(.098,.125,0).multiplyScalar(JS).applyQuaternion(q)),q,V(JS,JS,JS));iJug.updateMatrixWorld(true);
   if(pouring){stream.visible=true;const tip=V(-.066,.226,0).applyMatrix4(iJug.matrix),m=wq(0,.10,0),L=Math.max(.02,tip.y-m.y);stream.matrixAutoUpdate=false;stream.matrix.compose(V(mix(tip.x,m.x,.6),tip.y,mix(tip.z,m.z,.6)),q1.identity(),V(1,L*Math.min(1,pourT*5+.2),1));stream.updateMatrixWorld(true)}}
  /* the world outside the cabin's bottle is this one, 26 times as large */
- if(sky>.01&&!S.end)set(big,mid4.copy(mB).invert());bigI.children.forEach((o,i)=>{const s=held_[i];o.visible=s.visible;o.matrixAutoUpdate=false;o.matrix.copy(s.matrix);o.updateMatrixWorld(true)})}
+ if(!S.end)set(big,mid4.copy(mB).invert())}
 let twK=-1;
 /* a string from the neck to the cork */
 function tie(c){const I=btl.clone().invert(),e=V(0,.028,0).applyQuaternion(c.Q).add(c.o).applyMatrix4(I),a=V(e.x,0,e.z);if(a.length()<.004)a.set(0,0,1);a.normalize().multiplyScalar(.0172);a.y=.1335;const m=a.clone().lerp(e,.5);m.y-=.010*(1-corkP);m.addScaledVector(V(a.x,0,a.z).normalize(),.010);twine.children[0].geometry.dispose();twine.children[0].geometry=dress(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([a,m,e]),14,.0009,5),[.75,.62,.42])}
@@ -667,7 +686,7 @@ let old=null;try{old=JSON.parse(localStorage.getItem(SAVE)||'null')}catch(e){}if
 let lastT=0,acc=0,n=0;
 function frame(t){if(!manual)requestAnimationFrame(frame);const dt=Math.min(.05,(t-lastT)/1000||.016);const raw=t-lastT;lastT=t;if(document.hidden)return;let d=dt;while(d>1e-4){const s=Math.min(d,1/60);d-=s;update(s,d<=1e-4)}keep(dt);
  /* draw only when something has moved; the candle alone is worth twelve pictures a second */
- const moving=S.end||anims.length||walkTo||S.flow>.01||S.level>.01||sky>0&&sky<.998||RH.k>0&&RH.k<1||RH.ok>0||fk>0&&fk<1||hk>0&&hk<1||S.shake>.02,k=[S.roll,S.pitch,S.vw,S.x,S.z,S.yaw,S.look,S.lampR,S.lampP,S.trunk.z,S.shelf.x,S.chair.x,RH.x*5,RH.y*5,RH.tip,corkP,adapt,gait,w,innerWidth,innerHeight,ratio].map(v=>Math.round(v*900)).join()+(S.key?.y??'')+(S.key?.z??'');
+ const moving=S.end||anims.length||walkTo||S.flow>.01||S.level>.01||RH.k>0&&RH.k<1||lean>0&&lean<1||RH.ok>0||fk>0&&fk<1||hk>0&&hk<1||S.shake>.02,k=[S.roll,S.pitch,S.vw,S.x,S.z,S.yaw,S.look,S.lampR,S.lampP,S.trunk.z,S.shelf.x,S.chair.x,RH.x*5,RH.y*5,RH.tip,corkP,adapt,gait,w,innerWidth,innerHeight,ratio].map(v=>Math.round(v*900)).join()+(S.key?.y??'')+(S.key?.z??'');
  since+=raw;if(!moving&&k===last_&&since<83)return;const full=since<40;last_=k;since=0;render();
  if(raw<200&&full){acc+=raw;if(++n===40){const a=acc/n;acc=n=0;if(a>21&&a<29||a>38){ratio=Math.max(Math.min(DPR,fit(4e5)),ratio*.85)}}}}
 let since=0,last_='';
@@ -681,11 +700,11 @@ async function boot(){HD=await track(unpack());for(const m of HD.mesh)if(m.g==='
  iKey=part('key');iJug=part('jug');cork=new THREE.Mesh(new THREE.CylinderGeometry(.0150,.0136,.052,28).translate(0,.026,0),solid('cork',inv,null));{const c=cork.geometry;c.setAttribute('color',new THREE.BufferAttribute(new Uint8Array(c.attributes.position.count*3).fill(255),3,true));const u=c.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,u.getX(i)*.25,u.getY(i)*.14)}cork.renderOrder=2;
  stream=new THREE.Mesh(new THREE.CylinderGeometry(.0034,.0052,1,14,1,true).translate(0,-.5,0),fallMat());twine=new THREE.Group();{const rope=solid('rope',inv,null);twine.add(new THREE.Mesh(new THREE.BufferGeometry(),rope),new THREE.Mesh(dress(new THREE.TorusGeometry(.0172,.0011,6,28),[.75,.62,.42]).rotateX(Math.PI/2).translate(0,.1335,0),rope),new THREE.Mesh(dress(new THREE.TorusGeometry(.0170,.0010,6,28),[.66,.54,.36]).rotateX(Math.PI/2+.1).translate(0,.1352,0),rope))}
  items.add(cork,twine,iKey,iJug,stream);
- big=new THREE.Group();bigI=new THREE.Group();big.add(bigI);big.visible=false;held_=[cork,iKey,iJug,stream];for(const o of held_)bigI.add(o.isGroup?o.clone():new THREE.Mesh(o.geometry,o.material));bigI.traverse(o=>o.frustumCulled=false);
+ big=new THREE.Group();big.visible=false;
  for(const m of HD.mesh)if(m.g==='me'){const o=new THREE.SkinnedMesh(m.geo,solid(m.m,inv,null,{giant:1}));o.bindMode='detached';o.bind(sk.skel,new THREE.Matrix4());o.frustumCulled=false;big.add(o)}
  scene.add(A.g,B.g,C2.g,bA,bB,items,big);makeEnd();
  await Promise.all(need);ready=true;$('start').disabled=false;$('start').textContent=old?'つづきから':'はじめる';$('fresh').hidden=!old;layout();
- window.__g={aim,look,setCork:v=>corkP=v,corkAt,RH,off,neck0,having,get sky(){return sky},get busy(){return corkBusy||picking},get focus(){return focus},get walk(){return walkTo},route,get T(){return T},get S(){return S},set S(v){S=v},update,render,scr,scrA,cA,cD,cE,get rD(){return rD},get rA(){return rA},A,B,C2,R,V,step,U,THINGS,tap,hit:(x,y)=>meant(x,y)?.n,wq,finale,HD,body,sk,scene,set expo(v){expo=v},get P(){return{mB,btl,eyeP}}};
+ window.__g={aim,look,setCork:v=>corkP=v,corkAt,RH,off,neck0,having,get busy(){return corkBusy||picking},get focus(){return focus},get walk(){return walkTo},route,get T(){return T},get S(){return S},set S(v){S=v},update,render,scr,scrA,cA,cD,cE,get rD(){return rD},get rA(){return rA},A,B,C2,R,V,step,U,THINGS,tap,hit:(x,y)=>meant(x,y)?.n,wq,finale,HD,body,sk,scene,set expo(v){expo=v},get P(){return{mB,btl,eyeP}}};
  if(manual){update(.016);render()}else requestAnimationFrame(frame)}
 const fail=e=>{console.error(e);$('start').disabled=false;$('start').textContent='もう一度読み込む';$('start').onclick=()=>location.reload()};
 let lost=false;cv.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true;location.reload()});

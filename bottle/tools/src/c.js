@@ -24,7 +24,7 @@ function light(g,ix){const q=new THREE.BufferGeometry();for(const n in g.attribu
 /* ---------- light and surface, one shader for everything solid ---------- */
 const BULB=V(.70,2.045,-.55),FLAME=V(1.595,.985,-.07);
 const U={lit:{value:0},can:{value:1},t:{value:0},lv:{value:-9},n:{value:V(0,1,0)},flow:{value:0},bulb:{value:BULB},flame:{value:FLAME},
- envL:{value:tex('env_lamp',{clamp:false,an:1})},envC:{value:tex('env_candle',{clamp:false,an:1})},shS:{value:null},shD:{value:null},shM:{value:[]},shL:{value:[]},shC:{value:[]},hole:{value:0},ex:{value:6},up:{value:1},glowk:{value:0}};
+ envL:{value:tex('env_lamp',{clamp:false,an:1})},envC:{value:tex('env_candle',{clamp:false,an:1})},shS:{value:null},shD:{value:null},shM:{value:[]},shL:{value:[]},shC:{value:[]},hole:{value:0},ex:{value:6},roof:{value:99},up:{value:1},glowk:{value:0}};
 /* light to screen colour, done where each thing is drawn */
 const TONE=`uniform float ex;vec3 fit_(vec3 x){vec3 p=x*(x+.0245786)-.000090537,q=x*(.983729*x+.4329510)+.238081;return p/q;}
  vec3 tone(vec3 c){const mat3 I=mat3(.59719,.07600,.02840,.35458,.90834,.13383,.04823,.01566,.83777),O=mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602);c=clamp(O*fit_(I*(min(c,vec3(40.))*ex*vec3(.90,1.,1.20))),0.,1.);return mix(c*12.92,1.055*pow(max(c,vec3(1e-5)),vec3(1./2.4))-.055,step(.0031308,c));}`;
@@ -57,7 +57,7 @@ vec4 w=modelMatrix*vec4(position,1.);vR=(inv*w).xyz;vN=mat3(inv)*mat3(modelMatri
 vG=w.xyz;
 #endif
 gl_Position=projectionMatrix*viewMatrix*w;}`;
-const FRAG=`precision highp sampler2DShadow;uniform mat4 inv;uniform sampler2D map,nr;uniform vec3 tint,dif,emi;uniform float metal,rgh,bump,hole,real,alphaT,head;uniform vec3 bulb,flame;
+const FRAG=`precision highp sampler2DShadow;uniform mat4 inv;uniform sampler2D map,nr;uniform vec3 tint,dif,emi;uniform float metal,rgh,bump,hole,real,alphaT,head;uniform vec3 bulb,flame;uniform float roof;
  varying vec3 vR,vN,vC,vO;varying vec2 vU;${ENV}${SURF}${CAUS}${TONE}
 #ifdef GIANT
  varying vec3 vG;
@@ -76,8 +76,13 @@ const FRAG=`precision highp sampler2DShadow;uniform mat4 inv;uniform sampler2D m
  float ggx(vec3 N,vec3 L,vec3 E,float r){vec3 h=normalize(L+E);float a=r*r,a2=a*a,d=max(dot(N,h),0.),q=d*d*(a2-1.)+1.;float nl=max(dot(N,L),0.),nv=max(dot(N,E),.02),k=a*.5;return a2/(3.14159*q*q)*nl/(4.*(nl*(1.-k)+k)*(nv*(1.-k)+k));}
  void main(){
  #ifdef GIANT
-  /* only what comes over the roof, and what comes through the hole in it */
-  if(vO.x>-.06)discard;float gr=length(vG.xz);if(vG.y<2.76&&gr>.36)discard;float gd=length(vG-vec3(0.,4.6,0.));if(gd>4.6)discard;
+  /* only what comes in through the hole in the ceiling */
+  if(vO.x>-.06||vG.y>2.72||length(vG.xz)>.36)discard;
+ #endif
+ #ifndef LM
+  #ifndef GIANT
+  if(vR.y>roof)discard;
+  #endif
  #endif
  #ifdef HEAD
   if(head>.5&&vO.y>1.40)discard;
@@ -119,9 +124,6 @@ const FRAG=`precision highp sampler2DShadow;uniform mat4 inv;uniform sampler2D m
   gl_FragColor=vec4(tone(col),clamp(tx.a,0.,1.));
  #else
   gl_FragColor=vec4(tone(col),1.);
- #endif
- #ifdef GIANT
-  gl_FragColor.rgb=mix(vec3(.027,.035,.051),gl_FragColor.rgb,1.-smoothstep(1.9,4.5,gd));
  #endif
  }`;
 const fill=(s,h)=>s.replace(/__(EL|EC|LL|LC|KL|KC)__/g,(_,k)=>h.k[k].toFixed(5));
