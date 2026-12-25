@@ -1,0 +1,10 @@
+const fs=require('fs'),path=require('path'),{chromium}=require('playwright');const R='/tmp/w/out';
+module.exports=async(vw,vh,tag,o={})=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const p=await b.newPage({viewport:{width:vw,height:vh},deviceScaleFactor:o.dpr||1,hasTouch:true});p.setDefaultTimeout(25000);
+p.on('pageerror',e=>console.log(tag,'PAGEERR',e.stack.slice(0,700)));p.on('console',m=>{if(/error|warn/.test(m.type())&&!/ERR_FAILED|GPU stall|404/.test(m.text()))console.log(tag,m.text().slice(0,1800))});
+await p.route('**/*',r=>{const u=new URL(r.request().url());if(u.host==='cdn.jsdelivr.net')return r.fulfill({contentType:'text/javascript',headers:{'access-control-allow-origin':'*'},body:fs.readFileSync('/tmp/three.min.js')});if(u.host!=='x.test')return r.abort();let f=path.join(R,u.pathname);if(u.pathname.endsWith('/'))f+='index.html';if(!fs.existsSync(f))return r.fulfill({status:404,body:''});r.fulfill({body:fs.readFileSync(f),contentType:{'.html':'text/html','.js':'text/javascript','.webp':'image/webp','.bin':'application/octet-stream'}[path.extname(f)]})});
+await p.goto('https://x.test/#manual');await p.waitForFunction(()=>window.__g&&!document.getElementById('start').disabled);await p.addStyleTag({content:'*{transition:none!important}'});
+const st=(s,n=30)=>p.evaluate(async([s,n])=>{for(let i=0;i<s*n;i++){__g.frame(1/n);await 0;await 0;await 0;await 0;await 0}},[s,n]),ev=e=>p.evaluate(e=>(0,eval)('(g=>('+e+'))')(__g),e),shot=async n=>{await p.evaluate(()=>__g.draw());await p.screenshot({path:`/tmp/w/s/${tag}${n}.jpg`,type:'jpeg',quality:88})};
+const pt=(t,x,y)=>p.evaluate(([t,x,y])=>document.getElementById('view').dispatchEvent(new PointerEvent(t,{clientX:x,clientY:y,pointerId:1,bubbles:true})),[t,x,y]);
+const proj=(x,y,z)=>p.evaluate(([x,y,z])=>{const v=__g.V(x,y,z).project(__g.cam);return[(v.x+1)/2*innerWidth,(1-v.y)/2*innerHeight]},[x,y,z]);
+const say=()=>p.evaluate(()=>[document.getElementById('say').textContent,document.getElementById('dtext').textContent].join(' | '));
+return{b,p,st,ev,shot,pt,proj,say}};
