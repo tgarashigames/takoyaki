@@ -229,7 +229,7 @@
    "slot": "2026-12-25 21:00",
    "at": "2026-12-25T12:00:00.000Z",
    "link": null,
-   "text": "遊園地作りました。線を描くとコースターになって、丸を描くと観覧車になる\n\nちょんと押すと風船。園長はだいたいサボってる\n\ntgarashigames.com/yuenchi/\n\n#個人開発 #個人開発者と繋がりたい",
+   "text": "遊園地を作りました。\n観覧車は、お客様に描いてもらいます。\n\n園長はサボっています。\n\ntgarashigames.com/yuenchi/\n\n#個人開発 #個人開発者と繋がりたい",
    "media": "img/play/yuenchi-page.png",
    "ofText": "",
    "bufferId": "6b2cf2b2f4651c6202eea91d"
@@ -240,7 +240,7 @@
    "slot": "2026-12-26 13:00",
    "at": "2026-12-26T04:00:00.000Z",
    "link": null,
-   "text": "コースターのゲーム、遊園地の外まで走れるようにしました\n\n海行って、宇宙行って、そのあと、あの世。なんで？\n\ntgarashigames.com/coaster/\n\n#個人開発 #個人開発者と繋がりたい",
+   "text": "ジェットコースターを作りました。\nレールが途中までしかないので、続きはお客様が描いてください。\n\nうまくいくと、あの世に着きます。\n\ntgarashigames.com/coaster/\n\n#個人開発 #個人開発者と繋がりたい",
    "media": "img/play/coaster-page.png",
    "ofText": "",
    "bufferId": "6b2dd6563b7750b7ea6185d5"
