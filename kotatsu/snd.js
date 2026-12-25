@@ -24,15 +24,14 @@ window.KotatsuSnd = () => {
     // foot=畳をこする足の速さ、rem=リモコンの速さ、cloth=布団の動き（すべて cm/s）
     move(foot, rem, cloth, dt) {
       if (!ac) return; const a = Math.min(foot/45, 1), b = Math.min(rem/45, 1);
-      set(L.foot.g.gain, a**.8*.55); set(L.foot.s.playbackRate, .55 + a*.9, .04); set(L.skin.g.gain, a*.05); set(L.rem.g.gain, b**.8*.9); set(L.rem.s.playbackRate, .5 + b*1.1, .04); set(L.body.g.gain, b*.9); set(L.cloth.g.gain, Math.min(cloth/30, 1)*.10, .06);
+      set(L.foot.g.gain, a**.8*.55); set(L.foot.s.playbackRate, .55 + a*.9, .04); set(L.skin.g.gain, a*.05); set(L.rem.g.gain, b**.8*.9); set(L.rem.s.playbackRate, .5 + b*1.1, .04); set(L.body.g.gain, b*.9); set(L.cloth.g.gain, Math.min(cloth/30, 1)*.30, .06);
       if ((tick += dt) > 1) { tick -= 1; shot(L.nz, {g: .03, f: 1500, q: 4, dur: .03}); }        // 柱時計（布団ごし）
     },
     tap(a) { if (!ac) return; shot(L.br, {g: .9*a, f: 130, q: .8, dur: .10}); shot(L.nz, {g: .16*a, f: 900, q: .6, dur: .03}); },            // 足が畳につく
     knock(a) { if (!ac) return; shot(L.nz, {g: .55*a, f: 1250 + rnd()*300, q: 5, dur: .035}); shot(L.nz, {g: .35*a, f: 2900, q: 4, dur: .018}); shot(L.br, {g: .8*a, f: 260, q: 1.5, dur: .06}); },   // リモコンに当たる
     slip() { if (!ac) return; const f = shot(L.nz, {g: .22, f: 900, q: 3, dur: .13}); f.frequency.linearRampToValueAtTime(2600, ac.currentTime + .11); },
-    grab(k) { if (!ac) return; for (let i = 0; i < 3; i++) shot(L.nz, {g: k ? .16 : .10, f: k ? 2600 + rnd()*900 : 1500, q: 1.2, dur: .05, delay: i*.05 + rnd()*.02, atk: .008}); if (!k) shot(L.nz, {g: .4, f: 1050, q: 9, dur: .05}); },   // 指でつかむ
-    drop() { if (!ac) return; [0, .11, .19, .245, .28].forEach((d, i) => { const g = .9*.62**i, f = 980 + rnd()*260; shot(L.nz, {g: g*1.3, f, q: 14, dur: .07, delay: d}); shot(L.nz, {g: g*.7, f: f*2.3, q: 11, dur: .04, delay: d}); shot(L.br, {g: g*.6, f: 220, q: 1, dur: .06, delay: d}); }); },                 // からん
-    flop() { if (!ac) return; shot(L.nz, {g: .5, f: 1500, q: .5, dur: .20, atk: .03}); for (let i = 0; i < 16; i++) shot(L.nz, {g: .10 + .16*rnd(), f: 2200 + rnd()*2600, q: 1.5, dur: .03 + rnd()*.05, delay: rnd()*.32, atk: .004}); shot(L.br, {g: .8, f: 150, q: .7, dur: .16, delay: .10}); },   // ばさっ
+    cloth(a) { if (!ac) return; shot(L.nz, {g: .20*a, f: 780, q: .7, dur: .13, atk: .015}); shot(L.br, {g: .7*a, f: 110, q: .8, dur: .12}); },   // 座布団を踏む
+    pinch() { if (!ac) return; for (let i = 0; i < 3; i++) shot(L.nz, {g: .13, f: 1300 + rnd()*500, q: 1, dur: .05, delay: i*.045, atk: .01}); },   // 座布団のふちをつまむ
     twitch(n) { if (!ac) return; shot(L.br, {g: .5 + .2*n, f: 95, q: 1.6, dur: .13}); shot(L.we, {g: .10 + .08*n, f: 1500, q: .7, dur: .10, delay: .02, atk: .01}); if (n > 1) shot(L.br, {g: .5, f: 85, q: 1.6, dur: .12, delay: .16}); },   // つりかける前ぶれ
     lose() { if (!ac) return; shot(L.br, {g: 1.3, f: 110, q: 1, dur: .32}); shot(L.nz, {g: .16, f: 2100, q: 9, dur: .10, atk: .02}); for (let i = 0; i < 9; i++) { shot(L.we, {g: .34*.86**i, f: 1300 + rnd()*700, q: .7, dur: .10, delay: .12 + i*.13 + rnd()*.05, atk: .012}); shot(L.br, {g: .55*.88**i, f: 120, q: 1, dur: .09, delay: .14 + i*.17 + rnd()*.05}); } shot(L.nz, {g: .22, f: 480, q: .5, dur: .6, delay: .75, atk: .12}); },
     win() { if (!ac) return; shot(L.nz, {g: .5, f: 2300, q: 3, dur: .014, delay: .75}); tone(1318, .05, .5, 1.05); tone(1976, .035, .7, 1.05); for (let i = 0; i < 26; i++) shot(L.nz, {g: .05 + .06*rnd(), f: 350 + rnd()*900, q: 5, dur: .10 + rnd()*.10, delay: 1.5 + i*.13 + rnd()*.05, atk: .02}); }
