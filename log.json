@@ -1,9 +1,5 @@
 {
- "pending": {
-  "id": "k-18",
-  "slot": "2026-12-27 15:00",
-  "at": "2026-12-27T06:00:00.000Z"
- },
+ "pending": null,
  "posts": [
   {
    "id": "k-01d",
@@ -242,6 +238,20 @@
    "media": null,
    "hook": "個人開発、社長も新人も自分なのでね、誰にも怒れないんですよ",
    "qt": null
+  },
+  {
+   "id": "k-18",
+   "bufferId": "6b2ec29673b72b98a4cccd2e",
+   "slot": "2026-12-27 15:00",
+   "at": "2026-12-27T06:00:00.000Z",
+   "link": null,
+   "text": "サボってる園長を観覧車から探して、写真に撮るゲーム作った\n\n毎日どっかでサボってる。働け",
+   "pattern": "一文ゲーム",
+   "audience": "new",
+   "game": "kanransha",
+   "media": "img/play/kanransha.mp4",
+   "hook": "サボってる園長を観覧車から探して、写真に撮るゲーム作った",
+   "qt": "撮ると、言いわけしてから逃げます。「降り方が、わからないんです」じゃないんだよ\n\ntgarashigames.com/kanransha/"
   }
  ],
  "failed": [],
