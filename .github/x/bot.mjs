@@ -186,9 +186,10 @@ function followEdits(log, live) {
     const item = queue.posts.find(q => q.text === text && !log.posts.some(o => o.id === q.id));
     log.posts[i] = item ? { ...record(item, p.bufferId, p.slot, p.at), link: p.link } : { ...p, text };
   }
+  for (const q of log.quotes) q.text = by.get(q.bufferId)?.text || q.text;
 }
 
-/** 自分の投稿の引用と、レビュー募集の予約を入れて、入れた本数を返す。だめでも、ふだんの予約は止めない */
+/** 自分の投稿の引用と、ゲーム紹介の予約を入れて、入れた本数を返す。だめでも、ふだんの予約は止めない */
 async function fillQuotes(ch, log, times, room, added, errors) {
   const taken = new Set(log.quotes.map(q => q.slot));
   let n = 0;
@@ -206,7 +207,7 @@ async function fillQuotes(ch, log, times, room, added, errors) {
     try {
       log.quotes.push({ ...quote, bufferId: await schedule(ch, quote, slot.at, target) });
       n++;
-      added.push(`${slot.key}　${x.kind === 'ask' ? 'レビュー募集' : '引用'}：${x.text.split('\n')[0]}`);
+      added.push(`${slot.key}　${x.kind === 'ask' ? 'ゲーム紹介' : '引用'}：${x.text.split('\n')[0]}`);
     } catch (e) {
       if (!(e instanceof Refused)) throw e;
       log.tries[id] = (log.tries[id] || 0) + 1;
@@ -214,7 +215,7 @@ async function fillQuotes(ch, log, times, room, added, errors) {
       errors.push(`${id}: ${e.message}`);
     }
     log.pending = null;
-    await saveLog(log, `引用と募集の予約: ${id}`);
+    await saveLog(log, `引用と紹介の予約: ${id}`);
     if (errors.length) break;
   }
   return n;
@@ -278,7 +279,7 @@ async function fill() {
   await saveSchedule(log, await listPosts(ch, 'scheduled'));
   say(added.length ? `${added.length}本を予約しました。\n\n${added.map(a => `- ${a}`).join('\n')}` : '新しい予約はありません。');
   const asked = new Set(log.quotes.map(q => q.of));
-  say(`残りのストック: ${L.stockLeft(queue.posts, log)}本、レビュー募集: ${(queue.asks || []).filter(a => !asked.has(a.id)).length}本`);
+  say(`残りのストック: ${L.stockLeft(queue.posts, log)}本、ゲーム紹介: ${(queue.asks || []).filter(a => !asked.has(a.id)).length}本`);
   if (errors.length) throw new Error(errors.join('\n'));
 }
 
@@ -288,7 +289,7 @@ async function metrics() {
   log.quotes ||= [];
   const sent = await listPosts(ch, 'sent', { pages: 4, metrics: true });
   addLinks(log, sent);
-  const by = new Map([...log.posts, ...log.quotes.map(q => ({ ...q, id: `qt:${q.of}`, pattern: q.kind === 'ask' ? 'レビュー募集' : '引用' }))].map(p => [p.bufferId, p]));
+  const by = new Map([...log.posts, ...log.quotes.map(q => ({ ...q, id: `qt:${q.of}`, pattern: q.of === 'r-01' ? 'レビュー募集' : q.kind === 'ask' ? 'ゲーム紹介' : '引用' }))].map(p => [p.bufferId, p]));
   log.metrics = sent.map(p => ({
     id: by.get(p.id)?.id || null, pattern: by.get(p.id)?.pattern || null, at: p.sentAt || p.dueAt, link: p.externalLink, text: p.text,
     ...Object.fromEntries((p.metrics || []).map(m => [m.type, m.value])),
@@ -303,7 +304,7 @@ async function main(cmd) {
   if (cmd === 'check') {
     const bad = L.check(queue.posts, cfg, ROOT, queue.asks);
     if (bad.length) throw new Error('投稿ストックに直すところがあります\n' + bad.join('\n'));
-    return say(`投稿ストック ${queue.posts.length}本と、レビュー募集 ${queue.asks?.length || 0}本、問題ありません。`);
+    return say(`投稿ストック ${queue.posts.length}本と、ゲーム紹介 ${queue.asks?.length || 0}本、問題ありません。`);
   }
   if (!['fill', 'metrics', 'verify'].includes(cmd)) throw new Error('使い方: node bot.mjs fill|metrics|check|verify');
   if (!KEY) {

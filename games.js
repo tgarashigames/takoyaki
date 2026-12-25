@@ -32,6 +32,10 @@ window.TG_GAMES = [
    {id:'coaster', big:['つぎたし','コースター'], title:'つぎたしコースター', url:'coaster/', added:'2026-12-18', icon:'img/icon-coaster.webp', short:'指でレール', power:'レールを描く', clip:true,
     hook:'走るコースターの先に、指でレールを描き足す。遊園地を出て、海、雪山、宇宙まで。止めたら落ちる。', color:'#ef3b2d'}]},
 
+ {id:'janken', big:['連戦','じゃんけん'], lead:'5戦つづけて、じゃんけん。負けた人は、カードを1枚出せる。', title:'連戦じゃんけん', url:'janken/', live:true, added:'2026-12-25', mark:'拳', color:'#d8433f', icon:'img/icon-janken.webp', short:'2人でも遊べる', clip:true,
+  hook:'5戦つづけて、じゃんけん。15枚から3枚を選び、負けるたびに1枚出して逆転をねらう。コンピューター、友だち、知らない人と遊べる。',
+  tags:['対戦','読みあい']},
+
  {id:'kanransha', big:['#園長','サボってる'], title:'#園長サボってる', url:'kanransha/', live:true, added:'2026-12-18', mark:'園', color:'#7b4fa8', icon:'img/icon-kanransha.webp', short:'現行犯で撮る', clip:true,
   hook:'観覧車から、サボる園長を現行犯で撮る。カメラに気づくと、働くフリをする。',
   tags:['さがす','タイミング']},
