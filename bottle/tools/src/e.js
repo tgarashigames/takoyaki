@@ -30,10 +30,10 @@ function render(){if(!HD){layout();return}tick++;R.info.reset();aim();
  for(const[b,g]of[[bA,glassMid],[bB,glassLow]])for(const m of b.glass)m.geometry=S.end?glassGeo:g;
  {const cut=cutNow(),end=S.end;C2.g.visible=bB.visible=!!end;gG.visible=big.visible=false;bB.visible=true;coarse(B,!end);
   if(end)drawLoop(cut);
-  else{/* the cabin */B.g.visible=false;coarse(A,fk<.02);fpHead(false);const door=focus?.id==='door';cutWalls(A,fk>.3?WD.map((f,i)=>f(cD.position.toArray())<.03?i:-1):cut);const me=!focus||fk<.25||door;A.o.me.visible=me;const bv=[bA.visible,items.visible];bA.visible=items.visible=me;{/* as the bottle goes over, the bottle you are in, and whose hands hold it, come out of the dark */const k=sstep(.45,1.5,S.pr);big.visible=gG.visible=k>.01;big.dist.value=mix(.9,cD.position.distanceTo(btP)*SC,k);gG.glass.forEach((m,i)=>m.material.uniforms.k.value=k)}U.roof.value=2.74;port(rD);R.render(scene,cD);U.roof.value=99;big.visible=gG.visible=false;gG.glass.forEach(m=>m.material.uniforms.k.value=1);bA.visible=bv[0];items.visible=bv[1];A.o.me.visible=true}
+  else{/* the cabin */B.g.visible=false;coarse(A,fk<.02);fpHead(false);const door=focus?.id==='door';cutWalls(A,fk>.3?WD.map((f,i)=>f(cD.position.toArray())<.03?i:-1):cut);const me=!focus||fk<.25||door;A.o.me.visible=me;const bv=[bA.visible,items.visible];bA.visible=items.visible=me;{/* as the bottle goes over, the bottle you are in, and whose hands hold it, come out of the dark */const k=sstep(.45,1.5,S.pr);big.visible=gG.visible=k>.01;big.dist.value=mix(.9,cD.position.distanceTo(btP)*SC,k);gG.glass.forEach((m,i)=>m.material.uniforms.k.value=k)}if(washing()&&me){putMe(false,A,true);bA.visible=false;big.wash.visible=!!S.fin;items.wash.visible=false}U.roof.value=2.74;port(rD);R.render(scene,cD);if(washing())homeB();items.wash.visible=big.wash.visible=!!S.fin;U.roof.value=99;big.visible=gG.visible=false;gG.glass.forEach(m=>m.material.uniforms.k.value=1);bA.visible=bv[0];items.visible=bv[1];A.o.me.visible=true}
   if(hk>.02&&fk<.02){/* what you see yourself: first the cabin round you, a little darker, then your hands */
-   R.clearDepth();port(rA);coarse(A,true);cutWalls(A,[]);A.o.me.visible=bA.visible=items.visible=B.g.visible=C2.g.visible=false;R.render(scene,cA);R.render(veilS,veilC);R.clearDepth();
-   A.o.me.visible=bA.visible=items.visible=B.g.visible=true;if(end)putOut(end.n?1:end.e);fpHead(true);cutWalls(B,cut);const kids=A.g.children,vis=kids.map(o=>o.visible);kids.forEach(o=>o.visible=o===A.o.me);R.render(scene,cA);kids.forEach((o,i)=>o.visible=vis[i]);tiny.visible=false;B.o.me.visible=true}}
+   R.clearDepth();port(rA);coarse(A,true);if(end){stateOf(A,0,POURED);pose(A);place(A,m4.identity())}cutWalls(A,[]);A.o.me.visible=bA.visible=items.visible=B.g.visible=C2.g.visible=false;R.render(scene,cA);R.render(veilS,veilC);R.clearDepth();
+   A.o.me.visible=bA.visible=items.visible=B.g.visible=true;if(washing())putMe(!!end&&end.t>0,B);items.wash.visible=!!S.fin&&!(end&&end.n);if(end){stateOf(B,0,POURED);pose(B);place(B,mB)}fpHead(true);cutWalls(B,cut);const kids=A.g.children,vis=kids.map(o=>o.visible);kids.forEach(o=>o.visible=o===A.o.me);R.render(scene,cA);kids.forEach((o,i)=>o.visible=vis[i]);homeB();items.wash.visible=!!S.fin;B.o.me.visible=true}}
  R.setViewport(0,0,w,h)}
 
 /* laid over the cabin behind the hands, so that the bottle stands out from it */
@@ -53,7 +53,7 @@ const step=()=>S.level>=TOP-.01?8:S.jug==='empty'?7:S.jug==='hand'?6:S.ins>=1?5:
 let hs=-1,hl=0;const hintUI=()=>{const s=step();if(s!==hs){hs=s;hl=0}$('ht').textContent=HINTS[s][hl];$('hmore').hidden=hl>=HINTS[s].length-1;$('hint').hidden=false};
 $('bhint').onclick=hintUI;$('hmore').onclick=()=>{hl++;hintUI()};$('hclose').onclick=()=>$('hint').hidden=true;
 $('bmute').onclick=()=>{sound=!sound;$('bmute').textContent=sound?'音を消す':'音を出す';$('bmute').setAttribute('aria-pressed',!sound);if(out)out.gain.value=sound?.7:0};
-function restart(){S=fresh();corkP=1;hs=-1;anims.length=0;busy=0;focus=null;fk=hk=0;corkBusy=picking=false;aimAt=null;prT=corkOff=gush=0;A.dist.value=B.dist.value=0;dip=dipT=armDn=0;corkW=0;Object.assign(RH,{k:0,want:0,tuck:0,tip:0,ok:0,over:null,mode:'key'});walkTo=null;drag.clear();shKey='';forget();$('end').hidden=$('hint').hidden=$('page').hidden=true;$('bar').classList.add('on');$('pad').classList.add('on')}
+function restart(){S=fresh();corkP=1;hs=-1;anims.length=0;busy=0;focus=null;fk=hk=0;corkBusy=picking=false;aimAt=null;prT=corkOff=0;Object.assign(Wz,ALL,{H:[],R:null,exit:null,gl:0});jet.d?.forEach(d=>d.l=0);A.dist.value=B.dist.value=0;dip=dipT=armDn=0;corkW=0;Object.assign(RH,{k:0,want:0,tuck:0,tip:0,ok:0,over:null,mode:'key'});walkTo=null;drag.clear();shKey='';forget();$('end').hidden=$('hint').hidden=$('page').hidden=true;$('bar').classList.add('on');$('pad').classList.add('on')}
 $('bre').onclick=restart;$('again').onclick=()=>{audio();restart()};
 function buttons(){const s=(i,v)=>{if($(i).hidden!==!v)$(i).hidden=!v},go=!focus&&!S.fin;const rd=!!focus&&focus.id!=='door'&&!focus.out;s('hold',rd);s('page',rd&&fk>.75);s('tl',go);s('tr',go)}
 
@@ -93,8 +93,8 @@ async function pullCork(){if(corkBusy||picking||S.fin||S.end||having()==='jug')r
 async function emptied(){picking=true;S.jug='done';aimAt=null;await tween(.35,k=>RH.tip=1-k);const y=RH.y;await tween(.5,k=>RH.y=mix(y,-.34,k*k));S.jug='empty';RH.want=0;picking=false}
 /* the full bottle, tipped over: the water goes, and what was floating in it goes with it, into your own open hand */
 function finale(){if(S.fin)return;S.fin=1;drag.clear();tilting=null;S.tr=S.tp=0;sfx.boom();sfx.plop();$('bar').classList.remove('on');$('pad').classList.remove('on');forget();const a=S.pr,l=S.level;S.yaw=Math.PI-S.wall*Math.PI/2;S.wall=S.vw=((S.wall%4)+4)%4;S.yaw=Math.PI-S.wall*Math.PI/2;lookT=null;puff(300,2.4,.8);
- tween(2.3,k=>{S.pr=mix(a,POURED,ease(k));S.level=l*(1-sstep(.05,.92,k));S.flow=0;corkOff=clamp((k-.35)*2.6,0,1);gush=sstep(0,.12,k)*(1-sstep(.82,1,k));S.shake=.5*gush}).then(()=>{gush=0;S.level=0;S.x=S.z=0;startLoop()})}
-const POURED=2.02;let gush=0,corkOff=0;
+ Object.assign(Wz,{v:l,pt:-1,go:0,land:0,H:[],R:null,exit:null});tween(2.4,k=>{S.pr=mix(a,POURED,k*(2-k));S.flow=0;corkOff=clamp((k-.12)*2.4,0,1)})}
+const POURED=2.02;let corkOff=0;const washing=()=>S.fin||S.pr>.002||Wz.th>.002,stateOf=(r,v,th,fo)=>{fillRoom(r.w,v,th,fo);r.w.th=th};
 
 /* the door: first only lines of light round it, then it opens, very slowly, and the light comes in. what is behind it shows when the light goes */
 /* never stand between the eye and the jug */
@@ -187,21 +187,20 @@ function update(dt,end=true){T+=dt;if(playing&&!S.done)S.secs+=dt;
   if(!picking){const lift=Math.max(0,S.level-1.40),drop=Math.max(0,lift+EYE.y-.240-(S.level-.185))*ease(dip);S.duck=Math.min(.62,drop*.66);armDn=drop-S.duck}
   const fl=run||drink?.75+S.level*.12:0;S.flow+=(fl-S.flow)*(1-Math.exp(-dt*(run||drink?6:9)));
   S.wvr=sp(S.wr,S.wvr,r,30,2.2);S.wr+=S.wvr*dt;S.wvp=sp(S.wp,S.wvp,p,30,2.2);S.wp+=S.wvp*dt;const fk=1-.75*(S.float||0);
-  U.n.value.set(-Math.sin(clamp(S.wr,-.4,.4)*fk),1,-Math.sin(clamp(S.wp,-.4,.4)*fk)).normalize();U.lv.value=S.level>.003?S.level:-9;U.t.value=T%600;U.flow.value=S.flow;
-  if(pourG&&AC)pourG.gain.setTargetAtTime(S.flow*.34,AC.currentTime,.15);if(S.flow>.4)S.shake=Math.max(S.shake,.04*S.flow)}
+  U.n.value.set(-Math.sin(clamp(S.wr,-.4,.4)*fk),1,-Math.sin(clamp(S.wp,-.4,.4)*fk)).normalize();U.lv.value=S.level>.003?S.level:-9;U.t.value=T%600;U.flow.value=S.flow;if(!washing())for(const r of[A,B,C2]){r.w.lv.value=U.lv.value;r.w.pk.value=0;r.w.th=0}
+  if(pourG&&AC)pourG.gain.setTargetAtTime((S.fin?Wz.q*(S.end?.12:.42):S.flow*.34),AC.currentTime,.15);if(S.flow>.4)S.shake=Math.max(S.shake,.04*S.flow)}
  S.float=sstep(1.1,1.5,S.level);S.lift=Math.max(0,S.level-1.40)+(S.float?Math.sin(T*1.3)*.012*S.float*(S.fin?0:1):0);
  if(S.jug==='room'&&S.door>=1&&!S.glow&&!focus&&!walkTo&&!picking&&((S.wall%4)+4)%4===0&&Math.abs(S.x-.10)<.42){if((asideT+=dt)>1){asideT=0;aside()}}else asideT=0;
  if(!S.fin&&!S.end){if(!full())prT=0;let t=prT;/* until you try it, it leans toward the open hand by itself */if(full()&&!prT&&!drag.size)t=.20*Math.max(0,Math.sin(T*1.7))**3;S.pr+=(t-S.pr)*(1-Math.exp(-dt*9));if(Math.abs(S.pr)<1e-4)S.pr=0;if(full()&&S.pr>1.02)finale()}
  hk=clamp(hk+dt*1.1,0,1);{const d=S.wall-S.vw;S.vw+=d*(1-Math.exp(-dt*7));if(Math.abs(d)<.002)S.vw=S.wall}
  S.lid=1-corkP;adapt+=(Math.min(1,S.lit*1.2)-adapt)*(1-Math.exp(-dt*(S.lit>.5?2.2:4)));S.shake*=Math.exp(-dt*5);U.lit.value=S.lit;U.can.value=(S.level>1.05?Math.max(0,1-(S.level-1.0)*8):1)*(1+(calm?0:.07*Math.sin(T*11)+.05*Math.sin(T*17.3)*Math.sin(T*3)));U.hole.value=S.lid*(.3+.7*S.lit);
- const[s0,spd]=move(dt);if(S.end)ending(dt);posture(dt,spd);if(Math.floor(stride/Math.PI+.5)!==s0&&spd>.2&&!S.end){if(S.level>.1)puff(700+Math.random()*300,.25,.2);else{hit(95+Math.random()*20,.09,.22);puff(1400,.04,.05)}}
+ const[s0,spd]=move(dt);if(S.end)ending(dt);posture(dt,spd);if(washing())pourTick(dt);if(S.fin&&!S.end){S.level=Wz.v;S.shake=Math.max(S.shake,.10*Wz.q);if(Wz.land&&Wz.v===0&&Wz.pt-Wz.lt>1.5){S.level=0;S.x=S.z=0;startLoop()}}if(Math.floor(stride/Math.PI+.5)!==s0&&spd>.2&&!S.end){if(S.level>.1)puff(700+Math.random()*300,.25,.2);else{hit(95+Math.random()*20,.09,.22);puff(1400,.04,.05)}}
  if(end){buttons();settle(dt)}}
 let dip=0,dipT=0,drink=false,bubT=0;const JUGFUL=.46;let pouring=false,pourT=0,asideT=0;
 const mid4=new THREE.Matrix4(),s26=new THREE.Matrix4().makeScale(SC,SC,SC);
-function settle(){if(!A)return;pose(A);pose(B);place(A,m4.identity());mB.copy(btl).multiply(s26);place(B,mB);if(S.end){pose(C2);place(C2,mid4.copy(mB).multiply(mB))}
+function settle(){if(!A)return;if(washing()&&!S.end)for(const r of[A,B])stateOf(r,Wz.v,Wz.th,Wz.q);pose(A);pose(B);place(A,m4.identity());mB.copy(btl).multiply(s26);place(B,mB);if(S.end){pose(C2);place(C2,mid4.copy(mB).multiply(mB))}
  const set=(o,m)=>{o.matrixAutoUpdate=false;o.matrix.copy(m);o.updateMatrixWorld(true)};set(bA,btl);set(bB,mid4.copy(mB).multiply(btl));bB.glass.forEach(m=>m.material.uniforms.inv.value.copy(mB).invert());
  cork.visible=twine.visible=corkOff<.9;{const c=corkAt(corkP);cork.matrixAutoUpdate=false;c.o.y-=corkOff*corkOff*1.3;cork.matrix.compose(c.o,c.Q,V(1,1,1));cork.updateMatrixWorld(true);const k=Math.round(corkP*200)+corkW+corkOff*9+S.pr*7;if(k!==twK){twK=k;tie(c)}set(twine,btl)}
- /* the water leaving */pourOut.visible=gush>.01;if(pourOut.visible){const m=wq(0,.152,0);pourOut.matrixAutoUpdate=false;pourOut.matrix.compose(m,q1.identity(),V(2.4*gush+.3,.55,2.4*gush+.3));pourOut.updateMatrixWorld(true)}
  /* what the hand holds follows the fingers; out of their way, it lies in the palm */
  const kind=S.end?null:having()==='key'?'key':S.jug==='hand'||S.jug==='done'?'jug':null;iKey.visible=kind==='key'&&(!picking||S.found);iJug.visible=kind==='jug';stream.visible=false;const e=body.quaternion.clone().multiply(q0.setFromAxisAngle(V(0,1,0),Math.PI));
  if(iKey.visible){const c=arm.R.curl.clone().applyQuaternion(RH.q),n=arm.R.p.clone().applyQuaternion(RH.q),f=arm.R.f.clone().applyQuaternion(RH.q),pinP=RH.at.clone().addScaledVector(upA(),-KG),pal=V().setFromMatrixPosition(sk.by['finger4-1.R'].matrixWorld).addScaledVector(n,.021).addScaledVector(f,.004).addScaledVector(c,-.004),qp=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(V().crossVectors(c,n),c,n)),k=RH.tuck,q=e.clone().slerp(q0.setFromRotationMatrix(btl),Math.abs(RH.x)<.02?1-sstep(.02,.08,RH.y):0);
@@ -209,7 +208,7 @@ function settle(){if(!A)return;pose(A);pose(B);place(A,m4.identity());mB.copy(bt
  if(iJug.visible){const q=e.multiply(q1.setFromAxisAngle(V(0,0,1),RH.tip*1.0));iJug.matrixAutoUpdate=false;iJug.matrix.compose(RH.at.clone().sub(V(.098,.125,0).multiplyScalar(JS).applyQuaternion(q)),q,V(JS,JS,JS));iJug.updateMatrixWorld(true);
   if(pouring){stream.visible=true;const tip=V(-.066,.226,0).applyMatrix4(iJug.matrix),m=wq(0,.10,0),L=Math.max(.02,tip.y-m.y);stream.matrixAutoUpdate=false;stream.matrix.compose(V(mix(tip.x,m.x,.6),tip.y,mix(tip.z,m.z,.6)),q1.identity(),V(1,L*Math.min(1,pourT*5+.2),1));stream.updateMatrixWorld(true)}}
  /* the world outside the cabin's bottle is this one, 26 times as large */
- if(S.end||S.pr>.3){big.pour.visible=pourOut.visible;big.pour.matrix.copy(pourOut.matrix);big.inv.value.copy(mB);mid4.copy(mB).invert();set(big,mid4);set(gG,mid4.multiply(btl));gG.glass.forEach(m=>m.material.uniforms.inv.value.copy(mB))}}
+ if(S.end||S.pr>.3){big.inv.value.copy(mB);mid4.copy(mB).invert();set(big,mid4);set(gG,mid4.multiply(btl));gG.glass.forEach(m=>m.material.uniforms.inv.value.copy(mB))}}
 let twK=-1;
 /* a string from the neck to the cork */
 function tie(c){const I=btl.clone().invert(),e=V(0,.028,0).applyQuaternion(c.Q).add(c.o).applyMatrix4(I),a=V(e.x,0,e.z);if(a.length()<.004)a.set(0,0,1);a.normalize().multiplyScalar(.0172);a.y=.1335;const m=a.clone().lerp(e,.5);m.y-=.010*(1-corkP);m.addScaledVector(V(a.x,0,a.z).normalize(),.010);twine.children[0].geometry.dispose();twine.children[0].geometry=dress(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([a,m,e]),14,.0009,5),[.75,.62,.42])}
