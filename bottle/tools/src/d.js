@@ -6,10 +6,11 @@ function makeSkeleton(){const bs=HD.bones.map(([n,p,x,y,z,tx,ty,tz])=>{const b=n
  sk.bones=bs;sk.skel=new THREE.Skeleton(bs,HD.bones.map(b=>new THREE.Matrix4().makeTranslation(-b[2],-b[3],-b[4])))}
 const plate=[];
 function room(kind){/* 0 the room you are in, 1 the one in the bottle, 2 the one in the bottle in the bottle */
- const inv={value:new THREE.Matrix4()},r={g:new THREE.Group(),inv,kind,head:{value:0},o:{},solid:[]};const M={},mat=(m,lm,o={})=>{const k=m+(lm||'')+(o.k||'');return M[k]||(M[k]=solid(m,inv,lm,{...o,head:r.head,mini:kind>0}))};
+ const inv={value:new THREE.Matrix4()},r={g:new THREE.Group(),inv,kind,head:{value:0},o:{},solid:[],near:[[],[],[],[]]};const M={},mat=(m,lm,o={})=>{const k=m+(lm||'')+(o.k||'');return M[k]||(M[k]=solid(m,inv,lm,{...o,head:r.head,mini:kind>0}))};
  for(const n of ORDER){const g=r.o[n]=new THREE.Group();r.g.add(g)}
  for(const m of HD.mesh){const g=r.o[m.g];let mt,ob;if(m.g==='me'){ob=new THREE.SkinnedMesh(m.geo,mat(m.m,null));ob.bindMode='detached';ob.bind(sk.skel,new THREE.Matrix4());ob.frustumCulled=false;ob.isMe=1}
-  else{const lm=m.g==='static'?'static':m.g==='pane'||m.g==='key'?null:'mov';if(m.g==='pane')mt=paneMat(inv,kind>0,0);else if(m.g==='lamp')mt=mat(m.m,lm,{k:'L',real:0,emi:V()});else mt=mat(m.m,lm);if(m.g==='ball')mt=mat('glassy',lm);if(m.g==='shelf'||m.g==='door')mt=mat(m.m,lm,{k:'N',north:1});ob=new THREE.Mesh(m.geo,mt);if(m.g==='trunklid'||m.g==='jug'||m.g==='lamp'||m.g==='door')mt.side=THREE.DoubleSide;g.position.set(...m.at)}
+  else{const lm=m.g==='static'?'static':m.g==='pane'||m.g==='key'?null:'mov';if(m.g==='pane')mt=paneMat(inv);else if(m.g==='lamp')mt=mat(m.m,lm,{k:'L',real:0,emi:V()});else mt=mat(m.m,lm);if(m.g==='ball')mt=mat('glassy',lm);if(m.g==='static'||m.g==='pane'){const f=byWall(m.geo),l=byWall(m.lod);f.forEach((q,i)=>{if(!q)return;const o=new THREE.Mesh(q,mt);o.userData={n:m.g,full:q,lod:l[i]||q};if(kind)o.geometry=o.userData.lod;g.add(o);r.solid.push(o);if(i<4)r.near[i].push(o)});continue}
+   ob=new THREE.Mesh(m.geo,mt);if(m.g==='trunklid'||m.g==='jug'||m.g==='lamp'||m.g==='door')mt.side=THREE.DoubleSide;g.position.set(...m.at)}
   ob.userData.n=m.g;ob.userData.full=m.geo;ob.userData.lod=m.lod;if(kind)ob.geometry=m.lod;g.add(ob);r.solid.push(ob)}
  r.home={};for(const n of ORDER)r.home[n]=r.o[n].position.clone();
  /* bulb, flame */
@@ -17,13 +18,12 @@ function room(kind){/* 0 the room you are in, 1 the one in the bottle, 2 the one
  const fl=new THREE.Mesh(new THREE.PlaneGeometry(.026,.046).translate(0,.019,0),flameMat);fl.position.set(FLAME.x,.952,FLAME.z);fl.renderOrder=8;fl.frustumCulled=false;r.g.add(fl);r.fh=halo('#ff9a48',.34);r.fh.position.copy(FLAME);r.g.add(r.fh);
  /* water */
  const ws=new THREE.PlaneGeometry(2*W-.004,2*W-.004,36,36).rotateX(-Math.PI/2);r.ws=new THREE.Mesh(ws,waterMat(inv,0));r.ws.renderOrder=4;r.wet=[r.ws];
- if(kind)for(let i=0;i<4;i++){const q=new THREE.PlaneGeometry(2*W-.004,1,30,1).translate(0,0,W-.002).rotateY(i*Math.PI/2);const m=new THREE.Mesh(q,waterMat(inv,1));m.renderOrder=7;m.material.side=THREE.FrontSide;r.wet.push(m)}
+ for(let i=0;i<4;i++){const q=new THREE.PlaneGeometry(2*W-.004,1,30,1).translate(0,0,W-.002).rotateY(i*Math.PI/2);const m=new THREE.Mesh(q,waterMat(inv,1));m.renderOrder=7;m.material.side=THREE.FrontSide;r.wet.push(m)}
  for(const o of r.wet){o.frustumCulled=false;r.g.add(o)}
  r.fall=new THREE.Group();r.fall.position.y=MOUTH;r.fallM=new THREE.Mesh(new THREE.CylinderGeometry(.13,.2,1,24,1,true).translate(0,-.5,0),fallMat());r.fallM.renderOrder=5;r.fallM.frustumCulled=false;r.fall.add(r.fallM);r.g.add(r.fall);r.spray=new THREE.Points(sprayGeo,sprayMat(kind?SC:1));r.spray.renderOrder=6;r.g.add(r.spray);
  r.drop=new THREE.Mesh(new THREE.SphereGeometry(.03,12,10),new THREE.MeshBasicMaterial({color:'#7fa3a5'}));r.drop.scale.y=1.7;r.g.add(r.drop);
  /* past the door, and up the hole: curved glass, then the outside */
- if(!kind){const m=paneMat(inv,false,1),a=new THREE.Mesh(new THREE.CylinderGeometry(2.72,2.72,2.1,24,1,true,Math.PI-.18,.36),m);a.position.set(0,1.0,0);r.beyond=a;r.g.add(a);const c=new THREE.Mesh(new THREE.CircleGeometry(.40,40).rotateX(Math.PI/2),m);c.position.y=H+.45;r.sky=c;r.g.add(c);
-  const tube=new THREE.Mesh(new THREE.CylinderGeometry(.40,.345,.45,40,1,true).translate(0,.225,0),paneMat(inv,true,0));tube.position.y=H+.0;tube.material.side=THREE.BackSide;r.tube=tube;r.g.add(tube)}
+ {const m=paneMat(inv),a=new THREE.Mesh(new THREE.CylinderGeometry(2.72,2.72,2.1,24,1,true,Math.PI-.18,.36),m);a.position.set(0,1.0,0);r.beyond=a;r.g.add(a);r.near[0].push(a)}
  props(r,m=>mat(m,null));
  r.glint=halo('#ffcf86',.22);r.glint.position.set(-.62,.05,1.40);r.g.add(r.glint);
  return r}
@@ -53,9 +53,9 @@ function legs(dt,speed){stride+=speed*dt*4.4;gait+=((speed>.05?1:0)-gait)*(1-Mat
  return Math.abs(Math.sin(stride))*.022*gait}
 
 /* ---------- where you, your eyes and the bottle are ---------- */
-const cA=new THREE.PerspectiveCamera(70,1,.03,60),cO=new THREE.PerspectiveCamera(70,1,.002,20),scene=new THREE.Scene();scene.matrixWorldAutoUpdate=false;
+const cA=new THREE.PerspectiveCamera(70,1,.03,60),cD=new THREE.PerspectiveCamera(30,1,1,40),scene=new THREE.Scene();scene.matrixWorldAutoUpdate=false;
 const EYE=V(0,1.545,.115);const eyeP=V(),fw=V(),rt=V(),yawQ=new THREE.Quaternion(),btl=new THREE.Matrix4(),tiltQ=new THREE.Quaternion(),btP=V(),btQ=new THREE.Quaternion();
-let A,B,C2,bA,bB,cork,iPaper,iKey,iJug,stream,bead;
+let A,B,C2,bA,bB,cork,iPaper,iBtn,iKey,iJug,stream,bead;
 const bodyToRoom=p=>p.clone().applyQuaternion(body.quaternion).add(body.position),roomToBody=p=>p.clone().sub(body.position).applyQuaternion(body.quaternion.clone().invert());
 let armOut={L:0,R:0},hand=null;/* hand: what the right hand is doing just now {p:room point, k:0..1} */
 function posture(dt,speed){const bob=legs(dt,speed),duck=S.duck||0;
@@ -64,14 +64,14 @@ function posture(dt,speed){const bob=legs(dt,speed),duck=S.duck||0;
  const lk=S.look;sk.by.head.quaternion.setFromAxisAngle(V(1,0,0),-lk*.55+(S.hold||0)*.18);sk.by.neck01.quaternion.setFromAxisAngle(V(1,0,0),-lk*.3+(S.hold||0)*.12);
  eyeP.copy(EYE);eyeP.y-=duck+bob;eyeP.copy(bodyToRoom(eyeP));
  /* the bottle: low at your side of view when walking, before your eyes when you study it */
- const h=ease(S.hold);if(S.have){const lo=V(.17,EYE.y-.60,.22),hi=V(0,EYE.y-.215,.455);btP.lerpVectors(lo,hi,h);btP.y-=duck+bob;if(S.dunk){btP.y=mix(btP.y,S.level-.07-(S.lift||0),S.dunk);btP.z=mix(btP.z,.44,S.dunk)}btP.copy(bodyToRoom(btP));if(S.melt)btP.lerp(V(FLAME.x-.155,FLAME.y-.115+Math.sin(T*2)*.003,FLAME.z),ease(S.melt));btQ.copy(body.quaternion).multiply(q0.setFromAxisAngle(V(0,1,0),Math.PI))}
+ const h=ease(S.hold);if(S.have){const lo=V(.17,EYE.y-.60,.22),hi=V(0,EYE.y-.215,.455);btP.lerpVectors(lo,hi,h);btP.y-=duck+bob;if(S.dunk){btP.y=mix(btP.y,S.level-.07-(S.lift||0),S.dunk);btP.z=mix(btP.z,.44,S.dunk)}btP.copy(bodyToRoom(btP));btQ.copy(body.quaternion).multiply(q0.setFromAxisAngle(V(0,1,0),Math.PI))}
  else{btP.set(-.60,.165,S.trunk.z);btQ.setFromAxisAngle(V(0,1,0),.35)}
- tiltQ.setFromEuler(new THREE.Euler(S.pitch-Math.PI*S.flip,0,-S.roll,'XYZ'));const q=btQ.clone().multiply(tiltQ);
+ tiltQ.setFromEuler(new THREE.Euler(S.pitch-Math.PI*S.flip,0,-S.roll,'XYZ'));const th=q3.setFromAxisAngle(V(0,1,0),S.vw*Math.PI/2).clone(),q=btQ.clone().multiply(th).multiply(tiltQ),qh=q.clone().multiply(th.clone().invert());
  /* turn it about its middle, not its foot */
  const mid=V(0,.055,0),base=btP.clone().add(mid).sub(mid.clone().applyQuaternion(q));btl.compose(base,q,V(1,1,1));
  for(const s of['L','R']){const A=arm[s],sg=A.sg;let to,fd,pd,c,th,out=.55;
   const free=()=>{to=V(sg*.235,.80,.05+Math.sin(stride+(sg>0?Math.PI:0))*.13*gait);to.y-=duck;fd=V(sg*.05,-1,.22).normalize();pd=V(-sg,-.05,-.1).normalize();c=.42;th=.25;out=.35};
-  if(S.have){const r=.106,lp=(x,y,z)=>roomToBody(V(-x,y,-z).applyQuaternion(q).add(base));/* bottle frame faces the other way round */
+  if(S.have){const r=.106,lp=(x,y,z)=>roomToBody(V(-x,y,-z).applyQuaternion(qh).add(base));/* bottle frame faces the other way round */
    to=lp(sg*(r+.030),.020-.05*ease(pk),-.075);const a=lp(sg*(r+.012),.030,.04),up=lp(0,.03,0);fd=a.sub(to).normalize();pd=up.sub(to);pd.addScaledVector(fd,-pd.dot(fd)).normalize();c=.40;th=.55;if(s==='R'&&h<1&&!S.dunk){const a=[to,fd,pd];free();to.lerp(a[0],h);fd.lerp(a[1],h).normalize();pd.lerp(a[2],h);pd.addScaledVector(fd,-pd.dot(fd)).normalize()}
    /* resting beside the body while the other hand works */
   }else{free();if(S.float){to.set(sg*.42,1.12+.05*Math.sin(T*2+sg),.24);fd.set(sg*.5,.05,.8).normalize();pd.set(0,-1,0)}}
@@ -89,7 +89,7 @@ function pose(r){const o=r.o,L=S.lit;
  float(o.chair,S.chair.x,.40,.40,2);o.chair.position.x=S.chair.x;o.ball.position.set(S.ball.x,Math.max(.13,surfAt(S.ball.x,-1.1)+.05),-1.1);o.ball.rotation.z=-S.ball.x/.13;
  o.lamp.rotation.set(S.lampP,0,S.lampR);r.bulb.material.color.setRGB(14*L,9.5*L,5*L);r.halo.material.opacity=.42*L;r.pull.material.opacity=(1-Math.min(1,L))*(.5+.35*Math.sin(T*3));r.fh.material.opacity=.30*U.can.value;
  o.lid.position.set(S.lid*1.6,H+S.lid*1.5,0);o.lid.visible=S.lid<.98;
- const lookO=S.have||S.lidO>.3;if(r.sky)r.sky.visible=r.tube.visible=S.lid>.02;if(r.beyond)r.beyond.visible=S.door>0;OU.on.value=lookO?1:0;
+ r.shutDoor=!(S.door>0);
  o.jug.visible=S.jug==='room';
  const k=S.key;o.key.visible=!!k;if(k){o.key.scale.setScalar(K26);o.key.rotation.set(Math.PI/2*k.lie,0,0);o.key.position.set(0,k.y,k.z);if(S.ins>0){const e=ease(clamp(S.ins*1.6,0,1));o.key.position.set(0,mix(k.y,.215,e),mix(k.z,-1.22,e));o.key.rotation.set(Math.PI/2,0,0);if(S.ins>1){o.key.rotation.set(Math.PI/2,ease(S.ins-1)*1.57,0)}
    if(S.door>0){const a=-ease(S.door)*1.75,h=V(-.41,0,-W),p=o.key.position.sub(h).applyAxisAngle(V(0,1,0),a).add(h);o.key.position.copy(p);o.key.quaternion.premultiply(q0.setFromAxisAngle(V(0,1,0),a))}}}
@@ -119,4 +119,6 @@ function castShadows(t,want){coarse(A,t===shD);const mid=V(S.x,.95+(S.lift||0),S
  R.setRenderTarget(t);R.setClearColor(0xffffff,1);R.clear();scene.overrideMaterial=deep;t.scissorTest=true;const bv=[bA?.visible,B.g.visible,items.visible];if(bA)bA.visible=want('me')&&false;B.g.visible=false;items.visible=false;if(C2)C2.g.visible=false;
  shCam.forEach((c,i)=>{t.viewport.set((i%3)*TILE,(i/3|0)*TILE,TILE,TILE);t.scissor.copy(t.viewport);R.setRenderTarget(t);shF.setFromProjectionMatrix(m4.multiplyMatrices(c.projectionMatrix,c.matrixWorldInverse));const near=want('me')&&!focus&&shF.intersectsSphere(new THREE.Sphere(mid,1.0));for(const o of mine)o.visible=near;R.render(scene,c)});coarse(A,false);t.scissorTest=false;scene.overrideMaterial=null;bA.visible=bv[0];B.g.visible=bv[1];items.visible=bv[2];for(const[o,v]of vis)o.visible=v}
 const items=new THREE.Group();
+/* leave out the walls you look through; props that hang on them go too */
+const cutWalls=(r,cut)=>{r.near.forEach((L,i)=>{for(const o of L)o.visible=!cut.includes(i)});if(r.shutDoor)for(const o of r.near[0])if(o===r.beyond)o.visible=false;const n=cut.includes(0);r.o.shelf.visible=r.o.door.visible=!n;r.p.count.visible=!cut.includes(2);r.p.cab.visible=!cut.includes(1);if(n)r.p.crate.visible=r.p.tiny.visible=r.p.tglint.visible=false};
 const coarse=(r,v)=>{for(const o of r.solid)o.geometry=v?o.userData.lod:o.userData.full};

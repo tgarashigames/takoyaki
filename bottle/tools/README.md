@@ -10,8 +10,9 @@
 5. `pano.py` 映り込み用の全周の絵
 6. `export.py`, `finalize.py` `room.bin` と `tex/` への書き出し（この順）
 7. `lod.mjs room.bin` 瓶の中の部屋や影に使う、粗い形を `room.bin` に足す（npm の `meshoptimizer` が必要。`finalize.py` のあとに毎回）
+8. `light.py` 焼いた光に残る粒（暗い所で赤や青の点に見える）を取り、絵を小さくする（`finalize.py` のあとに毎回）
 
-確認は `play.cjs 幅 高さ 名前`。Playwright で最初から結末まで解きます。
+確認は `play.cjs 幅 高さ 名前 [a|b]`。Playwright で最初から結末まで解きます（a は前半、b は後半だけ）。
 
 謎（ダイヤル錠、引き出し、紙、しるし）は `src/g.js` にあります。答えの数字は先頭の `CODE`、瓶を傾ける順番は `SEQ` です。
 
