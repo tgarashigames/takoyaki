@@ -310,15 +310,15 @@
    "pattern": "一文ゲーム",
    "game": "wrap",
    "hooks": [
-    "これ、実写じゃなくてゲームです",
+    "ラップの端を探すゲームを作りました。",
     "ラップの端が消えるあれを、ゲームにした",
-    "ラップの端を探すだけのゲーム作った",
+    "これ、実写じゃなくてゲームです",
     "ラップの端、どこ",
     "家でやれっていうゲーム作った"
    ],
    "pick": 0,
    "why": "公開したばかりの新作。だれでも知っているイライラと、写真みたいな見た目の動画で止める",
-   "text": "これ、実写じゃなくてゲームです\n\nラップの端が消えるやつあるじゃん。あれを指でこすって探す。見つけても、雑に引くと裂ける\n\n家でやれ\n\ntgarashigames.com/wrap/",
+   "text": "ラップの端を探すゲームを作りました。\n\n家でもできます。\n\ntgarashigames.com/wrap/",
    "media": "img/play/wrap.mp4"
   },
   {
@@ -864,79 +864,79 @@
  "asks": [
   {
    "id": "r-15",
-   "text": "遊園地作りました。線を描くとコースターになって、丸を描くと観覧車になる\n\nちょんと押すと風船。園長はだいたいサボってる\n\ntgarashigames.com/yuenchi/\n\n#個人開発 #個人開発者と繋がりたい",
+   "text": "遊園地を作りました。\n観覧車は、お客様に描いてもらいます。\n\n園長はサボっています。\n\ntgarashigames.com/yuenchi/\n\n#個人開発 #個人開発者と繋がりたい",
    "only": "2026-12-25 21:00",
    "media": "img/play/yuenchi-page.png"
   },
   {
    "id": "s-01",
-   "text": "コースターのゲーム、遊園地の外まで走れるようにしました\n\n海行って、宇宙行って、そのあと、あの世。なんで？\n\ntgarashigames.com/coaster/\n\n#個人開発 #個人開発者と繋がりたい",
+   "text": "ジェットコースターを作りました。\nレールが途中までしかないので、続きはお客様が描いてください。\n\nうまくいくと、あの世に着きます。\n\ntgarashigames.com/coaster/\n\n#個人開発 #個人開発者と繋がりたい",
    "only": "2026-12-26 13:00",
    "media": "img/play/coaster-page.png"
   },
   {
    "id": "s-02",
-   "text": "お祭り作りました。屋台が4つと、押すと鳴る楽器が置いてある\n\n楽器どんどん鳴らすと、重なってお囃子になる。ご近所迷惑のやつ\n\ntgarashigames.com/matsuri/",
+   "text": "お祭り作ったんだけど、屋台の人の方言が全員ちがう\n\nたこ焼きが大阪、金魚が京都、射的が博多、スマートボールが名古屋\n\nどこの祭りだよ\n\ntgarashigames.com/matsuri/",
    "only": "2026-12-26 21:00",
    "media": "img/play/matsuri-page.png"
   },
   {
    "id": "s-03",
-   "text": "神社から脱出するゲームです\n\n丸い「狐の窓」でのぞいた所だけ、祭りの夜が見える。あと、狐の子が勝負しかけてくる。帰らせて\n\ntgarashigames.com/jinja/",
+   "text": "神社から出られなくなるゲーム作った\n\n狐が、祭りの景品もらえなくてすねてる。それだけの理由で閉じ込めてくる\n\ntgarashigames.com/jinja/",
    "only": "2026-12-27 13:00",
    "media": "img/play/jinja-page.png"
   },
   {
    "id": "s-04",
-   "text": "安いときに買って、高いときに売る。それだけのゲームなのに、なぜか毎回逆になる\n\ntgarashigames.com/chartsurf/\n\n#個人開発 #個人開発者と繋がりたい",
+   "text": "安いときに買って、高いときに売るだけ\n\nなのに毎回、逆やってる\n\ntgarashigames.com/chartsurf/\n\n#個人開発 #個人開発者と繋がりたい",
    "only": "2026-12-27 21:00",
    "media": "img/play/chartsurf-page.png"
   },
   {
    "id": "s-05",
-   "text": "土下座のゲーム、絵ぜんぶ描き直しました\n\n土下座に力入れすぎて、もうなんのゲームか分からん\n\ntgarashigames.com/dogeza/",
+   "text": "空から土下座するゲームの絵を、全部描き直しました。\n\n土下座がきれいになりました。\n\ntgarashigames.com/dogeza/",
    "only": "2026-12-28 13:00",
    "media": "img/play/dogeza-page.png"
   },
   {
    "id": "s-06",
-   "text": "スマートボールって、玉がどこ落ちるか見てる時間がいちばんおもろいじゃん\n\nなので、どこ落ちるか当てるだけのゲームにした。赤い板は裏返る。いやらしい\n\ntgarashigames.com/smartball/\n\n#個人開発 #個人開発者と繋がりたい",
+   "text": "スマートボールって、玉がどこ落ちるか見てる時間がいちばんおもろいじゃん\n\nなので、玉を打つところは全部なくしました\n\ntgarashigames.com/smartball/\n\n#個人開発 #個人開発者と繋がりたい",
    "only": "2026-12-28 21:00",
    "media": "img/play/smartball-rule.png"
   },
   {
    "id": "s-07",
-   "text": "脱出ゲームだけ集めたページ作りました\n\n静かで怖いやつです。変なゲームばっかのサイトなのに、ここだけ急に空気が重い\n\ntgarashigames.com/dasshutsu/\n\n#個人開発 #個人開発者と繋がりたい",
+   "text": "脱出ゲームだけ集めたページを作りました。\n\n入るのは簡単です。\n\ntgarashigames.com/dasshutsu/\n\n#個人開発 #個人開発者と繋がりたい",
    "only": "2026-12-29 13:00",
    "media": "img/play/dasshutsu-page.png"
   },
   {
    "id": "s-08",
-   "text": "カメラ向けた瞬間だけ「ヨシ！」って働きだす園長がいます\n\n「…ふぅ」って油断したところを撮るゲームです。ほぼ張り込み\n\ntgarashigames.com/kanransha/",
+   "text": "サボってる園長を撮ると、園長の給料が3万円減るゲームを作りました。\n\n珍しいサボり方だと、7万円減ります。\n\ntgarashigames.com/kanransha/",
    "only": "2026-12-29 21:00",
    "media": "img/play/kanransha-page.png"
   },
   {
    "id": "s-09",
-   "text": "端っぽい折れ目あるけど、にせものです。本物のラップより性格悪い\n\ntgarashigames.com/wrap/",
+   "text": "言い忘れてましたが、実写ではないです。\n\ntgarashigames.com/wrap/",
    "only": "2026-12-30 13:00",
    "quote": "k-49"
   },
   {
    "id": "s-10",
-   "text": "閉じろ！ニセ広告、広告ぜんぶに目と足が生えました\n\n閉じた広告は図鑑に残ります。集めてどうすんだよ\n\ntgarashigames.com/batsu/\n\n#個人開発 #個人開発者と繋がりたい",
+   "text": "広告を閉じるゲームに、閉じた広告を見返せる図鑑つけた。36種類ある\n\n誰が見返すんだよ\n\ntgarashigames.com/batsu/\n\n#個人開発 #個人開発者と繋がりたい",
    "only": "2026-12-30 21:00",
    "media": "img/play/batsu-page.png"
   },
   {
    "id": "s-11",
-   "text": "150人並ばせると、札が3本になります。指は増えません\n\ntgarashigames.com/saikoubi/",
+   "text": "150人並ばせると、札が3本に増えます。\n\n指は増えません。\n\ntgarashigames.com/saikoubi/",
    "only": "2026-12-31 13:00",
    "quote": "k-48"
   },
   {
    "id": "s-12",
-   "text": "じゃんけんに負けると、カードで仕返しできるゲーム作った\n\n「次、チョキ出すの禁止」とかできる。小学生？\n\ntgarashigames.com/janken/\n\n#個人開発 #個人開発者と繋がりたい",
+   "text": "じゃんけんに負けた人が、相手のチョキを禁止できるゲームを作りました。\n\n対戦相手は、経理の佐藤です。\n\ntgarashigames.com/janken/\n\n#個人開発 #個人開発者と繋がりたい",
    "only": "2026-12-31 21:00",
    "media": "img/play/janken.mp4"
   }
