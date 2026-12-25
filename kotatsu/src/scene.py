@@ -1,11 +1,12 @@
-"""こたつから出たら負け：部屋の写真を Blender で焼く。長さは cm。y=0 が布団のすそ、奥が +y。
+"""こたつから出たら負け：こたつの中の写真を Blender で焼く。長さは cm。y=0 が手前のはし、奥が +y。
 python scene.py モード 出力.exr 倍率 サンプル数 作業フォルダ
-モード: floor=布団をカメラから隠した床 / futon=布団だけ（透明つき） / env=足元から見た全周 / look=全部入りの確認用
+モード: floor=こたつの中の床と布団の内側 / env=床の近くから見た全周 / look=モデルも入れた確認用
 カメラは ../gl.js と同じ値にすること"""
 import bpy, sys, math, random, os, numpy as np
 from mathutils import Vector
 mode, out, scale, spp, W = sys.argv[1], sys.argv[2], float(sys.argv[3]), int(sys.argv[4]), sys.argv[5]
 bpy.ops.wm.read_factory_settings(use_empty=True); S = bpy.context.scene; random.seed(4)
+HS, HL, HC = 28, 14, (1., .15, .035)   # ヒーターの大きさ、明るさ、色。../gl.js と同じ値にすること
 def mat(name, **k):
     m = bpy.data.materials.new(name); m.use_nodes = True; b = m.node_tree.nodes['Principled BSDF']
     for a, v in k.items(): b.inputs[a.replace('_', ' ')].default_value = (*v, 1) if isinstance(v, tuple) and len(v) == 3 and 'Radius' not in a else v
@@ -63,29 +64,17 @@ fx = M('ABSOLUTE', M('SUBTRACT', M('FRACT', M('MULTIPLY', sx.outputs[0], 1/2.4))
 dm = M('ADD', fx, fy); k = M('MULTIPLY', M('LESS_THAN', M('ABSOLUTE', M('SUBTRACT', dm, .30)), .045), .8)
 mx = node(he, 'ShaderNodeMixRGB'); mx.inputs[1].default_value = (.020, .032, .025, 1); mx.inputs[2].default_value = (.15, .125, .055, 1); link(he, k, mx.inputs[0]); link(he, mx.outputs[0], bsdf(he).inputs['Base Color'])
 box((0, 38.45, -.5), (420, 2.9, 1.24), he, bev=.12); box((0, 41.55, -.5), (420, 2.9, 1.24), he, bev=.12)
-# 部屋：奥に座布団とテレビ台、左に障子窓
+# こたつの中。天板とヒーターは真上にあるので、カメラには写さず、光だけ使う
 wood = mat('wood', Base_Color=(.10, .052, .026), Roughness=.42); n = node(wood, 'ShaderNodeTexNoise', Scale=1., Detail=7., Roughness=.65); m2 = node(wood, 'ShaderNodeMapping'); m2.inputs['Scale'].default_value = (.05, 1.4, 1.4); g2 = node(wood, 'ShaderNodeNewGeometry'); link(wood, g2.outputs['Position'], m2.inputs[0]); link(wood, m2.outputs[0], n.inputs['Vector'])
 cr = node(wood, 'ShaderNodeMixRGB'); cr.inputs[1].default_value = (.045, .021, .010, 1); cr.inputs[2].default_value = (.17, .088, .042, 1); link(wood, n.outputs['Fac'], cr.inputs[0]); link(wood, cr.outputs[0], bsdf(wood).inputs['Base Color']); bump(wood, n.outputs['Fac'], .02)
-box((10, 141, 6.5), (150, 40, 2.4), wood, bev=.3); box((10, 141, 26), (150, 40, 2.4), wood, bev=.3)
-for x in (-60, 80): box((x, 141, 3), (3, 38, 6), wood); box((x, 141, 16), (3, 38, 20), wood)
-box((10, 158, 14), (150, 2, 26), wood)
-tv = mat('tv', Base_Color=(.012, .012, .014), Roughness=.12); box((10, 138, 63), (112, 3, 64), tv, bev=.4); box((10, 139, 29), (40, 20, 1.4), tv, bev=.3)
-za = mat('zab', Base_Color=(.12, .035, .045), Roughness=.9, Sheen_Weight=.3); zn = node(za, 'ShaderNodeTexNoise', Scale=5., Detail=4.); zg = node(za, 'ShaderNodeNewGeometry'); link(za, zg.outputs['Position'], zn.inputs['Vector']); zl = node(za, 'ShaderNodeTexNoise', Scale=.10, Detail=2., Distortion=.2); link(za, zg.outputs['Position'], zl.inputs['Vector']); bump(za, M('ADD', M('MULTIPLY', zn.outputs['Fac'], .10, za), M('MULTIPLY', zl.outputs['Fac'], 1.6, za), za), 1., .7)
-q = np.linspace(-1, 1, 49); X, Y = np.meshgrid(q, q); pu = (np.clip(1-X**4, 0, 1)*np.clip(1-Y**4, 0, 1))**.5
-P = np.stack([X*28*(1-.05*Y**2), Y*28*(1-.05*X**2), .6+5.2*pu*(1-.35*np.exp(-(X**2+Y**2)*14))], -1); a = .30; P2 = P.copy(); P2[..., 0] = P[..., 0]*math.cos(a)-P[..., 1]*math.sin(a)-39; P2[..., 1] = P[..., 0]*math.sin(a)+P[..., 1]*math.cos(a)+102; grid(P2, za)
-wall = mat('wall', Base_Color=(.33, .28, .21), Roughness=.9)
-box((0, 190, 110), (420, 4, 240), wall); box((190, 0, 110), (4, 420, 240), wall); box((0, -210, 110), (420, 4, 240), wall); box((-190, 0, 110), (4, 420, 240), wall)
-box((0, 0, 232), (420, 420, 4), mat('ceil', Base_Color=(.26, .20, .14), Roughness=.9)); box((0, 0, -8), (420, 420, 4), wall)
-fr = mat('frame', Base_Color=(.20, .125, .07), Roughness=.6)
-box((-186, 40, 96), (1, 150, 150), emit('shoji', (.62, .75, 1.0), 8.5))
-for i in range(6): box((-185, -35+i*30, 96), (2.4, 2 if i % 5 else 6, 154), fr)
-for i in range(6): box((-185, 40, 21+i*30), (2.4, 156, 2 if i % 5 else 6), fr)
-bpy.ops.mesh.primitive_cylinder_add(vertices=64, radius=26, depth=9, location=(70, 95, 217)); put(bpy.context.object, emit('ceilL', (1, .74, .46), 19))
-# こたつ
-D = np.load(W+'/cloth.npz')['p']; D = D.copy()
-top = mat('top', Base_Color=(.12, .062, .03), Roughness=.3); box((0, -76, 41.5), (75, 75, 3), top, bev=1); box((0, -76, 33), (70, 70, 4), wood)
-for x in (-32, 32): box((x, -44, 16), (5, 5, 32), wood, bev=.5)
-box((0, -76, 30.5), (34, 34, 1), emit('heat', (1., .20, .035), 34))
+hide = []
+hide.append(box((0, 48, 37), (92, 116, 4), mat('ita', Base_Color=(.16, .085, .045), Roughness=.7)))
+hide.append(box((0, 48, 32), (HS, HS, 1), emit('heat', HC, HL)))
+for x in (-27, 27):
+    box((x, 93, 17.5), (5.4, 5.4, 35), wood, bev=.7); hide.append(box((x, -30, 17.5), (5, 5, 35), wood))
+hide.append(box((0, 93, 32.5), (54, 2.4, 5), wood, bev=.3))
+# 手前：めくった布団のすきまから、部屋の光が少し入る
+hide.append(box((0, -52, 26), (70, 1, 40), emit('room', (.80, .88, 1.0), 2.4)))
 fu = mat('futon', Roughness=1., Sheen_Weight=.55, Sheen_Roughness=.55, Specular_IOR_Level=.15); uvn = node(fu, 'ShaderNodeUVMap'); su = node(fu, 'ShaderNodeSeparateXYZ'); link(fu, uvn.outputs[0], su.inputs[0])
 def band(src, per, c0, w): return M('LESS_THAN', M('ABSOLUTE', M('SUBTRACT', M('FRACT', M('ADD', M('MULTIPLY', src, 1/per, fu), 100-c0+.5, fu), None, fu), .5, fu), None, fu), w/per/2, fu)
 def mixc(f, a, b, fac=1.):
@@ -99,26 +88,29 @@ def threads(src):  # 1方向の色糸のならび
 U = [M('ADD', su.outputs[i], M('MULTIPLY', node(fu, 'ShaderNodeTexNoise', Scale=.25).outputs[0], .5, fu), fu) for i in (0, 1)]
 warp, weft = threads(U[0]), threads(U[1]); tw = M('FRACT', M('MULTIPLY', M('ADD', su.outputs[0], su.outputs[1], fu), 1/.17, fu), None, fu); mx = node(fu, 'ShaderNodeMixRGB'); link(fu, M('LESS_THAN', tw, .5, fu), mx.inputs[0]); link(fu, warp, mx.inputs[1]); link(fu, weft, mx.inputs[2])
 fz = node(fu, 'ShaderNodeTexNoise', Scale=2.2, Detail=6., Roughness=.72); link(fu, uvn.outputs[0], fz.inputs['Vector']); vs = node(fu, 'ShaderNodeVectorMath', _operation='SCALE'); link(fu, mx.outputs[0], vs.inputs[0]); link(fu, M('ADD', M('MULTIPLY', fz.outputs['Fac'], .7, fu), .65, fu), vs.inputs['Scale']); link(fu, vs.outputs[0], bsdf(fu).inputs['Base Color'])
-lo = node(fu, 'ShaderNodeTexNoise', Scale=.16, Detail=2.5, Distortion=.6); link(fu, uvn.outputs[0], lo.inputs['Vector']); bump(fu, M('ADD', M('MULTIPLY', fz.outputs['Fac'], .12, fu), M('MULTIPLY', lo.outputs['Fac'], 5.5, fu), fu), 1., .8)
-ny, nx, _ = D.shape; UV = np.zeros((ny, nx, 2)); UV[1:, :, 1] = np.cumsum(np.linalg.norm(np.diff(D, axis=0), axis=2), 0); UV[:, 1:, 0] = np.cumsum(np.linalg.norm(np.diff(D, axis=1), axis=2), 1)
-UV[..., 0] -= UV[:, nx//2:nx//2+1, 0]
-fo = grid(D+[0, 0, .3], fu, UV); s = fo.modifiers.new('s', 'SOLIDIFY'); s.thickness = 1.9; s.offset = 1; s.use_even_offset = False; b = fo.modifiers.new('ss', 'SUBSURF'); b.levels = b.render_levels = 2
-
-if mode == 'floor': fo.visible_camera = False
-if mode == 'futon':
-    for o in S.objects:
-        if o is not fo: o.visible_camera = False
+lo = node(fu, 'ShaderNodeTexNoise', Scale=.16, Detail=2.5, Distortion=.6); link(fu, uvn.outputs[0], lo.inputs['Vector']); bump(fu, M('ADD', M('MULTIPLY', fz.outputs['Fac'], .12, fu), M('MULTIPLY', lo.outputs["Fac"], 1.8, fu), fu), 1., .8)
+# 布団の内側：天板のふちから下がって、畳の上へ広がる
+rng = np.random.default_rng(5)
+def drape(n, L, f):   # n=横の点の数 L=横の長さ f=(横の位置, 高さ, ひだ) → 座標
+    u = np.linspace(-L/2, L/2, n); t = np.linspace(0, 1, 90); U_, T_ = np.meshgrid(u, t); w = np.zeros_like(U_)
+    for k_, a_ in ((.115, 1.5), (.21, 1.0), (.37, .55), (.62, .22)):
+        p0, p1 = rng.uniform(0, 6.3, 2); c_ = np.sin(U_*k_*(1+.10*T_)+p0+.8*np.sin(U_*.05+p1)+T_*1.1*rng.uniform(-1, 1)); w += a_*(1-np.abs(c_)**.8*1.6)
+    run = 62*T_; hang = np.minimum(run, 36.5); lay = np.maximum(run-36.5, 0); amp = .25+.95*np.clip(run/34, 0, 1)*np.exp(-lay/14); r_ = 1-np.exp(-lay/2.2)
+    z = np.maximum(36-hang, .35)+.9*r_*np.exp(-lay/9)+np.maximum(w, -.6)*.28*r_; out = 8.5*(np.minimum(run, 36.5)/36.5)**1.7+lay*.93+w*amp*(1-r_*.6); return f(U_, out, z), np.stack([U_, run], -1)
+for f, L in ((lambda u, o, z: np.stack([u, 100+o, z], -1), 150), (lambda u, o, z: np.stack([-39-o, 40-u, z], -1), 170), (lambda u, o, z: np.stack([39+o, 40+u, z], -1), 170)):
+    P, uv = drape(520, L, f); fo = grid(P, fu, uv)
+wall = mat('wall', Base_Color=(.05, .045, .04), Roughness=.9); hide.append(box((0, 40, 80), (420, 420, 1), wall))
+for o in hide: o.visible_camera = mode == 'env'
 if mode == 'look' and os.path.exists(W+'/look.py'): exec(open(W+'/look.py').read())
 cd = bpy.data.cameras.new('c'); co = bpy.data.objects.new('c', cd); S.collection.objects.link(co); S.camera = co; cd.clip_start = .5; cd.clip_end = 2000
-S.render.engine = 'CYCLES'; S.cycles.device = 'CPU'; S.cycles.samples = spp; S.cycles.use_adaptive_sampling = True; S.cycles.adaptive_threshold = .02; S.cycles.use_denoising = True; S.cycles.sample_clamp_indirect = 6; S.cycles.max_bounces = 7; S.render.film_transparent = mode == 'futon'
+S.render.engine = 'CYCLES'; S.cycles.device = 'CPU'; S.cycles.samples = spp; S.cycles.use_adaptive_sampling = True; S.cycles.adaptive_threshold = .02; S.cycles.use_denoising = True; S.cycles.sample_clamp_indirect = 6; S.cycles.max_bounces = 7
 if mode == 'env':
     co.location = (0, 45, 12); co.rotation_euler = (math.pi/2, 0, 0); cd.type = 'PANO'
     try: cd.panorama_type = 'EQUIRECTANGULAR'
     except Exception: cd.cycles.panorama_type = 'EQUIRECTANGULAR'
     S.render.resolution_x, S.render.resolution_y = int(512*scale), int(256*scale)
 else:
-    P, T = Vector((0, -38, 95)), Vector((0, 34.5, 0)); co.location = P; co.rotation_euler = (T-P).to_track_quat('-Z', 'Y').to_euler()
+    P, T = Vector((0, -40, 84)), Vector((0, 46, 0)); co.location = P; co.rotation_euler = (T-P).to_track_quat('-Z', 'Y').to_euler()
     cd.sensor_fit = 'VERTICAL'; cd.sensor_height = 36; cd.lens = 18/math.tan(math.radians(22.5)); S.render.resolution_x, S.render.resolution_y = int(1488*scale), int(2400*scale)
-    if mode == 'futon': cd.sensor_height *= 1.2; cd.shift_y = -.1/1.2; S.render.resolution_y = int(2880*scale)   # 布団が持ち上がったとき用に、画面の下まで広めに焼く
 S.render.image_settings.file_format = 'OPEN_EXR'; S.render.image_settings.color_mode = 'RGBA'; S.render.image_settings.color_depth = '16'; S.view_settings.view_transform = 'Standard'
 S.render.filepath = out; bpy.ops.render.render(write_still=True)

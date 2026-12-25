@@ -7,23 +7,17 @@ def exr(f):
 rng = np.random.default_rng(0)
 def enc(a, mx): return ((np.sqrt(np.clip(a/mx, 0, 1))*255+rng.random(a.shape)).clip(0, 255)).astype(np.uint8)
 meta = {}
-if os.path.exists(W+'/floor.exr'): Image.fromarray(enc(exr('floor.exr')[..., :3], .6)).save(O+'/floor.webp', quality=88, method=6)
-if os.path.exists(W+'/futon.exr'):
-    a = exr('futon.exr'); al = a[..., 3:]; h = a.shape[0]; y0 = int(np.argmax(al[..., 0].max(1) > .02))-8; c = a[..., :3]/np.maximum(al, 1e-3); c = np.where(al > .02, c, .03)
-    out = np.concatenate([enc(c, .6), (al*255).clip(0, 255).astype(np.uint8)], 2)[y0:]; Image.fromarray(out).save(O+'/futon.webp', quality=88, method=6); meta['fy'] = y0/h*1.2; meta['fh'] = 1.2*(h-y0)/h
+if os.path.exists(W+'/floor.exr'): Image.fromarray(enc(exr('floor.exr')[..., :3], 1.4)).save(O+'/floor.webp', quality=88, method=6)
 e = exr('env.exr')[..., :3]; H, Wd = e.shape[:2]; print('env', e.max(), e.mean((0, 1)))
 Image.fromarray(enc(e, 16)).resize((256, 128), Image.LANCZOS).save(O+'/env.webp', quality=95, method=6)
+e = np.where(e.max(-1, keepdims=True) > 6, 0, e)   # ヒーターは ../gl.js で別に足す
 th = (np.arange(H)+.5)/H*np.pi; ph = ((np.arange(Wd)+.5)/Wd-.5)*2*np.pi; z = np.cos(th)[:, None]*np.ones(Wd); x = np.sin(th)[:, None]*np.sin(ph); y = np.sin(th)[:, None]*np.cos(ph); dw = np.sin(th)[:, None]*(np.pi/H)*(2*np.pi/Wd)
 Y = [.282095*np.ones_like(x), .488603*y, .488603*z, .488603*x, 1.092548*x*y, 1.092548*y*z, .315392*(3*z*z-1), 1.092548*x*z, .546274*(x*x-y*y)]; A = [1, 2/3, 2/3, 2/3, .25, .25, .25, .25, .25]   # irradiance/π
 meta['sh'] = [[round(float((e[..., c]*b*dw).sum()*k), 5) for c in range(3)] for b, k in zip(Y, A)]
-# 布団の格子（外側の面）
-D = np.load(W+'/cloth.npz')['p'][26:]; n = np.cross(np.gradient(D, axis=1), np.gradient(D, axis=0)); n /= np.linalg.norm(n, axis=2)[..., None]; n *= np.sign(n[..., 2:3]+1e-6); P = D+n*2.2
-last = P[-1]; P = np.concatenate([P, [last+[0, 1.4, -1.0]], [last+[0, 2.6, -2.2]]]); P[..., 2] = np.maximum(P[..., 2], .05)
 blob = bytearray(); meta['b'] = {}
 def add(k, a, t):
     while len(blob) % 4: blob.append(0)
     a = np.ascontiguousarray(a.astype(t)); meta['b'][k] = [len(blob), int(a.size), {'<i2': 'i2', '<u2': 'u2', 'i1': 'i1', 'u1': 'u1'}[t]]; blob.extend(a.tobytes())
-meta['fg'] = list(P.shape[:2]); add('fp', P*200, '<i2')
 for k in ('foot', 'pants'):
     d = np.load(W+'/'+k+'.npz'); add(k+'p', d['p']*200, '<i2'); add(k+'n', np.concatenate([d['n']*127, d['ao'][:, None]*127], 1).round(), 'i1'); w = d['w']/d['w'].sum(1)[:, None]
     i = np.argsort(-w, 1)[:, :2]; ww = np.take_along_axis(w, i, 1); ww /= ww.sum(1)[:, None]; add(k+'w', np.stack([i[:, 0], i[:, 1], (ww[:, 0]*255).round(), 0*i[:, 0]], 1), 'u1')
@@ -48,4 +42,4 @@ btn(.95, 14.35, .95, .5, g, '戻る', s=20); btn(4.05, 14.35, .95, .5, g, 'メ�
 for i, t in enumerate(('◀◀', '▶', '▶▶')): btn(1.0+i*1.5, 15.35, 1.1, .5, (52, 53, 56), t, s=18, r=.12)
 hh = hh.filter(ImageFilter.GaussianBlur(3.2)); u = np.asarray(col).astype(np.float32); u *= (1+.03*rng.standard_normal((h, w, 1))); im = np.dstack([u.clip(0, 255).astype(np.uint8), np.asarray(hh)])
 Image.fromarray(im).resize((w//2*1, h//2*1), Image.LANCZOS).save(O+'/remote.webp', quality=92, method=6, exact=True)
-import base64; meta['bin'] = base64.b64encode(bytes(blob)).decode(); open(O+'/shape.json', 'w').write(json.dumps(meta, separators=(',', ':'))); print(len(blob), meta['fg'])
+import base64; meta['bin'] = base64.b64encode(bytes(blob)).decode(); open(O+'/shape.json', 'w').write(json.dumps(meta, separators=(',', ':'))); print(len(blob))

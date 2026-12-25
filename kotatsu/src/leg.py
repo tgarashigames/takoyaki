@@ -95,5 +95,5 @@ Q, NQ, t, lv, _, _ = read(cl); Q = Q/.01; t = lv[t]; A = ao(Q, NQ, BVHTree.FromP
 M = sum(w[:, i, None, None]*b[0] for i, b in enumerate(rest)); N0 = np.einsum('nji,nj->ni', M, NQ); N0 /= np.linalg.norm(N0, axis=1)[:, None]
 # 横の線：前後の中心からの向き（0=前、±1=横）
 ax = np.where(X[:, 1] > KNEE[1], np.interp(X[:, 1], [KNEE[1], HIP[1]], [KNEE[0], HIP[0]]), np.interp(X[:, 1], [ANK[1], KNEE[1]], [ANK[0], KNEE[0]])); az = np.interp(X[:, 1], [ANK[1], KNEE[1], HIP[1], 17], [-.5, 1.5, 0, 0])
-ax = np.where(X[:, 1] > -4, ax*(1-ss(-4, 10, X[:, 1])), ax); side = np.arctan2(-(X[:, 0]-ax), X[:, 2]-az)-1.95; side = np.where(side < -np.pi, side+2*np.pi, side); rad = np.hypot(X[:, 2]-az, X[:, 0]-ax)
+ax = np.where(X[:, 1] > -4, ax*(1-ss(-4, 10, X[:, 1])), ax); side = np.arctan2(-(X[:, 0]-ax), X[:, 2]-az)+.30; side = np.where(side < -np.pi, side+2*np.pi, side); rad = np.hypot(X[:, 2]-az, X[:, 0]-ax)
 np.savez(sys.argv[3]+'/pants.npz', p=R, n=N0, w=w, ao=A, t=t, uv=np.stack([side*rad, X[:, 1]], 1), s=np.where(P[:, 0] < 0, s, -99)); print('pants', len(R), len(t), np.isnan(R).any(), np.abs(R-X).max())

@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
 <title>こたつから出たら負け</title>
-<meta name="claude:search" content="スマホで遊ぶ、本物みたいな見た目のゲーム。こたつに入ったまま、足だけで畳の上のリモコンをたぐり寄せる。伸ばしすぎてお尻が布団から出たら負け。Realistic kotatsu game: drag the remote closer with your foot.">
+<meta name="claude:search" content="スマホで遊ぶ、本物みたいな見た目のゲーム。赤い光のこたつの中で、足だけでリモコンを探ってたぐり寄せる。伸ばしすぎて足がつったら負け。Realistic kotatsu game: drag the remote closer with your foot.">
 <meta name="robots" content="noindex">
-<meta name="description" content="こたつに入ったまま、足だけで遠くのリモコンをたぐり寄せるゲーム。">
+<meta name="description" content="赤い光のこたつの中で、足だけでリモコンをたぐり寄せるゲーム。足がつったら負け。">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#14110e">
 <style>
@@ -26,7 +26,7 @@ button:focus-visible{outline:2px solid currentColor}
 #pic p{margin:8px 20px 0}
 #err{position:absolute;inset:0;display:none;place-items:center;font-size:15px;padding:30px;text-align:center}
 </style></head><body>
-<div id="box"><canvas id="c" aria-label="こたつから足が出ていて、畳の奥にリモコンがある"></canvas>
+<div id="box"><canvas id="c" aria-label="赤い光のこたつの中に足が伸びていて、奥にリモコンがある"></canvas>
 <div id="end" role="status"><div id="txt"></div><button id="share">シェア</button><button id="again">もう一度</button></div><button id="mute">音を消す</button><div id="pic" role="dialog" aria-label="結果の画像"><img alt="結果の画像"><p>画像を長押しすると保存できます。</p><button id="shut">閉じる</button></div><div id="err">この端末では表示できませんでした。</div></div>
 <script src="../lib/tg-record.js" data-home="tl"></script><script src="leg.js"></script><script src="gl.js"></script><script src="snd.js"></script><script src="cover.js"></script>
 <script>{
@@ -34,21 +34,21 @@ const $ = i => document.getElementById(i), box = $('box'), cv = $('c');
 const cl = (v, a, b) => Math.min(b, Math.max(a, v)), ss = (a, b, x) => { x = cl((x - a)/(b - a), 0, 1); return x*x*(3 - 2*x); }, rnd = (a, b) => a + (b - a)*Math.random(), ease = (dt, k) => 1 - Math.exp(-dt*k);
 const rec = window.TG ? TG.game('kotatsu', {title: 'こたつから出たら負け', auto: false}) : null;   // シェアだけに使う。ランキングはなし
 const snd = KotatsuSnd(), buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
-// 難しさ。grip=指の力 creep=足の指が表面で滑る割合 fast=これより速いと指が離れる(cm/s) out=お尻が出る位置
-const LV = {grip: 520, creep: .58, fast: 27, out: -6, rest: -40, squirt: 1};
-const G = 981, M = .13, IN = M*(17.6*17.6 + 25)/12, HX = 2.5, HY = 8.8, TOP = 2.15, PT = -.46, LEAN = .12, HZ = 13, CORN = [[2.5, 8.8], [-2.5, 8.8], [2.5, -8.8], [-2.5, -8.8]], PADS = [[-2.5, 0], [.1, .3], [2.4, -.9]];
+// 難しさ。grip=指の力 creep=足の指が表面で滑る割合 fast=これより速いと指が離れる(cm/s) reach=腰が前へ出られる限界 stretch=伸ばすと足がつる速さ rest=休むと戻る速さ
+const LV = {grip: 520, creep: .58, fast: 27, reach: -17, rest: -40, squirt: 1, stretch: .24, work: .055, heal: .16};
+const G = 981, M = .13, IN = M*(17.6*17.6 + 25)/12, HX = 2.5, HY = 8.8, TOP = 2.15, HZ = 11.5, CORN = [[2.5, 8.8], [-2.5, 8.8], [2.5, -8.8], [-2.5, -8.8]], PADS = [[-2.5, 0], [.1, .3], [2.4, -.9]];
 // 道具。len=持つところから先まで hold=根もとから持つところまで mu=表面をつかむ強さ creep=滑る割合 fast=これより速いと離れる(cm/s)
 const KIT = [
   {name: '孫の手', len: 39.3, hold: 5, tip: 44.3, drop: 3.8, wide: 2.1, mu: .10, creep: .6, fast: 60, pads: [[-1.15, 0], [0, .1], [1.15, 0]], lose: 52},   // 上からは滑る。向こう側に引っかけて引く。乱暴に引くと指から抜ける
   {name: '丸めた雑誌', len: 23.5, hold: 4, tip: 27.5, drop: 0, wide: 2.6, mu: .60, creep: .3, fast: 44, pads: [[-1.3, -.3], [0, 0], [1.3, -.3]], life: 34}];  // 上からよくつかむ。こするうちにゆるんで、ひらいてしまう
 const TOE = {mu: .56, pads: PADS}, GAP = [-1.35, -.8];   // GAP=親指とひとさし指のあいだ
 let gl, S, ptr = null, last = 0, awake = 0, muted = false, slow = 16, late = 0, qual = 1;
-const st = {time: 0, cold: 0, tv: 0, rz: 0, rx: 0, ry: 0, ra: 0, ca: new Float32Array(32), cb: new Float32Array(32), m: null};
+const st = {time: 0, tv: 0, rz: 0, rx: 0, ry: 0, ra: 0, ca: new Float32Array(32), cb: new Float32Array(32), m: null, toe: new Float32Array(3)};
 function reset() {
-  S = {mode: 'play', run: false, clk: 0, hip: LV.rest, hx: 3, toe: [3, 21, 0], vel: [0, 0], z: 0, down: true, goal: null, yaw: 0, pitch: PT, curl: 0, fat: 0, tries: 0, idle: 0, end: 0, slide: 0, out: 0, onTop: false, shake: 0,
-    r: {x: rnd(-3, 7), y: rnd(80, 85), a: rnd(-.25, .95) + (Math.random() < .5 ? 0 : 3.14), vx: 0, vy: 0, w: 0, sp: 0}, hipV: 0, C: [3, 21], hold: null, pick: null, hb: 0, ta: 0, tw: 0, hem: 0, hook: 0, used: {}, gof: null, shot: null, best: 0, snap: false,
+  S = {mode: 'play', run: false, clk: 0, hip: LV.rest, hx: 3, toe: [3, 21, 0], vel: [0, 0], z: 0, down: true, goal: null, yaw: 0, pitch: 0, cr: 0, jolt: 0, warn: 0, spasm: 0, curl: 0, fat: 0, tries: 0, idle: 0, end: 0, onTop: false, shake: 0,
+    r: {x: rnd(-3, 7), y: rnd(72, 80), a: rnd(-.95, .95) + (Math.random() < .5 ? 0 : 3.14), vx: 0, vy: 0, w: 0, sp: 0}, hipV: 0, C: [3, 21], hold: null, pick: null, hb: 0, ta: 0, tw: 0, hem: 0, hook: 0, used: {}, gof: null, shot: null, best: 0, snap: false,
     kit: KIT.map((k, i) => ({...k, k: i, x: i ? 13.5 : -12.5, y: i ? 20 : 13, z: 0, a: i ? -.17 + rnd(-.05, .05) : .10 + rnd(-.04, .04), wear: 0, open: 0, dead: false, pin: 0, fly: 0, m: new Float32Array(16)}))}; st.tools = S.kit;
-  S.from = S.r.y; Object.assign(st, {cold: 0, tv: 0, rz: 0}); box.classList.remove('end'); for (let i = 0; i < 40; i++) { S.toe[2] = 0; build(.05); } wake();
+  S.from = S.r.y; Object.assign(st, {tv: 0, rz: 0}); box.classList.remove('end'); for (let i = 0; i < 40; i++) { S.toe[2] = 0; build(.05); } wake();
 }
 const local = (r, x, y) => { const c = Math.cos(r.a), s = Math.sin(r.a), dx = x - r.x, dy = y - r.y; return [dx*c + dy*s, -dx*s + dy*c]; };
 const inside = (r, x, y, m = 0) => { const [u, v] = local(r, x, y); return Math.abs(u) < HX + m && Math.abs(v) < HY + m; };
@@ -85,10 +85,10 @@ function phys(dt, vt, press) { // リモコンと足の指
   r.vx += fx/M*dt; r.vy += fy/M*dt; r.w += tq/IN*dt;
   const v2 = Math.hypot(r.vx, r.vy), k = Math.max(0, 1 - F/M*dt/(v2 || 1)); r.vx *= k; r.vy *= k; const wd = F*5.2/IN*dt; r.w = Math.abs(r.w) <= wd ? 0 : r.w - Math.sign(r.w)*wd; r.w = cl(r.w, -9, 9);
   r.x += r.vx*dt; r.y += r.vy*dt; r.a += r.w*dt;
-  const c = Math.cos(r.a), s = Math.sin(r.a); for (const [u, w] of CORN) { // 座布団に当たると止まる
-    const x = r.x + u*c - w*s, y = r.y + u*s + w*c, p = (x + 39)*.955 + (y - 102)*.296, q = -(x + 39)*.296 + (y - 102)*.955; if (Math.abs(p) > 27.5 || Math.abs(q) > 27.5) continue;
-    const side = 27.5 - p < q + 27.5, nx = side ? .955 : .296, ny = side ? .296 : -.955, d = side ? 27.5 - p : q + 27.5, vn = r.vx*nx + r.vy*ny; r.x += nx*d; r.y += ny*d; if (vn < 0) { r.vx -= nx*vn; r.vy -= ny*vn; r.w *= .6; } }
-  const wx = Math.min(24, .985/gl.toScreen([1, r.y, 0])[0] - HX - 3.5); if (Math.abs(r.x) > wx) { r.x -= Math.sign(r.x)*Math.min(Math.abs(r.x) - wx, dt*30); if (r.x*r.vx > 0) r.vx *= -.2; }   // 画面の外へは出さない if (r.y > 98) { r.y = 98; r.vy *= -.15; }
+  const c = Math.cos(r.a), s = Math.sin(r.a); for (const [u, w] of CORN) { // こたつの脚に当たると止まる
+    const x = r.x + u*c - w*s, y = r.y + u*s + w*c, bx = x < 0 ? -27 : 27, p = x - bx, q = y - 93; if (Math.abs(p) > 2.9 || Math.abs(q) > 2.9) continue;
+    const side = 2.9 - Math.abs(p) < 2.9 - Math.abs(q), nx = side ? Math.sign(p) : 0, ny = side ? 0 : Math.sign(q), d = 2.9 - Math.abs(side ? p : q), vn = r.vx*nx + r.vy*ny; r.x += nx*d; r.y += ny*d; if (vn < 0) { r.vx -= nx*vn; r.vy -= ny*vn; r.w *= .6; } }
+  const wx = Math.min(24, .985/gl.toScreen([1, r.y, 0])[0] - HX - 3.5); if (Math.abs(r.x) > wx) { r.x -= Math.sign(r.x)*Math.min(Math.abs(r.x) - wx, dt*30); if (r.x*r.vx > 0) r.vx *= -.2; }   // 画面の外へは出さない if (r.y > 97) { r.y = 97; r.vy *= -.15; }
 }
 function props(dt, toe) { // 道具の位置
   for (const t of S.kit) {
@@ -100,76 +100,85 @@ function props(dt, toe) { // 道具の位置
     const ca = Math.cos(t.a), sa = Math.sin(t.a), cb = Math.cos(b), sb = Math.sin(b), i = 24 + t.k*4, r = t.k ? 2.2*(1 - t.open*.55) : .62, L = t.k ? 27 : 42, h = t.k ? r : 0;
     t.m.set([ca, sa, 0, 0, -sa*cb, ca*cb, sb, 0, sa*sb, -ca*sb, cb, 0, t.x, t.y, base, 1]); st.ca.set([t.x - sa*r, t.y + ca*r, base + h, r], i); st.cb.set([t.x - sa*cb*(L - r), t.y + ca*cb*(L - r), base + sb*L + h, r], i);
   } }
-function build(dt) { // ポーズを決めて、影と布団に渡す
-  const t = st.time, tr = S.fat*.28, toe = [S.toe[0] + Math.sin(t*61)*tr, S.toe[1] + Math.sin(t*53 + 1)*tr, (S.hold ? S.hb*(S.hold.k ? 1.6 : .7) + S.toe[2]*.45 : S.toe[2]) + Math.abs(Math.sin(t*47))*tr*.5], ank = Leg.ankle(toe, S.yaw, S.pitch, LEAN); ank[2] = Math.max(ank[2], 3.4);
-  const P = Leg.pose([S.hx, S.hip, HZ], ank, S.yaw, S.pitch, S.curl, LEAN, 16 + 26*S.out); st.m = P.m; st.butt = S.out > .01 ? [S.hx - 3, S.hip - 32 + 34*S.out] : null; if (st.butt) P.caps[0] = [[S.hx - 3, st.butt[1], 5], [S.hx - 3, st.butt[1] - 10, 5], 14]; P.caps.forEach(([a, b, r], i) => { st.ca.set([...a, r], i*4); st.cb.set([...b, r], i*4); }); props(dt, toe); gl.cloth(P.caps, dt, S.slide); return ank;
+function build(dt) { // ポーズを決めて、影に渡す
+  const t = st.time, tr = S.fat*.28, toe = [S.toe[0] + Math.sin(t*61)*tr, S.toe[1] + Math.sin(t*53 + 1)*tr, (S.hold ? S.hb*(S.hold.k ? 1.6 : .7) + S.toe[2]*.45 : S.toe[2]) + Math.abs(Math.sin(t*47))*tr*.5], ank = Leg.ankle(toe, S.yaw, S.pitch); ank[2] = Math.max(ank[2], 7);
+  const P = Leg.pose([S.hx, S.hip, HZ], ank, S.yaw, S.pitch, S.curl, .75, -1.1, 27); st.m = P.m;
+  // つりかけると、親指が反って、ほかの指が丸まり、ひらく
+  const f = S.fat, z = S.spasm, j = S.jolt*Math.sin(t*70)*.5, h = S.hold ? S.hb*.22 : 0; st.toe[0] = -.38*f*f - .62*z + j*.5 + Math.sin(t*47)*.07*(f*f + z); st.toe[1] = .22*f*f + .42*z - j*.4 + Math.sin(t*39 + 1)*.06*(f*f + z) + h; st.toe[2] = .10*f + .24*z + S.jolt*.12;
+  P.caps.forEach(([a, b, r], i) => { st.ca.set([...a, r], i*4); st.cb.set([...b, r], i*4); }); props(dt, toe); return ank;
 }
 function step(dt) {
   st.time += dt; const r = S.r; if (S.off > 0) S.off -= dt;
   if (S.mode === 'play') {
     if (S.run) S.clk += dt;
-    // 行き先。指を離すと足は少し浮き、しばらくすると布団のほうへ戻る
+    // 行き先。指を離すと足は少し浮き、しばらくすると手前へ戻る
     if (S.hook > 0) S.hook -= dt; const C0 = [...S.C], T0 = S.toe[0], t = S.hold; if (t) S.hb = Math.min(1, S.hb + dt/.22);
     let g = S.goal, lift = 0, o = off(); if (g && S.gof) g = [g[0] + S.gof[0], g[1] + S.gof[1]];
     if (S.pick) { const q = S.pick; g = [q.x - Math.sin(q.a)*q.hold - GAP[0], q.y + Math.cos(q.a)*q.hold - GAP[1]]; S.idle = 0; const d = Math.hypot(g[0] - S.toe[0], g[1] - S.toe[1]); lift = d > 1.6 ? 1 : 0; S.down = false; if (d < .6 && S.toe[2] < .5) { grab(q); g = S.C; o = off(); lift = 0; } }
     else if (g) { S.idle = 0; if (t) { if (g[1] - o[1] < 5) { S.hem += dt; if (S.hem > .28) { drop('hem'); o = [0, 0]; } else g = [g[0], 5 + o[1]]; } else S.hem = 0; } if (!S.down) lift = Math.hypot(g[0] - S.C[0], g[1] - S.C[1]) > 2.2 ? 1 : 0; }
-    else { S.idle += dt; S.down = S.down && !S.run; lift = S.idle < 6 ? 1 : 0; g = S.idle < .5 || t && S.idle < 6 ? [S.C[0], S.C[1]] : [2 + o[0], 22 + o[1]]; if (!S.run) { lift = 0; g = [3, 21]; } else if (!lift && S.toe[2] <= .05) S.down = true; }
+    else { S.idle += dt; S.down = S.down && !S.run; lift = S.idle < 6 ? 1 : 0; g = S.idle < (t ? 1.1 : .5) ? [S.C[0], S.C[1]] : [2 + o[0], 22 + o[1]]; if (!S.run) { lift = 0; g = [3, 21]; } else if (!lift && S.toe[2] <= .05) S.down = true; }
     const sp = S.pick ? 80 : S.goal ? (S.down ? 95 : 130) : 34, dx = g[0] - S.C[0], dy = g[1] - S.C[1], l = Math.hypot(dx, dy), k = Math.min(sp*dt, l*ease(dt, S.down ? 13 : 11))/(l || 1);
     S.toe[0] += dx*k; S.toe[1] += dy*k; if (S.hold && S.toe[1] < 5) S.toe[1] = 5;
     // 届く範囲。伸ばしきると、腰が少しずつ外へ出る
-    let a = Leg.ankle(S.toe, S.yaw, S.pitch, LEAN), mx = Leg.LEN*.985, dz = a[2] - HZ, rh = Math.sqrt(mx*mx - dz*dz), D = Math.hypot(a[0] - S.hx, a[1] - S.hip), over = D - rh;
-    const h0 = S.hip, rx0 = S.toe[0]; if (over > 0) { S.hip += cl(Math.max(over, S.goal ? l*.8 : 0)*2.6, 0, 15)*dt; D = Math.hypot(a[0] - S.hx, a[1] - S.hip); over = D - rh; if (over > 0) { const q = over/D; S.toe[0] -= (a[0] - S.hx)*q; S.toe[1] -= (a[1] - S.hip)*q; } }
+    let a = Leg.ankle(S.toe, S.yaw, S.pitch), mx = Leg.LEN*.985, dz = a[2] - HZ, rh = Math.sqrt(mx*mx - dz*dz), D = Math.hypot(a[0] - S.hx, a[1] - S.hip), over = D - rh;
+    const h0 = S.hip, rx0 = S.toe[0]; if (over > 0) { S.hip = Math.min(LV.reach, S.hip + cl(Math.max(over, S.goal ? l*.8 : 0)*2.6, 0, 22)*dt); D = Math.hypot(a[0] - S.hx, a[1] - S.hip); over = D - rh; if (over > 0) { const q = over/D; S.toe[0] -= (a[0] - S.hx)*q; S.toe[1] -= (a[1] - S.hip)*q; } }
     else if (D < rh*.9 && !S.onTop) S.hip += (LV.rest - S.hip > 0 ? 0 : Math.max(-7*dt, LV.rest - S.hip));
     if (S.hold) { const go = S.yaw*.55; S.tw += ((go - S.ta)*70 - S.tw*9)*dt + (S.toe[0] - T0)/S.hold.len*.5*(1 - S.hold.k*.4) + (S.fat*Math.sin(st.time*19)*.02); S.ta = cl(S.ta + S.tw*dt, -.75, .75); }   // 長いぶん、先は遅れてしなる
     o = off(); S.C = [S.toe[0] + o[0], S.toe[1] + o[1]];
     const vt = [(S.C[0] - C0[0])/dt, (S.C[1] - C0[1])/dt], ex = ss(.90, 1.0, D/rh); S.hipV = Math.abs(S.hip - h0)/dt; S.vel = vt;
-    S.fat += ((S.down && S.goal ? ex : ex*.5) - S.fat)*ease(dt, 2.2);
+    // 足がつるまで。伸ばしきる、力を入れて引く、急に動かす、でたまる。足を引っこめて休むと戻る
+    const far = ss(.70, 1.0, (S.toe[1] - LV.rest)/118), busy = S.goal || S.pick; S.cr = cl(S.cr + dt*(busy ? LV.stretch*far**1.6 + LV.work*((S.onTop || S.hook > 0 ? 1 : .25) + (S.hold ? .35 : 0)) + Math.max(0, Math.hypot(...vt) - 45)*.0012 - (far < .02 && !S.onTop ? .05 : 0) : far > .3 ? 0 : -LV.heal), 0, 1);
+    S.fat += (ss(.30, 1, S.cr) - S.fat)*ease(dt, 6); S.jolt *= Math.exp(-dt*7); const lv = S.cr > .85 ? 3 : S.cr > .68 ? 2 : S.cr > .48 ? 1 : 0;
+    if (lv > S.warn) { S.jolt = .5 + lv*.25; snd.twitch(lv); buzz([18, 30, 12*lv]); } S.warn = S.cr < .3 ? 0 : Math.max(S.warn, lv);   // ピクッとくる前ぶれ
     // 高さ
     const over_ = pads().some(p => inside(r, ...p)) && (S.onTop || !S.down), base = over_ ? TOP : 0, z = lift ? base + 5.5 : base;
     if (S.goal && !S.down && !lift && S.toe[2] - base < .25) land();
     S.toe[2] += (z - S.toe[2])*ease(dt, lift ? 12 : 22);
-    const v = Math.hypot(...vt), press = LV.grip*(1 - .5*S.fat)/(1 + (v/(S.hold ? S.hold.fast : LV.fast))**2), n = 4; for (let i = 0; i < n; i++) phys(dt/n, vt, press);
+    const v = Math.hypot(...vt), press = LV.grip*(1 - .5*S.fat)*(1 - .6*Math.min(S.jolt, 1))/(1 + (v/(S.hold ? S.hold.fast : LV.fast))**2), n = 4; for (let i = 0; i < n; i++) phys(dt/n, vt, press);
     const h = S.hold; if (h && S.hook > 0 && vt[1] < -5) S.snap = true;
     if (h && !h.k && S.hook > 0 && v > h.lose) { S.gof = null; drop('slip'); }                                       // 勢いよく引くと、孫の手が指から抜ける
     else if (h && h.k && S.onTop && S.down) { h.wear += v*dt; if (h.wear > h.life*.6) h.open = Math.min(.12, (h.wear/h.life - .6)*.3); if (h.wear > h.life) { h.dead = true; snd.flop(); drop('flop'); } }   // 雑誌はゆるんで、ひらく
-    if ((S.onTop || S.hook > 0) && vt[1] < -1) S.hip += .06*Math.min(-vt[1], 30)*dt*(1 + 5*ex);     // 引くと、自分も引かれる
+    if ((S.onTop || S.hook > 0) && vt[1] < -1) S.hip = Math.min(LV.reach, S.hip + .03*Math.min(-vt[1], 30)*dt*(1 + 2*ex));     // 引くと、自分も引かれる
     const yaw = -Math.atan2(S.toe[0] - S.hx, S.toe[1] - S.hip)*.75 + .04, pull = S.onTop ? 1 : 0; S.yaw += (yaw - S.yaw)*ease(dt, 8);
     const wig = !S.run && S.idle > 1.5 ? Math.max(0, Math.sin(S.idle*1.7))**6*Math.sin(S.idle*13)*.34 : 0;                       // 待っている間、指がもぞもぞする
-    S.pitch += (PT + (lift ? .20 : pull ? .02 : 0) - S.pitch)*ease(dt, 10); S.curl += ((pull ? .0 : lift ? .22 : .05) + wig - S.curl)*ease(dt, 14);
+    S.pitch += ((lift ? .22 : pull ? .03 : S.down && S.goal ? -.06 : .0) - S.pitch)*ease(dt, 10); S.curl += ((pull && !S.hold ? .24 : lift && !S.hold ? -.28 : S.goal ? .16 : .04) + wig - S.curl)*ease(dt, 14);
     const rv = Math.hypot(r.vx, r.vy); snd.move(S.down && S.goal && !S.onTop ? v : 0, rv, S.hipV*2 + Math.abs(vt[1])*.12, dt);
-    if (S.hip > LV.out) lose(); else if (r.y < 3.5) win();
+    if (S.cr >= 1) lose(); else if (r.y < 3.5) win();
   } else {
     S.end += dt; const e = S.end; snd.move(0, 0, 0, dt);
-    if (S.mode === 'lose') { S.out += (1 - S.out)*ease(dt, 4); S.hip += (2 - S.hip)*ease(dt, 5); S.toe[1] += (S.hip + 88 - S.toe[1])*ease(dt, 5); S.toe[2] += (0 - S.toe[2])*ease(dt, 14); S.pitch += (PT - S.pitch)*ease(dt, 6); S.curl += (.05 + (e < 2.4 ? Math.sin(e*38)*.10 : 0) - S.curl)*ease(dt, 20); S.fat = Math.max(0, (e > .5 && e < 2.6 ? .8 : 0)); st.cold += ((e > .4 ? 1 : 0) - st.cold)*ease(dt, 1.6); phys(dt, [0, 0], 0); }
-    else { r.y += (-24 - r.y)*ease(dt, 2.6); r.vx = r.vy = 0; S.toe[1] += (12 - S.toe[1])*ease(dt, 3); S.toe[0] += (2 - S.toe[0])*ease(dt, 3); S.toe[2] += ((e < .5 ? TOP : 0) - S.toe[2])*ease(dt, 9); S.curl += (.05 - S.curl)*ease(dt, 6); S.pitch += (PT - S.pitch)*ease(dt, 6); S.fat = 0; S.hip += (LV.rest - S.hip)*ease(dt, 1.5); if (e > .95) st.tv += ((Math.sin(e*.9) > -.6 ? .55 : .3) - st.tv)*ease(dt, 9); }
+    if (S.mode === 'lose') { // 足がつる：つま先がぴんと伸びて固まり、ひざを抱えるように引っこむ
+      const back = ss(.75, 1.5, e), q = Math.max(0, 1 - Math.max(0, e - 3.2)/2.5)*(.65 + .35*Math.sin(e*5.1)**2), k = Math.exp(-e*2.2); S.fat = 1; S.spasm += (Math.max(.55, q) - S.spasm)*ease(dt, 16); S.jolt = .9*k + .25*q*Math.max(0, Math.sin(e*3.7));
+      const gy = S.lost[1] + 3*(1 - back) + (46 - S.lost[1])*back, gx = S.lost[0] + (1 - S.lost[0])*back; S.toe[0] += (gx + Math.sin(e*33)*.7*q - S.toe[0])*ease(dt, 7); S.toe[1] += (gy + Math.sin(e*41 + 1)*.6*q - S.toe[1])*ease(dt, 7); S.toe[2] += ((back > .1 ? 3.2 + 1.4*q*Math.sin(e*9) : .8) - S.toe[2])*ease(dt, 8);
+      S.pitch += (-.50*S.spasm + Math.sin(e*29)*.03*q - S.pitch)*ease(dt, 11); S.yaw += (.10 + Math.sin(e*4.3)*.10*q - S.yaw)*ease(dt, 6); S.curl += (0 - S.curl)*ease(dt, 10); S.hip += (-30 - S.hip)*back*ease(dt, 4); phys(dt, [0, 0], 0); }
+    else { r.y += (-24 - r.y)*ease(dt, 2.6); r.vx = r.vy = 0; S.toe[1] += (12 - S.toe[1])*ease(dt, 3); S.toe[0] += (2 - S.toe[0])*ease(dt, 3); S.toe[2] += ((e < .5 ? TOP : 0) - S.toe[2])*ease(dt, 9); S.curl += (.05 - S.curl)*ease(dt, 6); S.pitch += (0 - S.pitch)*ease(dt, 6); S.fat = S.jolt = 0; S.hip += (LV.rest - S.hip)*ease(dt, 1.5); if (e > .95) st.tv += ((Math.sin(e*.9) > -.6 ? .55 : .3) - st.tv)*ease(dt, 9); }
   }
   st.rx = r.x; st.ry = r.y; st.ra = r.a; build(dt);
 }
 const tm = s => { s = Math.max(1, Math.round(s)); return s < 60 ? `${s}<small>秒</small>` : `${s/60 | 0}<small>分</small>${s%60}<small>秒</small>`; };
 const tools = () => { const u = KIT.filter((k, i) => S.used[i]).map(k => k.name); return ['足の指', ...u].join('と'); };
 const say = s => { s = Math.max(1, Math.round(s)); return s < 60 ? `${s}秒` : `${s/60 | 0}分${s%60 ? s%60 + '秒' : ''}`; };
-// 結果の画像に使う場面を写しておく。いちばん遠くで触れた瞬間か、お尻が出たところ
+// 結果の画像に使う場面を写しておく。いちばん遠くで触れた瞬間か、足がつったところ
 const pic = document.createElement('canvas'); pic.width = 418; pic.height = 675;
 function shoot() {
-  if (S.mode === 'play' ? !(S.snap && S.C[1] > S.best + 1) : !(S.mode === 'lose' && S.end > 1.3 && !S.end1)) { S.snap = false; return; }
+  if (S.mode === 'play' ? !(S.snap && S.C[1] > S.best + 1) : !(S.mode === 'lose' && S.end > .55 && !S.end1)) { S.snap = false; return; }
   S.snap = false; if (S.mode === 'lose') S.end1 = true; S.best = S.C[1]; const w = cv.width, h = cv.height, k = Math.min(w/418, h/675); pic.getContext('2d').drawImage(cv, (w - 418*k)/2, (h - 675*k)*.35, 418*k, 675*k, 0, 0, 418, 675);
 }
 function card() {
   const c = document.createElement('canvas'), g = c.getContext('2d'), F = '"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",sans-serif', x = 478; c.width = 1200; c.height = 675; g.fillStyle = '#17120e'; g.fillRect(0, 0, 1200, 675); g.drawImage(pic, 0, 0);
   const t = (s, y, px, w, col = '#f6efe2') => { let q = px; do g.font = `${w} ${q}px ${F}`; while (g.measureText(s).width > 662 && --q > 20); g.fillStyle = col; g.fillText(s, x, y); };
   if (S.mode === 'win') { t(say(S.clk) + 'かけて、', 188, 104, 700); t(`${Math.round(S.from)}cm先の`, 316, 84, 600); t('リモコンを取った。', 420, 84, 600); t(`使ったもの：${tools()}`, 508, 36, 400, '#d9ccb6'); }
-  else { t('お尻が出た。', 208, 120, 700); t('リモコンまで、', 338, 76, 600); t(`あと${left()}cm。`, 440, 84, 600); t(`使ったもの：${tools()}`, 520, 36, 400, '#d9ccb6'); }
+  else { t('足がつった。', 208, 120, 700); t('リモコンまで、', 338, 76, 600); t(`あと${left()}cm。`, 440, 84, 600); t(`使ったもの：${tools()}`, 520, 36, 400, '#d9ccb6'); }
   t('こたつから出たら負け', 624, 32, 600, '#d9ccb6'); return c;
 }
 const left = () => Math.max(1, Math.round(S.r.y));
-const line = () => S.mode === 'win' ? `${say(S.clk)}かけて、${Math.round(S.from)}cm先のリモコンを、${tools()}で取った。` : `お尻が出た。リモコンまで、あと${left()}cm。`;
+const line = () => S.mode === 'win' ? `${say(S.clk)}かけて、${Math.round(S.from)}cm先のリモコンを、${tools()}で取った。` : `足がつった。リモコンまで、あと${left()}cm。`;
 $('share').onclick = () => { const c = card(); if (rec) return rec.share(line(), {image: c}); $('pic').querySelector('img').src = c.toDataURL('image/jpeg', .93); $('pic').classList.add('on'); };
 $('shut').onclick = () => $('pic').classList.remove('on');
 function finish(h, ms) { ptr = S.goal = S.pick = S.gof = null; const s = S; setTimeout(() => { if (s === S) { $('txt').innerHTML = h; box.classList.add('end'); } }, ms); }
-function lose() { S.mode = 'lose'; S.end = 0; snd.lose(); buzz([40, 60, 90]); finish(`<b>お尻が出た。</b>リモコンまで、あと${left()}cm。`, 1500); }
+function lose() { if (S.hold) drop('slip'); S.mode = 'lose'; S.end = 0; S.lost = [S.toe[0], S.toe[1]]; snd.lose(); buzz([40, 60, 90]); finish(`<b>足がつった。</b>リモコンまで、あと${left()}cm。`, 1500); }
 function win() { S.mode = 'win'; S.end = 0; snd.win(); buzz([10, 40, 20]); finish(`<b>${tm(S.clk)}</b>かけて、${Math.round(S.from)}cm先のリモコンを、<br>${tools()}で取った。`, 1900); }
 
-// 指は足の裏を持つつもり。つま先は指より少し奥に出る
+// 指は足の甲を持つつもり。つま先は指より少し奥に出る
 function goal(e) { const b = cv.getBoundingClientRect(), p = gl.floorAt((e.clientX - b.left)/b.width*2 - 1, 1 - (e.clientY - b.top - b.height*.062)/b.height*2); return [cl(p[0], -24, 24), cl(p[1], 1, S.hold ? 116 : 104)]; }
 function near(e) { // 指の下にある道具
   if (S.hold || S.pick) return null; const b = cv.getBoundingClientRect(), p = gl.floorAt((e.clientX - b.left)/b.width*2 - 1, 1 - (e.clientY - b.top)/b.height*2), q = goal(e); if (inside(S.r, p[0], p[1], 2.5) || inside(S.r, q[0], q[1], 1.5)) return null;
@@ -189,8 +198,8 @@ function frame(now) {
 function fit() { const b = box.getBoundingClientRect(); if (b.width < 2 || !gl) return; gl.resize(b.width, b.height, Math.min(window.devicePixelRatio || 1, 2.5)*qual); if (st.m) gl.draw(st); wake(); }
 $('again').onclick = reset; $('mute').onclick = () => { muted = !muted; snd.mute(muted); $('mute').textContent = muted ? '音を出す' : '音を消す'; };
 const img = u => new Promise((ok, ng) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ng(Error(u)); i.src = u; }), A = 'img/';
-Promise.all([fetch(A + 'shape.json').then(r => r.json()), ...['floor', 'futon', 'foot', 'remote', 'env'].map(n => img(A + n + '.webp'))]).then(([m, floor, futon, foot, remote, env]) => {
-  const b = Uint8Array.from(atob(m.bin), c => c.charCodeAt(0)).buffer; gl = KotatsuGL(cv, m, b, {floor, futon, foot, remote, env, mag: KotatsuCover()}); if (!gl) throw Error('webgl2'); reset(); new ResizeObserver(fit).observe(box); fit(); box.classList.add('on');
+Promise.all([fetch(A + 'shape.json').then(r => r.json()), ...['floor', 'foot', 'remote', 'env'].map(n => img(A + n + '.webp'))]).then(([m, floor, foot, remote, env]) => {
+  const b = Uint8Array.from(atob(m.bin), c => c.charCodeAt(0)).buffer; gl = KotatsuGL(cv, m, b, {floor, foot, remote, env, mag: KotatsuCover()}); if (!gl) throw Error('webgl2'); reset(); new ResizeObserver(fit).observe(box); fit(); box.classList.add('on');
 }).catch(e => { console.error(e); $('err').style.display = 'grid'; });
 cv.addEventListener('webglcontextlost', e => { e.preventDefault(); location.reload(); });
 if (/^(localhost|127\.)/.test(location.hostname)) window.__k = {st, get S() { return S; }, step, draw: () => { gl.draw(st); shoot(); }, card, reset, LV, gl: () => gl, stop() { requestAnimationFrame = () => {}; }};
