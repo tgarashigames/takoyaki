@@ -1,9 +1,5 @@
 {
- "pending": {
-  "id": "k-16d",
-  "slot": "2026-12-27 07:00",
-  "at": "2026-12-26T22:00:00.000Z"
- },
+ "pending": null,
  "posts": [
   {
    "id": "k-01d",
@@ -213,6 +209,20 @@
    "game": "saikoubi",
    "media": "img/play/saikoubi.mp4",
    "hook": "「最後尾」の札を引っぱって、行列を描くゲーム作った",
+   "qt": null
+  },
+  {
+   "id": "k-16d",
+   "bufferId": "6b2e1f156a8dfd2bf7ae4682",
+   "slot": "2026-12-27 07:00",
+   "at": "2026-12-26T22:00:00.000Z",
+   "link": null,
+   "text": "休みの日だけ早く起きれるの、そこじゃないんだよな",
+   "pattern": "ぼやき",
+   "audience": "new",
+   "game": null,
+   "media": null,
+   "hook": "休みの日だけ早く起きれるの、そこじゃないんだよな",
    "qt": null
   }
  ],
