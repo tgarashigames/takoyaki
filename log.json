@@ -1,19 +1,5 @@
 {
- "pending": {
-  "id": "qt:s-01",
-  "slot": "2026-12-26 13:00",
-  "at": "2026-12-26T04:00:00.000Z",
-  "quote": {
-   "of": "s-01",
-   "kind": "ask",
-   "slot": "2026-12-26 13:00",
-   "at": "2026-12-26T04:00:00.000Z",
-   "link": null,
-   "text": "コースターのゲーム、遊園地の外まで走れるようにしました\n\n海行って、宇宙行って、そのあと、あの世。なんで？\n\ntgarashigames.com/coaster/\n\n#個人開発 #個人開発者と繋がりたい",
-   "media": "img/play/coaster-page.png",
-   "ofText": ""
-  }
- },
+ "pending": null,
  "posts": [
   {
    "id": "k-01d",
@@ -233,6 +219,17 @@
    "media": "img/play/yuenchi-page.png",
    "ofText": "",
    "bufferId": "6b2cf2b2f4651c6202eea91d"
+  },
+  {
+   "of": "s-01",
+   "kind": "ask",
+   "slot": "2026-12-26 13:00",
+   "at": "2026-12-26T04:00:00.000Z",
+   "link": null,
+   "text": "コースターのゲーム、遊園地の外まで走れるようにしました\n\n海行って、宇宙行って、そのあと、あの世。なんで？\n\ntgarashigames.com/coaster/\n\n#個人開発 #個人開発者と繋がりたい",
+   "media": "img/play/coaster-page.png",
+   "ofText": "",
+   "bufferId": "6b2dd6563b7750b7ea6185d5"
   }
  ]
 }
