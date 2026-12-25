@@ -1,5 +1,19 @@
 {
- "pending": null,
+ "pending": {
+  "id": "qt:s-02",
+  "slot": "2026-12-26 21:00",
+  "at": "2026-12-26T12:00:00.000Z",
+  "quote": {
+   "of": "s-02",
+   "kind": "ask",
+   "slot": "2026-12-26 21:00",
+   "at": "2026-12-26T12:00:00.000Z",
+   "link": null,
+   "text": "お祭り作ったんだけど、屋台の人の方言が全員ちがう\n\nたこ焼きが大阪、金魚が京都、射的が博多、スマートボールが名古屋\n\nどこの祭りだよ\n\ntgarashigames.com/matsuri/",
+   "media": "img/play/matsuri-page.png",
+   "ofText": ""
+  }
+ },
  "posts": [
   {
    "id": "k-01d",
@@ -118,7 +132,7 @@
    "bufferId": "6b2bf41bf32c7232f936b2f3",
    "slot": "2026-12-25 19:00",
    "at": "2026-12-25T10:00:00.000Z",
-   "link": null,
+   "link": "https://x.com/1492709006565003268/status/2136402145339412696",
    "text": "クリスマス、25日の夜にはもう片づけられてるの早すぎる。今日が本番なんだけどね",
    "pattern": "ぼやき",
    "audience": "new",
@@ -132,7 +146,7 @@
    "bufferId": "6b2c55ecf4651c6202bf309d",
    "slot": "2026-12-25 23:00",
    "at": "2026-12-25T14:00:00.000Z",
-   "link": null,
+   "link": "https://x.com/1492709006565003268/status/2136462664280744064",
    "text": "ケーキ、2切れ目からもう義務なんだよな",
    "pattern": "ぼやき",
    "audience": "new",
@@ -256,7 +270,7 @@
    "kind": "ask",
    "slot": "2026-12-25 21:00",
    "at": "2026-12-25T12:00:00.000Z",
-   "link": null,
+   "link": "https://x.com/1492709006565003268/status/2136432421708956021",
    "text": "遊園地を作りました。\n観覧車は、お客様に描いてもらいます。\n\n園長はサボっています。\n\ntgarashigames.com/yuenchi/\n\n#個人開発 #個人開発者と繋がりたい",
    "media": "img/play/yuenchi-page.png",
    "ofText": "",
