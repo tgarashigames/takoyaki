@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>連戦じゃんけん</title>
 <meta name="robots" content="noindex">
-<meta name="claude:search" content="連戦じゃんけんは、5戦つづけてじゃんけんをするブラウザゲーム。役割のちがう15枚のカードから3枚を選んでデッキにし、負けた人が1枚出せる。勝ち数の交換、先に2回勝つと優勝、ばくだんなど、逆転のカードがある。コンピューター、友だち、レート戦で遊べる。">
+<meta name="claude:search" content="連戦じゃんけんは、5戦つづけてじゃんけんをするブラウザゲーム。役割のちがう10枚のカードから3枚を選んでデッキにし、負けた人が1枚出せる。勝ち数の交換、先に2回勝つと優勝、ばくだんなど、逆転のカードがある。コンピューター、友だち、レート戦で遊べる。">
 <meta property="og:title" content="連戦じゃんけん｜とうがらしGAMES">
 <meta property="og:description" content="5戦つづけて、じゃんけん。負けた人は、3枚のデッキからカードを出せる。負けたら、洗いもの当番。">
 <meta property="og:type" content="website">
@@ -112,8 +112,9 @@ bdi{white-space:nowrap}
 /* はじめに3枚選ぶ */
 #home.pk{padding:calc(env(safe-area-inset-top) + 8px) 8px 0}
 #home.pk .hh{margin-bottom:4px}
-#pk{flex:1 0 auto;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:auto repeat(5,minmax(148px,1fr));grid-auto-flow:column;gap:8px 7px;padding-bottom:12px}
+#pk{flex:1 0 auto;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:auto repeat(4,minmax(148px,1fr));grid-auto-flow:column;gap:8px 7px;padding-bottom:12px}
 #pk .kd{position:sticky;top:-8px;z-index:3;margin:0 -4px;font:17px/1 var(--pen);color:#fff;text-align:center;padding:9px 0 6px;background:#5a30a2;box-shadow:0 2px 4px #0005}#pk .kd.k1,#pk .kd.k2{background:#1b5fbd}
+#pk .c0{grid-column:1}#pk .c1{grid-column:2}#pk .c2{grid-column:3}
 #pk .cd{transition:transform .16s cubic-bezier(.2,1.5,.5,1)}
 #pk .cd.sel{background:#ffd21f;box-shadow:0 0 0 3px #ffd21f,0 7px 12px #0007;transform:translateY(-4px)}#pk .cd.sel .tx{background:var(--pg);border-radius:0 0 6px 6px}
 #pk .cd.sel::before{content:"✓";position:absolute;z-index:2;right:5px;top:5px;width:27px;height:27px;border-radius:50%;background:#ffd21f;color:var(--ink);font:700 17px/27px var(--ui);box-shadow:0 1px 3px #0007}
@@ -204,7 +205,7 @@ button[disabled]{cursor:not-allowed}.sub button[disabled],.sp[disabled]{filter:g
 </div>
 <script src="../lib/tg-record.js" data-home="off"></script>
 <script src="../lib/tg-room.js?v=2"></script>
-<script src="rules.js?v=15"></script>
+<script src="rules.js?v=16"></script>
 <script>
 {
 const $=i=>document.getElementById(i),J=JK,H=J.HANDS,rnd=Math.random;
@@ -286,7 +287,7 @@ async function tally(from,to,src){
 }
 
 /* ---------- 対戦 ----------
-   M = {mode:'cpu'|'link'|'rank', name, glove, hand(出した手, 何回目)→相手の手(いなくなったら null), deck(15枚, 自分の3枚)→相手の3枚, told(自分が出したカード), wait()→相手が出したカードの番号, rnd, room, ...} */
+   M = {mode:'cpu'|'link'|'rank', name, glove, hand(出した手, 何回目)→相手の手(いなくなったら null), deck(10枚, 自分の3枚)→相手の3枚, told(自分が出したカード), wait()→相手が出したカードの番号, rnd, room, ...} */
 let st,M=null,busy=false,nth=0,clock=0;
 /* 2台で同じになる数。k は何の数か、i は何番め */
 const both=k=>{const f=M.rnd(k);return i=>(f(0,i)+f(1,i))%1};
@@ -299,8 +300,8 @@ const say=(c,p=0)=>`<div>${J.say(c.r,c.h,p,[0,1].map(q=>`<bdi>${esc(nm(q))}</bdi
 const label=(c,p)=>{const k=J.RULES[c.r].kind;return k==='field'?'場':esc(nm(k==='gain'?p:1-p))+(k==='gain'?'が得':'が損')};
 const tint=(c,p)=>J.RULES[c.r].kind==='field'?'field':p?'bad':'';
 /* 絵は img/c/名前.webp。手が書かれるカードは、手ごとに 名前_手.webp */
-const NC={rev:'ひっくり返し',dice:'サイコロ',under:'シーソー',bomb:'ばくだん',sudden:'優勝カップ',strong:'もえる手',power:'金の手袋',shield:'なべぶた',swap:'いれかえ',lose:'負けるが勝ち',steal:'星じしゃく',ban:'ぐるぐる巻き',leak:'あなあき',wash:'丸洗い',lock:'氷づけ'};
-const pic=c=>`img/c/${c.r}${'strong power ban'.includes(c.r)?'_'+c.h:''}.webp`,art=c=>`<img src="${pic(c)}" alt="" draggable="false">`;
+const NC={rev:'ひっくり返し',dice:'サイコロ',under:'シーソー',bomb:'ばくだん',sudden:'優勝カップ',swap:'いれかえ',lose:'負けるが勝ち',ban:'ぐるぐる巻き',wash:'丸洗い',lock:'氷づけ'};
+const pic=c=>`img/c/${c.r}${c.r==='ban'?'_'+c.h:''}.webp`,art=c=>`<img src="${pic(c)}" alt="" draggable="false">`;
 const face=(c,p)=>`<b>${label(c,p)}</b><span class="ar">${art(c)}</span><span class="nc">${NC[c.r]}</span><span class="tx">${say(c,p)}</span>${c.u?`<i class="${label(c,p).length>4?'lo':''}">${c.u===1?'効果中':'使った'}</i>`:''}`;
 const shine=el=>{el.classList.remove('sh');void el.offsetWidth;el.classList.add('sh')};
 /* 裏から表へめくる */
@@ -537,11 +538,11 @@ async function begin(m,s){
   wall();turn();
   if(deal)document.querySelectorAll('#wall .cd').forEach((e,i)=>{e.classList.add('bk');setTimeout(()=>{if(e.isConnected)flip(e)},140+i*85)});
 }
-/* 15枚から3枚選ぶ。返すのは番号3つ */
+/* 10枚から3枚選ぶ。返すのは番号3つ */
 function deckPick(T,m){
   return new Promise(ok=>{
     const on=new Set(),KD=[['field','場'],['gain',esc(nm(0))+'が得'],['harm',esc(nm(1))+'が損']];
-    show(`<div class="hh"><span class="tp">${esc(m.name)}と勝負。3枚選ぶ</span>${m.mode==='cpu'?back:'<span class="tp" id="pt"></span>'}</div><div id="pk">${KD.map(([k,t])=>`<div class="kd k${KD.findIndex(x=>x[0]===k)}">${t}</div>`+T.map((c,i)=>J.RULES[c.r].kind===k?`<button class="cd ${tint(c,0)}" data-i="${i}" aria-pressed="false"><span class="ar">${art(c)}</span><span class="nc">${NC[c.r]}</span><span class="tx">${say(c)}</span></button>`:'').join('')).join('')}</div><div id="pf"><span class="sl"></span><span class="sl"></span><span class="sl"></span><button class="sp" id="pg" disabled></button></div>`);
+    show(`<div class="hh"><span class="tp">${esc(m.name)}と勝負。3枚選ぶ</span>${m.mode==='cpu'?back:'<span class="tp" id="pt"></span>'}</div><div id="pk">${KD.map(([k,t],n)=>`<div class="kd k${n} c${n}">${t}</div>`+T.map((c,i)=>J.RULES[c.r].kind===k?`<button class="cd c${n} ${tint(c,0)}" data-i="${i}" aria-pressed="false"><span class="ar">${art(c)}</span><span class="nc">${NC[c.r]}</span><span class="tx">${say(c)}</span></button>`:'').join('')).join('')}</div><div id="pf"><span class="sl"></span><span class="sl"></span><span class="sl"></span><button class="sp" id="pg" disabled></button></div>`);
     $('home').classList.add('pk');
     const go=$('pg'),k=seek,draw=()=>{const n=J.SIZE-on.size;go.disabled=n>0;go.textContent=n?`あと${n}枚`:'勝負する';[...document.querySelectorAll('#pf .sl')].forEach((e,q)=>{const c=T[[...on][q]];e.className='sl'+(c?' cd '+tint(c,0):'');e.innerHTML=c?`<span class="ar">${art(c)}</span>`:''});$('pk').classList.toggle('full',!n)};draw();
     const done=()=>{clearInterval(clock);const L=[...on].sort((a,b)=>a-b);$('pk').style.pointerEvents='none';go.disabled=true;go.textContent=m.mode==='cpu'?'勝負':`${nm(1)}を待っている`;ok(L)};
@@ -578,7 +579,7 @@ async function rematch(m){
 /* ---------- はじめの画面 ---------- */
 let R=null,seek=0;
 /* 古い画面をひらいたままの相手とは、ルールが合わない */
-const VER=15,OLD='どちらかの画面が古いままです。2人とも読み込みなおしてから、新しいリンクで始めてください。'; // 遊び方を変えたら VER と、上の ?v= を上げる
+const VER=16,OLD='どちらかの画面が古いままです。2人とも読み込みなおしてから、新しいリンクで始めてください。'; // 遊び方を変えたら VER と、上の ?v= を上げる
 const fits=room=>room.foe.v===VER||(room.close(),false);
 const net=async()=>{await fresh();return R=R||await TGRoom.open('janken')};
 /* スマホに残った古い画面のままつながないよう、サイトの版を見て、古ければ読み込みなおす */
@@ -593,7 +594,7 @@ const oops=e=>({none:'その部屋は見つかりません。',full:'この部�
 function home(){
   const off=ONLINE?'':'disabled',won=ids.filter(i=>(sv.cpu[i]||[0])[0]).length;
   show(`<div class="pp poster"><h1>連戦じゃんけん</h1><p>5戦して、勝ちの多いほうが勝ち。<br>3枚のデッキから、負けた人が1枚出せる。</p></div>
-  <div id="deco">${[['ban',1,-26],['lock',0,-13],['sudden',0,0],['strong',0,13],['swap',0,26]].map(([r,h,a],i)=>`<div class="cd ${['bad','bad','field','',''][i]}" style="transform:translate(${a*2.9}px,${Math.abs(a)**1.5*.17}px) rotate(${a*.62}deg);z-index:${i<3?i:4-i}"><span class="ar">${art({r,h})}</span><span class="nc">${NC[r]}</span></div>`).join('')}</div>
+  <div id="deco">${[['ban',1,-26],['lock',0,-13],['sudden',0,0],['lose',0,13],['swap',0,26]].map(([r,h,a],i)=>`<div class="cd ${['bad','bad','field','',''][i]}" style="transform:translate(${a*2.9}px,${Math.abs(a)**1.5*.17}px) rotate(${a*.62}deg);z-index:${i<3?i:4-i}"><span class="ar">${art({r,h})}</span><span class="nc">${NC[r]}</span></div>`).join('')}</div>
   <div id="modes"><button class="sp" id="m2" ${off}>レート戦<small>${ONLINE?'知らない人と自動で対戦':'サイトに出すと遊べます'}</small></button>
   <div class="sub"><button id="m0">コンピューター<small>${won}/${ids.length}人に勝った</small></button><button id="m1" ${off}>友だちと<small>${ONLINE?'リンクを送って対戦':'サイトに出すと遊べます'}</small></button></div>
   <div class="row"><button id="snd" aria-pressed="${!!sv.snd}">音 ${sv.snd?'あり':'なし'}</button><button id="nb">名前を${myName()?'変える':'決める'}</button>${ONLINE?'<a href="../">ほかのゲーム</a>':''}</div></div>`);

@@ -1,42 +1,37 @@
 /* 連戦じゃんけんの中身（画面なし）。カード、勝ち負けの判定、相手の考え方、レート。
    手は 0=グー 1=チョキ 2=パー。人は 0=あなた 1=相手。
    5戦して、勝ち数の多いほうが勝ち。あいこが3回つづいた戦は引き分けで、次の戦へ進む。
-   はじめに、2人とも同じ15枚から3枚ずつ選んでデッキにする。デッキはおたがいに見える。負けた人は、デッキから1枚出せる（出さなくてもよい。5戦目はなし）。
-   カードは3種類が5枚ずつ。場=2人ともに効く。1枚だけで、新しい場が出ると入れかわる 得=出した人が得 損=相手が損（どれも、1回効いたらおわる）
+   はじめに、2人とも同じ10枚から3枚ずつ選んでデッキにする。デッキはおたがいに見える。負けた人は、デッキから1枚出せる（出さなくてもよい。5戦目はなし）。
+   カードは3種類（場4、得3、損3）。働きが同じになるものは入れない。場=2人ともに効く。1枚だけで、新しい場が出ると入れかわる 得=出した人が得 損=相手が損（どれも、1回効いたらおわる）
    st = {round, d:この戦のあいこの数, s:[勝ち数], run:[優勝カップが場に出てから、それぞれが勝った回数], champ:優勝した人(なければ -1), deck:[3枚, 3枚]}
    カード = {r:名前, h:そのカードの手, u:0=まだ出していない 1=効いている 2=おわった 3=とけかけの氷（いまの負けには効いている）}
    5戦で同点なら、カードをぜんぶはずして、ただのじゃんけんで決める。 */
 (function (root) {
   'use strict';
-  const HANDS = ['グー', 'チョキ', 'パー'], LAST = 5, DRAWS = 3, SIZE = 3, MOST = 3; // MOST=1回の勝ちで入る勝ち数の上限（ふつうの1勝に+2まで）
+  const HANDS = ['グー', 'チョキ', 'パー'], LAST = 5, DRAWS = 3, SIZE = 3;
 
   /* ---------- カード ----------
      1つずつ [名前, 種類, 文, 中身]。種類: field=場 gain=得 harm=損
      文: X=そのカードの手 L=それに負ける手 W=それに勝つ手 M=出した人 O=その相手
        中身の (c, h) は c=効く人から見た場面、h=そのカードの手
        c.m 出した手 c.o 相手の手 c.s 自分の勝ち数 c.os 相手の勝ち数 c.last 前に出した手
-     life next=次の戦だけ now=その場で1回 once=1回効くまで（なければずっと）
+     life next=次の戦だけ now=その場で1回 once=1回効くまで（いまは氷づけだけ）（なければずっと）
      out(c,h,w)  勝ち負けを変える。w と返す値は 1=勝ち 0=あいこ -1=負け。変えないなら undefined
-     bon(c,h)    勝ったときに足す数   ex(w) 勝ち負けに関係なく自分に足す数   ban(h,k) true なら手 k を出せない
+     ex(w) 勝ち負けに関係なく自分に足す数   ban(h,k) true なら手 k を出せない
      do(S,p)     出したときに1回だけ起きること。S は写しなので書きかえてよい。p=出した人
-     flip あべこべ dice 勝つと1〜3勝 boom あいこで2人とも0勝 sudden 先に2回勝つと優勝（入った勝ち数ではなく、勝った回数で数える） trade 勝つと勝ち数を交換 rob 勝つと1勝うばう lock 負けてもカードを出せない */
+     flip あべこべ dice 勝つと1〜3勝 boom あいこで2人とも0勝 sudden 先に2回勝つと優勝（入った勝ち数ではなく、勝った回数で数える） trade 勝つと勝ち数を交換 lock 負けてもカードを出せない */
   const LIST = [
     ['rev', 'field', '勝ち負けが、あべこべ', { flip: 1 }],
     ['dice', 'field', '勝つと、1〜3勝のどれか', { dice: 1 }],
-    ['under', 'field', 'あいこは、負けている人の勝ち', { out: (c, h, w) => (w === 0 && c.s !== c.os ? (c.s < c.os ? 1 : -1) : undefined) }],
     ['bomb', 'field', 'あいこになると、2人とも0勝', { boom: 1 }],
     ['sudden', 'field', 'ここから先に2回勝った人が、優勝', { sudden: 1 }],
 
-    ['strong', 'gain', '次の戦、MのXはWにも勝つ', { life: 'next', out: (c, h) => (c.m === h && c.o === (h + 2) % 3 ? 1 : undefined) }],
-    ['power', 'gain', 'Mは、Xで勝つと+2勝', { bon: (c, h) => (c.m === h ? 2 : 0) }],
-    ['shield', 'gain', '1回だけ、Mの負けがあいこになる', { life: 'once', out: (c, h, w) => (w < 0 ? 0 : undefined) }],
+    ['under', 'gain', '次の戦、あいこならMの勝ち', { life: 'next', out: (c, h, w) => (w === 0 ? 1 : undefined) }],
     ['swap', 'gain', '次の戦にMが勝つと、勝ち数を交換', { life: 'next', trade: 1 }],
     ['lose', 'gain', '次の戦、Mは負けると+2勝', { life: 'next', ex: w => (w < 0 ? 2 : 0) }],
 
-    ['steal', 'harm', '次の戦にMが勝つと、1勝うばう', { life: 'next', rob: 1 }],
     ['ban', 'harm', '次の戦、OはXを出せない', { life: 'next', ban: (h, k) => k === h }],
-    ['leak', 'harm', '1回だけ、Oはあいこで−1勝', { life: 'once', ex: w => (w === 0 ? -1 : 0) }],
-    ['wash', 'harm', '場とOの効果を消し、1枚ごとに+1勝', { life: 'now', do: (S, p) => { let n = 0; S.deck = S.deck.map((D, q) => D.map(c => (c.u === 1 && (q !== p || RULES[c.r].kind === 'field') ? (n++, { ...c, u: 2 }) : c))); S.s[p] += Math.min(MOST - 1, n); } }],
+    ['wash', 'harm', '場とOの効果を消し、1枚ごとに+1勝', { life: 'now', do: (S, p) => { let n = 0; S.deck = S.deck.map((D, q) => D.map(c => (c.u === 1 && (q !== p || RULES[c.r].kind === 'field') ? (n++, { ...c, u: 2 }) : c))); S.s[p] += Math.min(2, n); } }],
     ['lock', 'harm', '1回だけ、Oは負けてもカードを出せない', { life: 'once', lock: 1 }]
   ];
   const RULES = {};
@@ -53,7 +48,7 @@
     st.deck.forEach((D, by) => D.forEach(({ r, h, u }) => {
       if (u !== 1) return;
       const k = RULES[r].kind;
-      if (k === 'field') F.push({ r, h, by, p: 0, f: 1 }, { r, h, by, p: 1, f: 1 }); else N.push({ r, h, by, p: k === 'harm' && !RULES[r].rob ? 1 - by : by });
+      if (k === 'field') F.push({ r, h, by, p: 0, f: 1 }, { r, h, by, p: 1, f: 1 }); else N.push({ r, h, by, p: k === 'harm' ? 1 - by : by });
     }));
     return F.concat(N);
   }
@@ -73,20 +68,16 @@
     const L = active(st), V = [view(st, 0, a, b), view(st, 1, b, a)], seen = p => (w < 0 ? 0 : w === p ? 1 : -1), f = L.length && L[0].f ? RULES[L[0].r] : {};
     const use = n => { if (!why.some(x => x.r === n.r && x.by === n.by)) why.push(n); };
     if (w >= 0 && f.flip) { w = 1 - w; use(L[0]); }
-    /* 場、次の戦のカード、1回だけの守り、の順に見る。2人のカードの言い分が食いちがったら、もとのまま */
-    for (const pack of [L.filter(n => n.f), L.filter(n => !n.f && RULES[n.r].life !== 'once'), L.filter(n => RULES[n.r].life === 'once')]) {
-      const S = pack.map(n => { const g = RULES[n.r].out, now = seen(n.p), to = g && g(V[n.p], n.h, now); return to === undefined || to === now ? null : { n, w: to === 0 ? -1 : to > 0 ? n.p : 1 - n.p }; }).filter(Boolean);
-      if (S.length && S.every(x => x.w === S[0].w)) { w = S[0].w; use(S[0].n); }
-    }
+    /* 効くカードの言い分が食いちがったら（2人とも「あいこなら勝ち」など）、もとのまま */
+    const S = L.map(n => { const g = RULES[n.r].out, now = seen(n.p), to = g && g(V[n.p], n.h, now); return to === undefined || to === now ? null : { n, w: to === 0 ? -1 : to > 0 ? n.p : 1 - n.p }; }).filter(Boolean);
+    if (S.length && S.every(x => x.w === S[0].w)) { w = S[0].w; use(S[0].n); }
     let pts = 0;
     if (w >= 0) {
       pts = 1;
       if (f.dice) { pts += Math.min(2, Math.floor(dice * 3)); use(L[0]); }
-      for (const n of L) if (n.p === w && RULES[n.r].bon) { const x = RULES[n.r].bon(V[w], n.h); if (x) { pts += x; use(n); } }
-      pts = Math.min(pts, MOST); d[w] += pts;
+      d[w] += pts;
     }
-    for (const g of [1, -1]) for (const n of L) if (RULES[n.r].ex && RULES[n.r].ex(seen(n.p)) * g > 0) { const x = RULES[n.r].ex(seen(n.p)); if (x > 0 || st.s[n.p] + d[n.p] > 0) { d[n.p] += x; use(n); } }
-    if (w >= 0) { const l = 1 - w, n = L.find(q => q.p === w && RULES[q.r].rob); if (n && st.s[l] + d[l] > 0) { d[l]--; if (d[w] < MOST) d[w]++; use(n); } }
+    for (const n of L) { const g = RULES[n.r].ex, x = g ? g(seen(n.p)) : 0; if (x) { d[n.p] += x; use(n); } }
     if (w >= 0) { const n = L.find(q => q.p === w && RULES[q.r].trade); if (n) { const t = st.s.map((x, p) => Math.max(0, x + d[p])); if (t[0] !== t[1]) use(n); d[0] = t[1] - st.s[0]; d[1] = t[0] - st.s[1]; } }
     if (w < 0 && f.boom) { d[0] = -st.s[0]; d[1] = -st.s[1]; if (st.s[0] || st.s[1]) use(L[0]); }
     if (f.sudden && w >= 0 && st.run[w] >= 1) use(L[0]);
@@ -94,11 +85,9 @@
   }
 
   const fade = D => D.map(L => L.map(c => (c.u === 3 ? { ...c, u: 2 } : c.u === 1 && RULES[c.r].life === 'next' ? { ...c, u: 2 } : c)));
-  /* 1回だけの守りが効いたら、使いおわりにする */
-  const spend = (D, j) => D.map((L, by) => L.map(c => (c.u === 1 && RULES[c.r].life === 'once' && j.why.some(n => n.r === c.r && n.by === by) ? { ...c, u: 2 } : c)));
   const off = D => D.map(L => L.map(c => ({ ...c, u: 2 })));
   function step(st, a, b, j, o) {
-    const n = { ...st, last: [a, b], s: st.s.map((x, p) => Math.max(0, x + j.d[p])), deck: spend(st.deck, j), ...o };
+    const n = { ...st, last: [a, b], s: st.s.map((x, p) => Math.max(0, x + j.d[p])), deck: st.deck, ...o };
     if (n.round > st.round) n.deck = (over(n) ? off : fade)(n.deck);
     return n;
   }
@@ -124,7 +113,7 @@
     return n;
   }
 
-  /* 選べる15枚。カードの手は試合ごとに変わる。rnd(何番め) は 0〜1 の数。オンラインでは2台で同じ数になるものを渡す */
+  /* 選べる10枚。カードの手は試合ごとに変わる。rnd(何番め) は 0〜1 の数。オンラインでは2台で同じ数になるものを渡す */
   const table = rnd => LIST.map(([r], i) => ({ r, h: Math.floor(rnd(i) * 3), u: 0 }));
   /* a, b は、2人が選んだ番号3つずつ */
   const start = (T, a, b) => ({ round: 1, d: 0, s: [0, 0], run: [0, 0], champ: -1, last: [-1, -1], deck: [a, b].map(L => L.map(i => ({ ...T[i] }))) });
@@ -197,7 +186,7 @@
   const won = (st, p) => st.last[p] >= 0 && beats(st.last[p], st.last[1 - p]);
   const winsOver = (st, h) => [0, 1, 2].filter(b => judge(st, h, b).w === 1);
   /* 強さの目安。相手どうしの対戦で、デッキに入れたときに上がる勝率（%） */
-  const POWER = { lose: 5, steal: 4, shield: 1, wash: 2, dice: 1, swap: 1, ban: 1, lock: 0, leak: -1, bomb: -1, strong: -1, power: -3, rev: -2, under: -2, sudden: -5 };
+  const POWER = { lose: 5, swap: 3, ban: 2, lock: 1, bomb: 0, wash: -1, sudden: -2, under: -2, dice: -2, rev: -2 };
   const RIVALS = {
     minami: { lv: 1, like: 'gain', name: '新人の南', call: '南', w: .62, rumor: '迷うと、ついグーを出す。', quirk: (st, B) => only(B, h => h === 0) },
     sato: { lv: 2, like: 'harm', name: '経理の佐藤', call: '佐藤', w: .75, rumor: '負けたときに、いちばん得な手を選びがち。', quirk: (st, B, t) => {
