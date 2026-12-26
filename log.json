@@ -1,5 +1,19 @@
 {
- "pending": null,
+ "pending": {
+  "id": "qt:k-07d",
+  "slot": "2026-12-27 21:00",
+  "at": "2026-12-27T12:00:00.000Z",
+  "quote": {
+   "of": "k-07d",
+   "kind": "quote",
+   "slot": "2026-12-27 21:00",
+   "at": "2026-12-27T12:00:00.000Z",
+   "link": null,
+   "text": "真顔だけど、怒ってるわけじゃないんですよ",
+   "media": null,
+   "ofText": "個人開発の人って、みんなアイコンちゃんとしてるよね\n\nこっちは真顔のとうがらしなんですけどね\n\n#個人開発 #個人開発者と繋がりたい"
+  }
+ },
  "posts": [
   {
    "id": "k-01d",
@@ -188,7 +202,7 @@
    "bufferId": "6b2dd6591444d0e1aa1ea310",
    "slot": "2026-12-26 19:00",
    "at": "2026-12-26T10:00:00.000Z",
-   "link": null,
+   "link": "https://x.com/1492709006565003268/status/2136764357715411061",
    "text": "静岡に旅行に行った川端康成が買ってきたお土産ってな〜んだ\n\nA伊豆のじゃがりこ",
    "pattern": "ふざけ",
    "audience": "new",
@@ -202,7 +216,7 @@
    "bufferId": "6b2e1f121444d0e1aa339785",
    "slot": "2026-12-26 23:00",
    "at": "2026-12-26T14:00:00.000Z",
-   "link": null,
+   "link": "https://x.com/1492709006565003268/status/2136824989210788227",
    "text": "「最後尾」の札を引っぱって、行列を描くゲーム作った\n\nきれいに並ばせたのに、園長がパレードで列のまん中を通ってくる。どいて\n\ntgarashigames.com/saikoubi/",
    "pattern": "一文ゲーム",
    "audience": "new",
@@ -240,18 +254,18 @@
    "qt": null
   },
   {
-   "id": "k-18",
+   "id": "k-51",
    "bufferId": "6b2ec29673b72b98a4cccd2e",
    "slot": "2026-12-27 15:00",
    "at": "2026-12-27T06:00:00.000Z",
    "link": null,
-   "text": "サボってる園長を観覧車から探して、写真に撮るゲーム作った\n\n毎日どっかでサボってる。働け",
-   "pattern": "一文ゲーム",
+   "text": "ゲームにBGMをつけました。\n\n外しました。\n\n進捗は以上です。\n\n#個人開発 #個人開発者と繋がりたい",
+   "pattern": "作りました",
    "audience": "new",
-   "game": "kanransha",
-   "media": "img/play/kanransha.mp4",
-   "hook": "サボってる園長を観覧車から探して、写真に撮るゲーム作った",
-   "qt": "撮ると、言いわけしてから逃げます。「降り方が、わからないんです」じゃないんだよ\n\ntgarashigames.com/kanransha/"
+   "game": null,
+   "media": null,
+   "hook": "ゲームにBGMをつけました。",
+   "qt": null
   },
   {
    "id": "k-49",
@@ -348,21 +362,21 @@
    "kind": "ask",
    "slot": "2026-12-26 21:00",
    "at": "2026-12-26T12:00:00.000Z",
-   "link": null,
+   "link": "https://x.com/1492709006565003268/status/2136794647452148190",
    "text": "お祭り作ったんだけど、屋台の人の方言が全員ちがう\n\nたこ焼きが大阪、金魚が京都、射的が博多、スマートボールが名古屋\n\nどこの祭りだよ\n\ntgarashigames.com/matsuri/",
    "media": "img/play/matsuri-page.png",
    "ofText": "",
    "bufferId": "6b2ec28e6a8dfd2bf7e6ef2f"
   },
   {
-   "of": "s-03",
-   "kind": "ask",
+   "of": "k-24",
+   "kind": "quote",
    "slot": "2026-12-27 13:00",
    "at": "2026-12-27T04:00:00.000Z",
    "link": null,
-   "text": "神社から出られなくなるゲーム作った\n\n狐が、祭りの景品もらえなくてすねてる。それだけの理由で閉じ込めてくる\n\ntgarashigames.com/jinja/",
-   "media": "img/play/jinja-page.png",
-   "ofText": "",
+   "text": "なお、うちのゲームは説明読んでも意味わかんないです",
+   "media": null,
+   "ofText": "チュートリアル全部飛ばしてから「操作わからん」って言う人、好き",
    "bufferId": "6b2f6b7c3b7750b7eae2235f"
   }
  ]
