@@ -1,9 +1,5 @@
 {
- "pending": {
-  "id": "k-20e",
-  "slot": "2026-12-27 23:00",
-  "at": "2026-12-27T14:00:00.000Z"
- },
+ "pending": null,
  "posts": [
   {
    "id": "k-01d",
@@ -269,6 +265,20 @@
    "game": "wrap",
    "media": "img/play/wrap.mp4",
    "hook": "ラップの端を探すゲームを作りました。",
+   "qt": null
+  },
+  {
+   "id": "k-20e",
+   "bufferId": "6b2f6b821190b2fe84ebdcae",
+   "slot": "2026-12-27 23:00",
+   "at": "2026-12-27T14:00:00.000Z",
+   "link": null,
+   "text": "もう休み入った人いる？？ 早すぎない？\n\n暇だったら変なゲームならありますけども",
+   "pattern": "ふざけ",
+   "audience": "new",
+   "game": null,
+   "media": null,
+   "hook": "もう休み入った人いる？？ 早すぎない？",
    "qt": null
   }
  ],
