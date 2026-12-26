@@ -60,7 +60,9 @@ service cloud.firestore {
             && getAfter(/databases/$(database)/documents/queue/$(me())).data.room == id
             && getAfter(/databases/$(database)/documents/queue/$(request.resource.data.u1)).data.room == id));
       // やりとり（m0 は作った側、m1 は入った側）は、1つずつ足すだけ。書いたものは変えられない
-      function say(k) { let d = request.resource.data[k].diff(resource.data[k]); return only([k]) && d.affectedKeys().size() == 1 && d.addedKeys().size() == 1 && request.resource.data[k].size() <= 200; }
+      // 中身は文字だけで、1つの部屋の片側ぶんを全部つなげて2万文字まで（大きなデータの置き場にされないように）
+      function say(k) { let m = request.resource.data[k]; let d = m.diff(resource.data[k]); return only([k]) && d.affectedKeys().size() == 1 && d.addedKeys().size() == 1 && m.size() <= 200
+        && m.keys().join('').size() <= 4000 && m.values().join('').size() <= 20000; }
       // 空いている席に入る / やりとり / 自分の側の結果を1回だけ書く
       allow update: if request.auth != null && (
         (resource.data.u1 == '' && resource.data.u0 != me() && request.resource.data.u1 == me()
@@ -85,7 +87,8 @@ service cloud.firestore {
       allow delete: if request.auth != null && me() == uid;
     }
 
-    // レート。始まるときに負けたぶんを先に引き（open:true）、勝ったら返して足す
+    // レート。始まるときに負けたぶんを先に引き（open:true、引いた点は bet）、勝ったら返して足す。
+    // 1試合で動くのは janken/rules.js の delta と同じ48点（四捨五入で49点）まで。2人の言いぶんが食いちがったら、引いたぶんだけ返す
     match /ratings/{game}/p/{uid} {
       function new() { return request.resource.data; }
       function mine() { return request.auth != null && uid == me() && game.matches('[a-z0-9]{1,20}') && new().at == request.time; }
@@ -94,20 +97,31 @@ service cloud.firestore {
         return (r.u0 == me() && r.r0 == 0 && (r.get('r1', -1) == 0 || (!('r1' in r) && request.time > r.at + duration.value(60, 's'))))
             || (r.u1 == me() && r.r1 == 1 && (r.get('r0', -1) == 1 || (!('r0' in r) && request.time > r.at + duration.value(60, 's'))));
       }
+      function split(r) { return 'r0' in r && 'r1' in r && r.r0 == 0 && r.r1 == 1; } // 2人とも「自分の勝ち」と書いた
+      // 引く点が、相手のレートから決まる点より少なすぎないか。相手が先に引かれているかもしれないので、49点ぶん甘く見る
+      function fair(r, bet) {
+        let foe = get(/databases/$(database)/documents/ratings/$(game)/p/$(r.u0 == me() ? r.u1 : r.u0)).data.rate;
+        return bet >= 48.0 / (1.0 + math.pow(10.0, (foe + 49 - resource.data.rate) / 1200.0)) - 1.0;
+      }
       allow get: if true;
       allow list: if request.query.limit <= 50;
       allow create: if mine() && name() && new().keys().hasOnly(['name', 'rate', 'w', 'l', 'open', 'room', 'at'])
         && new().rate == 1200 && new().w == 0 && new().l == 0 && new().open == false && new().room == '';
       allow update: if mine() && (
         (only(['name', 'at']) && name())
-        || (only(['rate', 'l', 'open', 'room', 'at']) && new().open == true && new().room != resource.data.room
-          && new().rate is int && new().rate < resource.data.rate && new().rate >= resource.data.rate - 48 && new().l == resource.data.l + 1
+        || (only(['rate', 'l', 'open', 'room', 'bet', 'at']) && new().open == true && new().room != resource.data.room
+          && new().rate is int && new().rate < resource.data.rate && new().rate >= resource.data.rate - 48 && new().get('bet', -1) == resource.data.rate - new().rate && new().l == resource.data.l + 1
           && room(new().room).kind == 'rank' && room(new().room).game == game && me() in [room(new().room).u0, room(new().room).u1]
-          && request.time < room(new().room).at + duration.value(120, 's'))
+          && request.time < room(new().room).at + duration.value(120, 's')
+          && room(new().room).at > resource.data.at // 前の試合が終わってからできた部屋だけ。同じ部屋で何度も勝てないように
+          && fair(room(new().room), new().bet))
         || (only(['open', 'at']) && new().open == false)
         || (only(['rate', 'w', 'l', 'open', 'at']) && resource.data.open == true && new().open == false
-          && new().rate is int && new().rate > resource.data.rate && new().rate <= resource.data.rate + 96
-          && new().w == resource.data.w + 1 && new().l == resource.data.l - 1 && won(room(new().room))));
+          && new().rate is int && new().rate > resource.data.rate && new().rate <= resource.data.rate + 49
+          && new().w == resource.data.w + 1 && new().l == resource.data.l - 1 && won(room(new().room)))
+        || (only(['rate', 'l', 'open', 'at']) && resource.data.open == true && new().open == false
+          && 'bet' in resource.data && new().rate == resource.data.rate + resource.data.bet
+          && new().l == resource.data.l - 1 && split(room(new().room))));
     }
 
     // 上位20人のまとめ：tops/<board> = {top:[{i:記録のid, n:名前, s:点数}...], p:最後に入った位置, asc:小さいほど良いか}

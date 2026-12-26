@@ -202,8 +202,8 @@ button[disabled]{cursor:not-allowed}.sub button[disabled],.sp[disabled]{filter:g
   <div id="say" aria-live="polite"></div>
 </div>
 <script src="../lib/tg-record.js" data-home="off"></script>
-<script src="../lib/tg-room.js?v=2"></script>
-<script src="rules.js?v=13"></script>
+<script src="../lib/tg-room.js?v=3"></script>
+<script src="rules.js?v=14"></script>
 <script>
 {
 const $=i=>document.getElementById(i),J=JK,H=J.HANDS,rnd=Math.random;
@@ -513,6 +513,7 @@ async function finish(w,left){
     const to=await m.room.settle(won,m.gain);
     if(!$('rn'))return;
     const d=to-m.rate,b=meter(to),up=J.rank(to)!==J.rank(m.rate);
+    if(won&&!d){$('re').textContent='±0';$('rs').textContent='相手と結果が合わなかったので、レートはそのままです。';$('mb').style.width=b.p+'%';$('r0').textContent=`${to} ${J.rank(to)}`;$('rn').textContent=to;return}
     $('re').className=won?'up':'dn';$('re').textContent=(d<0?'−':'+')+Math.abs(d);
     $('rs').textContent=up?(won?`${J.rank(to)}に昇級！`:`${J.rank(to)}に降級`):`いま${J.rank(to)}。${b.t}`;
     $('mb').style.width=(up&&won?100:b.p)+'%';$('r0').textContent=`${to} ${J.rank(to)}`;
@@ -576,7 +577,7 @@ async function rematch(m){
 /* ---------- はじめの画面 ---------- */
 let R=null,seek=0;
 /* 古い画面をひらいたままの相手とは、ルールが合わない */
-const VER=13,OLD='どちらかの画面が古いままです。2人とも読み込みなおしてから、新しいリンクで始めてください。'; // 遊び方を変えたら VER と、上の ?v= を上げる
+const VER=14,OLD='どちらかの画面が古いままです。2人とも読み込みなおしてから、新しいリンクで始めてください。'; // 遊び方を変えたら VER と、上の ?v= を上げる
 const fits=room=>room.foe.v===VER||(room.close(),false);
 const net=async()=>{await fresh();return R=R||await TGRoom.open('janken')};
 /* スマホに残った古い画面のままつながないよう、サイトの版を見て、古ければ読み込みなおす */
@@ -660,7 +661,7 @@ async function rankSeek(){
     try{
       const room=await R.match({name:myName(),rate:me.rate,v:VER},me.rate,{stop:()=>k!==seek});clearInterval(t);
       if(!room)return;await room.ready;if(!fits(room)){if(k===seek)note('レート戦',`<h2>始められない</h2><p>${OLD}</p>`);return}
-      const his=Math.max(100,Math.min(4000,+room.foe.rate||J.FIRST)),loss=-J.delta(me.rate,his,false),gain=J.delta(me.rate,his,true);
+      const his=await room.foeRate(),loss=-J.delta(me.rate,his,false),gain=J.delta(me.rate,his,true);
       await room.stake(loss);begin(versus('rank',room,{rate:me.rate,foeRate:his,gain}));
     }catch(e){clearInterval(t);if(k===seek)note('レート戦',`<h2>つながらない</h2><p>${oops(e)}</p>`)}
   };
