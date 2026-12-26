@@ -1,9 +1,5 @@
 {
- "pending": {
-  "id": "k-25d",
-  "slot": "2026-12-28 11:00",
-  "at": "2026-12-28T02:00:00.000Z"
- },
+ "pending": null,
  "posts": [
   {
    "id": "k-01d",
@@ -297,6 +293,20 @@
    "game": null,
    "media": null,
    "hook": "今日が仕事納めの人、なにとぞ生き延びてほしい",
+   "qt": null
+  },
+  {
+   "id": "k-25d",
+   "bufferId": "6b2fcd7d9150bd720ab6ed8f",
+   "slot": "2026-12-28 11:00",
+   "at": "2026-12-28T02:00:00.000Z",
+   "link": null,
+   "text": "大掃除、始める前より部屋がカスになってる時間あるよね",
+   "pattern": "ぼやき",
+   "audience": "new",
+   "game": null,
+   "media": null,
+   "hook": "大掃除、始める前より部屋がカスになってる時間あるよね",
    "qt": null
   }
  ],
