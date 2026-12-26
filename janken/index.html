@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>連戦じゃんけん</title>
 <meta name="robots" content="noindex">
-<meta name="claude:search" content="連戦じゃんけんは、5戦つづけてじゃんけんをするブラウザゲーム。役割のちがう15枚のカードから3枚を選んでデッキにし、負けた人が1枚出せる。勝ち数の交換、2連勝で優勝、ばくだんなど、逆転のカードがある。コンピューター、友だち、レート戦で遊べる。">
+<meta name="claude:search" content="連戦じゃんけんは、5戦つづけてじゃんけんをするブラウザゲーム。役割のちがう15枚のカードから3枚を選んでデッキにし、負けた人が1枚出せる。勝ち数の交換、先に2回勝つと優勝、ばくだんなど、逆転のカードがある。コンピューター、友だち、レート戦で遊べる。">
 <meta property="og:title" content="連戦じゃんけん｜とうがらしGAMES">
 <meta property="og:description" content="5戦つづけて、じゃんけん。負けた人は、3枚のデッキからカードを出せる。負けたら、洗いもの当番。">
 <meta property="og:type" content="website">
@@ -204,7 +204,7 @@ button[disabled]{cursor:not-allowed}.sub button[disabled],.sp[disabled]{filter:g
 </div>
 <script src="../lib/tg-record.js" data-home="off"></script>
 <script src="../lib/tg-room.js?v=2"></script>
-<script src="rules.js?v=14"></script>
+<script src="rules.js?v=15"></script>
 <script>
 {
 const $=i=>document.getElementById(i),J=JK,H=J.HANDS,rnd=Math.random;
@@ -348,8 +348,8 @@ const speak=t=>{$('say2').innerHTML=t?`<span>${esc(t)}</span>`:''};
 
 function turn(){ // 手を選ぶ場面
   busy=false;$('arena').hidden=true;head();tray();$('tray').style.transform='';
-  const near=!J.over(st)&&(J.field(st)||{}).r==='sudden'?st.run.indexOf(1):-1;
-  if(near>=0)speak(`${full(near)}は、つぎに勝つと優勝`);
+  const near=!J.over(st)&&(J.field(st)||{}).r==='sudden'?st.run.indexOf(1):-1,both1=near>=0&&st.run[1-near]===1;
+  if(near>=0)speak(both1?'つぎに勝ったほうが、優勝':`${full(near)}は、つぎに勝つと優勝`);
   else if(st.d)speak(!J.over(st)&&st.d===J.DRAWS-1?'つぎもあいこなら、この戦は引き分け':'あいこ。もう一回');
   else speak(M.rumor?'うわさ：'+M.rumor:st.round===J.LAST?'最終戦':'');
   if(M.mode==='cpu'){sv.m={v:VER,st,id:M.id};save();const s=st;setTimeout(()=>{if(st===s&&!busy)J.plan(s)},450)}
@@ -443,7 +443,7 @@ async function leave(){const o={duration:190,easing:'ease-in',fill:'forwards'};
 }
 async function next(S){
   const w=J.winner(S),m=M;
-  if(w>=0){if(S.champ>=0){$('tray').style.transform='translateY(100vh)';await banner(`2連勝！ ${esc(full(w))}が、優勝`,'all',1500);if(M!==m)return}st=S;return finish(w)}
+  if(w>=0){if(S.champ>=0){$('tray').style.transform='translateY(100vh)';await banner(`先に2回勝った！<br>${esc(full(w))}が、優勝`,'all',1500);if(M!==m)return}st=S;return finish(w)}
   if(J.over(S)){st=S;$('tray').style.transform='translateY(100vh)';
     await banner('同点！ カードをぜんぶはずして、ただのじゃんけんで決着','all',1700);se('peel')}
   if(M!==m)return;
@@ -457,8 +457,8 @@ async function banner(t,c,ms){const b=$('ban');b.innerHTML=`<div class="pp ${c}"
 /* 相手の名前は、コンピューターのときだけ出す。友だちや知らない人の名前は出さない */
 const REC=window.TG&&TG.game&&ONLINE?TG.game('janken',{title:'連戦じゃんけん',auto:false}):null;
 const foeName=m=>m.mode==='cpu'?m.name:m.mode==='link'?'友だち':'レート戦の相手';
-const scoreText=won=>st.champ>=0?(won?'2連勝で優勝':'2連勝されて負け'):`${st.s[0]}対${st.s[1]}で${won?'勝ち':'負け'}`;
-const shareText=(won,m)=>{const f=foeName(m),r=`${st.s[0]}対${st.s[1]}`;return '連戦じゃんけんで、'+(won?(st.champ>=0?`${f}に2連勝して優勝した。`:`${f}に${r}で勝った。`)+'洗いもの、よろしく。':(st.champ>=0?`${f}に2連勝されて負けた。`:`${f}に${r}で負けた。`)+'きょうの洗いもの当番は、私です。')};
+const scoreText=won=>st.champ>=0?(won?'カップで優勝':'カップを取られて負け'):`${st.s[0]}対${st.s[1]}で${won?'勝ち':'負け'}`;
+const shareText=(won,m)=>{const f=foeName(m),r=`${st.s[0]}対${st.s[1]}`;return '連戦じゃんけんで、'+(won?(st.champ>=0?`優勝カップを取って、${f}に勝った。`:`${f}に${r}で勝った。`)+'洗いもの、よろしく。':(st.champ>=0?`${f}に優勝カップを取られて負けた。`:`${f}に${r}で負けた。`)+'きょうの洗いもの当番は、私です。')};
 const load=u=>new Promise(ok=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=u});
 /* 使った3枚を大きく見せる絵（1200×675） */
 async function shareArt(won,m){
@@ -501,7 +501,7 @@ async function finish(w,left){
   else{const a=meter(m.rate);
     more=`<div class="rt"><span>レート</span><b id="rn">${m.rate}</b><em id="re"></em></div><div class="mr"><i id="mb" style="width:${a.p}%"></i></div><div class="sm" id="rs">結果を記録しています</div>`;
     foot='<button class="sp" id="again">つぎの相手をさがす</button>'+`<div class="row">${XB}<button id="b2">トップへ</button></div>`}
-  $('res').innerHTML=`<div class="pp sheet"><h2>${left?'不戦勝':st.champ>=0?(won?'2連勝で、優勝':'2連勝されて、負け'):`${st.s[0]}対${st.s[1]}で、${won?'勝ち':'負け'}`}</h2><p>洗いもの当番は、${esc(full(won?1:0))}。</p>${more}</div>${foot}`;
+  $('res').innerHTML=`<div class="pp sheet"><h2>${left?'不戦勝':st.champ>=0?(won?'カップを取って、優勝':'カップを取られて、負け'):`${st.s[0]}対${st.s[1]}で、${won?'勝ち':'負け'}`}</h2><p>洗いもの当番は、${esc(full(won?1:0))}。</p>${more}</div>${foot}`;
   if($('xs')){const pic=shareArt(won,m);$('xs').onclick=async()=>REC.share(shareText(won,m),{image:await pic})}
   const quit=f=>()=>{if(m.room)m.room.close();M=null;f()};
   $('b2').onclick=quit(home);if($('b1'))$('b1').onclick=quit(cpuList);
@@ -578,7 +578,7 @@ async function rematch(m){
 /* ---------- はじめの画面 ---------- */
 let R=null,seek=0;
 /* 古い画面をひらいたままの相手とは、ルールが合わない */
-const VER=14,OLD='どちらかの画面が古いままです。2人とも読み込みなおしてから、新しいリンクで始めてください。'; // 遊び方を変えたら VER と、上の ?v= を上げる
+const VER=15,OLD='どちらかの画面が古いままです。2人とも読み込みなおしてから、新しいリンクで始めてください。'; // 遊び方を変えたら VER と、上の ?v= を上げる
 const fits=room=>room.foe.v===VER||(room.close(),false);
 const net=async()=>{await fresh();return R=R||await TGRoom.open('janken')};
 /* スマホに残った古い画面のままつながないよう、サイトの版を見て、古ければ読み込みなおす */

@@ -3,7 +3,7 @@
    5戦して、勝ち数の多いほうが勝ち。あいこが3回つづいた戦は引き分けで、次の戦へ進む。
    はじめに、2人とも同じ15枚から3枚ずつ選んでデッキにする。デッキはおたがいに見える。負けた人は、デッキから1枚出せる（出さなくてもよい。5戦目はなし）。
    カードは3種類が5枚ずつ。場=2人ともに効く。1枚だけで、新しい場が出ると入れかわる 得=出した人が得 損=相手が損（どれも、1回効いたらおわる）
-   st = {round, d:この戦のあいこの数, s:[勝ち数], run:[場「2連勝で優勝」が出てからの連勝], champ:優勝した人(なければ -1), deck:[3枚, 3枚]}
+   st = {round, d:この戦のあいこの数, s:[勝ち数], run:[優勝カップが場に出てから、それぞれが勝った回数], champ:優勝した人(なければ -1), deck:[3枚, 3枚]}
    カード = {r:名前, h:そのカードの手, u:0=まだ出していない 1=効いている 2=おわった 3=とけかけの氷（いまの負けには効いている）}
    5戦で同点なら、カードをぜんぶはずして、ただのじゃんけんで決める。 */
 (function (root) {
@@ -19,13 +19,13 @@
      out(c,h,w)  勝ち負けを変える。w と返す値は 1=勝ち 0=あいこ -1=負け。変えないなら undefined
      bon(c,h)    勝ったときに足す数   ex(w) 勝ち負けに関係なく自分に足す数   ban(h,k) true なら手 k を出せない
      do(S,p)     出したときに1回だけ起きること。S は写しなので書きかえてよい。p=出した人
-     flip あべこべ dice 勝つと1〜3勝 boom あいこで2人とも0勝 sudden 2連勝で優勝 trade 勝つと勝ち数を交換 rob 勝つと1勝うばう lock 負けてもカードを出せない */
+     flip あべこべ dice 勝つと1〜3勝 boom あいこで2人とも0勝 sudden 先に2回勝つと優勝（入った勝ち数ではなく、勝った回数で数える） trade 勝つと勝ち数を交換 rob 勝つと1勝うばう lock 負けてもカードを出せない */
   const LIST = [
     ['rev', 'field', '勝ち負けが、あべこべ', { flip: 1 }],
     ['dice', 'field', '勝つと、1〜3勝のどれか', { dice: 1 }],
     ['under', 'field', 'あいこは、負けている人の勝ち', { out: (c, h, w) => (w === 0 && c.s !== c.os ? (c.s < c.os ? 1 : -1) : undefined) }],
     ['bomb', 'field', 'あいこになると、2人とも0勝', { boom: 1 }],
-    ['sudden', 'field', 'ここから2連勝した人が、優勝', { sudden: 1 }],
+    ['sudden', 'field', 'ここから先に2回勝った人が、優勝', { sudden: 1 }],
 
     ['strong', 'gain', '次の戦、MのXはWにも勝つ', { life: 'next', out: (c, h) => (c.m === h && c.o === (h + 2) % 3 ? 1 : undefined) }],
     ['power', 'gain', 'Mは、Xで勝つと+2勝', { bon: (c, h) => (c.m === h ? 2 : 0) }],
@@ -103,10 +103,10 @@
     return n;
   }
   /* あいこ。3回つづいたら引き分けで、次の戦へ */
-  const draw = (st, a, b, j) => step(st, a, b, j, st.d + 1 < DRAWS ? { d: st.d + 1 } : { d: 0, round: st.round + 1, run: [0, 0] });
+  const draw = (st, a, b, j) => step(st, a, b, j, st.d + 1 < DRAWS ? { d: st.d + 1 } : { d: 0, round: st.round + 1 });
   /* 勝ち負けがついた。カードを出す前の形 */
   function score(st, a, b, j) {
-    const f = field(st), run = f && RULES[f.r].sudden ? [0, 1].map(p => (p === j.w ? st.run[p] + 1 : 0)) : [0, 0];
+    const f = field(st), run = f && RULES[f.r].sudden ? st.run.map((x, p) => x + (p === j.w ? 1 : 0)) : [0, 0];
     const n = step(st, a, b, j, { d: 0, round: st.round + 1, run, champ: run[j.w] >= 2 ? j.w : -1 });
     /* 負けた人にかかっていた氷は、この1回でとける */
     n.deck = n.deck.map((L, by) => L.map(c => (by === j.w && c.u === 1 && RULES[c.r].lock ? { ...c, u: 3 } : c)));
@@ -197,7 +197,7 @@
   const won = (st, p) => st.last[p] >= 0 && beats(st.last[p], st.last[1 - p]);
   const winsOver = (st, h) => [0, 1, 2].filter(b => judge(st, h, b).w === 1);
   /* 強さの目安。相手どうしの対戦で、デッキに入れたときに上がる勝率（%） */
-  const POWER = { lose: 4, steal: 3, ban: 2, bomb: 1, lock: 1, strong: 1, swap: 1, under: 0, wash: 0, leak: -1, rev: -1, dice: -1, power: -3, shield: -3, sudden: -6 };
+  const POWER = { lose: 5, steal: 4, shield: 1, wash: 2, dice: 1, swap: 1, ban: 1, lock: 0, leak: -1, bomb: -1, strong: -1, power: -3, rev: -2, under: -2, sudden: -5 };
   const RIVALS = {
     minami: { lv: 1, like: 'gain', name: '新人の南', call: '南', w: .62, rumor: '迷うと、ついグーを出す。', quirk: (st, B) => only(B, h => h === 0) },
     sato: { lv: 2, like: 'harm', name: '経理の佐藤', call: '佐藤', w: .75, rumor: '負けたときに、いちばん得な手を選びがち。', quirk: (st, B, t) => {
