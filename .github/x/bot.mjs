@@ -186,7 +186,14 @@ function followEdits(log, live) {
     const item = queue.posts.find(q => q.text === text && !log.posts.some(o => o.id === q.id));
     log.posts[i] = item ? { ...record(item, p.bufferId, p.slot, p.at), link: p.link } : { ...p, text };
   }
-  for (const q of log.quotes) q.text = by.get(q.bufferId)?.text || q.text;
+  for (const q of log.quotes) {
+    const text = by.get(q.bufferId)?.text;
+    if (!text || text === q.text) continue;
+    q.text = text;
+    // 紹介を、自分の投稿の引用に替えたとき
+    const src = L.quotable(queue.posts, log).find(p => p.qt === text && !log.quotes.some(o => o.of === p.id));
+    if (src) Object.assign(q, { of: src.id, kind: 'quote', media: null, ofText: src.text });
+  }
 }
 
 /** 自分の投稿の引用と、ゲーム紹介の予約を入れて、入れた本数を返す。だめでも、ふだんの予約は止めない */
@@ -196,7 +203,7 @@ async function fillQuotes(ch, log, times, room, added, errors) {
   for (const slot of L.quoteSlots(now(), cfg)) {
     if (n >= room || slot.at > now() + cfg.quote.aheadHours * 3600e3) break;
     if (taken.has(slot.key) || !L.isFree(slot.at, times, { minGapMinutes: cfg.quote.gapMinutes })) continue;
-    const x = L.pickExtra(slot, queue.asks || [], L.quotable(queue.posts, log), log, cfg);
+    const x = L.pickExtra(slot, queue.posts, queue.asks || [], L.quotable(queue.posts, log), log, cfg);
     if (!x) continue;
     const target = x.src?.link.match(/status\/(\d+)/)?.[1];
     if (x.src && !target) continue;
@@ -253,8 +260,8 @@ async function fill() {
   for (const slot of L.nextSlots(t, cfg)) {
     if (room <= 0) break;
     if (taken.has(slot.key) || !L.isFree(slot.at, times, cfg)) continue;
-    const item = L.pickNext(queue.posts, log, slot);
-    if (!item) { errors.push('投稿ストックがなくなりました。queue.json に足してください'); break; }
+    const item = L.pickNext(queue.posts, log, slot, queue.asks || [], cfg);
+    if (!item) { errors.push('出せる投稿がなくなりました。ゲームの紹介でない投稿を queue.json に足してください'); break; }
     log.pending = { id: item.id, slot: slot.key, at: new Date(slot.at).toISOString() };
     await saveLog(log, `これから予約: ${item.id}`);
     try {
