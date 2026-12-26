@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>連戦じゃんけん</title>
 <meta name="robots" content="noindex">
-<meta name="claude:search" content="連戦じゃんけんは、5戦つづけてじゃんけんをするブラウザゲーム。役割のちがう10枚のカードから3枚を選んでデッキにし、負けた人が1枚出せる。勝ち数の交換、先に2回勝つと優勝、ばくだんなど、逆転のカードがある。コンピューター、友だち、レート戦で遊べる。">
+<meta name="claude:search" content="連戦じゃんけんは、5戦つづけてじゃんけんをするブラウザゲーム。役割のちがう15枚のカードから3枚を選んでデッキにし、負けた人が1枚出せる。勝ち数の交換、先に2回勝つと優勝、ばくだんなど、逆転のカードがある。コンピューター、友だち、レート戦で遊べる。">
 <meta property="og:title" content="連戦じゃんけん｜とうがらしGAMES">
 <meta property="og:description" content="5戦つづけて、じゃんけん。負けた人は、3枚のデッキからカードを出せる。負けたら、洗いもの当番。">
 <meta property="og:type" content="website">
@@ -81,7 +81,7 @@ button:focus-visible{outline:4px solid var(--blue);outline-offset:2px;border-rad
 bdi{white-space:nowrap}
 .cd i.lo{top:21px;border-radius:7px 0 0 7px}
 .cd.u1{background:#ffd21f;box-shadow:0 0 0 2px #ffd21f,0 0 14px 3px #ffe98a}.cd.u1 .tx{background:var(--pg);border-radius:0 0 6px 6px}.cd.u1 i{background:#ffd21f;color:var(--ink)}
-.cd.u2,.cd.u3{filter:grayscale(1) brightness(.8);opacity:.55}
+.cd.u2,.cd.u3,.cd.u4{filter:grayscale(1) brightness(.8);opacity:.55}
 .cd.fz{filter:saturate(.45) brightness(1.08)}.cd.fz .ar::after{content:"";position:absolute;inset:0;background:linear-gradient(125deg,#fffc 0 9%,#bfe6ffb0 10% 32%,#ffffffd0 33% 37%,#a9dcffa8 38% 70%,#ffffffc0 71% 74%,#c9ebffb0 75%)}
 .cd::after{content:"";position:absolute;inset:-20% -60%;background:linear-gradient(105deg,transparent 44%,#fff9 50%,transparent 56%);transform:translateX(-60%);pointer-events:none}
 .cd.sh::after{transform:translateX(60%);transition:transform .7s ease-out}
@@ -112,7 +112,7 @@ bdi{white-space:nowrap}
 /* はじめに3枚選ぶ */
 #home.pk{padding:calc(env(safe-area-inset-top) + 8px) 8px 0}
 #home.pk .hh{margin-bottom:4px}
-#pk{flex:1 0 auto;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:auto repeat(4,minmax(148px,1fr));grid-auto-flow:column;gap:8px 7px;padding-bottom:12px}
+#pk{flex:1 0 auto;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:auto repeat(5,minmax(148px,1fr));grid-auto-flow:column;gap:8px 7px;padding-bottom:12px}
 #pk .kd{position:sticky;top:-8px;z-index:3;margin:0 -4px;font:17px/1 var(--pen);color:#fff;text-align:center;padding:9px 0 6px;background:#5a30a2;box-shadow:0 2px 4px #0005}#pk .kd.k1,#pk .kd.k2{background:#1b5fbd}
 #pk .c0{grid-column:1}#pk .c1{grid-column:2}#pk .c2{grid-column:3}
 #pk .cd{transition:transform .16s cubic-bezier(.2,1.5,.5,1)}
@@ -205,7 +205,7 @@ button[disabled]{cursor:not-allowed}.sub button[disabled],.sp[disabled]{filter:g
 </div>
 <script src="../lib/tg-record.js" data-home="off"></script>
 <script src="../lib/tg-room.js?v=2"></script>
-<script src="rules.js?v=16"></script>
+<script src="rules.js?v=17"></script>
 <script>
 {
 const $=i=>document.getElementById(i),J=JK,H=J.HANDS,rnd=Math.random;
@@ -287,7 +287,7 @@ async function tally(from,to,src){
 }
 
 /* ---------- 対戦 ----------
-   M = {mode:'cpu'|'link'|'rank', name, glove, hand(出した手, 何回目)→相手の手(いなくなったら null), deck(10枚, 自分の3枚)→相手の3枚, told(自分が出したカード), wait()→相手が出したカードの番号, rnd, room, ...} */
+   M = {mode:'cpu'|'link'|'rank', name, glove, hand(出した手, 何回目)→相手の手(いなくなったら null), deck(15枚, 自分の3枚)→相手の3枚, told(自分が出したカード), wait()→相手が出したカードの番号, rnd, room, ...} */
 let st,M=null,busy=false,nth=0,clock=0;
 /* 2台で同じになる数。k は何の数か、i は何番め */
 const both=k=>{const f=M.rnd(k);return i=>(f(0,i)+f(1,i))%1};
@@ -300,9 +300,9 @@ const say=(c,p=0)=>`<div>${J.say(c.r,c.h,p,[0,1].map(q=>`<bdi>${esc(nm(q))}</bdi
 const label=(c,p)=>{const k=J.RULES[c.r].kind;return k==='field'?'場':esc(nm(k==='gain'?p:1-p))+(k==='gain'?'が得':'が損')};
 const tint=(c,p)=>J.RULES[c.r].kind==='field'?'field':p?'bad':'';
 /* 絵は img/c/名前.webp。手が書かれるカードは、手ごとに 名前_手.webp */
-const NC={rev:'ひっくり返し',dice:'サイコロ',under:'シーソー',bomb:'ばくだん',sudden:'優勝カップ',swap:'いれかえ',lose:'負けるが勝ち',ban:'ぐるぐる巻き',wash:'丸洗い',lock:'氷づけ'};
+const NC={rev:'ひっくり返し',dice:'サイコロ',under:'シーソー',bomb:'ばくだん',sudden:'優勝カップ',swap:'いれかえ',lose:'負けるが勝ち',ban:'ぐるぐる巻き',wash:'丸洗い',lock:'氷づけ',more:'おかわり',stash:'貯金箱',all:'全部のせ',zero:'ただ働き',rob:'どろぼう猫'};
 const pic=c=>`img/c/${c.r}${c.r==='ban'?'_'+c.h:''}.webp`,art=c=>`<img src="${pic(c)}" alt="" draggable="false">`;
-const face=(c,p)=>`<b>${label(c,p)}</b><span class="ar">${art(c)}</span><span class="nc">${NC[c.r]}</span><span class="tx">${say(c,p)}</span>${c.u?`<i class="${label(c,p).length>4?'lo':''}">${c.u===1?'効果中':'使った'}</i>`:''}`;
+const face=(c,p)=>`<b>${label(c,p)}</b><span class="ar">${art(c)}</span><span class="nc">${NC[c.r]}</span><span class="tx">${say(c,p)}</span>${c.u?`<i class="${label(c,p).length>4?'lo':''}">${c.u===1?'効果中':c.u===4?'とられた':'使った'}</i>`:''}`;
 const shine=el=>{el.classList.remove('sh');void el.offsetWidth;el.classList.add('sh')};
 /* 裏から表へめくる */
 async function flip(el,ms=170){el.classList.add('bk');se('flip');await anim(el,[{transform:'scaleX(1)'},{transform:'scaleX(.03)'}],{duration:ms,easing:'ease-in'});el.classList.remove('bk');await anim(el,[{transform:'scaleX(.03)'},{transform:'scaleX(1)'}],{duration:ms,easing:'ease-out'});shine(el)}
@@ -324,7 +324,7 @@ function tray(){
   const ok=J.legal(st,0);
   $('hands').hidden=false;$('opp').hidden=false;$('res').hidden=true;$('cap').hidden=false;$('pair').hidden=true;
   $('cap').firstChild.textContent=J.over(st)?'カードなしの、一発勝負':'どの手を出す？';
-  $('dn').textContent=st.round>=J.LAST||st.deck[0].every(c=>c.u)?'もう出せない':iced(0)?'負けても、出せない':'負けたら、1枚出せる';
+  $('dn').textContent=st.round>=st.n||st.deck[0].every(c=>c.u)?'もう出せない':iced(0)?'負けても、出せない':'負けたら、1枚出せる';
   $('hands').innerHTML=[0,1,2].map(h=>{const no=!ok.includes(h);
     return `<button class="hd" data-h="${h}" ${no?'disabled':''} aria-label="${H[h]}を出す">${glove('me',FR[h][3])}<span class="nm">${H[h]}</span>${no?'<span class="ng">禁止</span>':''}<div class="mt">${matchup(h)}</div></button>`}).join('');
 }
@@ -344,7 +344,7 @@ async function choose(l,S){
   [...$('pair').children].forEach(b=>{const k=+b.dataset.c;b.disabled=true;b.classList.add(k===i?'sel':'no')});se('up');await wait(l&&i<J.SIZE?650:250);
   return i;
 }
-function head(s=st.s){$('s0').textContent=s[0];$('s1').textContent=s[1];$('rd').textContent=st.round>J.LAST?'延長':st.round+'戦目'}
+function head(s=st.s){$('s0').textContent=s[0];$('s1').textContent=s[1];$('rd').textContent=st.round>st.n?'延長':st.round+'戦目'}
 const speak=t=>{$('say2').innerHTML=t?`<span>${esc(t)}</span>`:''};
 
 function turn(){ // 手を選ぶ場面
@@ -352,7 +352,7 @@ function turn(){ // 手を選ぶ場面
   const near=!J.over(st)&&(J.field(st)||{}).r==='sudden'?st.run.indexOf(1):-1,both1=near>=0&&st.run[1-near]===1;
   if(near>=0)speak(both1?'つぎに勝ったほうが、優勝':`${full(near)}は、つぎに勝つと優勝`);
   else if(st.d)speak(!J.over(st)&&st.d===J.DRAWS-1?'つぎもあいこなら、この戦は引き分け':'あいこ。もう一回');
-  else speak(M.rumor?'うわさ：'+M.rumor:st.round===J.LAST?'最終戦':'');
+  else speak(st.n>J.LAST&&!J.over(st)?(st.round===st.n?'最終戦':`全部で${st.n}戦`):M.rumor?'うわさ：'+M.rumor:st.round===st.n?'最終戦':'');
   if(M.mode==='cpu'){sv.m={v:VER,st,id:M.id};save();const s=st;setTimeout(()=>{if(st===s&&!busy)J.plan(s)},450)}
   else{let left=20;clearInterval(clock);const say=$('say2').textContent;
     clock=setInterval(()=>{left--;if(left<=10&&left>=0){speak(`あと${left}秒`+(say?`　${say}`:''));if(left<=5)se('tick')}
@@ -420,22 +420,33 @@ async function throwHand(h){
     if(i===J.SIZE){
       speak(`${full(l)}は、出さなかった`);await anim($('tray'),[{transform:'none'},{transform:'translateY(100vh)'}],{duration:190,easing:'ease-in'});$('tray').style.transform='translateY(100vh)';$('pair').hidden=true;$('hands').hidden=false;$('app').classList.remove('ch0','ch1');await wait(l?700:200);
     }else{
-      const c=S.deck[l][i],was=S.s;S=J.play(S,i,l);
-      /* 画面いっぱいに見せてから、デッキの元の場所か、場におさまる */
-      const cutin=$('cut'),fly=$('fly'),kd=J.RULES[c.r].kind,W=$('app').clientWidth/2,Hh=$('app').clientHeight/2;fly.className='cd bk '+tint(c,l);fly.innerHTML=face(c,l);
+      const L=J.steps(S,i,l);
       await anim($('tray'),[{transform:'none'},{transform:'translateY(100vh)'}],{duration:170,easing:'ease-in'});$('tray').style.transform='translateY(100vh)';$('pair').hidden=true;$('hands').hidden=false;$('app').classList.remove('ch0','ch1');
-      speak(`${full(l)}が出した`);se('peel');cutin.hidden=false;anim(cutin,[{backgroundColor:'#0000',opacity:.2},{opacity:1}],{duration:200});
-      await anim(fly,[{transform:`translateY(${l?-Hh*1.6:Hh*1.6}px) scale(.4) rotate(-22deg)`},{transform:'none'}],{duration:300,easing:'cubic-bezier(.2,.9,.3,1)'});
-      await flip(fly,120);se(kd);burst(c.r==='wash'?'foam':kd==='harm'?'drop':kd==='field'?'spark':'conf',W,Hh,34,1.1);
-      await anim(fly,[{transform:'scale(1)'},{transform:'scale(1.09) rotate(-1.5deg)'},{transform:'scale(1.03) rotate(1deg)'}],{duration:260});await wait(1000);
-      const F=mid(fly),B=mid(kd==='field'?$('opp'):$('w'+l).querySelector('.g').children[i]);
-      await anim(fly,[{transform:'scale(1.03) rotate(1deg)'},{transform:`translate(${B[0]-F[0]}px,${B[1]-F[1]}px) scale(.42)`}],{duration:230,easing:'ease-in'});
-      cutin.hidden=true;se('slap');shake(6);st={...st,deck:S.deck};wall();burst('spark',...B,20,.7);shine($('w'+l).querySelector('.g').children[i]);
-      if(was.join()!==S.s.join())await tally(was,S.s,B);
-      await wait(400);
+      for(const[k,N]of L){await reveal(S,N,k,l,L.length);if(M!==m)return;S=N}
     }
   }
   if(M===m)next(S);
+}
+/* l が k 番めのカードを出して、S が N になるところ。画面いっぱいに見せてから、デッキの元の場所か、場におさまる。n は、つづけて出す枚数 */
+async function reveal(S,N,k,l,n){
+  const c=S.deck[l][k],cutin=$('cut'),fly=$('fly'),kd=J.RULES[c.r].kind,W=$('app').clientWidth/2,Hh=$('app').clientHeight/2,slot=()=>$('w'+l).querySelector('.g').children[k];
+  fly.className='cd bk '+tint(c,l);fly.innerHTML=face(c,l);
+  speak(`${full(l)}が出した`);se('peel');cutin.hidden=false;anim(cutin,[{backgroundColor:'#0000',opacity:.2},{opacity:1}],{duration:200});
+  await anim(fly,[{transform:`translateY(${l?-Hh*1.6:Hh*1.6}px) scale(.4) rotate(-22deg)`},{transform:'none'}],{duration:300,easing:'cubic-bezier(.2,.9,.3,1)'});
+  await flip(fly,120);se(kd);burst(c.r==='wash'?'foam':kd==='harm'?'drop':kd==='field'?'spark':'conf',W,Hh,34,1.1);
+  await anim(fly,[{transform:'scale(1)'},{transform:'scale(1.09) rotate(-1.5deg)'},{transform:'scale(1.03) rotate(1deg)'}],{duration:260});await wait(1000);
+  const F=mid(fly),B=mid(c.r==='more'?$('rd'):kd==='field'?$('opp'):slot());
+  await anim(fly,[{transform:'scale(1.03) rotate(1deg)'},{transform:`translate(${B[0]-F[0]}px,${B[1]-F[1]}px) scale(.42)`}],{duration:230,easing:'ease-in'});
+  cutin.hidden=true;se('slap');shake(6);
+  const x=S.deck[1-l].findIndex((q,i)=>q.u!==N.deck[1-l][i].u&&N.deck[1-l][i].u===4),E=x>=0&&$('w'+(1-l)).querySelector('.g').children[x];
+  if(E){ /* どろぼう猫。相手のカードが、こちらのデッキへ飛んでくる */
+    speak(`${full(l)}が「${NC[S.deck[1-l][x].r]}」をうばった`);const e=mid(E);E.style.zIndex=9;await anim(E,[{transform:'none'},{transform:'scale(1.15) rotate(-6deg)',offset:.3},{transform:`translate(${B[0]-e[0]}px,${B[1]-e[1]}px)`}],{duration:620,easing:'ease-in-out'})}
+  st={...st,n:N.n,deck:N.deck};wall();burst('spark',...B,20,.7);shine(slot());
+  if(c.r==='more'){speak(`全部で${N.n}戦になった`);await anim($('rd'),[{transform:'scale(1)'},{transform:'scale(1.5)'},{transform:'scale(1)'}],{duration:300})}
+  if(c.r==='rob'&&!E)speak('うばうカードが、もうない');
+  if(c.r==='all'&&n===1)speak('ほかに出すカードが、もうない');
+  if(S.s.join()!==N.s.join())await tally(S.s,N.s,B);
+  await wait(c.r==='more'||c.r==='rob'||c.r==='all'&&n===1?1000:400);
 }
 async function leave(){const o={duration:190,easing:'ease-in',fill:'forwards'};
   $('call').textContent='';$('why').innerHTML='';
@@ -538,7 +549,7 @@ async function begin(m,s){
   wall();turn();
   if(deal)document.querySelectorAll('#wall .cd').forEach((e,i)=>{e.classList.add('bk');setTimeout(()=>{if(e.isConnected)flip(e)},140+i*85)});
 }
-/* 10枚から3枚選ぶ。返すのは番号3つ */
+/* 15枚から3枚選ぶ。返すのは番号3つ */
 function deckPick(T,m){
   return new Promise(ok=>{
     const on=new Set(),KD=[['field','場'],['gain',esc(nm(0))+'が得'],['harm',esc(nm(1))+'が損']];
@@ -579,7 +590,7 @@ async function rematch(m){
 /* ---------- はじめの画面 ---------- */
 let R=null,seek=0;
 /* 古い画面をひらいたままの相手とは、ルールが合わない */
-const VER=16,OLD='どちらかの画面が古いままです。2人とも読み込みなおしてから、新しいリンクで始めてください。'; // 遊び方を変えたら VER と、上の ?v= を上げる
+const VER=17,OLD='どちらかの画面が古いままです。2人とも読み込みなおしてから、新しいリンクで始めてください。'; // 遊び方を変えたら VER と、上の ?v= を上げる
 const fits=room=>room.foe.v===VER||(room.close(),false);
 const net=async()=>{await fresh();return R=R||await TGRoom.open('janken')};
 /* スマホに残った古い画面のままつながないよう、サイトの版を見て、古ければ読み込みなおす */
@@ -594,7 +605,7 @@ const oops=e=>({none:'その部屋は見つかりません。',full:'この部�
 function home(){
   const off=ONLINE?'':'disabled',won=ids.filter(i=>(sv.cpu[i]||[0])[0]).length;
   show(`<div class="pp poster"><h1>連戦じゃんけん</h1><p>5戦して、勝ちの多いほうが勝ち。<br>3枚のデッキから、負けた人が1枚出せる。</p></div>
-  <div id="deco">${[['ban',1,-26],['lock',0,-13],['sudden',0,0],['lose',0,13],['swap',0,26]].map(([r,h,a],i)=>`<div class="cd ${['bad','bad','field','',''][i]}" style="transform:translate(${a*2.9}px,${Math.abs(a)**1.5*.17}px) rotate(${a*.62}deg);z-index:${i<3?i:4-i}"><span class="ar">${art({r,h})}</span><span class="nc">${NC[r]}</span></div>`).join('')}</div>
+  <div id="deco">${[['ban',1,-26],['rob',0,-13],['sudden',0,0],['lose',0,13],['all',0,26]].map(([r,h,a],i)=>`<div class="cd ${['bad','bad','field','',''][i]}" style="transform:translate(${a*2.9}px,${Math.abs(a)**1.5*.17}px) rotate(${a*.62}deg);z-index:${i<3?i:4-i}"><span class="ar">${art({r,h})}</span><span class="nc">${NC[r]}</span></div>`).join('')}</div>
   <div id="modes"><button class="sp" id="m2" ${off}>レート戦<small>${ONLINE?'知らない人と自動で対戦':'サイトに出すと遊べます'}</small></button>
   <div class="sub"><button id="m0">コンピューター<small>${won}/${ids.length}人に勝った</small></button><button id="m1" ${off}>友だちと<small>${ONLINE?'リンクを送って対戦':'サイトに出すと遊べます'}</small></button></div>
   <div class="row"><button id="snd" aria-pressed="${!!sv.snd}">音 ${sv.snd?'あり':'なし'}</button><button id="nb">名前を${myName()?'変える':'決める'}</button>${ONLINE?'<a href="../">ほかのゲーム</a>':''}</div></div>`);
@@ -670,7 +681,7 @@ async function rankSeek(){
 }
 $('pair').addEventListener('click',e=>{const b=e.target.closest('.cd');if(b&&!b.disabled&&chose)chose(+b.dataset.c)});
 $('hands').addEventListener('click',e=>{const b=e.target.closest('.hd');if(b&&!b.disabled)throwHand(+b.dataset.h)});
-$('w0').addEventListener('click',e=>{if(!busy&&!J.over(st)&&e.target.closest('.u0'))speak(st.round===J.LAST?'最終戦のあとは、カードを出せない':'カードは、じゃんけんに負けたときに出せる')});
+$('w0').addEventListener('click',e=>{if(!busy&&!J.over(st)&&e.target.closest('.u0'))speak(st.round===st.n?'最終戦のあとは、カードを出せない':'カードは、じゃんけんに負けたときに出せる')});
 addEventListener('keydown',e=>{const h='123'.indexOf(e.key);if(h<0||e.repeat||!$('home').hidden||$('hands').hidden)return;const b=$('hands').children[h];if(b&&!b.disabled)throwHand(h)});
 const q=new URLSearchParams(location.search).get('r');
 /* コンピューター戦は、とちゅうで閉じても、つづきから */
