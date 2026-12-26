@@ -60,12 +60,13 @@ button:focus-visible{outline:4px solid var(--blue);outline-offset:2px;border-rad
 #app::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 30%,#a06cff33,#3b1c7a99);opacity:0;transition:opacity .6s}#app.fd::before{opacity:1}
 #app.rw::before{opacity:1;background:var(--ray2),radial-gradient(circle at 50% 38%,#ffd84a,#ee9a0a)}#app.rl::before{opacity:1;background:var(--ray2),radial-gradient(circle at 50% 38%,#6d8fb4,#2f4460)}
 #big{position:relative;z-index:1;flex:1;min-height:0;margin:6px 0 -8px}#big img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%}
-/* 壁。上が相手のルール、下が自分のルール */
-#wall{flex:1;min-height:0;display:grid;grid-template-rows:1fr 1fr;padding:12px 10px 19px;gap:13px;z-index:1}
+/* 上から、相手のデッキ、グー・チョキ・パー（#tray）、自分のデッキ。自分のデッキを手の上に置くと、いまカードを使えるように見えるので、下に分ける */
+#wall{display:contents}#w1,#w0{flex:1 1 0;margin:13px 10px 0}#w1{margin-bottom:21px}#w0{order:1;margin:17px 10px calc(9px + env(safe-area-inset-bottom))}#app.ch1 #w0{margin-top:21px}
 .sd{position:relative;border-radius:8px;padding:17px 6px 6px;min-height:0}
 #w1{background:#c8202f26;box-shadow:inset 0 0 0 2px #c8202f80}#w0{background:#1c5fae26;box-shadow:inset 0 0 0 2px #1c5fae80}
-.sd>.tp{position:absolute;left:8px;top:-8px;color:#fff;z-index:2}
-#w1>.tp{background:var(--red)}#w0>.tp{background:var(--blue)}
+.sd>.tp:first-child{position:absolute;left:8px;top:-8px;color:#fff;z-index:2}
+#dn{position:absolute;right:8px;top:-8px;z-index:2;font-size:13px}
+#w1>.tp{background:var(--red)}#w0>.tp:first-child{background:var(--blue);max-width:calc(100% - 158px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sd .g{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;height:100%}
 /* カード。青は自分に有利、赤は相手に有利、紫は場。大きさは幅に合わせて変わる */
 .cd{--c:#3b8ff0;--d:#1b5fbd;position:relative;display:flex;flex-direction:column;container-type:inline-size;background:var(--pg);border-radius:9px;padding:4px;box-shadow:0 0 0 1px #0003,0 3px 6px #0006;text-align:center;overflow:hidden}
@@ -106,7 +107,7 @@ bdi{white-space:nowrap}
 #pair .cd[disabled]{cursor:default}#pair .cd.u1{background:var(--pg);box-shadow:none;opacity:.6}
 #pair.go .cd:not([disabled]){box-shadow:0 0 0 3px #ffd21f,0 5px 10px #0007}#pair.go .cd:not([disabled]):active{transform:translateY(-8px)}
 #pair .cd.sel{transform:translateY(-12px) scale(1.04);box-shadow:0 0 0 5px #ffd21f,0 9px 14px #0008}#pair .cd.no{opacity:.4}
-#app.ch0 #w0,#app.ch1 #w1{display:none}#app.ch0 #wall,#app.ch1 #wall{grid-template-rows:1fr}
+#app.ch0 #w0,#app.ch1 #w1{display:none}
 #skip{grid-column:1/-1;justify-self:center;min-height:44px;padding:0 24px;background:var(--tape);border-radius:5px;font-weight:700;font-size:15px;box-shadow:0 2px 3px #0005}#skip.sel{box-shadow:0 0 0 4px #ffe100}#skip.no{opacity:.4}
 /* はじめに3枚選ぶ */
 #home.pk{padding:calc(env(safe-area-inset-top) + 8px) 8px 0}
@@ -191,7 +192,7 @@ button[disabled]{cursor:not-allowed}.sub button[disabled],.sp[disabled]{filter:g
   </div>
   <div id="say2"></div>
   <div id="opp"></div>
-  <div id="wall"><div class="sd" id="w1"><span class="tp"></span><div class="g"></div></div><div class="sd" id="w0"><span class="tp"></span><div class="g"></div></div></div>
+  <div id="wall"><div class="sd" id="w1"><span class="tp"></span><div class="g"></div></div><div class="sd" id="w0"><span class="tp"></span><span class="tp" id="dn"></span><div class="g"></div></div></div>
   <div id="big" hidden><img alt=""></div>
   <div id="tray"><div id="cap"><span class="tp"></span></div><div id="pair"></div><div id="hands"></div><div id="res" hidden></div></div>
   <div id="arena" hidden><div id="fla"></div><div class="te" id="g1"></div><div class="te" id="g0"></div><div id="call"></div><div id="why"></div></div>
@@ -203,7 +204,7 @@ button[disabled]{cursor:not-allowed}.sub button[disabled],.sp[disabled]{filter:g
 </div>
 <script src="../lib/tg-record.js" data-home="off"></script>
 <script src="../lib/tg-room.js?v=2"></script>
-<script src="rules.js?v=13"></script>
+<script src="rules.js?v=14"></script>
 <script>
 {
 const $=i=>document.getElementById(i),J=JK,H=J.HANDS,rnd=Math.random;
@@ -321,7 +322,8 @@ function matchup(h){ // その手で、相手のどの手に勝ち、どの手�
 function tray(){
   const ok=J.legal(st,0);
   $('hands').hidden=false;$('opp').hidden=false;$('res').hidden=true;$('cap').hidden=false;$('pair').hidden=true;
-  $('cap').firstChild.textContent=J.over(st)?'カードなしの、一発勝負':st.round===J.LAST?'最終戦。もうカードは出せない':iced(0)?'この戦は負けても、カードを出せない':'負けたら、デッキから1枚出せる';
+  $('cap').firstChild.textContent=J.over(st)?'カードなしの、一発勝負':'どの手を出す？';
+  $('dn').textContent=st.round>=J.LAST||st.deck[0].every(c=>c.u)?'もう出せない':iced(0)?'負けても、出せない':'負けたら、1枚出せる';
   $('hands').innerHTML=[0,1,2].map(h=>{const no=!ok.includes(h);
     return `<button class="hd" data-h="${h}" ${no?'disabled':''} aria-label="${H[h]}を出す">${glove('me',FR[h][3])}<span class="nm">${H[h]}</span>${no?'<span class="ng">禁止</span>':''}<div class="mt">${matchup(h)}</div></button>`}).join('');
 }
@@ -365,7 +367,7 @@ async function throwHand(h){
   if(b===null||!J.legal(st,1).includes(b))return gone();
   const g0=$('g0'),g1=$('g1'),call=$('call');
   $('arena').className='';$('why').innerHTML='';call.className='';call.textContent='';pose(g0,'me',0);pose(g1,M.glove,0);
-  const tr=$('tray');anim(tr,[{transform:'none'},{transform:'translateY(105%)'}],{duration:190,easing:'ease-in'}).then(()=>{if($('res').hidden)tr.style.transform='translateY(105%)'});
+  const tr=$('tray');anim(tr,[{transform:'none'},{transform:'translateY(100vh)'}],{duration:190,easing:'ease-in'}).then(()=>{if($('res').hidden)tr.style.transform='translateY(100vh)'});
   speak('');$('opp').style.visibility='hidden';$('arena').hidden=false;
   const up=el=>anim(el,[{transform:'translateY(70%)'},{transform:'translateY(16%)'}],{duration:210,easing:'cubic-bezier(.2,.9,.3,1)',fill:'forwards'});
   await Promise.all([up(g0),up(g1)]);
@@ -415,12 +417,12 @@ async function throwHand(h){
   if(J.hold(S,l).length){
     const i=await choose(l,S);if(M!==m)return;if(i===null)return gone();
     if(i===J.SIZE){
-      speak(`${full(l)}は、出さなかった`);await anim($('tray'),[{transform:'none'},{transform:'translateY(105%)'}],{duration:190,easing:'ease-in'});$('tray').style.transform='translateY(105%)';$('app').classList.remove('ch0','ch1');await wait(l?700:200);
+      speak(`${full(l)}は、出さなかった`);await anim($('tray'),[{transform:'none'},{transform:'translateY(100vh)'}],{duration:190,easing:'ease-in'});$('tray').style.transform='translateY(100vh)';$('pair').hidden=true;$('hands').hidden=false;$('app').classList.remove('ch0','ch1');await wait(l?700:200);
     }else{
       const c=S.deck[l][i],was=S.s;S=J.play(S,i,l);
       /* 画面いっぱいに見せてから、デッキの元の場所か、場におさまる */
       const cutin=$('cut'),fly=$('fly'),kd=J.RULES[c.r].kind,W=$('app').clientWidth/2,Hh=$('app').clientHeight/2;fly.className='cd bk '+tint(c,l);fly.innerHTML=face(c,l);
-      await anim($('tray'),[{transform:'none'},{transform:'translateY(105%)'}],{duration:170,easing:'ease-in'});$('tray').style.transform='translateY(105%)';$('app').classList.remove('ch0','ch1');
+      await anim($('tray'),[{transform:'none'},{transform:'translateY(100vh)'}],{duration:170,easing:'ease-in'});$('tray').style.transform='translateY(100vh)';$('pair').hidden=true;$('hands').hidden=false;$('app').classList.remove('ch0','ch1');
       speak(`${full(l)}が出した`);se('peel');cutin.hidden=false;anim(cutin,[{backgroundColor:'#0000',opacity:.2},{opacity:1}],{duration:200});
       await anim(fly,[{transform:`translateY(${l?-Hh*1.6:Hh*1.6}px) scale(.4) rotate(-22deg)`},{transform:'none'}],{duration:300,easing:'cubic-bezier(.2,.9,.3,1)'});
       await flip(fly,120);se(kd);burst(c.r==='wash'?'foam':kd==='harm'?'drop':kd==='field'?'spark':'conf',W,Hh,34,1.1);
@@ -441,8 +443,8 @@ async function leave(){const o={duration:190,easing:'ease-in',fill:'forwards'};
 }
 async function next(S){
   const w=J.winner(S),m=M;
-  if(w>=0){if(S.champ>=0){$('tray').style.transform='translateY(105%)';await banner(`2連勝！ ${esc(full(w))}が、優勝`,'all',1500);if(M!==m)return}st=S;return finish(w)}
-  if(J.over(S)){st=S;$('tray').style.transform='translateY(105%)';
+  if(w>=0){if(S.champ>=0){$('tray').style.transform='translateY(100vh)';await banner(`2連勝！ ${esc(full(w))}が、優勝`,'all',1500);if(M!==m)return}st=S;return finish(w)}
+  if(J.over(S)){st=S;$('tray').style.transform='translateY(100vh)';
     await banner('同点！ カードをぜんぶはずして、ただのじゃんけんで決着','all',1700);se('peel')}
   if(M!==m)return;
   st=S;wall();turn();
@@ -576,7 +578,7 @@ async function rematch(m){
 /* ---------- はじめの画面 ---------- */
 let R=null,seek=0;
 /* 古い画面をひらいたままの相手とは、ルールが合わない */
-const VER=13,OLD='どちらかの画面が古いままです。2人とも読み込みなおしてから、新しいリンクで始めてください。'; // 遊び方を変えたら VER と、上の ?v= を上げる
+const VER=14,OLD='どちらかの画面が古いままです。2人とも読み込みなおしてから、新しいリンクで始めてください。'; // 遊び方を変えたら VER と、上の ?v= を上げる
 const fits=room=>room.foe.v===VER||(room.close(),false);
 const net=async()=>{await fresh();return R=R||await TGRoom.open('janken')};
 /* スマホに残った古い画面のままつながないよう、サイトの版を見て、古ければ読み込みなおす */
@@ -667,6 +669,7 @@ async function rankSeek(){
 }
 $('pair').addEventListener('click',e=>{const b=e.target.closest('.cd');if(b&&!b.disabled&&chose)chose(+b.dataset.c)});
 $('hands').addEventListener('click',e=>{const b=e.target.closest('.hd');if(b&&!b.disabled)throwHand(+b.dataset.h)});
+$('w0').addEventListener('click',e=>{if(!busy&&!J.over(st)&&e.target.closest('.u0'))speak(st.round===J.LAST?'最終戦のあとは、カードを出せない':'カードは、じゃんけんに負けたときに出せる')});
 addEventListener('keydown',e=>{const h='123'.indexOf(e.key);if(h<0||e.repeat||!$('home').hidden||$('hands').hidden)return;const b=$('hands').children[h];if(b&&!b.disabled)throwHand(h)});
 const q=new URLSearchParams(location.search).get('r');
 /* コンピューター戦は、とちゅうで閉じても、つづきから */

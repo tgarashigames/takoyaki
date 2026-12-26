@@ -2,7 +2,7 @@
    手は 0=グー 1=チョキ 2=パー。人は 0=あなた 1=相手。
    5戦して、勝ち数の多いほうが勝ち。あいこが3回つづいた戦は引き分けで、次の戦へ進む。
    はじめに、2人とも同じ15枚から3枚ずつ選んでデッキにする。デッキはおたがいに見える。負けた人は、デッキから1枚出せる（出さなくてもよい。5戦目はなし）。
-   カードは3種類が5枚ずつ。場=2人ともに効く。1枚だけで、新しい場が出ると入れかわる 得=出した人が得 損=相手が損
+   カードは3種類が5枚ずつ。場=2人ともに効く。1枚だけで、新しい場が出ると入れかわる 得=出した人が得 損=相手が損（どれも、1回効いたらおわる）
    st = {round, d:この戦のあいこの数, s:[勝ち数], run:[場「2連勝で優勝」が出てからの連勝], champ:優勝した人(なければ -1), deck:[3枚, 3枚]}
    カード = {r:名前, h:そのカードの手, u:0=まだ出していない 1=効いている 2=おわった 3=とけかけの氷（いまの負けには効いている）}
    5戦で同点なら、カードをぜんぶはずして、ただのじゃんけんで決める。 */
@@ -35,8 +35,8 @@
 
     ['steal', 'harm', '次の戦にMが勝つと、1勝うばう', { life: 'next', rob: 1 }],
     ['ban', 'harm', '次の戦、OはXを出せない', { life: 'next', ban: (h, k) => k === h }],
-    ['leak', 'harm', 'Oは、あいこのたびに−1勝', { ex: w => (w === 0 ? -1 : 0) }],
-    ['wash', 'harm', '場と、Oの効果中のカードを消す', { life: 'now', do: (S, p) => { S.deck = S.deck.map((D, q) => D.map(c => (c.u === 1 && (q !== p || RULES[c.r].kind === 'field') ? { ...c, u: 2 } : c))); } }],
+    ['leak', 'harm', '1回だけ、Oはあいこで−1勝', { life: 'once', ex: w => (w === 0 ? -1 : 0) }],
+    ['wash', 'harm', '場とOの効果を消し、1枚ごとに+1勝', { life: 'now', do: (S, p) => { let n = 0; S.deck = S.deck.map((D, q) => D.map(c => (c.u === 1 && (q !== p || RULES[c.r].kind === 'field') ? (n++, { ...c, u: 2 }) : c))); S.s[p] += Math.min(MOST - 1, n); } }],
     ['lock', 'harm', '1回だけ、Oは負けてもカードを出せない', { life: 'once', lock: 1 }]
   ];
   const RULES = {};
@@ -161,7 +161,7 @@
   /* あなたが勝つ見込みと、いちばん読まれにくい混ぜ方を出す。
      3戦先まで読み、その先は勝ち数の差と、残りのカードから見当をつける */
   const DEEP = 3;
-  const worth = (D, left) => { let v = 0, n = 0; for (const c of D) { if (c.u === 0) n++; else if (c.u === 1 && RULES[c.r].life === 'ever' && RULES[c.r].kind !== 'field') v += .4; } return v + .35 * Math.min(n, left - 1); };
+  const worth = (D, left) => { let v = 0, n = 0; for (const c of D) { if (c.u === 0) n++; else if (c.u === 1 && RULES[c.r].life !== 'next' && RULES[c.r].kind !== 'field') v += .4; } return v + .35 * Math.min(n, left - 1); };
   const guessV = st => { const left = LAST + 1 - st.round; return 1 / (1 + Math.exp(-(st.s[0] - st.s[1] + worth(st.deck[0], left) - worth(st.deck[1], left)) * 1.9 / Math.sqrt(left))); };
   /* 負けた人 p から見た、出せるカードそれぞれ（さいごは「出さない」）の見込み。[番号, 見込み] */
   const weigh = (S, p, memo = new Map(), end = S.round + DEEP - 1) => hold(S, p).concat(SIZE).map(i => { const v = think(play(S, i, p), memo, end).v; return [i, p ? 1 - v : v]; });
@@ -197,7 +197,7 @@
   const won = (st, p) => st.last[p] >= 0 && beats(st.last[p], st.last[1 - p]);
   const winsOver = (st, h) => [0, 1, 2].filter(b => judge(st, h, b).w === 1);
   /* 強さの目安。相手どうしの対戦で、デッキに入れたときに上がる勝率（%） */
-  const POWER = { leak: 6, steal: 6, lose: 5, bomb: 4, swap: 2, shield: 0, lock: 0, strong: -1, dice: -2, ban: -3, wash: -3, sudden: -3, rev: -3, power: -4, under: -4 };
+  const POWER = { lose: 4, steal: 3, ban: 2, bomb: 1, lock: 1, strong: 1, swap: 1, under: 0, wash: 0, leak: -1, rev: -1, dice: -1, power: -3, shield: -3, sudden: -6 };
   const RIVALS = {
     minami: { lv: 1, like: 'gain', name: '新人の南', call: '南', w: .62, rumor: '迷うと、ついグーを出す。', quirk: (st, B) => only(B, h => h === 0) },
     sato: { lv: 2, like: 'harm', name: '経理の佐藤', call: '佐藤', w: .75, rumor: '負けたときに、いちばん得な手を選びがち。', quirk: (st, B, t) => {
