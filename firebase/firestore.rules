@@ -4,9 +4,26 @@ service cloud.firestore {
     // 順位表：ゲームごとに1つのコレクション。どのゲームも mg_<id> を使う
     //   祭りばやし：mg_takoyaki / mg_kingyo / mg_shateki / mg_smartball2（2026-12-24 にリセットして作り直した）
     //   ミニゲーム（共通の記録部品 tg-record.js）：mg_<ゲームのid>。新しいゲームを足してもルールの書き換えはいらない
-    // 点数の上限はなし（JavaScriptで正確に扱える整数 9007199254740991 まで）
+    // 点数の範囲は scoreOk。ふつうに遊んで出る点数よりずっと広くしてあり、けた外れのにせの点数だけを断る
     function isBoard(board) {
       return board.matches('mg_[a-z0-9]{1,20}');
+    }
+    // [いちばん小さい点数, いちばん大きい点数]。ここにないゲームは 1〜1000万。
+    // 1000万をこえるゲームや、タイムのように小さいほど良いゲームを足すときは、ここに1行足す
+    function scoreOk(board, s) {
+      let r = {
+        'mg_takoyaki': [1, 500000],     // 祭りばやしの4つは、ゲーム側の MAXSC と同じ
+        'mg_kingyo': [1, 500000],
+        'mg_shateki': [1, 500000],
+        'mg_smartball2': [1, 500000],
+        'mg_coaster': [1, 1000000],
+        'mg_saikoubi': [1, 50000],      // 人数
+        'mg_chartsurf': [1, 100000000], // もうけが倍々にふえる
+        'mg_wrap': [20, 10000000],      // 0.1秒きざみのタイム。2秒より速いものは断る
+        'mg_bottleout': [1, 1000000]    // 何本目の瓶か
+      }.get(board, [1, 10000000]);
+      // ぜんぶ大当たりは公開を終えたので、もう受け付けない（前の記録は残してある）
+      return board != 'mg_zenbu' && s is int && s >= r[0] && s <= r[1];
     }
     match /{board}/{entry} {
       allow get: if isBoard(board);
@@ -18,9 +35,7 @@ service cloud.firestore {
                     && request.resource.data.name is string
                     && request.resource.data.name.size() >= 1
                     && request.resource.data.name.size() <= 10
-                    && request.resource.data.score is int
-                    && request.resource.data.score > 0
-                    && request.resource.data.score <= 9007199254740991
+                    && scoreOk(board, request.resource.data.score)
                     && request.resource.data.at == request.time;
       allow update, delete: if false;
     }
@@ -127,7 +142,7 @@ service cloud.firestore {
       let e = getAfter(/databases/$(database)/documents/$(board)/$(x.i)).data;
       return x is map
              && x.keys().hasOnly(['i', 'n', 's']) && x.keys().hasAll(['i', 'n', 's'])
-             && x.i is string && x.n == e.name && x.s == e.score
+             && x.i is string && x.n == e.name && x.s == e.score && scoreOk(board, x.s)
              && !(x in o)
              && (p == 0 || (asc ? o[p - 1].s <= x.s : o[p - 1].s >= x.s))
              && (p == m || (asc ? x.s < o[p].s : x.s > o[p].s));
