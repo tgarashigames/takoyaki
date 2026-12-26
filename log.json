@@ -1,9 +1,5 @@
 {
- "pending": {
-  "id": "k-30d",
-  "slot": "2026-12-28 19:00",
-  "at": "2026-12-28T10:00:00.000Z"
- },
+ "pending": null,
  "posts": [
   {
    "id": "k-01d",
@@ -325,6 +321,20 @@
    "game": null,
    "media": null,
    "hook": "昔のFlash倉庫みたいなサイトがもうないから、自分で作ってる",
+   "qt": null
+  },
+  {
+   "id": "k-30d",
+   "bufferId": "6b3039c2e70c382fd89dfc7f",
+   "slot": "2026-12-28 19:00",
+   "at": "2026-12-28T10:00:00.000Z",
+   "link": null,
+   "text": "年末の特番、長すぎて最初のほう誰も覚えてないんじゃないかな",
+   "pattern": "ぼやき",
+   "audience": "new",
+   "game": null,
+   "media": null,
+   "hook": "年末の特番、長すぎて最初のほう誰も覚えてないんじゃないかな",
    "qt": null
   }
  ],
