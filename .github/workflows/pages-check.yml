@@ -1,0 +1,33 @@
+# 全ページの確認。ひらいたときのエラー、切れたリンク、noindex や description の入れ忘れを見つける。
+# 中身は .github/pages/check.mjs。広告・解析・Firebase への通信は止めるので、本番の記録には触らない。
+name: 全ページを確認
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: ファイルの確認
+        run: node .github/pages/check.mjs
+      - name: ブラウザで全ページをひらく
+        run: |
+          mkdir -p "$RUNNER_TEMP/pw"
+          npm install --prefix "$RUNNER_TEMP/pw" --no-save --ignore-scripts --no-audit --no-fund playwright-core@1.49.1
+          PW_DIR="$RUNNER_TEMP/pw" node .github/pages/check.mjs --browser
