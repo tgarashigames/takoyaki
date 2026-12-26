@@ -1,9 +1,5 @@
 {
- "pending": {
-  "id": "k-49",
-  "slot": "2026-12-27 19:00",
-  "at": "2026-12-27T10:00:00.000Z"
- },
+ "pending": null,
  "posts": [
   {
    "id": "k-01d",
@@ -256,6 +252,20 @@
    "media": "img/play/kanransha.mp4",
    "hook": "サボってる園長を観覧車から探して、写真に撮るゲーム作った",
    "qt": "撮ると、言いわけしてから逃げます。「降り方が、わからないんです」じゃないんだよ\n\ntgarashigames.com/kanransha/"
+  },
+  {
+   "id": "k-49",
+   "bufferId": "6b2f6b7f73b72b98a402376f",
+   "slot": "2026-12-27 19:00",
+   "at": "2026-12-27T10:00:00.000Z",
+   "link": null,
+   "text": "ラップの端を探すゲームを作りました。\n\n家でもできます。\n\ntgarashigames.com/wrap/",
+   "pattern": "一文ゲーム",
+   "audience": "new",
+   "game": "wrap",
+   "media": "img/play/wrap.mp4",
+   "hook": "ラップの端を探すゲームを作りました。",
+   "qt": null
   }
  ],
  "failed": [],
