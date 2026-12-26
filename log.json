@@ -1,19 +1,5 @@
 {
- "pending": {
-  "id": "qt:s-03",
-  "slot": "2026-12-27 13:00",
-  "at": "2026-12-27T04:00:00.000Z",
-  "quote": {
-   "of": "s-03",
-   "kind": "ask",
-   "slot": "2026-12-27 13:00",
-   "at": "2026-12-27T04:00:00.000Z",
-   "link": null,
-   "text": "神社から出られなくなるゲーム作った\n\n狐が、祭りの景品もらえなくてすねてる。それだけの理由で閉じ込めてくる\n\ntgarashigames.com/jinja/",
-   "media": "img/play/jinja-page.png",
-   "ofText": ""
-  }
- },
+ "pending": null,
  "posts": [
   {
    "id": "k-01d",
@@ -325,6 +311,17 @@
    "media": "img/play/matsuri-page.png",
    "ofText": "",
    "bufferId": "6b2ec28e6a8dfd2bf7e6ef2f"
+  },
+  {
+   "of": "s-03",
+   "kind": "ask",
+   "slot": "2026-12-27 13:00",
+   "at": "2026-12-27T04:00:00.000Z",
+   "link": null,
+   "text": "神社から出られなくなるゲーム作った\n\n狐が、祭りの景品もらえなくてすねてる。それだけの理由で閉じ込めてくる\n\ntgarashigames.com/jinja/",
+   "media": "img/play/jinja-page.png",
+   "ofText": "",
+   "bufferId": "6b2f6b7c3b7750b7eae2235f"
   }
  ]
 }
