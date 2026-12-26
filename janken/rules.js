@@ -22,22 +22,22 @@
      flip あべこべ dice 勝つと1〜3勝 boom あいこで2人とも0勝 sudden 先に2回勝つと優勝（入った勝ち数ではなく、勝った回数で数える） trade 勝つと勝ち数を交換 lock 負けてもカードを出せない sock 持っている人がいて、勝つと相手へうつる。さいごの戦がおわったときに持っている人は−2勝 gacha 別のカードに化ける */
   const LIST = [
     ['rev', 'field', '勝ち負けが、あべこべ', { flip: 1 }],
-    ['dice', 'field', '勝つと、1〜3勝のどれか', { dice: 1 }],
-    ['bomb', 'field', 'あいこになると、2人とも0勝', { boom: 1 }],
-    ['sudden', 'field', 'ここから先に2回勝った人が、優勝', { sudden: 1 }],
-    ['more', 'field', '戦いが、1戦ふえる', { life: 'now', do: S => { S.n++; } }],
+    ['dice', 'field', '勝つと、1〜3勝入る', { dice: 1 }],
+    ['bomb', 'field', 'あいこで、2人とも0勝', { boom: 1 }],
+    ['sudden', 'field', '先に2回勝てば、優勝', { sudden: 1 }],
+    ['more', 'field', '1戦ふえる', { life: 'now', do: S => { S.n++; } }],
 
     ['under', 'gain', '次の戦、Mはあいこでも勝ち', { life: 'next', out: (c, h, w) => (w === 0 ? 1 : undefined) }],
-    ['swap', 'gain', '次の戦にMが勝つと、勝ち数を交換', { life: 'next', trade: 1 }],
+    ['swap', 'gain', '次の戦、Mが勝てば勝ち数を交換', { life: 'next', trade: 1 }],
     ['lose', 'gain', '次の戦、Mは負けると+2勝', { life: 'next', ex: w => (w < 0 ? 2 : 0) }],
-    ['undo', 'gain', '2人の勝ち数を、2戦前にもどす', { life: 'now', do: S => { S.s = S.past[0].slice(); } }],
-    ['gacha', 'gain', 'ランダムで1枚引き、その場で使う', { life: 'now', gacha: 1 }],
+    ['undo', 'gain', '勝ち数を、2戦前にもどす', { life: 'now', do: S => { S.s = S.past[0].slice(); } }],
+    ['gacha', 'gain', 'ランダムで1枚引いて使う', { life: 'now', gacha: 1 }],
 
     ['ban', 'harm', '次の戦、OはXを出せない', { life: 'next', ban: (h, k) => k === h }],
     ['wash', 'harm', '場とOの効果を消し、1枚ごとに+1勝', { life: 'now', do: (S, p) => { let n = 0; S.deck = S.deck.map((D, q) => D.map(c => (c.u === 1 && (q !== p || RULES[c.r].kind === 'field') ? (n++, { ...c, u: 2 }) : c))); S.s[p] += Math.min(2, n); } }],
-    ['lock', 'harm', '1回だけ、Oは負けてもカードを出せない', { life: 'once', lock: 1 }],
-    ['sock', 'harm', '勝つとうつる。最後に持つ人は−2勝', { sock: 1, do: (S, p, i) => { S.deck[p][i] = { ...S.deck[p][i], at: 1 - p }; } }],
-    ['rob', 'harm', 'Oの残りから、左の1枚をうばう', { life: 'now', do: (S, p, i) => {
+    ['lock', 'harm', 'Oは次に負けても、カードを出せない', { life: 'once', lock: 1 }],
+    ['sock', 'harm', '最後に持っていると−2勝。勝てば相手へ', { sock: 1, do: (S, p, i) => { S.deck[p][i] = { ...S.deck[p][i], at: 1 - p }; } }],
+    ['rob', 'harm', 'Oのカードを、左から1枚うばう', { life: 'now', do: (S, p, i) => {
       const k = S.deck[1 - p].findIndex(c => c.u === 0); if (k < 0) return;
       const got = S.deck[1 - p][k]; S.deck = S.deck.map((D, q) => D.map((c, x) => (q === p ? (x === i ? got : c) : x === k ? { ...c, u: 4 } : c)));
     } }]
