@@ -1,9 +1,5 @@
 {
- "pending": {
-  "id": "k-21e",
-  "slot": "2026-12-28 07:00",
-  "at": "2026-12-27T22:00:00.000Z"
- },
+ "pending": null,
  "posts": [
   {
    "id": "k-01d",
@@ -283,6 +279,20 @@
    "game": null,
    "media": null,
    "hook": "もう休み入った人いる？？ 早すぎない？",
+   "qt": null
+  },
+  {
+   "id": "k-21e",
+   "bufferId": "6b2f6b849150bd720a93d581",
+   "slot": "2026-12-28 07:00",
+   "at": "2026-12-27T22:00:00.000Z",
+   "link": null,
+   "text": "今日が仕事納めの人、なにとぞ生き延びてほしい\n\nもう休みの人は知らん",
+   "pattern": "ふざけ",
+   "audience": "new",
+   "game": null,
+   "media": null,
+   "hook": "今日が仕事納めの人、なにとぞ生き延びてほしい",
    "qt": null
   }
  ],
