@@ -56,10 +56,23 @@ export function nextSlots(now, cfg) {
 /** 予約ずみ・投稿ずみのどれとも4時間以上あいているか */
 export const isFree = (at, times, cfg) => times.every(t => Math.abs(at - t) >= cfg.minGapMinutes * 60e3);
 
-/** 次に出す投稿。only（日付か、日付と時刻の指定）が合うものを先に出し、合わないものは出さない。 */
-export function pickNext(posts, log, slot) {
+/** その日に、ゲームの紹介をもう1本出してよいか。紹介に数えるのは、game が付いた投稿、asks の文、ゲームの投稿の引用。only でその日に決めてある紹介の分は、先に空けておく */
+export function introOk(day, only, posts, asks, log, cfg) {
+  const max = cfg.maxIntrosPerDay ?? Infinity;
+  const quotes = log.quotes || [];
+  const used = new Set([...log.posts.map(p => p.id), ...quotes.map(q => q.of), ...log.failed.map(f => f.id.replace(/^qt:/, ''))]);
+  const games = new Set(log.posts.filter(p => p.game).map(p => p.id));
+  const done = log.posts.filter(p => p.game && p.slot?.startsWith(day)).length
+    + quotes.filter(q => q.slot?.startsWith(day) && (q.kind === 'ask' || games.has(q.of))).length;
+  if (only?.startsWith(day)) return done < max;
+  const held = [...posts.filter(p => p.game), ...asks].filter(p => p.only?.startsWith(day) && !used.has(p.id)).length;
+  return done + held < max;
+}
+
+/** 次に出す投稿。only（日付か、日付と時刻の指定）が合うものを先に出し、合わないものは出さない。ゲームの紹介は、1日の本数を超えたら飛ばす。 */
+export function pickNext(posts, log, slot, asks, cfg) {
   const used = new Set([...log.posts.map(p => p.id), ...log.failed.map(f => f.id)]);
-  const left = posts.filter(p => !used.has(p.id));
+  const left = posts.filter(p => !used.has(p.id) && (!p.game || introOk(slot.day, p.only, posts, asks, log, cfg)));
   return left.find(p => p.only === slot.key) || left.find(p => p.only === slot.day) || left.find(p => !p.only) || null;
 }
 
@@ -75,16 +88,16 @@ export const quoteSlots = (now, cfg, days = cfg.lookaheadDays) => ['quote', 'ask
   .sort((a, b) => a.at - b.at);
 
 /** その枠に出すもの。ask は紹介の文を上から順に、quote は自分の投稿へのひとことを返す。日付と時刻を指定した紹介（only が 2027-01-01 13:00 の形）は、引用の枠でも先に出す。紹介がない日は、紹介の枠でも引用を出す。src は引用する投稿（なければ、ふつうの投稿） */
-export function pickExtra(slot, asks, sent, log, cfg) {
+export function pickExtra(slot, posts, asks, sent, log, cfg) {
   const used = new Set([...(log.quotes || []).map(q => q.of), ...log.failed.map(f => f.id)]);
-  const ready = asks.filter(a => !used.has(a.id) && !used.has(`qt:${a.id}`) && (!a.only || a.only === slot.day || a.only === slot.key))
+  const ready = asks.filter(a => !used.has(a.id) && !used.has(`qt:${a.id}`) && (!a.only || a.only === slot.day || a.only === slot.key) && introOk(slot.day, a.only, posts, asks, log, cfg))
     .map(a => ({ kind: 'ask', of: a.id, text: a.text, media: a.media, only: a.only, wants: a.quote, src: a.quote ? sent.find(p => p.id === a.quote && p.link && p.at < slot.at - 20 * 3600e3) : null }))
     .filter(a => !a.wants || a.src);
   const timed = ready.find(a => a.only === slot.key);
   if (timed) return timed;
   const intro = slot.kind === 'ask' && (ready.find(a => a.only) || ready[0]);
   if (intro) return intro;
-  const src = pickQuote(sent, log, slot.at, cfg);
+  const src = pickQuote(introOk(slot.day, null, posts, asks, log, cfg) ? sent : sent.filter(p => !p.game), log, slot.at, cfg);
   return src && { kind: 'quote', of: src.id, text: src.qt, src };
 }
 
@@ -99,7 +112,7 @@ export function pickQuote(sent, log, at, cfg) {
 /** 記録の投稿に、いまのストックのひとことを合わせる。ひとことは、投稿が出たあとからでも足せる */
 export function quotable(posts, log) {
   const by = new Map(posts.map(p => [p.id, p]));
-  return log.posts.map(p => ({ id: p.id, at: Date.parse(p.at), link: p.link, text: p.text, qt: by.has(p.id) ? by.get(p.id).qt : p.qt }));
+  return log.posts.map(p => ({ id: p.id, at: Date.parse(p.at), link: p.link, text: p.text, game: p.game, qt: by.has(p.id) ? by.get(p.id).qt : p.qt }));
 }
 
 /** これから出る投稿の一覧（Markdown）。前半は Buffer にある予約、後半はストックを順に当てはめた見込み。 */
@@ -112,27 +125,26 @@ export function schedulePage(posts, log, scheduled, now, cfg, asks = []) {
   }));
   const times = rows.filter(r => r.quoted === null).map(r => r.at);
   const taken = new Set(log.posts.map(p => p.slot));
-  const plan = { posts: [...log.posts], failed: log.failed };
+  const plan = { posts: [...log.posts], quotes: [...(log.quotes || [])], failed: log.failed };
   const later = [];
   for (const slot of nextSlots(now, { ...cfg, lookaheadDays: 60 })) {
     if (taken.has(slot.key) || !isFree(slot.at, times, cfg)) continue;
-    const item = pickNext(posts, plan, slot);
+    const item = pickNext(posts, plan, slot, asks, cfg);
     if (!item) break;
-    plan.posts.push(item);
+    plan.posts.push({ ...item, slot: slot.key });
     times.push(slot.at);
     rows.push({ at: slot.at, text: item.text, media: item.media, quoted: null });
-    later.push({ id: item.id, at: slot.at, link: '予定', text: item.text, qt: item.qt });
+    later.push({ id: item.id, at: slot.at, link: '予定', text: item.text, game: item.game, qt: item.qt });
   }
   const last = Math.max(0, ...rows.map(r => r.at));
-  const done = { quotes: [...(log.quotes || [])], failed: log.failed };
-  const booked = new Set(done.quotes.map(q => q.slot));
+  const booked = new Set(plan.quotes.map(q => q.slot));
   const sources = [...quotable(posts, log).map(p => ({ ...p, link: p.link || '予定' })), ...later];
   for (const slot of quoteSlots(now, cfg, 60)) {
     if (slot.at > last) break;
     if (booked.has(slot.key) || !isFree(slot.at, times, { minGapMinutes: cfg.quote.gapMinutes })) continue;
-    const x = pickExtra(slot, asks, sources, done, cfg);
+    const x = pickExtra(slot, posts, asks, sources, plan, cfg);
     if (!x) continue;
-    done.quotes.push({ of: x.of });
+    plan.quotes.push({ of: x.of, kind: x.kind, slot: slot.key });
     rows.push({ at: slot.at, text: x.text, media: x.media, ask: x.kind === 'ask', quoted: first(x.src?.text || '') });
   }
   rows.sort((a, b) => a.at - b.at);
@@ -198,6 +210,8 @@ export function check(posts, cfg, root, asks = []) {
     if (p.qt && /[@＠]/.test(p.qt)) no('引用のひとことに、ほかの人への @ は入れない');
     for (const q of posts.slice(0, i)) if (similarity(p.text, q.text) > 0.5) no(`${q.id} とほぼ同じ文`);
   });
+  const days = [...posts.filter(p => p.game), ...asks].map(p => p.only?.slice(0, 10)).filter(Boolean);
+  for (const d of new Set(days)) if (days.filter(x => x === d).length > cfg.maxIntrosPerDay) bad.push(`${d}: ゲームの紹介は1日${cfg.maxIntrosPerDay}本まで`);
   for (let s = 0; s < posts.length; s += 35) {
     const week = posts.slice(s, s + 35);
     const share = week.filter(p => p.audience === 'new').length / week.length;

@@ -4,6 +4,7 @@
   "slots": ["07:00", "11:00", "15:00", "19:00", "23:00"],
   "quote": { "slots": ["13:00"], "from": "2026-12-25", "minAgeHours": 20, "maxAgeDays": 14, "gapMinutes": 100, "aheadHours": 26 },
   "ask": { "slots": ["21:00"], "from": "2026-12-24" },
+  "maxIntrosPerDay": 1,
   "minGapMinutes": 240,
   "maxQueued": 10,
   "leadMinutes": 20,
