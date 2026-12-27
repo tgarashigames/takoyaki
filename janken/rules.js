@@ -37,12 +37,12 @@
     ['wash', 'harm', '場とOの効果を消し、1枚ごとに+1勝', { life: 'now', do: (S, p) => { let n = 0; S.deck = S.deck.map((D, q) => D.map(c => (c.u === 1 && (q !== p || RULES[c.r].kind === 'field') ? (n++, { ...c, u: 2 }) : c))); S.s[p] += Math.min(2, n); } }],
     ['lock', 'harm', 'Oは次に負けても、カードを出せない', { life: 'once', lock: 1 }],
     ['sock', 'harm', '最後に持っていると−2勝。勝てば相手へ', { sock: 1, do: (S, p, i) => { S.deck[p][i] = { ...S.deck[p][i], at: 1 - p }; } }],
-    ['rob', 'harm', 'Oのカードを、左から1枚うばう', { life: 'now', do: (S, p, i) => {
-      const k = S.deck[1 - p].findIndex(c => c.u === 0); if (k < 0) return;
+    ['rob', 'harm', 'Oのカードを、ランダムで1枚うばう', { life: 'now', luck: 1, do: (S, p, i, x) => {
+      const L = left(S, 1 - p), k = L[Math.floor(x * L.length)]; if (k === undefined) return;
       const got = S.deck[1 - p][k]; S.deck = S.deck.map((D, q) => D.map((c, x) => (q === p ? (x === i ? got : c) : x === k ? { ...c, u: 4 } : c)));
     } }]
   ];
-  const RULES = {};
+  const RULES = {}, left = (S, p) => S.deck[p].map((c, i) => (c.u ? -1 : i)).filter(i => i >= 0); // left は、まだ出していないカードの番号
   for (const [id, kind, t, o] of LIST) RULES[id] = { kind, t, life: 'ever', ...o };
   /* p は出した人。N は [あなたの呼び名, 相手の呼び名]。名前の中の X や M まで置きかえないよう、1回で見る */
   const say = (r, h, p = 0, N = ['自分', '相手']) => RULES[r].t.replace(/[XLWMO]/g, k => (k === 'M' ? N[p] : k === 'O' ? N[1 - p] : HANDS[(h + { X: 0, L: 1, W: 2 }[k]) % 3]));
@@ -117,19 +117,19 @@
   }
   /* 負けた人 p が出せるカードの番号。さいごの戦のあとは、もう出せない */
   const iced = (S, p) => S.deck[1 - p].some(c => c.u === 3);
-  const hold = (S, p) => (over(S) || iced(S, p) ? [] : S.deck[p].map((c, i) => (c.u ? -1 : i)).filter(i => i >= 0));
-  function put(S, i, p) { // 1枚を出す
+  const hold = (S, p) => (over(S) || iced(S, p) ? [] : left(S, p));
+  function put(S, i, p, x) { // 1枚を出す
     const R = RULES[S.deck[p][i].r], now = R.life === 'now', f = R.kind === 'field' && !now, n = { ...S, s: S.s.slice(), run: f ? [0, 0] : S.run };
     n.deck = S.deck.map((D, q) => D.map((c, k) => (q === p && k === i ? { ...c, u: now ? 2 : 1 } : f && RULES[c.r].kind === 'field' && c.u === 1 ? { ...c, u: 2 } : c)));
-    if (R.do) R.do(n, p, i);
+    if (R.do) R.do(n, p, i, x);
     return n;
   }
-  /* 人 p が、デッキの i 番めを出す。進んだ順に、そのたびの形をならべる。ふつうは1つ。「ガチャ」は、化けたところと、化けたカードが出たところの2つ。x は 0〜1（何に化けるか） */
+  /* 人 p が、デッキの i 番めを出す。進んだ順に、そのたびの形をならべる。ふつうは1つ。「ガチャ」は、化けたところと、化けたカードが出たところの2つ。x は 0〜1（何に化けるか、どれをうばうか） */
   const CAPS = LIST.map(c => c[0]).filter(r => !RULES[r].gacha);
   function steps(S, i, p, x = 0) {
-    if (!RULES[S.deck[p][i].r].gacha) return [put(S, i, p)];
-    const k = Math.floor(x * CAPS.length * 3), got = { r: CAPS[Math.floor(k / 3)], h: k % 3, u: 0 }, T = { ...S, deck: S.deck.map((D, q) => D.map((c, y) => (q === p && y === i ? got : c))) };
-    return [T, put(T, i, p)];
+    if (!RULES[S.deck[p][i].r].gacha) return [put(S, i, p, x)];
+    const y = x * CAPS.length * 3, k = Math.floor(y), got = { r: CAPS[Math.floor(k / 3)], h: k % 3, u: 0 }, T = { ...S, deck: S.deck.map((D, q) => D.map((c, j) => (q === p && j === i ? got : c))) };
+    return [T, put(T, i, p, y - k)];
   }
   /* i が SIZE なら出さない */
   const play = (S, i, p, x) => (i === SIZE ? S : steps(S, i, p, x).pop());
@@ -174,10 +174,10 @@
   const worth = (D, left) => { let v = 0, n = 0; for (const c of D) { if (c.u === 0) n++; else if (c.u === 1 && RULES[c.r].life !== 'next' && RULES[c.r].kind !== 'field' && !RULES[c.r].sock) v += .4; } return v + .35 * Math.min(n, left - 1); };
   const guessV = st => { const left = st.n + 1 - st.round; return 1 / (1 + Math.exp(-(st.s[0] - st.s[1] + worth(st.deck[0], left) - worth(st.deck[1], left)) * 1.9 / Math.sqrt(left))); };
   /* 負けた人 p から見た、出せるカードそれぞれ（さいごは「出さない」）の見込み。[番号, 見込み] */
-  /* ガチャは、化けるカードの見込みをならす。先を読むとちゅうでは、3枚だけで見当をつける */
+  /* ガチャは化けるカードの、どろぼう猫はうばうカードの見込みをならす。ガチャは、先を読むとちゅうでは、3枚だけで見当をつける */
   const ALL = CAPS.map((_, i) => (i + .5) / CAPS.length), FEW = ['ban', 'dice', 'lose'].map(r => ALL[CAPS.indexOf(r)]);
   const weigh = (S, p, memo, end = S.round + DEEP - 1) => { const top = !memo; memo = memo || new Map(); return hold(S, p).concat(SIZE).map(i => {
-    const X = i < SIZE && RULES[S.deck[p][i].r].gacha ? (top ? ALL : FEW) : [0], v = X.reduce((a, x) => a + think(play(S, i, p, x), memo, end).v, 0) / X.length;
+    const R = i < SIZE ? RULES[S.deck[p][i].r] : {}, n = left(S, 1 - p).length, X = R.gacha ? (top ? ALL : FEW) : R.luck && n ? Array.from({ length: n }, (_, q) => (q + .5) / n) : [0], v = X.reduce((a, x) => a + think(play(S, i, p, x), memo, end).v, 0) / X.length;
     return [i, p ? 1 - v : v]; }); };
   function after(st, a, b, memo, end) { // 勝負がついたあとの見込み。負けた人は、いちばんよいカードを出す
     const f = field(st), D = f && RULES[f.r].dice && !over(st) ? [.1, .5, .9] : [.5]; let sum = 0;
