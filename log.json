@@ -1,9 +1,5 @@
 {
- "pending": {
-  "id": "k-26d",
-  "slot": "2026-12-29 07:00",
-  "at": "2026-12-28T22:00:00.000Z"
- },
+ "pending": null,
  "posts": [
   {
    "id": "k-01d",
@@ -353,6 +349,20 @@
    "game": null,
    "media": null,
    "hook": "相手の名前思い出せないまま、30分楽しくしゃべれる人、尊敬する",
+   "qt": null
+  },
+  {
+   "id": "k-26d",
+   "bufferId": "6b30bd2808ffecf39ed1d11d",
+   "slot": "2026-12-29 07:00",
+   "at": "2026-12-28T22:00:00.000Z",
+   "link": null,
+   "text": "「来年やります」が使えるの、あと3日ですわよ",
+   "pattern": "ぼやき",
+   "audience": "new",
+   "game": null,
+   "media": null,
+   "hook": "「来年やります」が使えるの、あと3日ですわよ",
    "qt": null
   }
  ],
