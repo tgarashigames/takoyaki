@@ -151,7 +151,7 @@ function step(dt){T+=dt;wv+=(-wob*190-wv*7)*dt;wob+=wv*dt;shake=max(0,shake-dt*3
  if(S==='over'){if(F.dead==='air'){F.y-=dt*(30+T*90);F.x+=cos(T*9)*160*dt;F.a+=sin(T*9)*4*dt;F.air=max(0,F.air-dt*.7)}if(F.dead==='moon'){F.vy*=1-3*dt;F.y+=F.vy*dt;F.a*=1-2*dt}if(T>(F.dead==='air'?1.7:F.dead==='moon'?2.2:1.15))finish()}
  if(F&&(S==='fly'||S==='over'&&F.dead==='air'))rope(dt);else if(F&&S==='over'&&F.dead!=='moon')for(let i=0;i<str.length;i++){str[i].y-=dt*(90+T*260);str[i].x+=sin(tm*6+i*.7)*.5}
  else if(F&&S==='over')rope(dt);
- if(F&&S!=='end'){const tx=F.x*.8+F.vx*.12,ty=max(0,F.y-(H*.4-GROUND)+min(60,F.vy*.12));cx+=(tx-cx)*min(1,dt*3.2);cy+=(ty-cy)*min(1,dt*(S==='over'?2:4.5))}
+ if(F&&S!=='end'){const tx=F.x+F.vx*.45,ty=max(0,F.y-(H*.4-GROUND)+min(60,F.vy*.12));cx+=(tx-cx)*min(1,dt*3.2);cy+=(ty-cy)*min(1,dt*(S==='over'?2:4.5))}
  for(const p of puffs)p.t+=dt;puffs=puffs.filter(p=>p.t<.35)}
 /* 危ないものが近いと、びっくりする */
 function look(){if(F.dead==='moon')return 2;for(const o of sky(F.x,F.y+70,150,F.t))for(const q of o.p)if(q.pop&&hypot(q.x-F.x,q.y-F.y)<s.size*.6+75)return 1;return 0}
