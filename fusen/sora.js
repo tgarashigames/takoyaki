@@ -44,16 +44,16 @@ function build(raw){
 const WHEEL={x:26,y:400,r:124,n:7,v:.42};
 function sky(x,y,w,t){const o=[],row=(y0,y1,g,f)=>{for(let i=max(0,floor((y-w-y0)/g));i<=min((y1-y0)/g,ceil((y+w-y0)/g));i++)f(i,y0+i*g)},col=(per,off,f)=>{for(let k=floor((x-w-off)/per);k<=ceil((x+w-off)/per);k++)f(k,off+k*per)};
  if(y-w<WHEEL.y+WHEEL.r+60){const W=WHEEL,p=[];for(let i=0;i<W.n;i++){const a=t*W.v+i/W.n*TAU;p.push({x:W.x+cos(a)*W.r,y:W.y+sin(a)*W.r-8,r:18})}o.push({k:'wheel',x:W.x,y:W.y,t,p})}
- row(700,3700,200,(i,h)=>{const d=i%2?1:-1,v=38+hash(i,1)*46;col(270+hash(i,2)*70,hash(i,3)*330+d*v*t,(k,X)=>{const Y=h+sin(t*1.4+k*2+i)*16;o.push({k:'crow',x:X,y:Y,d,f:k*1.7+i,p:[{x:X+d*25,y:Y+3,r:5,pop:'crow'},{x:X,y:Y,r:16}]})})});
- row(2900,5900,230,(i,h)=>col(255+hash(i,5)*60,hash(i,6)*300+(i%2?6:-6)*t,(k,X)=>{const s=.8+hash(i+k*3,7)*.5;o.push({k:'cloud',x:X,y:h,s,p:[[-46,0,20],[-18,12,28],[18,8,30],[46,-2,20]].map(q=>({x:X+q[0]*s,y:h+q[1]*s,r:q[2]*s}))})}));
- row(4500,7700,240,(i,h)=>{const d=i%2?-1:1,v=95+hash(i,8)*50;col(500+hash(i,9)*100,hash(i,10)*600+d*v*t,(k,X)=>{const p=[{x:X+d*42,y:h,r:13,pop:'plane'},{x:X+d*8,y:h,r:17},{x:X-d*26,y:h+6,r:12}];for(let q=0;q<5;q++)p.push({x:X-d*(78+q*24),y:h+sin(t*5+q)*3,r:13});o.push({k:'plane',x:X,y:h,d,f:i+k,p})})});
- row(7300,9750,160,(i,h)=>col(175,hash(i,11)*175,(k,X)=>{const r=9+hash(i,k+12)*7,Y=h+(hash(i+3,k)-.5)*70;o.push({k:'star',x:X,y:Y,r,f:hash(k,i)*6,p:[{x:X,y:Y,r:r*.8,pop:'star'}]})}));
+ row(780,3700,200,(i,h)=>{const d=i%2?1:-1,v=38+hash(i,1)*46;col(270+hash(i,2)*70+max(0,4-i)*45,hash(i,3)*330+d*v*t,(k,X)=>{const Y=h+sin(t*1.4+k*2+i)*16;o.push({k:'crow',id:'c'+i+'_'+k,x:X,y:Y,d,f:k*1.7+i,p:[{x:X+d*25,y:Y+3,r:5,pop:'crow'},{x:X,y:Y,r:16}]})})});
+ row(2900,5900,230,(i,h)=>col(255+hash(i,5)*60,hash(i,6)*300+(i%2?6:-6)*t,(k,X)=>{const s=.8+hash(i+k*3,7)*.5;o.push({k:'cloud',x:X,y:h,s,p:[[-42,3,18],[-19,6,27],[0,2,31],[19,5,27],[42,2,18]].map(q=>({x:X+q[0]*s,y:h+q[1]*s,r:q[2]*s}))})}));
+ row(4500,7700,240,(i,h)=>{const d=i%2?-1:1,v=95+hash(i,8)*50;col(500+hash(i,9)*100,hash(i,10)*600+d*v*t,(k,X)=>{const p=[{x:X+d*42,y:h,r:13,pop:'plane'},{x:X+d*8,y:h,r:17},{x:X-d*26,y:h+6,r:12}];for(let q=0;q<5;q++)p.push({x:X-d*(78+q*24),y:h+sin(t*5+q)*3,r:13});o.push({k:'plane',id:'p'+i+'_'+k,x:X,y:h,d,f:i+k,p})})});
+ row(7300,9750,160,(i,h)=>col(175,hash(i,11)*175,(k,X)=>{const r=9+hash(i,k+12)*7,Y=h+(hash(i+3,k)-.5)*70;o.push({k:'star',id:'s'+i+'_'+k,x:X,y:Y,r,f:hash(k,i)*6,p:[{x:X,y:Y,r:r*.8,pop:'star'}]})}));
  return o}
 
 /* ---------- 飛ぶ ---------- */
-const DT=1/120,LIFT=1500,WEI=230,CP=1.15e-4,BREATH=3;
+const DT=1/120,LIFT=1500,WEI=230,CP=1.15e-4,BREATH=3,NEAR=20;
 class Flight{
- constructor(s,x){Object.assign(this,{s,x,y:START,vx:0,vy:0,a:0,w:0,t:0,air:1,top:0,mark:0,up:0,dead:null,breath:BREATH,gust:null,ev:[],path:[[x,START]],hit:0});this.ar=s.A/5000;this.m=.22+this.ar*.75;this.I=this.m*(s.A*.17+s.P*s.P*.004);this.y0=START;
+ constructor(s,x){Object.assign(this,{s,x,y:START,vx:0,vy:0,a:0,w:0,t:0,air:1,top:0,mark:0,up:0,dead:null,breath:BREATH,gust:null,ev:[],path:[[x,START]],hit:0,near:new Map(),saved:0});this.ar=s.A/5000;this.m=.22+this.ar*.75;this.I=this.m*(s.A*.17+s.P*s.P*.004);this.y0=START;
   /* 結び目が下へ引く。真下へは戻りきらないので、片寄った絵は片寄ったまま飛ぶ */
   this.rest=atan2(-s.knot[0],-s.knot[1])*.42*-1;this.arm=hypot(...s.knot)}
  get k(){return .78+.22*this.air}
@@ -76,15 +76,20 @@ class Flight{
   if((this.pt=(this.pt||0)+DT)>.12){this.pt=0;this.path.push([this.x,this.y])}
   if(!this.dead&&this.top>=GOAL)this.end('moon');
   if(!this.dead&&this.t>2&&(this.y<this.top-90||this.y<START-10&&this.vy<0||this.t-this.up>7))this.end('air')}
- touch(){const near=sky(this.x,this.y,this.s.size+90,this.t);for(const o of near)for(const q of o.p){if(hypot(q.x-this.x,q.y-this.y)>this.s.size+q.r+10)continue;
+ /* ギリギリ：とがった所が、体のすぐそばを通りすぎたら、息が1回もどる */
+ graze(id,g){const n=this.near.get(id);if(n==='done')return;if(g<NEAR)this.near.set(id,this.t);else if(n!==undefined&&this.t-n>.12){this.near.set(id,'done');this.saved++;const up=this.breath<BREATH;if(up)this.breath++;this.ev.push({k:'near',up})}}
+ touch(){for(const[id,n]of this.near)if(n!=='done'&&this.t-n>.5)this.graze(id,1e9);const near=sky(this.x,this.y,this.s.size+90,this.t);for(const o of near)for(const q of o.p){if(hypot(q.x-this.x,q.y-this.y)>this.s.size+q.r+10)continue;
    /* 丸のまん中を風船の向きに直して、いちばん近い辺をさがす */
    const K=this.k,c=cos(this.a)/K,n=sin(this.a)/K,dx=q.x-this.x,dy=q.y-this.y,lx=dx*c+dy*n,ly=-dx*n+dy*c,P=this.s.pts;let bd=1e9,bx=0,by=0,inn=false;
    for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[j],b=P[i],ex=b[0]-a[0],ey=b[1]-a[1],u=max(0,min(1,((lx-a[0])*ex+(ly-a[1])*ey)/(ex*ex+ey*ey||1))),X=a[0]+ex*u,Y=a[1]+ey*u,d=hypot(lx-X,ly-Y);if(d<bd){bd=d;bx=X;by=Y}if((a[1]>ly)!==(b[1]>ly)&&lx<(b[0]-a[0])*(ly-a[1])/(b[1]-a[1])+a[0])inn=!inn}
-   const pen=inn?q.r+bd*K:q.r-bd*K;if(pen<=0)continue;const[X,Y]=this.point([bx,by]);
+   const pen=inn?q.r+bd*K:q.r-bd*K;if(q.pop&&o.id)this.graze(o.id,-pen);if(pen<=0)continue;const[X,Y]=this.point([bx,by]);
    if(q.pop){this.at=[X,Y];this.end(q.pop);return}
    let nx=X-q.x,ny=Y-q.y;const l=hypot(nx,ny)||1;nx/=l;ny/=l;if(inn){nx=-nx;ny=-ny}
+   if(o.k==='cloud'){this.vx+=(this.x<o.x?-1:1)*420*DT} /* 雲は、つるっとすべる */
    this.x+=nx*pen*.5;this.y+=ny*pen*.5;const rx=X-this.x,ry=Y-this.y,vn=(this.vx-this.w*ry)*nx+(this.vy+this.w*rx)*ny;
-   if(vn<0){const rn=rx*ny-ry*nx,j=-1.45*vn/(1/this.m+rn*rn/this.I);this.vx+=j*nx/this.m;this.vy+=j*ny/this.m;this.w+=rn*j/this.I;if(vn<-45&&this.t-this.hit>.25){this.hit=this.t;this.air=max(0,this.air-.025);this.ev.push({k:'bump',o:o.k,x:X,y:Y,v:-vn})}}}}
+   if(vn<0){const rn=rx*ny-ry*nx,j=-1.45*vn/(1/this.m+rn*rn/this.I);this.vx+=j*nx/this.m;this.vy+=j*ny/this.m;this.w+=rn*j/this.I;if(vn<-45&&this.t-this.hit>.25){this.hit=this.t;this.air=max(0,this.air-(o.k==='cloud'?.004:.025));this.ev.push({k:'bump',o:o.k,x:X,y:Y,v:-vn})}}}}
  end(w){this.dead=w;this.ev.push({k:'end',w})}}
-const api={build,sky,Flight,WHEEL,SMALL,GOAL,START,CELL,DT,BREATH,hash};if(typeof module!=='undefined')module.exports=api;else root.FUSEN=api;
+/* じゃまがなにもなければ、この形で何mまで上がれるか */
+function limit(s){const f=new Flight(s,0);f.touch=()=>{};while(!f.dead)f.step();return f.dead==='moon'?1000:f.m10}
+const api={build,limit,sky,Flight,WHEEL,SMALL,GOAL,START,CELL,DT,BREATH,hash};if(typeof module!=='undefined')module.exports=api;else root.FUSEN=api;
 })(typeof window!=='undefined'?window:globalThis);
