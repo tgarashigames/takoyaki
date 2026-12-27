@@ -4,7 +4,7 @@
    はじめに、2人とも同じ15枚から3枚ずつ選んでデッキにする。デッキはおたがいに見える。負けた人は、デッキから1枚出せる（出さなくてもよい。さいごの戦はなし）。
    カードは3種類（場5、得5、損5）。働きが同じになるものは入れない。場=2人ともに効く。1枚だけで、新しい場が出ると入れかわる（「おかわり」はその場でおわるので、場に残らない） 得=出した人が得 損=相手が損（どれも、1回効いたらおわる）
    st = {round, n:さいごの戦（はじめは5）, d:この戦のあいこの数, s:[勝ち数], run:[優勝カップが場に出てから、それぞれが勝った回数], past:[2戦前の勝ち数, 1戦前の勝ち数], champ:優勝した人(なければ -1), deck:[3枚, 3枚]}
-   カード = {r:名前, h:そのカードの手, u:0=まだ出していない 1=効いている 2=おわった 3=とけかけの氷（いまの負けには効いている） 4=相手にうばわれた, at:いま持っている人（くさい靴下だけ）, said:1=手を予告した（予告ホームランだけ。h がその手）}
+   カード = {r:名前, h:そのカードの手, u:0=まだ出していない 1=効いている 2=おわった 3=とけかけの氷（いまの負けには効いている） 4=相手にうばわれた, said:1=手を予告した（予告ホームランだけ。h がその手）}
    さいごまで同点なら、カードをぜんぶはずして、ただのじゃんけんで決める。 */
 (function (root) {
   'use strict';
@@ -15,11 +15,11 @@
      文: X=そのカードの手 L=それに負ける手 W=それに勝つ手 M=出した人 O=その相手
        中身の (c, h) は c=効く人から見た場面、h=そのカードの手
        c.m 出した手 c.o 相手の手 c.s 自分の勝ち数 c.os 相手の勝ち数 c.last 前に出した手
-     life next=次の戦だけ now=その場で1回 once=1回効くまで（いまは氷づけだけ）（なければずっと）
+     life next=次の戦だけ now=その場で1回 once=1回効くまで（いまは氷づけだけ） cure=効いている人が勝つまで（いまはくさい靴下だけ）（なければずっと）
      out(c,h,w)  勝ち負けを変える。w と返す値は 1=勝ち 0=あいこ -1=負け。変えないなら undefined
      ex(w) 勝ち負けに関係なく自分に足す数   ban(h,k) true なら手 k を出せない
      do(S,p)     出したときに1回だけ起きること。S は写しなので書きかえてよい。p=出した人
-     flip あべこべ dice 勝つと1〜3勝 boom あいこで2人とも0勝。1回爆発したら消える sudden 先に2回勝つと優勝（入った勝ち数ではなく、勝った回数で数える） trade 勝つと勝ち数を交換 lock 負けてもカードを出せない sock 持っている人がいて、勝つと相手へうつる。さいごの戦がおわったときに持っている人は−2勝 call 出すときに手を1つ予告し、その手で勝つと3勝（told は予告したあとの文） */
+     flip あべこべ dice 勝つと1〜3勝 boom あいこで2人とも0勝。1回爆発したら消える sudden 先に2回勝つと優勝（入った勝ち数ではなく、勝った回数で数える） trade 勝つと勝ち数を交換 lock 負けてもカードを出せない call 出すときに手を1つ予告し、その手で勝つと3勝（told は予告したあとの文） */
   const LIST = [
     ['rev', 'field', '勝ち負けが、あべこべ', { flip: 1 }],
     ['dice', 'field', '勝つと、1〜3勝入る', { dice: 1 }],
@@ -36,7 +36,7 @@
     ['ban', 'harm', '次の戦、OはXを出せない', { life: 'next', ban: (h, k) => k === h }],
     ['wash', 'harm', '場とOの効果を消し、1枚ごとに+1勝', { life: 'now', do: (S, p) => { let n = 0; S.deck = S.deck.map((D, q) => D.map(c => (c.u === 1 && (q !== p || RULES[c.r].kind === 'field') ? (n++, { ...c, u: 2 }) : c))); S.s[p] += Math.min(2, n); } }],
     ['lock', 'harm', 'Oは次に負けても、カードを出せない', { life: 'once', lock: 1 }],
-    ['sock', 'harm', '最後に持っていると−2勝。勝てば相手へ', { sock: 1, do: (S, p, i) => { S.deck[p][i] = { ...S.deck[p][i], at: 1 - p }; } }],
+    ['sock', 'harm', 'Oは勝つまで、負けるたびに−1勝', { life: 'cure', ex: w => (w < 0 ? -1 : 0) }],
     ['rob', 'harm', 'Oのカードを、ランダムで1枚うばう', { life: 'now', luck: 1, do: (S, p, i, x) => {
       const L = left(S, 1 - p), k = L[Math.floor(x * L.length)]; if (k === undefined) return;
       const got = S.deck[1 - p][k]; S.deck = S.deck.map((D, q) => D.map((c, x) => (q === p ? (x === i ? got : c) : x === k ? { ...c, u: 4 } : c)));
@@ -53,10 +53,10 @@
   /* いま効いているカード {r, h, p:効く人, by:出した人}。場は2人ぶんにして、先に返す */
   function active(st) {
     const F = [], N = [];
-    st.deck.forEach((D, by) => D.forEach(({ r, h, u, at, said }) => {
+    st.deck.forEach((D, by) => D.forEach(({ r, h, u, said }) => {
       if (u !== 1) return;
       const k = RULES[r].kind;
-      if (k === 'field') F.push({ r, h, by, p: 0, f: 1 }, { r, h, by, p: 1, f: 1 }); else N.push({ r, h, by, p: at ?? (k === 'harm' ? 1 - by : by), said });
+      if (k === 'field') F.push({ r, h, by, p: 0, f: 1 }, { r, h, by, p: 1, f: 1 }); else N.push({ r, h, by, p: k === 'harm' ? 1 - by : by, said });
     }));
     return F.concat(N);
   }
@@ -100,24 +100,18 @@
     if (n.round > st.round) { n.deck = (over(n) ? off : fade)(n.deck); n.past = [st.past[1], st.s]; }
     return n;
   }
-  /* さいごの戦がおわったら、くさい靴下を持っている人の勝ち数を引く。引かれた数を fine に残す。L は、おわる前のデッキ */
-  function settle(n, L, lost) {
-    if (!over(n) || n.champ >= 0) return n;
-    const fine = [0, 0]; L.flat().forEach(c => { if (c.u === 1 && RULES[c.r].sock) fine[lost ?? c.at] += 2; });
-    return fine[0] + fine[1] ? { ...n, fine, s: n.s.map((x, p) => Math.max(0, x - fine[p])) } : n;
-  }
   /* あいこ。3回つづいたら引き分けで、次の戦へ */
   const draw = (st, a, b, j) => {
-    const n = settle(step(st, a, b, j, st.d + 1 < DRAWS ? { d: st.d + 1 } : { d: 0, round: st.round + 1 }), st.deck);
+    const n = step(st, a, b, j, st.d + 1 < DRAWS ? { d: st.d + 1 } : { d: 0, round: st.round + 1 });
     return { ...n, deck: n.deck.map(L => L.map(c => (c.u === 1 && RULES[c.r].boom ? { ...c, u: 2 } : c))) };
   };
   /* 勝ち負けがついた。カードを出す前の形 */
   function score(st, a, b, j) {
     const f = field(st), run = f && RULES[f.r].sudden ? st.run.map((x, p) => x + (p === j.w ? 1 : 0)) : [0, 0];
     const n = step(st, a, b, j, { d: 0, round: st.round + 1, run, champ: run[j.w] >= 2 ? j.w : -1 });
-    /* 負けた人にかかっていた氷は、この1回でとける */
-    n.deck = n.deck.map((L, by) => L.map(c => (by === j.w && c.u === 1 && RULES[c.r].lock ? { ...c, u: 3 } : c.u === 1 && RULES[c.r].sock ? { ...c, at: 1 - j.w } : c)));
-    return settle(n, st.deck, 1 - j.w);
+    /* 負けた人にかかっていた氷は、この1回でとける。勝った人は、くさい靴下がぬげる */
+    n.deck = n.deck.map((L, by) => L.map(c => (by === j.w && c.u === 1 && RULES[c.r].lock ? { ...c, u: 3 } : by !== j.w && c.u === 1 && RULES[c.r].life === 'cure' ? { ...c, u: 2 } : c)));
+    return n;
   }
   /* 負けた人 p が出せるカードの番号 hold と、できること acts。acts の数は、番号 + 4×予告する手。SIZE は「出さない」。さいごの戦のあとは、もう出せない */
   const iced = (S, p) => S.deck[1 - p].some(c => c.u === 3);
@@ -169,7 +163,7 @@
   /* あなたが勝つ見込みと、いちばん読まれにくい混ぜ方を出す。
      3戦先まで読み、その先は勝ち数の差と、残りのカードから見当をつける */
   const DEEP = 3;
-  const worth = (D, left) => { let v = 0, n = 0; for (const c of D) { if (c.u === 0) n++; else if (c.u === 1 && RULES[c.r].life !== 'next' && RULES[c.r].kind !== 'field' && !RULES[c.r].sock) v += .4; } return v + .35 * Math.min(n, left - 1); };
+  const worth = (D, left) => { let v = 0, n = 0; for (const c of D) { if (c.u === 0) n++; else if (c.u === 1 && RULES[c.r].life !== 'next' && RULES[c.r].kind !== 'field') v += .4; } return v + .35 * Math.min(n, left - 1); };
   const guessV = st => { const left = st.n + 1 - st.round; return 1 / (1 + Math.exp(-(st.s[0] - st.s[1] + worth(st.deck[0], left) - worth(st.deck[1], left)) * 1.9 / Math.sqrt(left))); };
   /* 負けた人 p から見た、できることそれぞれ（さいごは「出さない」）の見込み。[acts の数, 見込み]。どろぼう猫は、うばうカードの見込みをならす */
   const weigh = (S, p, memo = new Map(), end = S.round + DEEP - 1) => acts(S, p).map(i => {
@@ -190,7 +184,7 @@
     if (over(st)) { const wn = winner(st); if (wn >= 0) return { v: wn ? 0 : 1 };
       return { v: .5, A: [0, 1, 2], B: [0, 1, 2], x: [1 / 3, 1 / 3, 1 / 3], y: [1 / 3, 1 / 3, 1 / 3], cell: [[.5, 1, 0], [0, .5, 1], [1, 0, .5]] }; }
     if (st.round >= end) return { v: guessV(st) };
-    const key = [st.round, st.n, st.d, st.s, st.run, st.deck.some(D => D.some(c => !c.u && c.r === 'undo')) ? st.past : '', st.deck.map(D => D.map(c => c.r + c.u + (c.at ?? '') + (c.said ? c.h : '')).join(''))].join('|');
+    const key = [st.round, st.n, st.d, st.s, st.run, st.deck.some(D => D.some(c => !c.u && c.r === 'undo')) ? st.past : '', st.deck.map(D => D.map(c => c.r + c.u + (c.said ? c.h : '')).join(''))].join('|');
     if (memo.has(key)) return memo.get(key);
     const A = legal(st, 0), B = legal(st, 1);
     const cell = A.map(a => B.map(b => after(st, a, b, memo, end)));

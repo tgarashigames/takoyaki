@@ -207,7 +207,7 @@ button[disabled]{cursor:not-allowed}.sub button[disabled],.sp[disabled]{filter:g
 </div>
 <script src="../lib/tg-record.js" data-home="off"></script>
 <script src="../lib/tg-room.js?v=2"></script>
-<script src="rules.js?v=19"></script>
+<script src="rules.js?v=20"></script>
 <script>
 {
 const $=i=>document.getElementById(i),J=JK,H=J.HANDS,rnd=Math.random;
@@ -299,9 +299,8 @@ const cut=t=>{const a=[...t];return a.length>5?a.slice(0,4).join('')+'…':t};
 const full=p=>{const me=myName()||'自分';return p?(M.name===me?'相手':M.name):me};
 const nm=p=>{const a=cut(myName()||'自分'),b=M.mode==='cpu'?J.RIVALS[M.id].call:cut(M.name);return p?(a===b?'相手':b):a};
 const say=(c,p=0)=>`<div>${J.say(c.r,c.h,p,[0,1].map(q=>`<bdi>${esc(nm(q))}</bdi>`),c.said)}</div>`; // bdi は名前のとちゅうで折り返さないための印
-const held=c=>c.u===1&&c.at!==undefined; // くさい靴下は、いま持っている人を見せる
-const label=(c,p)=>{const k=J.RULES[c.r].kind;return held(c)?esc(nm(c.at))+'が持つ':k==='field'?'場':esc(nm(k==='gain'?p:1-p))+(k==='gain'?'が得':'が損')};
-const tint=(c,p)=>J.RULES[c.r].kind==='field'?'field':(held(c)?!c.at:p)?'bad':'';
+const label=(c,p)=>{const k=J.RULES[c.r].kind;return k==='field'?'場':esc(nm(k==='gain'?p:1-p))+(k==='gain'?'が得':'が損')};
+const tint=(c,p)=>J.RULES[c.r].kind==='field'?'field':p?'bad':'';
 /* 絵は img/c/名前.webp。手が書かれるカードは、手ごとに 名前_手.webp */
 const NC={rev:'ひっくり返し',dice:'サイコロ',under:'シーソー',bomb:'ばくだん',sudden:'優勝カップ',swap:'いれかえ',lose:'負けるが勝ち',ban:'ぐるぐる巻き',wash:'丸洗い',lock:'氷づけ',more:'おかわり',undo:'タイムマシン',call:'予告ホームラン',sock:'くさい靴下',rob:'どろぼう猫'};
 const pic=c=>`img/c/${c.r}${c.r==='ban'?'_'+c.h:''}.webp`,art=c=>`<img src="${pic(c)}" alt="" draggable="false">`;
@@ -364,7 +363,6 @@ function turn(){ // 手を選ぶ場面
   if(near>=0)speak(both1?'つぎに勝ったほうが、優勝':`${full(near)}は、つぎに勝つと優勝`);
   else if(!st.d&&told)speak(`${full(told.p)}の予告は「${H[told.h]}」`);
   else if(st.d)speak(!J.over(st)&&st.d===J.DRAWS-1?'つぎもあいこなら、この戦は引き分け':'あいこ。もう一回');
-  else if(st.round===st.n&&st.deck.flat().some(held))speak('最終戦。負けると、くさい靴下で−2勝');
   else speak(st.n>J.LAST&&!J.over(st)?(st.round===st.n?'最終戦':`全部で${st.n}戦`):M.rumor?'うわさ：'+M.rumor:st.round===st.n?'最終戦':'');
   if(M.mode==='cpu'){sv.m={v:VER,st,id:M.id};save();const s=st;setTimeout(()=>{if(st===s&&!busy)J.plan(s)},450)}
   else{let left=20;clearInterval(clock);const say=$('say2').textContent;
@@ -459,7 +457,7 @@ async function reveal(S,N,k,l){
   if(c.r==='more'){speak(`全部で${N.n}戦になった`);await anim($('rd'),[{transform:'scale(1)'},{transform:'scale(1.5)'},{transform:'scale(1)'}],{duration:300})}
   if(c.r==='rob'&&!E)speak('うばうカードが、もうない');
   if(c.r==='undo')speak('2戦前の勝ち数にもどった');
-  if(c.r==='sock')speak(`${full(1-l)}が、くさい靴下を持った`);
+  if(c.r==='sock')speak(`${full(1-l)}が、くさい靴下をはいた`);
   if(S.s.join()!==N.s.join())await tally(S.s,N.s,B);
   await wait(['more','rob','undo','sock'].includes(c.r)?1000:400);
 }
@@ -470,14 +468,12 @@ async function leave(){const o={duration:190,easing:'ease-in',fill:'forwards'};
 }
 async function next(S){
   const w=J.winner(S),m=M;
-  if(S.fine){$('tray').style.transform='translateY(100vh)';await banner(`${[0,1].filter(p=>S.fine[p]).map(p=>esc(full(p))).join('と')}は、くさい靴下を持っていた<br>${Math.max(...S.fine)>2?'−4勝':'−2勝'}`,'all',1500);if(M!==m)return;
-    await tally([+$('s0').textContent,+$('s1').textContent],S.s);await wait(500);if(M!==m)return}
   if(w>=0){if(S.champ>=0){$('tray').style.transform='translateY(100vh)';await banner(`先に2回勝った！<br>${esc(full(w))}が、優勝`,'all',1500);if(M!==m)return}st=S;return finish(w)}
   if(J.over(S)){st=S;$('tray').style.transform='translateY(100vh)';
     await banner('同点！ カードをぜんぶはずして、ただのじゃんけんで決着','all',1700);se('peel')}
   if(M!==m)return;
-  const was=st.deck.flat(),to=J.over(S)?null:S.deck.flat().find((c,i)=>held(c)&&held(was[i])&&was[i].at!==c.at);
-  if(to){st={...st,deck:S.deck};wall();$('tray').style.transform='translateY(100vh)';se('slap');speak(`くさい靴下が、${full(to.at)}へうつった`);S.deck.forEach((D,p)=>D.forEach((c,i)=>{if(held(c))shine($('w'+p).querySelector('.g').children[i])}));await wait(1100);if(M!==m)return}
+  const off=S.deck.map((D,p)=>D.some((c,i)=>c.r==='sock'&&c.u===2&&st.deck[p][i].u===1)?full(1-p):0).filter(Boolean);
+  if(off.length&&!J.over(S)){st={...st,deck:S.deck};wall();$('tray').style.transform='translateY(100vh)';se('peel');speak(`${off[0]}は勝って、くさい靴下がぬげた`);await wait(1100);if(M!==m)return}
   st=S;wall();turn();
   anim($('tray'),[{transform:'translateY(100%)'},{transform:'none'}],{duration:230,easing:'cubic-bezier(.2,.9,.3,1)'});
 }
@@ -609,7 +605,7 @@ async function rematch(m){
 /* ---------- はじめの画面 ---------- */
 let R=null,seek=0;
 /* 古い画面をひらいたままの相手とは、ルールが合わない */
-const VER=19,OLD='どちらかの画面が古いままです。2人とも読み込みなおしてから、新しいリンクで始めてください。'; // 遊び方を変えたら VER と、上の ?v= を上げる
+const VER=20,OLD='どちらかの画面が古いままです。2人とも読み込みなおしてから、新しいリンクで始めてください。'; // 遊び方を変えたら VER と、上の ?v= を上げる
 const fits=room=>room.foe.v===VER||(room.close(),false);
 const net=async()=>{await fresh();return R=R||await TGRoom.open('janken')};
 /* スマホに残った古い画面のままつながないよう、サイトの版を見て、古ければ読み込みなおす */
