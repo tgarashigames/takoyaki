@@ -1,0 +1,29 @@
+<!DOCTYPE html><meta charset="utf-8"><!-- 架空のお札の絵。実在の紙幣に似せないこと（肖像・額面の並び・「日本銀行券」は使わない）。 -->
+<style>@font-face{font-family:M;src:url(/mincho.ttf)}@font-face{font-family:N;src:url(/noto6.ttf)}body{margin:0}canvas{display:block}</style><canvas id=c width=2048 height=1090></canvas><canvas id=d width=1024 height=545></canvas><script>
+const T=Math.PI*2;
+function wave(g,x0,x1,y,h,n,m,col,lw=1.1){g.strokeStyle=col;g.lineWidth=lw;for(let k=0;k<n;k++){g.beginPath();for(let x=x0;x<=x1;x+=4){const t=(x-x0)/300,yy=y+h*Math.sin(t*m+k/n*T)*Math.cos(t*m*.31+k*.2)+k*.6;x===x0?g.moveTo(x,yy):g.lineTo(x,yy)}g.stroke()}}
+function rose(g,cx,cy,r,a,p,n,col,lw=1.1){g.strokeStyle=col;g.lineWidth=lw;for(let k=0;k<n;k++){g.beginPath();for(let i=0;i<=720;i++){const t=i/720*T,q=r*(1+a*Math.sin(p*t+k/n*T));g.lineTo(cx+q*Math.cos(t),cy+q*Math.sin(t))}g.stroke()}}
+function chili(g,x,y,s,rot,fill){g.save();g.translate(x,y);g.rotate(rot);g.scale(s,s);const p=new Path2D('M-20,-150 C30,-170 78,-120 74,-50 C70,60 20,150 -70,200 C-84,206 -86,196 -76,188 C-20,130 -40,60 -52,-20 C-62,-90 -60,-135 -20,-150Z');g.fillStyle=fill[0];g.fill(p);g.save();g.clip(p);
+ g.lineWidth=2;for(let i=-60;i<90;i++){g.strokeStyle=i%3?fill[1]:fill[2];g.beginPath();for(let j=0;j<=40;j++){const v=j/40,yy=-180+v*400,xx=-90+i*3.2+70*Math.sin(v*2.2)-v*v*60;g.lineTo(xx+90,yy)}g.stroke()}
+ g.strokeStyle=fill[3];g.lineWidth=9;g.lineCap='round';g.beginPath();g.moveTo(38,-95);g.bezierCurveTo(50,-40,30,30,-2,85);g.stroke();g.restore();g.strokeStyle=fill[4];g.lineWidth=4;g.stroke(p);
+ const q=new Path2D('M-48,-128 C-40,-172 -8,-176 4,-172 C2,-200 -10,-222 -34,-236 L-14,-250 C16,-230 28,-200 28,-170 C58,-168 74,-140 76,-112 C52,-134 38,-132 28,-120 C16,-140 0,-140 -12,-122 C-22,-138 -36,-138 -48,-128Z');g.fillStyle='#1f5a4c';g.fill(q);g.strokeStyle='#0f3a31';g.stroke(q);g.restore()}
+document.fonts.ready.then(async()=>{await Promise.all([document.fonts.load('20px M','とうがらし札七十本'),document.fonts.load('20px N','あ')]);
+ let g=c.getContext('2d'),W=2048,H=1090;g.fillStyle='#ece2c8';g.fillRect(0,0,W,H);
+ let l=g.createLinearGradient(0,0,W,0);l.addColorStop(0,'#d9583a55');l.addColorStop(.42,'#e9a24a44');l.addColorStop(.7,'#3c9a8c44');l.addColorStop(1,'#1c6f7a66');g.fillStyle=l;g.fillRect(0,0,W,H);
+ for(let i=0;i<9;i++)wave(g,60,W-60,110+i*108,58,7,2.2+i*.13,i%2?'#a8432b55':'#1d6e6c4d');
+ g.strokeStyle='#8c2f1e';g.lineWidth=5;g.strokeRect(56,56,W-112,H-112);g.lineWidth=1.5;g.strokeRect(72,72,W-144,H-144);
+ for(let x=90;x<W-90;x+=44)for(const y of[64,H-64]){g.beginPath();g.arc(x,y,7,0,T);g.fillStyle='#8c2f1e';g.fill()}
+ // 右：大きな唐辛子の紋
+ g.fillStyle='#f3ead2';g.beginPath();g.arc(1520,545,372,0,T);g.fill();rose(g,1520,545,350,.10,18,9,'#1c6f7a99',1.6);rose(g,1520,545,280,.18,11,8,'#b8472f66',1.4);g.fillStyle='#f3ead2cc';g.beginPath();g.arc(1520,545,245,0,T);g.fill();rose(g,1520,545,238,.03,40,5,'#8c2f1eaa',1.5);
+ chili(g,1545,560,.98,.18,['#c23a22','#8f2414','#e06a45','#f6c9a4','#6a170c']);
+ // 左：字
+ g.fillStyle='#3a1a12';g.textBaseline='middle';g.font='92px M';g.fillText('とうがらし札',190,222);
+ rose(g,560,590,250,.22,9,12,'#b8472f77',1.6);rose(g,560,590,190,.12,24,7,'#1c6f7a77',1.4);
+ g.font='300px M';g.textAlign='center';g.lineWidth=16;g.strokeStyle='#f3ead2';g.lineJoin='round';g.strokeText('70',500,600);g.fillStyle='#7c2415';g.fillText('70',500,600);g.font='150px M';g.strokeText('本',770,650);g.fillText('本',770,650);
+ g.textAlign='left';g.font='34px N';g.fillStyle='#4a2a20';g.fillText('この札で、唐辛子七十本と替えられます。',190,872);g.fillText('とうがらし村  ゲームの中だけで使えます',190,926);
+ g.font='58px M';g.fillStyle='#1c4f58';g.fillText('た 070 し',1000,930);g.fillText('70',W-190,160);g.save();g.translate(1010,300);g.fillStyle='#8c2f1e';g.fillRect(-46,-46,92,92);g.fillStyle='#f3ead2';g.font='66px M';g.textAlign='center';g.fillText('辛',0,4);g.restore();
+ // 紙の繊維と、使いこんだ汚れ
+ for(let i=0;i<2600;i++){const x=Math.random()*W,y=Math.random()*H,a=Math.random()*T,L=6+Math.random()*22;g.strokeStyle=Math.random()<.5?'#fff6':'#5a40301c';g.lineWidth=.8;g.beginPath();g.moveTo(x,y);g.lineTo(x+L*Math.cos(a),y+L*Math.sin(a));g.stroke()}
+ g=d.getContext('2d');g.scale(.5,.5);g.fillStyle='#e6dcc4';g.fillRect(0,0,W,H);for(let i=0;i<9;i++)wave(g,60,W-60,110+i*108,70,9,1.8+i*.17,i%2?'#2a6f7466':'#a8432b44',1.8);g.strokeStyle='#1c5f68';g.lineWidth=6;g.strokeRect(56,56,W-112,H-112);rose(g,1024,545,330,.2,14,14,'#1c6f7aaa',2);g.font='220px M';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#1c5f68';g.fillText('70',1024,560);
+ document.title='ok'});
+</script>
