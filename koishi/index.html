@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>靴の中の小石</title>
+<meta name="claude:search" content="スマホで遊ぶ、本物みたいな見た目のゲームの試作。靴の中に入った小石を、靴を傾けたりつま先をトントンしたりして、踏んでも痛くない場所へずらす。Realistic game prototype: shift a pebble inside your shoe without taking it off.">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#101112">
+<style>
+html,body{margin:0;height:100%;background:#101112;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",sans-serif;color:#f4f1ea}
+#box{position:fixed;inset:0;margin:auto;max-width:62vh;max-width:62dvh;overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block;opacity:0;transition:opacity 1.2s}
+.on canvas{opacity:1}
+.t{position:absolute;left:0;right:0;bottom:0;padding:110px 22px max(26px,calc(env(safe-area-inset-bottom) + 14px));text-align:center;font-size:16px;line-height:1.8;font-weight:500;text-wrap:balance;background:linear-gradient(#0b0c0d00,#0b0c0dc4 55%);opacity:0;visibility:hidden;transition:opacity .7s,visibility .7s;pointer-events:none}
+.t.on{opacity:1;visibility:visible}
+#end b{display:block;font-weight:300;font-size:36px;line-height:1.35;margin-bottom:4px}
+button{border:0;background:none;color:inherit;font:500 15px/1 inherit;font-family:inherit;min-height:44px;padding:0 18px;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px;pointer-events:auto}
+#mute{position:absolute;right:2px;top:max(4px,env(safe-area-inset-top));font-size:13px;opacity:.8;text-decoration:none;text-shadow:0 1px 6px #000,0 0 2px #000}
+button:focus-visible{outline:2px solid currentColor}
+#err{position:absolute;inset:0;display:none;place-items:center;font-size:15px;padding:30px;text-align:center}
+</style></head><body>
+<div id="box"><canvas id="c" aria-label="靴の中。かかとを上げた足の下に、小石がひとつある"></canvas>
+<div id="hint" class="t" role="status"></div><div id="end" class="t" role="status"><div id="txt"></div><button id="again">もう一度</button></div>
+<button id="mute">音を消す</button><div id="err">この端末では表示できませんでした。</div></div>
+<script src="peb.js"></script><script src="gl.js"></script><script src="snd.js"></script>
+<script>{
+const $ = i => document.getElementById(i), box = $('box'), cv = $('c'), cl = (v, a, b) => Math.min(b, Math.max(a, v)), ss = (a, b, x) => { x = cl((x - a)/(b - a), 0, 1); return x*x*(3 - 2*x); }, rnd = (a, b) => a + (b - a)*Math.random(), ease = (dt, k) => 1 - Math.exp(-dt*k), mix = (a, b, t) => a + (b - a)*t;
+const snd = KoishiSnd(), buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
+// 難しさ。g=小石にかかる重力 max=靴を傾けられる角度 stand=片足で立っていられる秒数 sway=ふらつき ouch=これ以上はみ出すと痛い(cm) pains=がまんできる回数 land=着地のゆれ
+const LV = {g: 260, max: .56, stand: 15, sway: .15, ouch: .06, pains: 3, land: 14};
+let gl, pb, lum, S, ptr = null, last = 0, muted = false, slow = 16, late = 0, qual = 1;
+const st = {time: 0, lift: 0, up: 0, dent: 0, pp: [0, 0, 0], pr: null, pe: [0, 0, 0], cam: [0, 0, 0], look: [0, 0, 0], roll: 0, fov: 1, near: 3, focus: 12, blur: 1, exp: 1, dark: 0, hurt: 0, toShoe: v => tilt(v, S.r, S.p)};
+const tilt = (v, r, p) => { const c = Math.cos(p), s = Math.sin(p), y = v[1]*c - v[2]*s, z = v[1]*s + v[2]*c, C = Math.cos(r), D = Math.sin(r); return [v[0]*C - z*D, y, v[0]*D + z*C]; };
+function reset() { S = {mode: 'in', t: 0, r: 0, p: 0, gr: 0, gp: 0, vr: 0, vp: 0, air: 0, steps: 0, pains: 0, clk: 0, held: false, hint: 0, close: 0, tap: 0, shake: 0, up: 0, eye: 1, ph: rnd(0, 9)}; pb.put(rnd(.2, 1.5), rnd(4.6, 5.6)); Object.assign(st, {lift: 0, up: 0, dent: 0, dark: 1, hurt: 0}); $('end').classList.remove('on'); hint(); }
+const hint = h => { $('hint').classList.toggle('on', !!h); if (h) $('hint').innerHTML = h; };
+function stepDown() { if (S.mode !== 'play') return; S.mode = 'down'; S.t = 0; S.steps++; S.land = false; S.held = false; ptr = null; hint(); if (S.hint === 1.5) S.hint = 2; }
+function tap() { if (S.mode !== 'play' || S.tap > 0) return; S.tap = .30; S.knock = false; }
+function knock() { const B = pb.B; snd.tap(); buzz(9); S.shake = .5; if (B.on) { B.v[1] += 13 + rnd(0, 4); B.v[2] += 19; B.v[0] += rnd(-2, 2); B.w[0] -= rnd(4, 10); } }
+function light() { // 小石に当たる、まわりの明るさ
+  const B = pb.B, i = cl(Math.round((B.p[0] + 6)/.25), 0, 48), j = cl(Math.round((B.p[1] + 1.5)/.25), 0, 120), k = (j*49 + i)*3, a = st.lift*2, n = a < 1 ? 0 : 1, f = a - n, q = (g, c) => (g[k + c]/255)**2*2; return [0, 1, 2].map(c => mix(q(lum[n], c), q(lum[Math.min(n + 1, 2)], c), f)*1.7*(1 + S.up*.09)); }
+// 土踏まずのすきまで、足の裏にも床にもうまらずに小石が見える場所を探す
+function spot(P) { let best = -9, o = [P[0], P[1] - 4]; for (let x = -3; x <= 1; x += .25) for (let y = P[1] - 4.6; y <= P[1] + 3.4; y += .4) { const d = Math.hypot(x - P[0], y - P[1]); if (d < 2.2 || d > 4.8 || pb.side(x, y) > -.35) continue; let m = 9; for (let i = 0; i <= 8; i++) { const t = i/8, u = x + (P[0] - x)*t*.8, v = y + (P[1] - y)*t*.8; m = Math.min(m, pb.sole(u, v) - pb.floor(u, v)); } const q = Math.min(m, 1.1) + d*.07 + (y < P[1] ? .12 : 0) - (S.sp ? Math.hypot(x - S.sp[0], y - S.sp[1])*.08 : 0); if (q > best) { best = q; o = [x, y]; } } return o; }
+function step(dt) {
+  st.time += dt; S.t += dt; const B = pb.B, m = S.mode; let hold = false;
+  if (m === 'in') { st.lift += (ss(.5, 1.9, S.t) - st.lift)*ease(dt, 9); if (S.t > 2.1) { S.mode = 'play'; S.t = 0; if (S.hint < 1) { S.hint = 1; hint('靴に、小石が入った。<br>指を動かすと、靴が傾く。<br>離すと、踏む。'); } } }
+  if (m === 'play') {
+    st.lift += (1 - st.lift)*ease(dt, 8); if (S.started) { S.clk += dt; S.air += dt; if (S.air > LV.stand) stepDown(); }
+    if (S.hint === 1 && S.moved > .6) { S.hint = 1.5; hint('軽くたたくと、つま先をトントン。'); S.ht = st.time; } if (S.hint === 1.5 && st.time - S.ht > 4) { S.hint = 2; hint(); }
+  }
+  // 片足で立っているので、だんだんふらつく
+  const w = m === 'play' ? LV.sway*ss(4, LV.stand, S.air) + .010 : 0, t = st.time + S.ph, sr = w*(Math.sin(t*2.1) + .6*Math.sin(t*3.7 + 1)), sp = w*.7*(Math.sin(t*1.7 + 2) + .6*Math.sin(t*4.3));
+  let gr = m === 'play' ? S.gr + sr : 0, gp = m === 'play' ? S.gp + sp : 0; if (S.tap > 0) { S.tap -= dt; gp += .17*Math.sin(cl(1 - S.tap/.30, 0, 1)*3.14); if (!S.knock && S.tap < .16) { S.knock = true; knock(); } }
+  if (m === 'off') gp = -.62*ss(.5, 1.5, S.t); const r0 = S.r, p0 = S.p, k = ease(dt, m === 'down' ? 9 : 11); S.r += (gr - S.r)*k; S.p += (gp - S.p)*k; const wr = (S.r - r0)/dt, wp = (S.p - p0)/dt; if (S.held) S.moved = (S.moved || 0) + (Math.abs(wr) + Math.abs(wp))*dt;
+  if (m === 'down') {
+    st.lift = 1 - ss(0, .62, S.t); S.close += (1 - S.close)*ease(dt, 6);
+    if (!S.land && S.t > .60) { S.land = true; snd.down(); buzz(14); S.shake = .6; if (B.on) { B.v[2] += LV.land; B.v[0] += rnd(-2, 2); } }
+    const over = pb.press(), room = Math.tan(st.lift*.2443)*(22.5 - B.p[1]); 
+    if (over - room > LV.ouch) { S.mode = 'pain'; S.t = 0; S.pains++; S.shake = 1.6; snd.ouch(); buzz([50, 40, 90]); B.v.fill(0); B.w.fill(0); S.over = over; S.l0 = st.lift; }
+    else if (S.t > 1.9) win();
+  }
+  if (m === 'pain') { // 踏んだ瞬間に痛くて、かかとが跳ね上がる
+    hold = S.t < .32; const q = Math.exp(-(((S.t - .10)/.13)**2)); st.lift = S.t < .32 ? S.l0*(1 - .5*q) : mix(S.l0, 1, ss(.32, .75, S.t)); st.hurt = Math.exp(-S.t*2.4); st.dark = .55*q; if (S.t > .45) S.close += (0 - S.close)*ease(dt, 4);
+    if (S.t >= .32 && !S.pop) { S.pop = true; if (B.p[1] > 16.5) B.v[1] -= rnd(12, 22); B.v[2] += rnd(12, 20); B.v[0] += rnd(-9, 9); B.v[1] += rnd(-10, 6); }
+    if (S.t > 1.1) { S.pop = false; S.air = 0; S.t = 0; if (S.pains >= LV.pains) lose(); else S.mode = 'play'; } } else st.hurt *= Math.exp(-dt*3);
+  if (m === 'off') { S.up += (ss(.0, 1.5, S.t)*17 - S.up)*ease(dt, 7); st.lift += (1 - st.lift)*ease(dt, 6); S.close += (0 - S.close)*ease(dt, 4); } st.up = S.up;
+  if (m === 'win') { st.lift = 0; for (const [i, a] of [[0, 1.1], [1, 1.72], [2, 2.34]]) if (S.t > a && S.walk === i) { S.walk++; S.shake = .35; buzz(8); } }
+  // 小石
+  const g = tilt([0, 0, -LV.g], S.r, S.p), n = 5; g[0] -= wr*9; g[1] += wp*9; if (!hold) for (let i = 0; i < n; i++) pb.step(dt/n, g, m === 'off' ? 1 : Math.tan(st.lift*.2443), m === 'win');
+  if (B.hit > 1.2) snd.peb(B.hit/16); B.hit = 0; const v = Math.hypot(...B.v); snd.move(st.lift, B.on ? v : 0, Math.abs(wr) + Math.abs(wp));
+  const wd = m === 'pain' ? cl(S.over, 0, .5)*ss(.4, .1, S.t) : 0; st.dent += (wd - st.dent)*ease(dt, 25);
+  // 目線。ふだんはかかとの後ろから。踏むときは、小石のすぐそばまで寄る
+  if (m !== 'in' && m !== 'pain') st.dark *= Math.exp(-dt*6); else if (m === 'in') st.dark = 1 - ss(.0, .5, S.t); S.shake *= Math.exp(-dt*9);
+  const P = B.p, c = ss(0, 1, S.close), sx = Math.sin(t*67)*S.shake*.07, sz = Math.sin(t*83)*S.shake*.09, ax = P[0] + (P[1] > 6.8 && P[0] < 1.2 ? -.5 : -P[0]*.15), ay = P[1] - 4.2;
+  if (m === 'down' || m === 'win') { if (P[1] > 6.8 && P[1] < 16.2 && P[0] < 1.2) { if (!S.sp || Math.hypot(P[0] - S.sq[0], P[1] - S.sq[1]) > .5) { S.sp = spot(P); S.sq = [P[0], P[1]]; S.sc ||= [...S.sp]; } } else S.sp = null; } else if (S.close < .02) S.sp = S.sc = null;
+  if (S.sp && S.sc) for (let i = 0; i < 2; i++) S.sc[i] += (S.sp[i] - S.sc[i])*ease(dt, 5);
+  S.fx = mix(S.fx ?? P[0], P[0], ease(dt, 5)); S.fy = mix(S.fy ?? P[1], P[1], ease(dt, 5));
+  const A = [S.fx*.10, -4.6 + S.up*.05, 5.3], C = [cl(ax, -2.6, 2.5), ay, pb.floor(cl(ax, -2.6, 2.5), Math.max(ay, 0)) + .72], LA = [S.fx*.22, 9.6 + (S.fy - 8)*.12, 1.0 + S.up*.1], LC = [P[0], P[1], P[2] + .12];
+  if (S.sc) { const f = pb.floor(S.sc[0], S.sc[1]); C[0] = S.sc[0]; C[1] = S.sc[1]; C[2] = f + cl((pb.sole(S.sc[0], S.sc[1]) - f)*.5, .3, .72); }
+  for (let i = 0; i < 3; i++) { st.cam[i] = mix(A[i], C[i], c); st.look[i] = mix(LA[i], LC[i], c); } st.cam[0] += sx; st.cam[2] += sz; st.look[2] += sz*.6; st.roll = S.r*.55*(1 - c) + sx*.2; st.look[2] -= S.p*3.2*(1 - c); st.cam[2] += S.p*1.2*(1 - c);
+  st.fov = mix(.93, .84, c); st.near = mix(3.2, .15, c); const D = Math.hypot(P[0] - st.cam[0], P[1] - st.cam[1], P[2] - st.cam[2]); st.focus += ((m === 'off' ? Math.max(D, 9) : D) - st.focus)*ease(dt, 7); st.blur = mix(1.5, 1.25, c);
+  st.pp = P; st.pr = B.m; st.pe = light(); const e = cl(.62/(.055 + (st.pe[0] + st.pe[1] + st.pe[2])/3), 1.2, 6); S.eye += (mix(2.5, e, c) - S.eye)*ease(dt, 4); st.exp = S.eye;
+}
+const sec = s => { s = Math.max(1, Math.round(s)); return s < 60 ? `${s}秒` : `${s/60 | 0}分${s%60}秒`; };
+function finish(h, ms) { const s = S; ptr = null; hint(); setTimeout(() => { if (s === S) { $('txt').innerHTML = h; $('end').classList.add('on'); } }, ms); }
+function win() { S.mode = 'win'; S.t = 0; S.walk = 0; snd.good(); finish(`<b>痛くない。</b>${S.steps === 1 ? '一歩目で' : S.steps + '歩目で'}、土踏まずにおさまった。${sec(S.clk)}。`, 2900); }
+function lose() { S.mode = 'off'; S.t = 0; finish(`<b>靴を脱いだ。</b>${S.pains}回踏んで、がまんできなかった。`, 2300); }
+// 指：置いたところから動かしたぶんだけ、靴が傾く
+let o = null; cv.addEventListener('pointerdown', e => { e.preventDefault(); snd.start(); if (ptr !== null || !gl || S.mode !== 'play') return; ptr = e.pointerId; try { cv.setPointerCapture(ptr); } catch (_) {} o = [e.clientX, e.clientY, performance.now(), 0]; });
+cv.addEventListener('pointermove', e => { if (e.pointerId !== ptr || S.mode !== 'play') return; const w = cv.clientWidth*.42, x = (e.clientX - o[0])/w, y = (o[1] - e.clientY)/w, l = Math.hypot(x, y); o[3] = Math.max(o[3], l*w); if (o[3] < 9) return; S.held = S.started = true; const k = l > 1 ? 1/l : 1; S.gr = x*k*LV.max; S.gp = y*k*LV.max; });
+const up = e => { if (e.pointerId !== ptr) return; ptr = null; if (S.mode !== 'play') return; const q = performance.now() - o[2]; S.gr = S.gp = 0; if (o[3] < 9) { if (q < 350) { S.started = true; tap(); } } else stepDown(); };
+['pointerup', 'pointercancel', 'lostpointercapture'].forEach(n => cv.addEventListener(n, up)); cv.addEventListener('contextmenu', e => e.preventDefault());
+function frame(now) { const raw = now - last, dt = cl(raw/1000, .001, .034); last = now; if (raw < 200) { slow += (raw - slow)*.05; if (slow > 24 && qual > .45 && ++late > 30) { late = 0; slow = 16; qual *= .82; fit(); } else if (slow <= 24) late = 0; } step(dt); if (!document.hidden) gl.draw(st); requestAnimationFrame(frame); }
+function fit() { const b = box.getBoundingClientRect(); if (b.width < 2) return; gl.resize(b.width, b.height, Math.min(window.devicePixelRatio || 1, 2)*qual); }
+$('again').onclick = reset; $('mute').onclick = () => { muted = !muted; snd.mute(muted); $('mute').textContent = muted ? '音を出す' : '音を消す'; };
+const img = u => new Promise((ok, ng) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ng(Error(u)); i.src = u; }), A = window.KOISHI || {shape: 'img/shape.json', knit: 'img/knit.webp', sole: 'img/sole.webp', mesh: 'img/mesh.webp'};
+Promise.all([typeof A.shape === 'string' ? fetch(A.shape).then(r => r.json()) : A.shape, ...['knit', 'sole', 'mesh'].map(n => img(A[n]))]).then(([m, knit, sole, mesh]) => {
+  const b = Uint8Array.from(atob(m.bin), c => c.charCodeAt(0)).buffer, T = (k, C) => new C(b, m.b[k][0], m.b[k][1]); lum = [0, 1, 2].map(i => T('gl' + i, Uint8Array)); pb = Pebble({h: T('gh', Int16Array), d: T('gd', Int16Array), s: T('gs', Int16Array)}); gl = KoishiGL(cv, m, b, {knit, sole, mesh}, pb.mesh); if (!gl) throw Error('webgl2'); reset(); fit(); new ResizeObserver(fit).observe(box); box.classList.add('on');
+  if (window.__test) window.__k = {st, get S() { return S; }, step, draw: () => gl.draw(st), reset, LV, pb, stepDown, tap, fit}; else requestAnimationFrame(t => { last = t; frame(t); });
+}).catch(e => { console.error(e); $('err').style.display = 'grid'; });
+cv.addEventListener('webglcontextlost', e => { e.preventDefault(); location.reload(); });
+}</script></body></html>
