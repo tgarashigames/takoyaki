@@ -1,19 +1,5 @@
 {
- "pending": {
-  "id": "qt:s-03",
-  "slot": "2026-12-28 13:00",
-  "at": "2026-12-28T04:00:00.000Z",
-  "quote": {
-   "of": "s-03",
-   "kind": "ask",
-   "slot": "2026-12-28 13:00",
-   "at": "2026-12-28T04:00:00.000Z",
-   "link": null,
-   "text": "神社から出られなくなるゲーム作った\n\n狐が、祭りの景品もらえなくてすねてる。それだけの理由で閉じ込めてくる\n\ntgarashigames.com/jinja/\n\n#個人開発 #個人開発者と繋がりたい",
-   "media": "img/play/jinja-page.png",
-   "ofText": ""
-  }
- },
+ "pending": null,
  "posts": [
   {
    "id": "k-01d",
@@ -770,6 +756,17 @@
    "media": null,
    "ofText": "個人開発の人って、みんなアイコンちゃんとしてるよね\n\nこっちは真顔のとうがらしなんですけどね\n\n#個人開発 #個人開発者と繋がりたい",
    "bufferId": "6b2fcd7a20526577bbd12654"
+  },
+  {
+   "of": "s-03",
+   "kind": "ask",
+   "slot": "2026-12-28 13:00",
+   "at": "2026-12-28T04:00:00.000Z",
+   "link": null,
+   "text": "神社から出られなくなるゲーム作った\n\n狐が、祭りの景品もらえなくてすねてる。それだけの理由で閉じ込めてくる\n\ntgarashigames.com/jinja/\n\n#個人開発 #個人開発者と繋がりたい",
+   "media": "img/play/jinja-page.png",
+   "ofText": "",
+   "bufferId": "6b30bd23c0bef71c691b487c"
   }
  ],
  "metricsAt": "2026-12-26T22:59:43.674Z"
