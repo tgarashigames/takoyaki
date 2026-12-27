@@ -6,10 +6,10 @@
 <base href="../">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ゆうやけ遊園地｜お絵かきゲームの詰め合わせ｜とうがらしGAMES</title>
-<meta name="claude:search" content="ゆうやけ遊園地は、お絵かきアクションのミニゲーム集のページ。黄色い夕やけ空の絵に指で線を描くとコースターが走り、丸を描くと観覧車になり、押すと風船が飛ぶ。描いた線に人が並ぶ小さな広場と、描いた馬が回る回転木馬もあり、レールを描き足す「つぎたしコースター」と、行列を描く「最後尾はこちら」へ進める。">
-<meta name="description" content="ゆうやけ遊園地は、指で描いた線が動き出す、お絵かきアクションのミニゲーム集です。レールを描き足す「つぎたしコースター」と、行列を描く「最後尾はこちら」を、無料・登録なしで遊べます。">
+<meta name="claude:search" content="ゆうやけ遊園地は、お絵かきアクションのミニゲーム集のページ。黄色い夕やけ空の絵に指で線を描くとコースターが走り、丸を描くと観覧車になり、押すと風船が飛ぶ。描いた線に人が並ぶ小さな広場と、描いた馬が回る回転木馬もあり、レールを描き足す「つぎたしコースター」、行列を描く「最後尾はこちら」、描いた形が飛んでいく「らくがき風船」へ進める。">
+<meta name="description" content="ゆうやけ遊園地は、指で描いた線が動き出す、お絵かきアクションのミニゲーム集です。レールを描き足す「つぎたしコースター」、行列を描く「最後尾はこちら」、描いた形が飛んでいく「らくがき風船」を、無料・登録なしで遊べます。">
 <meta property="og:title" content="ゆうやけ遊園地｜とうがらしGAMES">
-<meta property="og:description" content="指で描いた線が動き出す、お絵かきアクションのミニゲーム集です。レールを描き足す「つぎたしコースター」と、行列を描く「最後尾はこちら」を、無料・登録なしで遊べます。">
+<meta property="og:description" content="指で描いた線が動き出す、お絵かきアクションのミニゲーム集です。レールを描き足す「つぎたしコースター」、行列を描く「最後尾はこちら」、描いた形が飛んでいく「らくがき風船」を、無料・登録なしで遊べます。">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://tgarashigames.com/yuenchi/art/og.jpg">
 <meta property="og:image:width" content="1200">
@@ -71,6 +71,7 @@ h1,.say{width:fit-content;pointer-events:auto}
 .go:hover{transform:rotate(-1.5deg)}.go:active{transform:scale(.97)}
 .more{display:inline-flex;align-items:center;min-height:44px;margin-top:8px;font-weight:700}
 .naka{background:var(--hi)}
+.ride.sora{background:#a83a78;color:var(--kami);padding-bottom:56px}
 .shita{background:var(--murasaki);color:var(--kami)}
 #hiroba{display:block;width:100%;height:clamp(300px,82vw,380px);background:var(--sora);border:5px solid var(--pen);border-radius:var(--yugami);touch-action:none;cursor:crosshair}
 #retsu{min-height:1.5em;margin-top:12px;text-align:center;font:18px/1.45 var(--tegaki)}
@@ -80,8 +81,8 @@ h1,.say{width:fit-content;pointer-events:auto}
 #pad{display:block;width:100%;height:190px;background:var(--kami);border:5px solid var(--pen);border-radius:var(--yugami);touch-action:none;cursor:crosshair}
 .padbox p{position:absolute;inset:0;display:grid;place-items:center;color:#8d80a8;font:19px/1.5 var(--tegaki);text-align:center;pointer-events:none}
 #word{min-height:2.9em;margin-top:12px;text-align:center;font:18px/1.45 var(--tegaki)}
-@media (min-width:800px){.ride{padding:80px 32px 0}.tori{width:calc(100% + 64px);margin:34px -32px 0}.ride .in{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:64px}.go{display:inline-flex}.ue .shot{max-width:470px;justify-self:end;width:100%}.shita .toy{order:-1}.more{margin-left:16px}}
-@media (max-width:799px){.ue .shot{order:-1;aspect-ratio:1.16}}
+@media (min-width:800px){.ride{padding:80px 32px 0}.tori{width:calc(100% + 64px);margin:34px -32px 0}.ride .in{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:64px}.go{display:inline-flex}.ue .shot,.sora .shot{max-width:470px;justify-self:end;width:100%}.shita .toy{order:-1}.more{margin-left:16px}}
+@media (max-width:799px){.ue .shot,.sora .shot{order:-1;aspect-ratio:1.16}}
 
 @media (prefers-reduced-motion:reduce){.ride h2::after{animation:none}}
 footer{padding:34px 20px 40px;color:var(--kami);background:var(--yoru)}
@@ -139,6 +140,20 @@ footer p{font-size:13px;margin-top:8px}
   </div>
  </div>
  <canvas class="tori" id="nk2" aria-hidden="true"></canvas>
+</section>
+
+<section class="ride sora">
+ <div class="in">
+  <div>
+   <h2>らくがき<br>風船</h2><p class="machi-t">待ち時間 ふくらむまで</p>
+   <p class="copy">描いた形が、飛んでいく。</p>
+   <p>一筆で描いた形が、そのままふくらんで空へ上がります。大きさや片寄りで飛び方が変わります。息を吹いてカラスや雲をよけ、どこまで上がれるか。</p>
+   <p class="best" id="best3" hidden></p>
+   <a class="go" href="fusen/">風船を描きにいく</a>
+   <a class="more" href="guide-fusen.html">遊び方と攻略</a>
+  </div>
+  <a class="shot" href="fusen/" aria-label="らくがき風船であそぶ"><video muted loop playsinline preload="none" poster="img/play/fusen.webp" src="img/play/fusen.mp4"></video></a>
+ </div>
 </section>
 
 <section class="ride shita">
@@ -348,9 +363,9 @@ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.target.id==='sky')seen
 function frame(t){const dt=min(.04,(t-(last||t))/1000);last=t;tm+=dt;if(!calm)boil=tm*6|0;if(seen)sky(dt);if(hseen)hirobaDraw(dt);for(const t of TORI)if(t.seen)toriDraw(t,dt);if(mseen)merryDraw(dt);requestAnimationFrame(frame)}requestAnimationFrame(frame);
 
 /* 遊んでいる映像は、見えているあいだだけ流す */
-const v=document.querySelector('.shot video');if(!calm)new IntersectionObserver(([e])=>{e.isIntersecting?v.play().catch(()=>{}):v.pause()},{threshold:.3}).observe(v);
+if(!calm)for(const v of document.querySelectorAll('.shot video'))new IntersectionObserver(([e])=>{e.isIntersecting?v.play().catch(()=>{}):v.pause()},{threshold:.3}).observe(v);
 /* 自己ベストは共通の記録部品（tg-records）から */
-try{const g=JSON.parse(localStorage.getItem('tg-records')).games;for(const[id,el,u]of[['coaster','best','点'],['saikoubi','best2','人']])if(g[id]&&g[id].best!=null){$(el).textContent=`自己ベスト ${Math.round(g[id].best).toLocaleString('ja-JP')}${u}`;$(el).hidden=false}}catch(e){}
+try{const g=JSON.parse(localStorage.getItem('tg-records')).games;for(const[id,el,u]of[['coaster','best','点'],['saikoubi','best2','人'],['fusen','best3','m']])if(g[id]&&g[id].best!=null){$(el).textContent=`自己ベスト ${Math.round(g[id].best).toLocaleString('ja-JP')}${u}`;$(el).hidden=false}}catch(e){}
 }
 </script>
 </body>
