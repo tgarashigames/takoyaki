@@ -25,8 +25,10 @@ window.TG_GAMES = [
 
  {id:'yuenchi', kind:'collection', title:'ゆうやけ遊園地', pack:'お絵かきゲームの詰め合わせ', url:'yuenchi/', live:true, added:'2026-12-18',
   thumb:'img/thumb-yuenchi.webp',
-  hook:'描いたものが動き出す、お絵かきアクションのミニゲーム集。描いたレールをコースターが走り、描いた線に人が並ぶ。',
+  hook:'描いたものが動き出す、お絵かきアクションのミニゲーム集。描いた形が風船になって飛び、描いたレールをコースターが走り、描いた線に人が並ぶ。',
   items:[
+   {id:'fusen', big:['らくがき','風船'], title:'らくがき風船', url:'fusen/', added:'2026-12-28', icon:'img/icon-fusen.webp', short:'描いて飛ばす', power:'風船を描く', clip:true,
+    hook:'描いた形が、そのままふくらんで飛んでいく。息を吹いてカラスをよけ、どこまで上がれる？', color:'#2f9a86'},
    {id:'saikoubi', big:['最後尾は','こちら'], title:'最後尾はこちら', url:'saikoubi/', added:'2026-12-24', icon:'img/icon-saikoubi.webp', short:'行列を描く', power:'行列を描く', clip:true,
     hook:'札を引っぱると、行列がのびる。すきまなく折りたたんで、何人並ばせられる？', color:'#6a3fb5'},
    {id:'coaster', big:['つぎたし','コースター'], title:'つぎたしコースター', url:'coaster/', added:'2026-12-18', icon:'img/icon-coaster.webp', short:'指でレール', power:'レールを描く', clip:true,
