@@ -55,6 +55,8 @@ button:focus-visible{outline:4px solid var(--blue);outline-offset:2px;border-rad
 #opp{position:relative;z-index:2;flex:none;margin:9px 10px 0;height:44px;display:flex;align-items:center;justify-content:center;border:2px dashed #20242b66;border-radius:9px;font:15px/1.2 var(--pen);background:#ffffff4d}
 #opp.on{height:58px;border:3px solid var(--pg);padding:0 8px 0 92px;color:#fff;font-size:18px;background:var(--ray),linear-gradient(100deg,#8a56d8,#5b31a3);background-position:46px 50%;box-shadow:0 3px 8px #0006}
 #opp img{position:absolute;left:12px;top:50%;width:78px;margin-top:-39px;-webkit-mask:radial-gradient(circle,#000 52%,#0000 70%);mask:radial-gradient(circle,#000 52%,#0000 70%)}
+/* 場が2枚より多いときは、2列にならべる */
+#opp.mul{height:auto;min-height:58px;padding:8px 6px 6px;display:grid;grid-template-columns:1fr 1fr;gap:4px;font-size:13px;line-height:1.15}#opp.mul .f{display:flex;align-items:center;gap:5px;min-width:0;height:36px;background:#0003;border-radius:6px;padding:0 5px 0 2px;text-align:left;word-break:normal}#opp.mul .f:last-child:nth-child(even){grid-column:1/-1;justify-content:center}#opp.mul img{position:static;margin:0;flex:none;width:38px}
 #opp>b{position:absolute;left:8px;top:-9px;z-index:1;background:var(--ink);color:#fff;font:700 13px/1 var(--ui);padding:4px 7px;border-radius:3px}
 /* 場のカードが出ているあいだは、部屋の明かりが変わる */
 #app::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 30%,#a06cff33,#3b1c7a99);opacity:0;transition:opacity .6s}#app.fd::before{opacity:1}
@@ -207,7 +209,7 @@ button[disabled]{cursor:not-allowed}.sub button[disabled],.sp[disabled]{filter:g
 </div>
 <script src="../lib/tg-record.js" data-home="off"></script>
 <script src="../lib/tg-room.js?v=2"></script>
-<script src="rules.js?v=20"></script>
+<script src="rules.js?v=21"></script>
 <script>
 {
 const $=i=>document.getElementById(i),J=JK,H=J.HANDS,rnd=Math.random;
@@ -312,8 +314,8 @@ async function flip(el,ms=170){el.classList.add('bk');se('flip');await anim(el,[
 const iced=p=>J.active(st).some(n=>n.p===p&&n.r==='lock');
 function wall(){
   $('wall').hidden=false;$('big').hidden=true;$('app').classList.remove('rw','rl');
-  const f=J.field(st);$('opp').className=f?'on':'';$('app').classList.toggle('fd',!!f);
-  $('opp').innerHTML='<b>場</b>'+(f?`${art(f)}<span>${say(f)}</span>`:'ふつうのじゃんけん');
+  const F=J.fields(st);$('opp').className=F.length?F.length>1?'on mul':'on':'';$('app').classList.toggle('fd',!!F.length);
+  $('opp').innerHTML='<b>場</b>'+(F.length>1?F.map(f=>`<div class="f">${art(f)}<span>${say(f)}</span></div>`).join(''):F.length?`${art(F[0])}<span>${say(F[0])}</span>`:'ふつうのじゃんけん');
   for(const p of[0,1])$('w'+p).querySelector('.g').innerHTML=st.deck[p].map(c=>`<div class="cd ${tint(c,p)} u${c.u}${!c.u&&iced(p)?' fz':''}">${face(c,p)}</div>`).join('');
 }
 function matchup(h){ // その手で、相手のどの手に勝ち、どの手に負けるか
@@ -359,7 +361,7 @@ const speak=t=>{$('say2').innerHTML=t?`<span>${esc(t)}</span>`:''};
 
 function turn(){ // 手を選ぶ場面
   busy=false;$('arena').hidden=true;head();tray();$('tray').style.transform='';
-  const near=!J.over(st)&&(J.field(st)||{}).r==='sudden'?st.run.indexOf(1):-1,both1=near>=0&&st.run[1-near]===1,told=J.active(st).find(n=>n.r==='call');
+  const near=!J.over(st)&&J.fields(st).some(f=>f.r==='sudden')?st.run.indexOf(1):-1,both1=near>=0&&st.run[1-near]===1,told=J.active(st).find(n=>n.r==='call');
   if(near>=0)speak(both1?'つぎに勝ったほうが、優勝':`${full(near)}は、つぎに勝つと優勝`);
   else if(!st.d&&told)speak(`${full(told.p)}の予告は「${H[told.h]}」`);
   else if(st.d)speak(!J.over(st)&&st.d===J.DRAWS-1?'つぎもあいこなら、この戦は引き分け':'あいこ。もう一回');
@@ -410,7 +412,7 @@ async function throwHand(h){
     $('why').innerHTML=(end?'<span>つぎの戦へ</span>':'')+why;pop();
     await wait(why?1700:end?1200:620);await leave();if(M!==m)return;
     if(end)return next(S);
-    st=S;if(has('bomb'))wall();return turn();
+    st=S;if(j.fire.length)wall();return turn();
   }
   const win=j.w===0;
   $(win?'g0':'g1').style.zIndex=2;$(win?'g1':'g0').style.zIndex=1;
@@ -605,7 +607,7 @@ async function rematch(m){
 /* ---------- はじめの画面 ---------- */
 let R=null,seek=0;
 /* 古い画面をひらいたままの相手とは、ルールが合わない */
-const VER=20,OLD='どちらかの画面が古いままです。2人とも読み込みなおしてから、新しいリンクで始めてください。'; // 遊び方を変えたら VER と、上の ?v= を上げる
+const VER=21,OLD='どちらかの画面が古いままです。2人とも読み込みなおしてから、新しいリンクで始めてください。'; // 遊び方を変えたら VER と、上の ?v= を上げる
 const fits=room=>room.foe.v===VER||(room.close(),false);
 const net=async()=>{await fresh();return R=R||await TGRoom.open('janken')};
 /* スマホに残った古い画面のままつながないよう、サイトの版を見て、古ければ読み込みなおす */
