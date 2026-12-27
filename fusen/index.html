@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#ffc23d">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rampart+One&family=Yusei+Magic&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rampart+One&family=Yusei+Magic&family=Dela+Gothic+One&display=swap">
 <style>
 /* ゆうやけ遊園地（yuenchi/）と同じ、夕やけのべた塗りに紺のペン1本。立体なのは風船だけ */
 :root{color-scheme:light;--pen:#241645;--kami:#fff9ea;--hi:#ff6a4d;--yugami:26px 9px 30px 12px/11px 28px 10px 25px;--sb:env(safe-area-inset-bottom,0px)}
@@ -17,7 +17,7 @@
 html,body{margin:0;height:100%;overflow:hidden;background:#ffc23d;overscroll-behavior:none}
 body{color:var(--pen);font:17px/1.45 "Yusei Magic","Hiragino Maru Gothic ProN",sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 #view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
-#top{position:fixed;left:0;right:0;top:0;padding:16px 16px 0;text-align:center;pointer-events:none}
+#top{position:fixed;left:0;right:0;top:0;padding:58px 16px 0;text-align:center;pointer-events:none}
 h1{margin:0;font:clamp(40px,13.6vw,68px)/1.1 "Rampart One","Yusei Magic",sans-serif;white-space:nowrap;-webkit-text-stroke:1.2px var(--pen)}
 #hint{margin:6px 0 0;font-size:19px}
 button{min-height:50px;padding:0 16px;border:3px solid var(--pen);border-radius:var(--yugami);background:var(--kami);color:var(--pen);font:inherit;cursor:pointer;touch-action:manipulation}
@@ -27,17 +27,19 @@ button:active{transform:scale(.97)}button:focus-visible{outline:4px solid #ffc23
 #end>*{display:block;max-width:440px;margin:0 auto}
 #photo{width:100%;margin-top:-46px;border:7px solid var(--kami);border-radius:4px;transform:rotate(-1.5deg);-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
 #why{padding-top:14px;font-size:21px}#tip{padding:2px 0 14px;text-wrap:balance;font-size:15px;color:#cfc2ec}
+#rank{width:100%;margin-top:10px;background:none;border-color:var(--kami);color:var(--kami)}
 #again{width:100%;min-height:62px;background:var(--hi);border-color:var(--hi);color:var(--kami);font-size:22px}
 [hidden]{display:none!important}
 #say{position:fixed;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 </style>
+<script src="../lib/tg-record.js" data-home="tl" data-home-url="../yuenchi/"></script>
 <script src="sora.js"></script>
 </head>
 <body>
 <canvas id="view" role="img" aria-label="夕やけの空。指で形をひとつ描くと、風船になって飛ぶ"></canvas>
 <div id="top"><h1>らくがき風船</h1><p id="hint">指で、形をひとつ描く。</p></div>
 <button id="snd" type="button" aria-pressed="true">音 あり</button>
-<div id="end" hidden><img id="photo" alt=""><p id="why"></p><p id="tip"></p><button id="again" type="button">もうひとつ描く</button></div>
+<div id="end" hidden><img id="photo" alt=""><p id="why"></p><p id="tip"></p><button id="again" type="button">もうひとつ描く</button><button id="rank" type="button">ランキング</button></div>
 <div id="say" aria-live="polite"></div>
 <script>
 {
@@ -46,6 +48,7 @@ const PEN='#241645',HI='#ff6a4d',KAMI='#fff9ea',SORA='#ffc23d',MURA='#6a3fb5',DA
 const RUBBER=[[255,84,62],[92,200,180],[150,96,226],[255,240,214],[255,128,168]];
 const {sin,cos,min,max,abs,hypot,floor,sqrt,random,PI,pow}=Math,TAU=PI*2,mix=(a,b,t)=>a+(b-a)*t,ease=t=>t*t*(3-2*t);
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const rec=TG.game('fusen',{title:'らくがき風船',format:s=>Math.round(s).toLocaleString('ja-JP')+'m',tags:['らくがき風船','とうがらしGAMES']});
 const view=$('view');let c=view.getContext('2d'),VW,VH,W,H=760,Z=1,dpr=1,boil=0,tm=0;
 const GROUND=96; /* 画面の下から地面まで。空の高さ0は、ここ */
 
@@ -114,19 +117,20 @@ const SE={puff(i){hiss(500+i*260,900+i*420,.2,.3);tone(150+i*70,260+i*110,.2,.13
 const sndUI=()=>{$('snd').textContent=sound?'音 あり':'音 なし';$('snd').setAttribute('aria-pressed',sound)};$('snd').onclick=()=>{sound=!sound;store.set('fusen-snd',sound);sndUI();wake()};sndUI();
 
 /* ---------- 流れ：draw（描く）→ puff（ふくらむ）→ fly（飛ぶ）→ over（割れる・しぼむ）→ end（写真） ---------- */
-let S='draw',ink=null,s=null,F=null,col=RUBBER[0],turn=0,T=0,acc=0,cx=0,cy=0,from=[0,0],goto=0,str=[],wob=0,wv=0,bits=[],puffs=[],last=null,ghost=null,best=store.get('fusen-best')||0,tries=0,shake=0,squeak=0,bub=null,HINT='指で、形をひとつ描く。';
+let S='draw',ink=null,s=null,F=null,col=RUBBER[0],turn=0,T=0,acc=0,cx=0,cy=0,from=[0,0],goto=0,str=[],wob=0,wv=0,bits=[],puffs=[],last=null,ghost=null,best=rec.best||0,tries=0,shake=0,squeak=0,bub=null,HINT='指で、形をひとつ描く。';
 function size(){dpr=min(devicePixelRatio||1,2);VW=innerWidth;VH=innerHeight;view.width=VW*dpr;view.height=VH*dpr;Z=VH/H;W=VW/Z}
 const sx=x=>x-cx+W/2,sy=y=>H-GROUND-(y-cy);
 const say=t=>{$('say').textContent=t};
 function reset(){S='draw';ink=s=F=null;cx=cy=0;bits=[];puffs=[];T=0;$('end').hidden=true;$('top').hidden=$('snd').hidden=false;$('hint').textContent=HINT}
 function done(){const r=ink;ink=null;s=build(r);if(!s){$('hint').textContent='もう少し大きく描く。';return}
  S='puff';T=0;squeak=0;col=RUBBER[turn++%RUBBER.length];from=[s.cx,s.cy];const m=max(0,W/2-s.size*.5-6);goto=max(-m,min(m,s.cx-W/2));$('top').hidden=$('snd').hidden=true;tries++}
-function launch(){S='fly';F=new Flight(s,goto);str=Array.from({length:9},(_,i)=>{const[x,y]=F.point(s.knot);return{x,y:y-i*6,px:x,py:y-i*6}});acc=0;SE.go();say('飛びました。画面をさわると、息を吹けます。3回だけです')}
+function launch(){S='fly';rec.start();F=new Flight(s,goto);str=Array.from({length:9},(_,i)=>{const[x,y]=F.point(s.knot);return{x,y:y-i*6,px:x,py:y-i*6}});acc=0;SE.go();say('飛びました。画面をさわると、息を吹けます。3回だけです')}
 const WHY={crow:'カラスにつつかれた',plane:'プロペラに巻きこまれた',star:'星の角にささった',air:'空気がなくなった',moon:'月に着いた'};
 const tilt=s=>atanSafe(s.knot);function atanSafe(k){return Math.atan2(-k[0],-k[1])}
 function tipOf(){const m=F.m10;if(F.dead==='moon')return'ここから先の空は、まだ描いていない。';if(last!=null&&m>last&&tries>1&&m>=best)return'これまでで、いちばん高い。';
  if(s.tube)return'線のままだと、すぐ空気がなくなる。輪を閉じると長く飛ぶ。';if(s.A<3000)return'小さい風船は、早くしぼむ。';if(s.A>11000)return'大きいほど速い。そのぶん、よけにくい。';if(s.wide>1.7)return'平たい形は、ゆっくり上がる。';if(abs(tilt(s))>.13)return'片寄った形は、片寄ったほうへ流れていく。';if(F.breath===BREATH)return'さわった所から、息が吹く。3回だけ。';return'空のものは、いつも同じ所にいる。'}
-function finish(){S='end';const m=F.m10,cv=photo(m);$('photo').src=cv.toDataURL('image/jpeg',.9);$('photo').alt=`描いた風船の写真。${m}メートル`;$('why').textContent=`${m}m。${WHY[F.dead]}`;$('tip').textContent=tipOf();if(m>best){best=m;store.set('fusen-best',best)}last=m;ghost=F.path;HINT=`前は${m}m。次の形を描く。`;$('end').hidden=false;say(`${m}メートル。${WHY[F.dead]}`)}
+function finish(){S='end';const m=F.m10,cv=photo(m);$('photo').src=cv.toDataURL('image/jpeg',.9);$('photo').alt=`描いた風船の写真。${m}メートル`;$('why').textContent=`${m}m。${WHY[F.dead]}`;$('tip').textContent=tipOf();rec.finish(m>0?m:null);best=max(best,m);last=m;ghost=F.path;HINT=`前は${m}m。次の形を描く。`;$('end').hidden=false;say(`${m}メートル。${WHY[F.dead]}`)}
+$('rank').onclick=()=>TG.ui.ranking(rec);
 $('again').onclick=()=>{wake();reset()};
 
 const at=e=>[e.clientX/Z,e.clientY/Z];let pid=null;
@@ -200,6 +204,7 @@ function photo(m){const cv=document.createElement('canvas'),keep=[c,W,H,cx,cy];c
 
 let lt=0;function tick(dt){tm+=dt;if(!calm)boil=floor(tm*6);if(S!=='end'){step(dt);scene()}}
 function frame(t){const dt=min(.04,(t-(lt||t))/1000);lt=t;tick(dt);requestAnimationFrame(frame)}
+addEventListener('DOMContentLoaded',()=>{const h=TG.home.el;if(h){h.textContent='ゆうえんちへ';h.setAttribute('aria-label','ゆうやけ遊園地へ戻る');TG.home.place()}});
 addEventListener('resize',()=>{size();if(S==='end')scene()});document.addEventListener('visibilitychange',()=>{lt=0});size();
 document.fonts&&document.fonts.load&&['60px "Rampart One"','20px "Yusei Magic"'].forEach(f=>document.fonts.load(f,'らくがき風船パン0123456789m'));
 if(location.hash==='#test')window.__g={tick,get S(){return S},get F(){return F},get s(){return s}};else requestAnimationFrame(frame);

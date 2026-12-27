@@ -44,10 +44,10 @@ function build(raw){
 const WHEEL={x:26,y:400,r:124,n:7,v:.42};
 function sky(x,y,w,t){const o=[],row=(y0,y1,g,f)=>{for(let i=max(0,floor((y-w-y0)/g));i<=min((y1-y0)/g,ceil((y+w-y0)/g));i++)f(i,y0+i*g)},col=(per,off,f)=>{for(let k=floor((x-w-off)/per);k<=ceil((x+w-off)/per);k++)f(k,off+k*per)};
  if(y-w<WHEEL.y+WHEEL.r+60){const W=WHEEL,p=[];for(let i=0;i<W.n;i++){const a=t*W.v+i/W.n*TAU;p.push({x:W.x+cos(a)*W.r,y:W.y+sin(a)*W.r-8,r:18})}o.push({k:'wheel',x:W.x,y:W.y,t,p})}
- row(820,2900,260,(i,h)=>{const d=i%2?1:-1,v=38+hash(i,1)*46;col(330+hash(i,2)*70,hash(i,3)*330+d*v*t,(k,X)=>{const Y=h+sin(t*1.4+k*2+i)*16;o.push({k:'crow',x:X,y:Y,d,f:k*1.7+i,p:[{x:X+d*25,y:Y+3,r:5,pop:'crow'},{x:X,y:Y,r:16}]})})});
- row(3180,5200,300,(i,h)=>col(290+hash(i,5)*70,hash(i,6)*300+(i%2?6:-6)*t,(k,X)=>{const s=.8+hash(i+k*3,7)*.5;o.push({k:'cloud',x:X,y:h,s,p:[[-46,0,20],[-18,12,28],[18,8,30],[46,-2,20]].map(q=>({x:X+q[0]*s,y:h+q[1]*s,r:q[2]*s}))})}));
- row(5560,7400,300,(i,h)=>{const d=i%2?-1:1,v=95+hash(i,8)*50;col(620+hash(i,9)*120,hash(i,10)*600+d*v*t,(k,X)=>{const p=[{x:X+d*42,y:h,r:13,pop:'plane'},{x:X+d*8,y:h,r:17},{x:X-d*26,y:h+6,r:12}];for(let q=0;q<5;q++)p.push({x:X-d*(78+q*24),y:h+sin(t*5+q)*3,r:13});o.push({k:'plane',x:X,y:h,d,f:i+k,p})})});
- row(7700,9700,200,(i,h)=>col(210,hash(i,11)*210,(k,X)=>{const r=9+hash(i,k+12)*7,Y=h+(hash(i+3,k)-.5)*70;o.push({k:'star',x:X,y:Y,r,f:hash(k,i)*6,p:[{x:X,y:Y,r:r*.8,pop:'star'}]})}));
+ row(700,3700,200,(i,h)=>{const d=i%2?1:-1,v=38+hash(i,1)*46;col(270+hash(i,2)*70,hash(i,3)*330+d*v*t,(k,X)=>{const Y=h+sin(t*1.4+k*2+i)*16;o.push({k:'crow',x:X,y:Y,d,f:k*1.7+i,p:[{x:X+d*25,y:Y+3,r:5,pop:'crow'},{x:X,y:Y,r:16}]})})});
+ row(2900,5900,230,(i,h)=>col(255+hash(i,5)*60,hash(i,6)*300+(i%2?6:-6)*t,(k,X)=>{const s=.8+hash(i+k*3,7)*.5;o.push({k:'cloud',x:X,y:h,s,p:[[-46,0,20],[-18,12,28],[18,8,30],[46,-2,20]].map(q=>({x:X+q[0]*s,y:h+q[1]*s,r:q[2]*s}))})}));
+ row(4500,7700,240,(i,h)=>{const d=i%2?-1:1,v=95+hash(i,8)*50;col(500+hash(i,9)*100,hash(i,10)*600+d*v*t,(k,X)=>{const p=[{x:X+d*42,y:h,r:13,pop:'plane'},{x:X+d*8,y:h,r:17},{x:X-d*26,y:h+6,r:12}];for(let q=0;q<5;q++)p.push({x:X-d*(78+q*24),y:h+sin(t*5+q)*3,r:13});o.push({k:'plane',x:X,y:h,d,f:i+k,p})})});
+ row(7300,9750,160,(i,h)=>col(175,hash(i,11)*175,(k,X)=>{const r=9+hash(i,k+12)*7,Y=h+(hash(i+3,k)-.5)*70;o.push({k:'star',x:X,y:Y,r,f:hash(k,i)*6,p:[{x:X,y:Y,r:r*.8,pop:'star'}]})}));
  return o}
 
 /* ---------- 飛ぶ ---------- */
