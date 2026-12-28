@@ -15,6 +15,6 @@ window.KoishiSnd = () => {
     tap() { if (!ac) return; thud(.55, 95, .11); shot(.35, 900, .8, .03); },
     down(fast) { if (!ac) return; thud(.6, fast ? 74 : 62, .2); shot(fast ? .2 : .12, fast ? 700 : 500, .6, .16); },
     ouch() { if (!ac) return; shot(.5, 420, 1, .07); shot(.45, 2900, 4, .05); thud(.5, 48, .35); },
-    good() { if (!ac) return; for (const d of [.0, .62, 1.24]) shot(.16, 300, .7, .14, 'lowpass', 1.1 + d); }
+good() { if (!ac) return; set(L.town.g.gain, .12, .3); shot(.10, 1800, 6, .5); }   // 町の音が近づく
   };
 };

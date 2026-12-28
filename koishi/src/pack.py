@@ -22,7 +22,7 @@ def noise(fx, fy):   # くり返せるノイズ
     f = np.fft.fft2(rng.normal(size=(N, N))); ky = np.fft.fftfreq(N)*N; kx = ky; f *= np.exp(-(kx[None]/fx)**2 - (ky[:, None]/fy)**2); a = np.fft.ifft2(f).real; return a/a.std()
 def save(n, h, k):
     gx = (np.roll(h, -1, 1) - np.roll(h, 1, 1))/2*k; gy = (np.roll(h, -1, 0) - np.roll(h, 1, 0))/2*k; q = np.sqrt(1 + gx*gx + gy*gy); h = (h - h.min())/(h.max() - h.min())
-    Image.fromarray(np.clip(np.stack([-gx/q*127 + 128, -gy/q*127 + 128, h*255], -1), 0, 255).astype(np.uint8)).save(f'{O}/{n}.webp', quality=88, method=6)
+    Image.fromarray(np.clip(np.stack([-gx/q*127 + 128, -gy/q*127 + 128, h*255], -1), 0, 255).astype(np.uint8)).save(f'{O}/{n}.webp', quality=70, method=6)
 # 靴下：メリヤス編み。V の字の糸が段ごとに重なる
 nx, ny = 10, 14; wob = noise(5, 5)*.035; u = (xx*nx + wob) % 1; v = yy*ny + noise(5, 5)*.03; H = np.full((N, N), -1.)
 for r in range(-1, 3):
