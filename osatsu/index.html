@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<script async src="/lib/tg-ga.js"></script>
+<title>お札が戻ってくる</title>
+<meta name="claude:search" content="スマホで遊ぶ、本物みたいな見た目のタイムアタック。夜の自販機に、くたびれたお札を5枚、まっすぐ入れる。角が折れていたり斜めだったりすると、ウィーンと戻ってくる。Realistic vending machine time attack: feed five worn banknotes straight into the slot.">
+<meta name="description" content="お札が戻ってくる は、夜の自販機にお札を5枚入れきる速さを競うゲーム。角が折れていたり、斜めに入ったりすると、ウィーンと戻ってくる。">
+<meta property="og:title" content="お札が戻ってくる｜とうがらしGAMES">
+<meta property="og:description" content="くたびれたお札を5枚、自販機にまっすぐ入れる。折れていたり、斜めだったりすると、ウィーンと戻ってくる。何秒で入れきれる？">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://tgarashigames.com/osatsu/">
+<meta property="og:site_name" content="とうがらしGAMES">
+<meta property="og:image" content="https://tgarashigames.com/img/og/osatsu.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@tgarashigames">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0c0d10">
+<style>
+html,body{margin:0;height:100%;background:#0c0d10;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",sans-serif;color:#f2eee6}
+#box{position:fixed;inset:0;margin:auto;max-width:62vh;max-width:62dvh;overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block;opacity:0;transition:opacity .9s}
+.on canvas{opacity:1}
+#msg{position:absolute;left:16px;right:16px;bottom:max(16px,calc(env(safe-area-inset-bottom) + 8px));text-align:center;font-size:15px;line-height:1.6;font-weight:500;pointer-events:none;opacity:0;transition:opacity .5s;text-shadow:0 1px 8px #000c,0 0 2px #000a}
+#msg::before{content:'';position:absolute;z-index:-1;inset:-46px -16px -60px;background:linear-gradient(#0a0b0e00,#0a0b0ecc 55%)}
+#msg{z-index:1}#msg.v{opacity:1}.end #msg{opacity:0}
+#end{position:absolute;left:0;right:0;bottom:0;padding:110px 20px max(18px,calc(env(safe-area-inset-bottom) + 8px));text-align:center;background:linear-gradient(#0a0b0e00,#0a0b0edd 45%);opacity:0;visibility:hidden;transition:opacity .8s;pointer-events:none}
+.end #end{opacity:1;visibility:visible}.end button{pointer-events:auto}
+#txt{font-size:16px;line-height:1.7;font-weight:500;text-wrap:balance}
+#txt b small{font-size:18px;font-weight:400;margin-left:3px}
+#txt b{display:block;font-weight:300;font-size:46px;line-height:1.35;font-variant-numeric:tabular-nums}
+button{border:0;background:none;color:inherit;font:500 15px/1 inherit;font-family:inherit;min-height:44px;padding:0 18px;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px}
+#clk{position:absolute;left:0;right:0;text-align:center;top:max(4px,env(safe-area-inset-top));height:44px;line-height:44px;font-size:14px;font-weight:500;font-variant-numeric:tabular-nums;pointer-events:none;text-shadow:0 1px 6px #000,0 0 2px #000}
+#mute{position:absolute;right:2px;top:max(4px,env(safe-area-inset-top));font-size:13px;opacity:.8;text-decoration:none;text-shadow:0 1px 6px #000,0 0 2px #000}
+button:focus-visible{outline:2px solid currentColor}
+#end{box-sizing:border-box}#end button{padding:0 11px}
+dialog.tg-dlg{border:0;border-radius:4px;background:#ece7dc;color:#1d1b18;font-family:inherit;box-shadow:0 20px 60px #000a}
+dialog.tg-dlg button,dialog.tg-dlg input{border:1px solid #1d1b1866;border-radius:3px;text-decoration:none}
+dialog.tg-dlg li.me,dialog.tg-dlg .tg-place{background:#d6ddd2}dialog.tg-dlg .tg-box{border:0;background:#dfd9cb;border-radius:3px}
+body .tg-home{border:0!important;background:none!important;color:#f2eee6!important;min-height:44px!important;padding:0 8px;text-decoration:none;text-shadow:0 1px 6px #000,0 0 2px #000;top:max(4px,env(safe-area-inset-top))!important}body .tg-home[data-hide]{opacity:0}
+body .tg-toast{border:0;border-radius:4px;background:#ece7dc;box-shadow:0 8px 30px #0008;text-decoration:none}
+#err{position:absolute;inset:0;display:none;place-items:center;font-size:15px;padding:30px;text-align:center}
+</style></head><body>
+<div id="box"><canvas id="c" aria-label="夜の自販機の差し込み口に、手に持ったお札を向けている"></canvas>
+<div id="clk"></div><div id="msg" role="status"></div><div id="end" role="status"><div id="txt"></div><button id="again">もう一度</button><button id="share" hidden>Xにシェア</button><button id="rank" hidden>ランキング</button></div><button id="mute">音を消す</button><div id="err">この端末では表示できませんでした。</div></div>
+<script src="../lib/tg-record.js" data-home="tl"></script><script src="gl.js"></script><script src="snd.js"></script>
+<script>{
+const $ = i => document.getElementById(i), box = $('box'), cv = $('c'), msg = $('msg');
+const cl = (v, a, b) => Math.min(b, Math.max(a, v)), rnd = (a, b) => a + (b - a)*Math.random(), ease = (dt, k) => 1 - Math.exp(-dt*k);
+const rec = window.TG ? TG.game('osatsu', {title: 'お札が戻ってくる', order: 'low', rank: s => Math.max(1, Math.round(s*100)), unrank: r => r/100, format: s => s == null ? '―' : s.toFixed(2) + '秒'}) : null;   // 0.01秒きざみのタイム
+if (rec) { $('share').hidden = $('rank').hidden = false; $('rank').onclick = () => TG.ui.ranking(rec); }
+const snd = OsatsuSnd(), buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
+/* 5枚を入れきるまでの秒数を競う。折れていなければ、基本は通る。戻ってくるのは、角が折れているときと、斜めに入ったとき。運はなし。
+   tol=ピン札で通る曲がり(rad) loose=くたびれた札で、どれだけ厳しくなるか corner=通る角の折れ(cm) steer=動かした向きに、お札の向きがそろうまでの長さ(cm) fast=これより速く突っこむと、先が折れる(cm/s)
+   feed=吸いこむ速さ ok,late=読み取りにかかる秒数（通るとき、戻るとき） */
+const LV = {tol: .075, loose: .048, corner: .16, steer: 1.9, fast: 85, feed: 14, ok: .55, late: 1.3};
+const gl = (() => { try { return OsatsuGL(cv); } catch (e) { console.error(e); return null; } })(), W = 6.6, L = 12.4, NU = 24, NV = 48, GX = 3.62, GY = -4.1, ROLL = .1, REST = -6.4;
+// 5枚の状態は毎回ちがう。運で差がつかないよう、しわ・傾き・ずれの合計と、折れた角の数（4か所）は、いつも同じにする
+const share = (n, lo, hi, sum) => { for (;;) { const a = Array.from({length: n}, () => rnd(lo, hi)), k = a.reduce((p, v) => p + v, 0); if (Math.abs(k - sum) < .12*sum) { const q = a.map(v => v*sum/k); if (q.every(v => v >= lo*.9 && v <= hi*1.05)) return q; } } };
+const mix = a => a.map(v => [Math.random(), v]).sort((p, q) => p[0] - q[0]).map(v => v[1]);
+function deal() {
+  const w = share(5, .05, .78, 1.95), t = share(5, .12, .28, 1.0), x = share(5, 1, 1.7, 6.75), c = mix([rnd(1.8, 2.1), rnd(1.5, 1.8), rnd(1.2, 1.5), rnd(1, 1.2), 0, 0, 0, 0, 0, 0]);
+  return w.map((v, i) => ({w: v, tilt: t[i], x: x[i], s: Math.random() < .5 ? 1 : -1, r: c[i*2], l: c[i*2 + 1], bl: Array.from({length: 4}, () => [rnd(0, 1), rnd(0, 1), rnd(.12, .3), rnd(-1, 1)])}));
+}
+const st = {time: 0, x: 0, y: -22, ang: 0, fin: [0, 0, 0], cr: {c: 0, th: 0, rest: 0}, cl: {c: 0, th: 0, rest: 0}, lit: 0, flop: 0, lamp: 0, on: 1, dig: [-1, -1, 0], w: new Float32Array(NU*NV*4), hide: false};
+let S, ptr = null, last = 0, slow = 16, late = 0, qual = 1, muted = false, sayT = 0;
+const say = (h, ms = 0) => { clearTimeout(sayT); if (h) msg.innerHTML = h; msg.classList.toggle('v', !!h); if (ms) sayT = setTimeout(() => msg.classList.remove('v'), ms); };
+
+function reset() {
+  const q = deal();
+  S = {mode: 'in', t: 0, clk: 0, run: false, back: 0, why: '', q, n: 0, v: 0, fv: 0, vy: 0, told: {}, idle: 0, jam: false};
+  gl.crumple(Math.random); Object.assign(st, {lit: 0, lamp: .7, hide: false}); led(0); hud(); next(); ptr = null; box.classList.remove('end'); say('お札を5枚、まっすぐ入れる。<br>折れた角は、指でめくって戻す。', 6000); wake();
+}
+const led = n => { st.dig = n ? [n >= 100 ? n/100 | 0 : -1, (n/10 | 0)%10, 0] : [-1, -1, 0]; };
+const hud = () => { $('clk').textContent = !S.run ? '' : `${Math.min(S.n + 1, 5)}枚目　${S.clk.toFixed(2)}秒`; };
+function next() { // 次の1枚を手に持つ
+  const b = S.q[S.n], s = b.s; S.mode = 'in'; S.t = 0; S.jam = false; S.b = b; Object.assign(st, {x: b.x*s, y: -20, ang: b.tilt*s, hide: false, flop: -.6});
+  const f = c => c ? {c, th: c > 1.5 ? 2.95 : 2.5, rest: c > 1.5 ? 2.95 : 2.5} : {c: 0, th: 0, rest: 0}; st.cr = f(b.r); st.cl = f(b.l);
+  for (let j = 0; j < NV; j++) for (let i = 0; i < NU; i++) { const k = (j*NU + i)*4; let v = 1; for (const [p, q, r, m] of b.bl) v += .7*m*Math.exp(-(((i/NU - p)**2 + ((j/NV - q)*1.9)**2)/r**2)); st.w[k] = cl(b.w*v, 0, 1) + .06; st.w[k + 1] = Math.min(1, .25 + b.w*1.2); }
+}
+const H = () => [Math.sin(st.ang), Math.cos(st.ang)], R = () => [Math.cos(st.ang), -Math.sin(st.ang)];
+const local = (x, y) => { const h = H(), r = R(), dx = x - st.x, dy = y - st.y; return [dx*r[0] + dy*r[1], -(dx*h[0] + dy*h[1])]; };
+// 折れた角。crease=折り目までの長さ（角の側がプラス） along=折り目に沿った位置
+const crease = (c, sg, a, b) => (c.c - (W/2 - sg*a) - b)*Math.SQRT1_2, along = (sg, a, b) => ((W/2 - sg*a) - b)*Math.SQRT1_2;
+const bad = c => c.c*Math.min(c.th, Math.PI)/Math.PI, corners = () => [[st.cr, 1], [st.cl, -1]], tol = () => LV.tol - LV.loose*S.b.w;
+const once = (k, t) => { if (!S.told[k]) { S.told[k] = 1; say(t, 2200); } };
+
+function shove(dx, dy, a, b) { // 指でつまんだ所 (a,b) を動かす。お札は、進めた向きにだんだんそろう
+  const d = Math.hypot(dx, dy), at = (h, r) => [st.x + r[0]*a - h[0]*b, st.y + r[1]*a - h[1]*b], p = at(H(), R());
+  if (dy > 0) st.ang += (cl(Math.atan2(dx, dy), -.6, .6) - st.ang)*(1 - Math.exp(-d/LV.steer)); else st.ang *= Math.exp(-d/7);
+  const q = at(H(), R()); st.x += p[0] + dx - q[0]; st.y += p[1] + dy - q[1];
+  // 差し込み口の左右のわく。少しのずれは、すべって入る。大きくずれると、角が当たる
+  for (const [c, sg] of corners()) { const k = R(), cx = st.x + k[0]*sg*W/2, cy = st.y + k[1]*sg*W/2, o = sg*cx - GX; if (cy <= GY || o <= 0) continue;
+    if (o < .95 || cy > GY + .7) st.x -= sg*o; else { st.y -= cy - GY; S.bump = (S.bump || 0) + cy - GY; if (S.bump > 3) { S.bump = 0; bend(c, 1.1); once('edge', '角が、わくに当たって折れた。'); } } }
+  if (st.y > GY) { if (S.vy > LV.fast) { S.bump = 0; bend(Math.random() < .5 ? st.cr : st.cl, 1.2); st.y = GY - 1.6; ptr = null; once('fast', '強く突いて、先が折れた。'); return; } st.ang *= Math.exp(-d*.10); }
+  st.y = cl(st.y, -14, ROLL + .02); st.x = cl(st.x, -4.5, 4.5);
+}
+function bend(c, k) { c.c = Math.max(c.c, k); c.rest = c.th = Math.max(c.rest, 1.7); snd.bend(); buzz([12, 20, 12]); }
+function swallow() { // ローラーが先をくわえる
+  const o = Math.abs(st.ang), t = tol(); S.why = bad(st.cr) > LV.corner || bad(st.cl) > LV.corner ? 'corner' : o > t*1.7 ? 'skew' : o > t ? 'late' : ''; S.off = o/t;
+  S.mode = 'feed'; S.t = 0; S.v = 4; st.lamp = .15; say(''); snd.clunk(.5); buzz(15); ptr = null; S.shown = st.dig; st.dig = [10, 10, 10];
+}
+function stop(wait) { if (!S.why && S.n < 4) gl.crumple(Math.random);   // お札が中に隠れている間に、次の1枚のしわを作る
+  S.mode = 'read'; S.t = 0; S.wait = wait; snd.motor(0); }
+function spit() { S.mode = 'eject'; S.t = 0; S.v = 0; S.back++; snd.no(); buzz([20, 40, 20]); }
+function home() { // 先だけくわえたまま、手前に出て止まる
+  S.mode = 'free'; S.jam = true; snd.motor(0); snd.clunk(.4); st.lamp = .7; st.dig = S.shown;
+  if (S.why === 'late') say(S.told.late ? '入った、と思った。' : '入った、と思った。<br>くたびれた札ほど、まっすぐ入れる。', 2400), S.told.late = 1; else say({skew: '斜めに入った。', corner: '角が折れている。'}[S.why], 2200);
+}
+function accept() {
+  S.n++; led(S.n*70); snd.coin(); buzz([10, 30, 20]); st.lamp = .7; if (S.n < 5) { hud(); return next(); }
+  S.mode = 'win'; S.t = 0; S.run = false; st.hide = true; st.lamp = 1; snd.ok(); $('clk').textContent = ''; const s = S, t = S.time = Math.round(S.clk*100)/100;
+  setTimeout(() => s === S && snd.can(), 1300);
+  setTimeout(() => { if (s !== S) return; const r = rec ? rec.finish(t) : {}; $('txt').innerHTML = `<b>${t.toFixed(2)}<small>秒</small></b>${S.back ? S.back + '回、戻ってきた。' : '一度も戻ってこなかった。'}<br>${r.isNew && !r.firstRecord ? '自己ベスト更新。' : r.best != null && !r.isNew ? `自己ベストは${r.best.toFixed(2)}秒。` : '5枚とも、入った。'}`; box.classList.add('end'); }, 1900);
+}
+// 結果の画像に使う場面。戻ってきたところ。一度も戻らなければ、入れるところ
+const pic = document.createElement('canvas'); pic.width = 500; pic.height = 675;
+function shoot() {
+  const back = S.mode === 'eject' && st.y < 1 && S.shot !== S.back, go = S.mode === 'feed' && st.y > .5 && !S.back && S.snap !== S.n; if (!back && !go) return; if (back) S.shot = S.back; else S.snap = S.n;
+  const w = cv.width, h = cv.height, k = Math.min(w/500, h/675); pic.getContext('2d').drawImage(cv, (w - 500*k)/2, (h - 675*k)*.12, 500*k, 675*k, 0, 0, 500, 675);
+}
+function card() {
+  const c = document.createElement('canvas'), g = c.getContext('2d'), F = '"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",sans-serif'; c.width = 1200; c.height = 675; g.fillStyle = '#121316'; g.fillRect(0, 0, 1200, 675); g.drawImage(pic, 0, 0);
+  const t = (s, y, px, w, col = '#f4f0e8') => { let q = px; do g.font = `${w} ${q}px ${F}`; while (g.measureText(s).width > 590 && --q > 20); g.fillStyle = col; g.fillText(s, 556, y); };
+  t('お札5枚を、', 176, 64, 600); t(S.time.toFixed(2) + '秒', 318, 132, 700); t('で入れきった。', 416, 64, 600); t(S.back ? `${S.back}回、戻ってきた。` : '一度も戻ってこなかった。', 506, 38, 400, '#c9c4b8'); t('お札が戻ってくる', 620, 32, 600, '#c9c4b8'); return c;
+}
+$('share').onclick = () => rec && rec.share(`自販機にお札5枚を入れきるまで、${S.time.toFixed(2)}秒。${S.back ? S.back + '回、戻ってきた。' : '一度も戻ってこなかった。'}`, {image: card()});
+
+function pos(e) { const b = cv.getBoundingClientRect(); return gl.ground((e.clientX - b.left)/b.width*2 - 1, 1 - (e.clientY - b.top)/b.height*2); }
+cv.addEventListener('pointerdown', e => {
+  e.preventDefault(); snd.start(); wake(); if (ptr || !gl || S.mode === 'win') return; if (!S.run) { S.run = true; if (rec) rec.start(); } if (S.mode !== 'free') return; const p = pos(e), [a, b] = local(...p); let k = 'hold', c = null, sg = 0;
+  for (const [q, s] of corners()) { const tip = q.c*.71, d = crease(q, s, a, b); if (q.c && q.th > .6 && Math.abs(along(s, a, b)) < tip + .6 && d < (q.th > 1.5 ? .8 : tip + .8) && d > -tip - .9) { k = 'flap'; c = q; sg = s; break; } }
+  if (k === 'hold' && (Math.abs(a) > W/2 + 1.6 || b < -1.2)) return;
+  ptr = {id: e.pointerId, k, c, sg, p, q: p, a, b: Math.min(b, L), d0: c ? crease(c, sg, a, b) : 0, t0: c ? c.th : 0}; try { cv.setPointerCapture(e.pointerId); } catch (_) {} if (c) snd.bend(); S.jam = false;
+});
+cv.addEventListener('pointermove', e => { if (ptr && e.pointerId === ptr.id) ptr.p = pos(e); });
+const up = e => { if (ptr && e.pointerId === ptr.id) ptr = null; }; ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(n => cv.addEventListener(n, up)); cv.addEventListener('contextmenu', e => e.preventDefault());
+
+function step(dt) {
+  st.time += dt; S.t += dt; if (S.run) { S.clk += dt; hud(); } let mv = 0, vy = 0;
+  if (S.mode === 'in') { st.y += (REST - st.y)*ease(dt, 11); if (st.y > REST - .25) S.mode = 'free'; }
+  if (ptr && S.mode === 'free') {
+    const dx = ptr.p[0] - ptr.q[0], dy = ptr.p[1] - ptr.q[1]; ptr.q = ptr.p; S.idle = 0;
+    if (ptr.k === 'flap') { // 角をめくる。最後まで開くと、くせが取れる
+      const c = ptr.c, [a, b] = local(...ptr.p), tip = c.c*.71, q = cl(Math.cos(ptr.t0) + (crease(c, ptr.sg, a, b) - ptr.d0)/tip, -1, 1); c.th += (Math.min(Math.acos(q), 2.95) - c.th)*ease(dt, 40); if (c.th < .5) { if (c.rest > .3) { snd.bend(); buzz(8); } c.rest = .2; } else c.rest = Math.min(c.rest, Math.max(1.1, c.th)); }
+    else { mv = Math.hypot(dx, dy)/dt; vy = dy/dt; S.vy += (vy - S.vy)*ease(dt, 30); const n = Math.max(1, Math.ceil(Math.hypot(dx, dy)/.25)); for (let i = 0; i < n && ptr && S.mode === 'free'; i++) { shove(dx/n, dy/n, ptr.a, ptr.b); if (st.y >= ROLL) swallow(); } }
+  } else if (S.mode === 'free') { S.vy = 0; S.idle += dt; if (!S.jam && S.idle > .5) st.y += (REST - st.y)*ease(dt, 3); }   // 離すと、手元に戻る
+  for (const [c] of corners()) if (!(ptr && ptr.c === c)) c.th += (c.rest - c.th)*ease(dt, 9);
+  // 先のしなり。急に動かすと、ばたつく
+  const f0 = -.75 + .05*Math.sin(st.time*2.3), acc = cl((vy - (S.pv || 0))/dt, -900, 900); S.pv = vy; S.fv += ((f0 - st.flop)*260 - S.fv*11 - acc*.10)*Math.min(dt, .02); st.flop = cl(st.flop + S.fv*Math.min(dt, .02), -2.2, 1.6);
+  snd.slide(S.mode === 'free' ? mv : S.mode === 'feed' || S.mode === 'eject' ? S.v : 0);
+  if (S.mode === 'feed') {
+    S.v += (LV.feed - S.v)*ease(dt, 9); const h = H(); st.x += h[0]*S.v*dt; st.y += S.v*dt; snd.motor(S.v/LV.feed, false);
+    if (/corner|skew/.test(S.why)) { if (st.y > 1.2) { snd.clunk(.7); stop(.25); } }
+    else { st.ang *= Math.exp(-dt*5); st.x *= Math.exp(-dt*3); if (st.y > L + 1.2) stop(S.why ? LV.late : LV.ok); }
+  } else if (S.mode === 'read') { if (S.t > S.wait) S.why ? spit() : accept(); }
+  else if (S.mode === 'eject') { S.v += (16 - S.v)*ease(dt, 8); snd.motor(S.v/16, true); st.y -= S.v*dt; st.lamp = Math.sin(S.t*22) > 0 ? -1 : -.2; if (st.y < -1.9) home(); }
+  else if (S.mode === 'win') st.lit += ((S.t > .35 ? 1 : 0) - st.lit)*ease(dt, 14);
+}
+function wake() { if (!last && gl) { last = performance.now(); requestAnimationFrame(frame); } }
+function frame(now) {
+  const raw = now - last, dt = cl(raw/1000, .001, .04); last = now; if (raw < 200) { slow += (raw - slow)*.05; if (slow > 24 && qual > .5 && ++late > 30) { late = 0; slow = 16; qual *= .82; fit(); } else if (slow <= 24) late = 0; }   // 重い端末では細かさを下げる
+  if (S.run) S.clk += Math.max(0, Math.min(raw/1000, .5) - dt);   // 重い端末でも、時計は遅れない
+  step(dt); if (!document.hidden) { gl.draw(st); shoot(); } if (S.mode === 'win' && S.t > 5) last = 0; else requestAnimationFrame(frame);
+}
+function fit() { const b = box.getBoundingClientRect(); if (b.width < 2 || !gl) return; gl.resize(b.width, b.height, Math.min(window.devicePixelRatio || 1, 2.5)*qual); gl.draw(st); wake(); }
+$('again').onclick = reset; $('mute').onclick = () => { muted = !muted; snd.mute(muted); $('mute').textContent = muted ? '音を出す' : '音を消す'; };
+const img = u => new Promise((ok, ng) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ng(Error(u)); i.src = u; });
+if (!gl) $('err').style.display = 'grid';
+else Promise.all(['idle', 'lit', 'front', 'back'].map(n => img(`img/${n}.webp`))).then(a => { gl.images(a); reset(); new ResizeObserver(fit).observe(box); fit(); box.classList.add('on'); }).catch(e => { console.error(e); $('err').style.display = 'grid'; });
+cv.addEventListener('webglcontextlost', e => { e.preventDefault(); location.reload(); });
+if (/^(localhost|127\.)/.test(location.hostname)) window.__o = {st, LV, get S() { return S; }, step, reset, tol, gl, draw: () => { gl.draw(st); shoot(); }, card, deal, stop() { window.requestAnimationFrame = () => 0; }};
+}</script></body></html>
