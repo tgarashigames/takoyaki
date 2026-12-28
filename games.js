@@ -38,8 +38,11 @@ window.TG_GAMES = [
     aru は real/ のページで写真に重ねる「起きたこと」の一言（行ごとに分ける）。top:true のゲーム集は、トップの並びでいちばん先に出す */
  {id:'real', kind:'collection', title:'リアル', pack:'あるあるの詰め合わせ', url:'real/', live:true, top:true, added:'2026-12-29',
   thumb:'img/og/real.jpg',
-  hook:'靴の中の小石、こたつの奥のリモコン、消えたラップの端。本当に起きる、ちいさな困りごとのゲーム集。',
+  hook:'戻ってくるお札、靴の中の小石、こたつの奥のリモコン、消えたラップの端。本当に起きる、ちいさな困りごとのゲーム集。',
   items:[
+  {id:'osatsu', big:['お札が','戻ってくる'], lead:'くたびれたお札を、自販機に入れきる。', title:'お札が戻ってくる', url:'osatsu/', added:'2026-12-29', mark:'札', color:'#7a5a4a', icon:'img/icon-osatsu.webp', short:'自販機と粘りくらべ', power:'お札を入れる', aru:['お札が、','戻ってくる。'], clip:true,
+   hook:'しわくちゃのお札を5枚、自販機にまっすぐ入れる。角が折れていても、ななめでも、ウィーンと戻ってくる。何秒で入れきれる？',
+   tags:['スピード','ギリギリ']},
   {id:'koishi', big:['靴の中の','小石'], lead:'靴に入った小石を、脱がずにずらして歩く。', title:'靴の中の小石', url:'koishi/', added:'2026-12-29', mark:'石', color:'#3f6484', icon:'img/icon-koishi.webp', short:'脱がずに歩く', power:'脱がずに歩く', aru:['靴に、','小石が入った。'], clip:true,
     hook:'靴に小石が入った。脱がずに土踏まずへずらして、待ち合わせまでの30歩を急ぐ。はみ出すと、痛い。',
     tags:['傾ける','ギリギリ']},
