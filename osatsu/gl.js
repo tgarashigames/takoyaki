@@ -93,8 +93,9 @@ void main(){
       const M = new Float32Array(HW*HH); for (let j = 0; j < gy - 1; j++) for (let i = 0; i < gx - 1; i++) { const a = pt[j*gx + i], b = pt[j*gx + i + 1], c = pt[(j + 1)*gx + i], d = pt[(j + 1)*gx + i + 1]; if (rnd() < .5) { tri(a, b, c); tri(b, d, c); } else { tri(a, b, d); tri(a, d, c); } }
       for (let i = 0; i < H.length; i++) H[i] += M[i]; };
     layer(3, 6, .50, 1); layer(6, 11, .34, 1.2); layer(14, 26, .13, 1.3); layer(38, 71, .022, 1);
-    // 財布で折った線。まん中と、その半分
-    for (let y = 0; y < HH; y++) { const v = y/HH, f = .42*Math.max(0, 1 - Math.abs(v - .5)/.09) - .22*Math.max(0, 1 - Math.abs(v - .25)/.06) + .26*Math.max(0, 1 - Math.abs(v - .76)/.06); for (let x = 0; x < HW; x++) H[y*HW + x] += f; }
+    // 財布で折った線。まん中あたりと、ほかに2本。場所と深さは1枚ごとに変わる
+    const fold = [[.44 + rnd()*.12, .09, .20 + rnd()*.24], [.18 + rnd()*.16, .06, (rnd() - .5)*.50], [.66 + rnd()*.18, .06, (rnd() - .5)*.54]].map(f => [...f, (rnd() - .5)*.10]);
+    for (let y = 0; y < HH; y++) for (let x = 0; x < HW; x++) { let f = 0; for (const [v, r, k, m] of fold) f += k*Math.max(0, 1 - Math.abs(y/HH - v - m*(x/HW - .5))/r); H[y*HW + x] += f; }
     for (let r = 0; r < 2; r++) { const s = H.slice(); for (let y = 1; y < HH - 1; y++) for (let x = 1; x < HW - 1; x++) { const i = y*HW + x; H[i] = (s[i]*2 + s[i - 1] + s[i + 1] + s[i - HW] + s[i + HW])/6; } }
     const D = new Float32Array(HW*HH*4), dx = W/HW, dy = L/HH; for (let y = 0; y < HH; y++) for (let x = 0; x < HW; x++) { const i = y*HW + x, l = H[y*HW + Math.max(0, x - 1)], r = H[y*HW + Math.min(HW - 1, x + 1)], u = H[Math.max(0, y - 1)*HW + x], d = H[Math.min(HH - 1, y + 1)*HW + x], gx = (r - l)/(2*dx), gy = (d - u)/(2*dy), lap = (l + r + u + d - 4*H[i])/(dx*dx);
       D[i*4] = H[i]; D[i*4 + 1] = Math.max(-1.6, Math.min(1.6, gx)); D[i*4 + 2] = Math.max(-1.6, Math.min(1.6, gy)); D[i*4 + 3] = Math.min(1, Math.max(0, Math.abs(lap) - 2)/16); }
