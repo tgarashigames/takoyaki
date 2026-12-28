@@ -34,7 +34,7 @@ window.TG_GAMES = [
    {id:'coaster', big:['つぎたし','コースター'], title:'つぎたしコースター', url:'coaster/', added:'2026-12-18', icon:'img/icon-coaster.webp', short:'指でレール', power:'レールを描く', clip:true,
     hook:'走るコースターの先に、指でレールを描き足す。遊園地を出て、海、雪山、宇宙まで。止めたら落ちる。', color:'#ef3b2d'}]},
 
- {id:'koishi', big:['靴の中の','小石'], lead:'靴に入った小石を、脱がずにずらして歩く。', title:'靴の中の小石', url:'koishi/', live:true, added:'2026-12-28', mark:'石', color:'#3f6484', icon:'img/icon-koishi.webp', short:'脱がずに歩く', clip:true,
+ {id:'koishi', big:['靴の中の','小石'], lead:'靴に入った小石を、脱がずにずらして歩く。', title:'靴の中の小石', url:'koishi/', live:true, added:'2026-12-29', mark:'石', color:'#3f6484', icon:'img/icon-koishi.webp', short:'脱がずに歩く', clip:true,
   hook:'靴に小石が入った。脱がずに土踏まずへずらして、待ち合わせまで歩く。はみ出すと、痛い。',
   tags:['傾ける','ギリギリ']},
 
