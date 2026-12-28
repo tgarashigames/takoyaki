@@ -1,9 +1,5 @@
 {
- "pending": {
-  "id": "w1-14",
-  "slot": "2026-12-30 19:00",
-  "at": "2026-12-30T10:00:00.000Z"
- },
+ "pending": null,
  "posts": [
   {
    "id": "k-01d",
@@ -465,6 +461,20 @@
    "game": null,
    "media": null,
    "hook": "昼寝して起きたら外が暗いときの、あの絶望",
+   "qt": null
+  },
+  {
+   "id": "w1-14",
+   "bufferId": "6b32f02b87798c4a5e61d28f",
+   "slot": "2026-12-30 19:00",
+   "at": "2026-12-30T10:00:00.000Z",
+   "link": null,
+   "text": "Steamのセール、買うところまでがもうゲームなんだよな\n\n#個人開発 #個人開発者と繋がりたい",
+   "pattern": "季節",
+   "audience": "new",
+   "game": null,
+   "media": null,
+   "hook": "Steamのセール、買うところまでがもうゲームなんだよな",
    "qt": null
   }
  ],
