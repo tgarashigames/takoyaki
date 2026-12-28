@@ -1,19 +1,5 @@
 {
- "pending": {
-  "id": "qt:s-06",
-  "slot": "2026-12-29 21:00",
-  "at": "2026-12-29T12:00:00.000Z",
-  "quote": {
-   "of": "s-06",
-   "kind": "ask",
-   "slot": "2026-12-29 21:00",
-   "at": "2026-12-29T12:00:00.000Z",
-   "link": null,
-   "text": "玉を打つところを全部なくしたスマートボールを作りました。\n\nどこに落ちるかだけ当ててください。\n\ntgarashigames.com/smartball/\n\n#個人開発 #個人開発者と繋がりたい",
-   "media": "img/play/smartball-rule.png",
-   "ofText": ""
-  }
- },
+ "pending": null,
  "posts": [
   {
    "id": "k-01d",
@@ -904,6 +890,17 @@
    "media": null,
    "ofText": "「ちょっと直すだけ」で休みが終わるの、あれ何？？\n\n#個人開発 #個人開発者と繋がりたい",
    "bufferId": "6b3131d9099bea9d0313bec5"
+  },
+  {
+   "of": "s-06",
+   "kind": "ask",
+   "slot": "2026-12-29 21:00",
+   "at": "2026-12-29T12:00:00.000Z",
+   "link": null,
+   "text": "玉を打つところを全部なくしたスマートボールを作りました。\n\nどこに落ちるかだけ当ててください。\n\ntgarashigames.com/smartball/\n\n#個人開発 #個人開発者と繋がりたい",
+   "media": "img/play/smartball-rule.png",
+   "ofText": "",
+   "bufferId": "6b32f0267cf40506c85c7d26"
   }
  ],
  "metricsAt": "2026-12-26T22:59:43.674Z"
