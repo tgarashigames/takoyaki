@@ -1,9 +1,5 @@
 {
- "pending": {
-  "id": "k-34d",
-  "slot": "2026-12-30 23:00",
-  "at": "2026-12-30T14:00:00.000Z"
- },
+ "pending": null,
  "posts": [
   {
    "id": "k-01d",
@@ -479,6 +475,20 @@
    "game": null,
    "media": null,
    "hook": "Steamのセール、買うところまでがもうゲームなんだよな",
+   "qt": null
+  },
+  {
+   "id": "k-34d",
+   "bufferId": "6b32f02df01cea63a0b962b9",
+   "slot": "2026-12-30 23:00",
+   "at": "2026-12-30T14:00:00.000Z",
+   "link": null,
+   "text": "今年の目標なんだったか思い出せないので、達成したことにします",
+   "pattern": "ぼやき",
+   "audience": "new",
+   "game": null,
+   "media": null,
+   "hook": "今年の目標なんだったか思い出せないので、達成したことにします",
    "qt": null
   }
  ],
