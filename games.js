@@ -35,7 +35,7 @@ window.TG_GAMES = [
     hook:'走るコースターの先に、指でレールを描き足す。遊園地を出て、海、雪山、宇宙まで。止めたら落ちる。', color:'#ef3b2d'}]},
 
  {id:'koishi', big:['靴の中の','小石'], lead:'靴に入った小石を、脱がずにずらして歩く。', title:'靴の中の小石', url:'koishi/', live:true, added:'2026-12-29', mark:'石', color:'#3f6484', icon:'img/icon-koishi.webp', short:'脱がずに歩く', clip:true,
-  hook:'靴に小石が入った。脱がずに土踏まずへずらして、待ち合わせまで歩く。はみ出すと、痛い。',
+  hook:'靴に小石が入った。脱がずに土踏まずへずらして、待ち合わせまでの30歩を急ぐ。はみ出すと、痛い。',
   tags:['傾ける','ギリギリ']},
 
  {id:'kotatsu', big:['こたつ'], lead:'こたつの中のリモコンを、足だけで取る。', title:'こたつ', url:'kotatsu/', live:true, added:'2026-12-25', mark:'足', color:'#b5451f', icon:'img/icon-kotatsu.webp', short:'足でリモコン', clip:true,
