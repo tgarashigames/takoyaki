@@ -13,7 +13,7 @@ window.KoishiSnd = () => {
     move(lift, v, tw) { if (!ac) return; set(L.town.f.frequency, 160 + 700*lift, .1); set(L.town.g.gain, .02 + .05*lift, .15); set(L.roll.g.gain, Math.min(v/40, 1)*.035); set(L.roll.f.frequency, 1900 + v*50); set(L.cloth.g.gain, Math.min(tw*.03, .05)); },
     peb(a) { if (!ac || ac.currentTime - lt < .02) return; lt = ac.currentTime; a = Math.min(a, 1); const f = 2300 + rnd()*1300; shot(.55*a, f, 5, .035); shot(.30*a, f*1.9, 6, .018); shot(.5*a, 240, 1, .04); },
     tap() { if (!ac) return; thud(.55, 95, .11); shot(.35, 900, .8, .03); },
-    down() { if (!ac) return; thud(.6, 62, .2); shot(.12, 500, .6, .16); },
+    down(fast) { if (!ac) return; thud(.6, fast ? 74 : 62, .2); shot(fast ? .2 : .12, fast ? 700 : 500, .6, .16); },
     ouch() { if (!ac) return; shot(.5, 420, 1, .07); shot(.45, 2900, 4, .05); thud(.5, 48, .35); },
     good() { if (!ac) return; for (const d of [.0, .62, 1.24]) shot(.16, 300, .7, .14, 'lowpass', 1.1 + d); }
   };
