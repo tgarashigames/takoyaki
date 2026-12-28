@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<script async src="/lib/tg-ga.js"></script>
+<base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>リアル｜本当に起きる困りごとのゲーム集｜とうがらしGAMES</title>
+<meta name="description" content="リアルは、とうがらしGAMESのゲーム集です。靴の中の小石、こたつの奥のリモコン、消えたラップの端。本当に起きる、ちいさな困りごとをスマホやパソコンのブラウザで遊べます。無料・登録なし。">
+<meta property="og:title" content="リアル｜本当に起きる困りごとのゲーム集">
+<meta property="og:description" content="靴に小石が入った。リモコンに足しか届かない。ラップの端が消えた。ブラウザですぐ遊べます。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://tgarashigames.com/real/">
+<meta property="og:site_name" content="とうがらしGAMES">
+<meta property="og:image" content="https://tgarashigames.com/img/og/real.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@tgarashigames">
+<meta name="theme-color" content="#e6e9eb">
+<link rel="icon" href="img/logo.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+/* リアル だけの見た目（共通の帯・足もとは style.css）。明るい灰色の地に、ゲームの写真だけを大きく置く。
+   題字の3文字は、それぞれのゲームの写真で塗ってある */
+:root{color-scheme:light;--ji:#e6e9eb;--sumi:#141516;--aka:#c9230f;--hon:"Zen Kaku Gothic New",sans-serif}
+body{color:var(--sumi);background:var(--ji);font:500 16px/1.8 var(--hon)}
+a{color:var(--sumi)}a:hover{color:var(--aka)}
+a:focus-visible{outline:3px solid var(--aka);outline-offset:3px}
+.top{position:static;background:none;box-shadow:none}
+.top .wrap,.foot .wrap,.head,.about{max-width:1080px}
+.top .brand{color:var(--sumi);font-size:16px;letter-spacing:0;text-shadow:none;min-height:44px}.top .brand img{height:20px}
+
+.head{margin:0 auto;padding:14px 18px 30px}
+.head h1{margin:0 0 0 -.04em;font:clamp(92px,30.5vw,300px)/1 var(--fude);letter-spacing:-.05em;white-space:nowrap}
+.head h1 span{display:inline-block;padding-right:.05em;margin-right:-.05em;color:transparent;-webkit-background-clip:text;background-clip:text;background-color:var(--sumi);background-size:cover}
+.head h1 .a{background-image:url(img/play/koishi.webp);background-position:50% 100%;background-size:150%}
+.head h1 .b{background-image:url(img/play/kotatsu.webp);background-position:50% 30%}
+.head h1 .c{background-image:linear-gradient(rgba(20,30,44,.34),rgba(20,30,44,.34)),url(img/play/wrap.webp);background-position:20% 40%}
+.head p{margin:14px 0 0;font-weight:700;font-size:clamp(13.5px,4.3vw,24px);line-height:1.6}
+
+/* 写真：1枚がそのままゲームの入口 */
+.shots{list-style:none;margin:0 auto;padding:0;max-width:1080px;display:grid;gap:36px 24px}
+.shots a{display:block;text-decoration:none;color:var(--sumi)}
+.ph{position:relative;display:block;overflow:hidden;aspect-ratio:480/542;background:#222}
+.ph img,.ph video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ph video{opacity:0;transition:opacity .3s}.ph video.on{opacity:1}
+.ph::after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(transparent,rgba(10,11,12,.82))}
+.ph strong{position:absolute;z-index:1;left:18px;right:12px;bottom:18px;color:#fff;font:clamp(27px,8vw,38px)/1.25 var(--fude);letter-spacing:-.03em}
+.ph strong span{display:block;white-space:nowrap}
+.cap{display:flex;align-items:center;gap:14px;padding:12px 18px 0}
+.cap>span{flex:1;min-width:0}
+.cap b{display:block;color:var(--sumi);font:700 19px/1.4 var(--hon)}
+.cap small{display:block;font-size:14.5px;line-height:1.55}
+.cap u{flex:none;display:grid;place-items:center;min-width:92px;min-height:52px;background:var(--aka);color:#fff;text-decoration:none;font:19px/1 var(--fude)}
+.shots a:active u{background:var(--sumi)}
+@media (hover:hover){.shots a:hover u{background:var(--sumi)}}
+@media (min-width:720px){.shots{grid-template-columns:1fr 1fr;padding:0 18px;gap:48px 24px}.cap{padding:14px 0 0}.ph strong{font-size:min(4.6vw,46px);left:24px;bottom:22px}}
+
+/* 3本のときは横に3枚。4本からは2枚ずつ */
+@media (min-width:900px){.shots:has(li:nth-child(3):last-child){grid-template-columns:repeat(3,1fr)}.shots:has(li:nth-child(3):last-child) strong{font-size:min(3vw,32px);left:18px}}
+
+.about{margin:0 auto;padding:56px 18px 40px}
+.about p{max-width:42em;margin:0 0 14px}
+footer.foot{margin-top:0;background:none;color:#4a4e51;border-image:none;border-top:2px solid var(--sumi)}
+footer.foot nav a{color:var(--sumi)}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1055178121712040" crossorigin="anonymous"></script>
+</head>
+<body>
+<header class="top"><div class="wrap">
+ <a class="brand" href="./"><img src="img/logo.webp" alt="" width="13" height="20">とうがらしGAMES</a>
+</div></header>
+
+<main>
+ <div class="head">
+  <h1 aria-label="リアル"><span class="a">リ</span><span class="b">ア</span><span class="c">ル</span></h1>
+  <p>本当に起きる、ちいさな困りごとのゲーム集。</p>
+ </div>
+ <ul class="shots" id="shots"></ul>
+ <div class="about">
+  <p>どれも無料・登録なしで、スマホでもパソコンでもすぐ遊べます。くわしい遊び方は<a href="guide.html#real">ゲームの遊び方</a>にあります。</p>
+  <p><a href="./">ほかのゲームを見る</a></p>
+ </div>
+</main>
+
+<footer class="foot"><div class="wrap">
+ <nav><a href="about.html">運営者情報</a><a href="privacy.html">プライバシーポリシー</a><a href="contact.html">お問い合わせ</a><a href="guide.html">遊び方</a><a href="updates.html">更新履歴</a></nav>
+ <div>&copy; 2026 とうがらしGAMES</div>
+</div></footer>
+
+<script src="games.js"></script>
+<script>
+/* 写真は games.js の real の items から自動で並ぶ。絵は img/play/<id>.webp、clip:true なら <id>.mp4 も流す。
+   新しいゲームは games.js に1つ足すだけで、ここにもトップにも出る */
+(function(){
+ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ const items=((window.TG_GAMES||[]).find(g=>g.id==='real')||{items:[]}).items,box=document.getElementById('shots');
+ box.innerHTML=items.map(g=>`<li><a href="${esc(g.url)}" data-g="${esc(g.id)}"><span class="ph"><img src="img/play/${esc(g.id)}.webp" alt="" width="480" height="542">${g.clip?`<video muted playsinline loop preload="none" aria-hidden="true" data-src="img/play/${esc(g.id)}.mp4"></video>`:''}<strong>${(g.aru||[g.title]).map(t=>`<span>${esc(t)}</span>`).join('')}</strong></span><span class="cap"><span><b>${esc(g.title)}</b><small>${esc(g.lead||g.hook)}</small></span><u>遊ぶ</u></span></a></li>`).join('');
+ box.addEventListener('click',e=>{const a=e.target.closest('a[data-g]');if(a&&window.tgEvent)tgEvent('select_game',{game_id:a.dataset.g,from:'real'})});
+ /* 画面に入った写真だけ、遊んでいる映像にする */
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches||!window.IntersectionObserver)return;
+ const io=new IntersectionObserver(l=>l.forEach(({target:v,isIntersecting:on})=>{if(on){if(!v.src)v.src=v.dataset.src;v.play().catch(()=>{})}else v.pause()}),{threshold:.5});
+ box.querySelectorAll('video').forEach(v=>{v.muted=true;v.addEventListener('playing',()=>v.classList.add('on'));io.observe(v)});
+})();
+</script>
+</body>
+</html>
