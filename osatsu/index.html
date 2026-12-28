@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
 <title>お札が戻ってくる</title>
-<meta name="claude:search" content="スマホで遊ぶ、本物みたいな見た目のゲーム。夜の自販機に、しわくちゃのお札を入れる。角の折れを直し、しわを指でのばして差し込む。入ったと思っても戻ってくる理由を見つける。Realistic vending machine game: find out why the machine keeps returning your banknote.">
-<meta name="description" content="お札が戻ってくる は、しわくちゃのお札を指でのばして自販機に入れるゲーム。角の折れを直して、まっすぐ入れる。だめなら、ウィーンと戻ってくる。">
+<meta name="claude:search" content="スマホで遊ぶ、本物みたいな見た目のタイムアタック。夜の自販機に、くたびれたお札を5枚、まっすぐ入れる。角が折れていたり斜めだったりすると、ウィーンと戻ってくる。Realistic vending machine time attack: feed five worn banknotes straight into the slot.">
+<meta name="description" content="お札が戻ってくる は、夜の自販機にお札を5枚入れきる速さを競うゲーム。角が折れていたり、斜めに入ったりすると、ウィーンと戻ってくる。">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0c0d10">
 <style>
@@ -11,123 +11,114 @@ html,body{margin:0;height:100%;background:#0c0d10;overflow:hidden;overscroll-beh
 canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block;opacity:0;transition:opacity .9s}
 .on canvas{opacity:1}
 #msg{position:absolute;left:16px;right:16px;bottom:max(16px,calc(env(safe-area-inset-bottom) + 8px));text-align:center;font-size:15px;line-height:1.6;font-weight:500;pointer-events:none;opacity:0;transition:opacity .5s;text-shadow:0 1px 8px #000c,0 0 2px #000a}
-#msg.v{opacity:1}.end #msg{opacity:0}
+#msg::before{content:'';position:absolute;z-index:-1;inset:-46px -16px -60px;background:linear-gradient(#0a0b0e00,#0a0b0ecc 55%)}
+#msg{z-index:1}#msg.v{opacity:1}.end #msg{opacity:0}
 #end{position:absolute;left:0;right:0;bottom:0;padding:110px 20px max(18px,calc(env(safe-area-inset-bottom) + 8px));text-align:center;background:linear-gradient(#0a0b0e00,#0a0b0edd 45%);opacity:0;visibility:hidden;transition:opacity .8s;pointer-events:none}
 .end #end{opacity:1;visibility:visible}.end button{pointer-events:auto}
 #txt{font-size:16px;line-height:1.7;font-weight:500;text-wrap:balance}
-#txt b{display:block;font-weight:300;font-size:34px;line-height:1.5;font-variant-numeric:tabular-nums}
+#txt b small{font-size:18px;font-weight:400;margin-left:3px}
+#txt b{display:block;font-weight:300;font-size:46px;line-height:1.35;font-variant-numeric:tabular-nums}
 button{border:0;background:none;color:inherit;font:500 15px/1 inherit;font-family:inherit;min-height:44px;padding:0 18px;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px}
+#clk{position:absolute;left:16px;top:max(4px,env(safe-area-inset-top));height:44px;line-height:44px;font-size:14px;font-weight:500;font-variant-numeric:tabular-nums;pointer-events:none;text-shadow:0 1px 6px #000,0 0 2px #000}
 #mute{position:absolute;right:2px;top:max(4px,env(safe-area-inset-top));font-size:13px;opacity:.8;text-decoration:none;text-shadow:0 1px 6px #000,0 0 2px #000}
 button:focus-visible{outline:2px solid currentColor}
 #err{position:absolute;inset:0;display:none;place-items:center;font-size:15px;padding:30px;text-align:center}
 </style></head><body>
-<div id="box"><canvas id="c" aria-label="夜の自販機の差し込み口の前に、しわくちゃのお札がある"></canvas>
-<div id="msg" role="status"></div><div id="end" role="status"><div id="txt"></div><button id="again">もう一度</button></div><button id="mute">音を消す</button><div id="err">この端末では表示できませんでした。</div></div>
+<div id="box"><canvas id="c" aria-label="夜の自販機の差し込み口に、手に持ったお札を向けている"></canvas>
+<div id="clk"></div><div id="msg" role="status"></div><div id="end" role="status"><div id="txt"></div><button id="again">もう一度</button></div><button id="mute">音を消す</button><div id="err">この端末では表示できませんでした。</div></div>
 <script src="gl.js"></script><script src="snd.js"></script>
 <script>{
 const $ = i => document.getElementById(i), box = $('box'), cv = $('c'), msg = $('msg');
 const cl = (v, a, b) => Math.min(b, Math.max(a, v)), rnd = (a, b) => a + (b - a)*Math.random(), ease = (dt, k) => 1 - Math.exp(-dt*k);
 const snd = OsatsuSnd(), buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
-/* 本物の自販機に合わせる。多少のしわは通る。戻ってくる原因は、折れた角、深い折り目、曲がり、そして指の脂。運はなし。
-   skew=通る曲がり(rad) corner=通る角の折れ(cm) row=つっかえるしわの深さ oil=読み取れなくなる脂の濃さ
-   smooth=ひとなででのびる量 keep=のびたまま残る割合 wipe=ハンカチで取れる量 touch=素手でなでると付く脂 */
-const LV = {skew: .075, corner: .17, row: .40, oil: .30, smooth: 1.15, keep: .80, wipe: .62, touch: .0016, back: .03};
-const gl = (() => { try { return OsatsuGL(cv); } catch (e) { console.error(e); return null; } })(), W = 6.6, L = 12.4, NU = 24, NV = 48, GX = 3.62, GY = -4.1, ROLL = .1, EYE = .5;
-const st = {time: 0, x: 0, y: 0, ang: 0, fin: [0, 0, 0], cr: {c: 0, th: 0}, cl: {c: 0, th: 0}, lit: 0, tail: 0, lamp: 0, on: 1, cloth: [5.45, -8.6, 0, 0], pr: new Float32Array(20), dig: [-1, -1, 0], w: new Float32Array(NU*NV*4), hide: false};
+/* 5枚を入れきるまでの秒数を競う。折れていなければ、基本は通る。戻ってくるのは、角が折れているときと、斜めに入ったとき。運はなし。
+   tol=ピン札で通る曲がり(rad) loose=くたびれた札で、どれだけ厳しくなるか corner=通る角の折れ(cm) steer=動かした向きに、お札の向きがそろうまでの長さ(cm) fast=これより速く突っこむと、先が折れる(cm/s)
+   feed=吸いこむ速さ ok,late=読み取りにかかる秒数（通るとき、戻るとき） */
+const LV = {tol: .075, loose: .048, corner: .16, steer: 1.9, fast: 85, feed: 14, ok: .55, late: 1.3};
+const gl = (() => { try { return OsatsuGL(cv); } catch (e) { console.error(e); return null; } })(), W = 6.6, L = 12.4, NU = 24, NV = 48, GX = 3.62, GY = -4.1, ROLL = .1, REST = -6.4, PRICE = 350;
+// 1枚ごとの状態。順番と左右だけ毎回変わる。w=しわ tilt,x=手に持ったときの傾きとずれ big,small=角の折れ(cm)
+const SET = [{w: .05, tilt: .16, x: 1.3, big: 0, small: 0}, {w: .34, tilt: .30, x: 1.8, big: 0, small: 0}, {w: .22, tilt: .20, x: 1.2, big: 2.0, small: 0}, {w: .42, tilt: .16, x: 1.6, big: 1.8, small: 1.2}, {w: .85, tilt: .26, x: 1.5, big: 1.3, small: 0}];
+const st = {time: 0, x: 0, y: -22, ang: 0, fin: [0, 0, 0], cr: {c: 0, th: 0, rest: 0}, cl: {c: 0, th: 0, rest: 0}, lit: 0, flop: 0, lamp: 0, on: 1, dig: [-1, -1, 0], w: new Float32Array(NU*NV*4), hide: false};
 let S, ptr = null, last = 0, slow = 16, late = 0, qual = 1, muted = false, sayT = 0;
 const say = (h, ms = 0) => { clearTimeout(sayT); if (h) msg.innerHTML = h; msg.classList.toggle('v', !!h); if (ms) sayT = setTimeout(() => msg.classList.remove('v'), ms); };
-const A = i => ((i + .5)/NU - .5)*W, B = j => (j + .5)/NV*L;
 
 function reset() {
-  S = {mode: 'free', t: 0, clk: 0, run: false, back: 0, why: '', w: new Float32Array(NU*NV), m: new Float32Array(NU*NV), hard: new Float32Array(NU*NV), wear: new Float32Array(NU*NV), oil: new Float32Array(NU*NV).fill(1), smear: new Float32Array(NU*NV), v: 0, spd: 0, feed: 0, hold: 0, told: {}};
-  gl.crumple(Math.random);
-  // しわの濃いところを何か所か。財布の折り目は、しつこい
-  const bl = [...Array(5)].map((_, i) => ({a: rnd(-3, 3), b: (i + rnd(.1, .9))/5*L, r: rnd(1.3, 2.3), k: rnd(.35, .6)}));
-  for (let j = 0; j < NV; j++) for (let i = 0; i < NU; i++) { const k = j*NU + i, a = A(i), b = B(j); let v = .42; for (const q of bl) v += q.k*Math.exp(-((a - q.a)**2 + (b - q.b)**2)/q.r**2); const f = Math.exp(-(((b - L*.5)/.55)**2)) + .6*Math.exp(-(((b - L*.76)/.4)**2)); S.hard[k] = 1/(1 + .8*f); S.m[k] = S.w[k] = cl(v + .3*f, 0, 1); S.wear[k] = 1; }
-  const s = Math.random() < .5; Object.assign(st, {x: rnd(-.5, .5), y: -5.2, ang: rnd(.09, .15)*(s ? 1 : -1), cloth: [5.45, -8.6, 0, 0], lit: 0, tail: 0, lamp: .5, dig: [-1, -1, 0], hide: false});
-  st.cr = {c: s ? 1.9 : 1.1, th: s ? 2.95 : 2.2, rest: s ? 2.95 : 2.2}; st.cl = {c: s ? 1.1 : 1.9, th: s ? 2.2 : 2.95, rest: s ? 2.2 : 2.95};
-  // 前の持ち主の指の跡
-  const at = [[-2, 2.6], [1.7, 4.4], [-1.2, 6.9], [1.9, 8.8], [-1.6, 10.6]].sort(() => Math.random() - .5); for (let i = 0; i < 5; i++) st.pr.set(i < 4 ? [at[i][0] + rnd(-.5, .5), at[i][1] + rnd(-.5, .5), rnd(-.9, .9), 0] : [99, 99, 0, 0], i*4);
-  ptr = null; box.classList.remove('end'); say('しわは、指でのばす。<br>手前の端を持って、押しこむ。'); wake();
+  const q = SET.map(b => ({...b, s: Math.random() < .5 ? 1 : -1, k: Math.random()})).sort((a, b) => a.k - b.k);
+  S = {mode: 'in', t: 0, clk: 0, run: false, back: 0, why: '', q, n: 0, v: 0, fv: 0, vy: 0, told: {}, idle: 0, jam: false};
+  gl.crumple(Math.random); Object.assign(st, {lit: 0, lamp: .7, hide: false}); led(0); hud(); next(); ptr = null; box.classList.remove('end'); say('お札を5枚、まっすぐ入れる。<br>折れた角は、指でめくって戻す。', 6000); wake();
+}
+const led = n => { st.dig = n ? [n >= 100 ? n/100 | 0 : -1, (n/10 | 0)%10, 0] : [-1, -1, 0]; };
+const hud = () => { $('clk').textContent = `${Math.min(S.n + 1, 5)}枚目　${S.clk.toFixed(1)}秒`; };
+function next() { // 次の1枚を手に持つ
+  const b = S.q[S.n], s = b.s; S.mode = 'in'; S.t = 0; S.jam = false; S.b = b; Object.assign(st, {x: b.x*s, y: -20, ang: b.tilt*s, hide: false, flop: -.6});
+  const f = c => c ? {c, th: c > 1.5 ? 2.95 : 2.5, rest: c > 1.5 ? 2.95 : 2.5} : {c: 0, th: 0, rest: 0}; st.cr = f(s > 0 ? b.big : b.small); st.cl = f(s > 0 ? b.small : b.big);
+  for (let j = 0; j < NV; j++) for (let i = 0; i < NU; i++) { const k = (j*NU + i)*4, y = (j + .5)/NV*L; st.w[k] = b.w*(.8 + .3*Math.sin(i*.37 + S.n*2)*Math.sin(j*.21 + S.n)) + .10*Math.exp(-(((y - L/2)/.6)**2)); st.w[k + 1] = Math.min(1, .25 + b.w*1.2); }
 }
 const H = () => [Math.sin(st.ang), Math.cos(st.ang)], R = () => [Math.cos(st.ang), -Math.sin(st.ang)];
 const local = (x, y) => { const h = H(), r = R(), dx = x - st.x, dy = y - st.y; return [dx*r[0] + dy*r[1], -(dx*h[0] + dy*h[1])]; };
-// 折れた角。d=指から折り目までの長さ（角の側がプラス）
+// 折れた角。crease=折り目までの長さ（角の側がプラス） along=折り目に沿った位置
 const crease = (c, sg, a, b) => (c.c - (W/2 - sg*a) - b)*Math.SQRT1_2, along = (sg, a, b) => ((W/2 - sg*a) - b)*Math.SQRT1_2;
-const rough = b => { const j = cl(b/L*NV - .5, 0, NV - 1.001) | 0; let mx = 0, s = 0; for (let k = 0; k < 3; k++) { let q = 0; for (let i = 0; i < 8; i++) q += (S.w[j*NU + k*8 + i] + S.w[(j + 1)*NU + k*8 + i])/16; mx = Math.max(mx, q); s += q/3; } return mx*.6 + s*.4; };
-// 脂の濃さ。いちばん濃い所で決まる
-const print_ = (i, j) => { let o = 0; for (let k = 0; k < 5; k++) { const e = Math.hypot((A(i) - st.pr[k*4])/.85, (B(j) - st.pr[k*4 + 1])/1.1); if (e < 1) o = 1; } return o; };
-const greasy = () => { let top = 0; for (let j = 1; j < NV - 1; j++) for (let i = 1; i < NU - 1; i++) { let s = 0; for (let q = -1; q < 2; q++) for (let p = -1; p < 2; p++) { const k = (j + q)*NU + i + p; s += Math.min(1, S.oil[k]*print_(i + p, j + q) + S.smear[k]*.55)/9; } top = Math.max(top, s); } return top; };
-const bad = c => c.c*Math.min(c.th, Math.PI)/Math.PI;
+const bad = c => c.c*Math.min(c.th, Math.PI)/Math.PI, corners = () => [[st.cr, 1], [st.cl, -1]], tol = () => LV.tol - LV.loose*S.b.w;
+const once = (k, t) => { if (!S.told[k]) { S.told[k] = 1; say(t, 2200); } };
 
-function rub(a, b, ds, cloth) { // なでる。素手ならしわがのびて、脂が少し付く。ハンカチなら脂が取れる
-  if (ds < 1e-4) return; const R2 = cloth ? 2.1 : 1.15;
-  for (let j = 0; j < NV; j++) { const y = B(j) - b; if (Math.abs(y) > 3) continue; for (let i = 0; i < NU; i++) { const x = A(i) - a, g = Math.exp(-((x*x + y*y)/R2)); if (g < .03) continue; const k = j*NU + i, q = 1 - Math.exp(-g*ds*LV.smooth*(cloth ? .45 : 1)*S.hard[k]), e = S.w[k]*q; S.w[k] -= e; S.m[k] = Math.max(S.w[k], S.m[k] - e*LV.keep);
-    if (cloth) { const f = Math.exp(-g*ds*LV.wipe); S.oil[k] *= f; S.smear[k] *= f; } else S.smear[k] = Math.min(1, S.smear[k] + g*ds*LV.touch); } }
-  for (const [c, sg] of [[st.cr, 1], [st.cl, -1]]) { const d = crease(c, sg, a, b); if (c.rest > 0 && d > -.9 && c.th < 1.5) { c.th *= Math.exp(-ds*1.1); c.rest *= Math.exp(-ds*.55); if (c.rest < .05) c.rest = 0; } }
+function shove(dx, dy, a, b) { // 指でつまんだ所 (a,b) を動かす。お札は、進めた向きにだんだんそろう
+  const d = Math.hypot(dx, dy), at = (h, r) => [st.x + r[0]*a - h[0]*b, st.y + r[1]*a - h[1]*b], p = at(H(), R());
+  if (dy > 0) st.ang += (cl(Math.atan2(dx, dy), -.6, .6) - st.ang)*(1 - Math.exp(-d/LV.steer)); else st.ang *= Math.exp(-d/7);
+  const q = at(H(), R()); st.x += p[0] + dx - q[0]; st.y += p[1] + dy - q[1];
+  // 差し込み口の左右のわく。少しのずれは、すべって入る。大きくずれると、角が当たる
+  for (const [c, sg] of corners()) { const k = R(), cx = st.x + k[0]*sg*W/2, cy = st.y + k[1]*sg*W/2, o = sg*cx - GX; if (cy <= GY || o <= 0) continue;
+    if (o < .95 || cy > GY + .7) st.x -= sg*o; else { st.y -= cy - GY; S.bump = (S.bump || 0) + cy - GY; if (S.bump > 3) { S.bump = 0; bend(c, 1.1); once('edge', '角が、わくに当たって折れた。'); } } }
+  if (st.y > GY) { if (S.vy > LV.fast) { S.bump = 0; bend(Math.random() < .5 ? st.cr : st.cl, 1.2); st.y = GY - 1.6; ptr = null; once('fast', '強く突いて、先が折れた。'); return; } st.ang *= Math.exp(-d*.10); }
+  st.y = cl(st.y, -14, ROLL + .02); st.x = cl(st.x, -4.5, 4.5);
 }
-function turn(q) { const h = H(), px = st.x - h[0]*L*.45, py = st.y - h[1]*L*.45; st.ang = cl(st.ang + q, -.6, .6); const g = H(); st.x = px + g[0]*L*.45; st.y = py + g[1]*L*.45; }
-function shove(dx, dy) { // 手前の端を持って動かす。お札は手についてくる。動かすうちに、手の向きにそろう
-  const d = Math.hypot(dx, dy), was = st.ang; let g = H(); const tx = st.x - g[0]*(L - 1) + dx, ty = st.y - g[1]*(L - 1) + dy; st.ang = cl(st.ang*Math.exp(-d*.16) + dx*.035, -.6, .6); g = H(); st.x = tx + g[0]*(L - 1); st.y = ty + g[1]*(L - 1);
-  // 差し込み口の左右のかべ。少しのずれは、すべって入る
-  for (const [c, sg] of [[st.cr, 1], [st.cl, -1]]) { const k = R(), cx = st.x + k[0]*sg*W/2, cy = st.y + k[1]*sg*W/2, o = sg*cx - GX; if (cy > GY && o > 0) { if (o < .75 || cy > GY + .6) st.x -= sg*o; else { const p = cy - GY; st.y -= p; S.bump = (S.bump || 0) + p; if (S.bump > .8) { S.bump = 0; c.c = Math.max(c.c, .9); c.rest = Math.min(2, c.rest + .5); snd.bend(); buzz(10); once('edge', '角が、わくに当たっている。'); } } } }
-  if (st.y > GY) st.ang *= Math.exp(-d*.35);
-  st.y = cl(st.y, -9, ROLL + .02); st.x = cl(st.x, -3.4, 3.4);
-}
-const once = (k, t) => { if (!S.told[k]) { S.told[k] = 1; say(t, 2600); } };
+function bend(c, k) { c.c = Math.max(c.c, k); c.rest = c.th = Math.max(c.rest, 1.7); snd.bend(); buzz([12, 20, 12]); }
 function swallow() { // ローラーが先をくわえる
-  S.mode = 'feed'; S.t = 0; S.feed = 0; S.v = 0; S.why = ''; S.read = 0; st.dig = [10, 10, 10]; st.lamp = .15; say(''); snd.clunk(.5); buzz(15); ptr = null;
+  const o = Math.abs(st.ang), t = tol(); S.why = bad(st.cr) > LV.corner || bad(st.cl) > LV.corner ? 'corner' : o > t*1.7 ? 'skew' : o > t ? 'late' : ''; S.off = o/t;
+  S.mode = 'feed'; S.t = 0; S.v = 4; st.lamp = .15; say(''); snd.clunk(.5); buzz(15); ptr = null; S.shown = st.dig; st.dig = [10, 10, 10];
 }
-function stop(why, wait) { S.mode = 'pause'; S.why = why; S.t = 0; S.wait = wait; snd.motor(0); if (why !== 'oil') snd.clunk(.7); }
-function spit() { S.mode = 'eject'; S.t = 0; S.v = 0; S.back++; st.lamp = -1; snd.no(); buzz([20, 40, 20]); }
-function home() { // 戻ってきた。ローラーを通ると、少しいたむ
-  S.mode = 'free'; if (ptr && ptr.k !== 'cloth') ptr = null; snd.motor(0); snd.clunk(.4); st.lamp = .5; st.dig = [-1, -1, 0]; let l = 0, r = 0;
-  for (let j = 0; j < NV; j++) for (let i = 0; i < NU; i++) { const k = j*NU + i, e = .03*Math.exp(-B(j)/2); S.w[k] = Math.min(1, S.w[k] + e); S.m[k] = Math.min(1, S.m[k] + e*.6); if (j < 16) i < NU/2 ? l += S.w[k] : r += S.w[k]; }
-  turn(cl((l - r)/NU/16*.5, -.05, .05));
-  if (S.why === 'oil') { S.late = (S.late || 0) + 1; st.pr[3] = Math.min(1, S.late/3); }   // 気づくと、跡が目に入るようになる
-  say(S.why === 'oil' ? ['入った、と思った。', 'しわのせいでは、なさそう。', '指の跡が、ついている。', 'ハンカチで、拭いてみる。'][Math.min(S.late, 4) - 1] : {skew: '斜めに入った。', corner: '折れた角が、つっかえた。', row: '深い折り目が、つっかえた。'}[S.why], 3600);
+function stop(wait) { S.mode = 'read'; S.t = 0; S.wait = wait; snd.motor(0); }
+function spit() { S.mode = 'eject'; S.t = 0; S.v = 0; S.back++; snd.no(); buzz([20, 40, 20]); }
+function home() { // 先だけくわえたまま、手前に出て止まる
+  S.mode = 'free'; S.jam = true; snd.motor(0); snd.clunk(.4); st.lamp = .7; st.dig = S.shown;
+  if (S.why === 'late') say(S.told.late ? '入った、と思った。' : '入った、と思った。<br>くたびれた札ほど、まっすぐ入れる。', 2400), S.told.late = 1; else say({skew: '斜めに入った。', corner: '角が折れている。'}[S.why], 2200);
 }
-function win() { S.mode = 'win'; S.t = 0; st.dig = [-1, 7, 0]; st.lamp = 1; ptr = null; snd.ok(); buzz([12, 40, 30]); const s = Math.round(S.clk), n = S.back; setTimeout(() => S.mode === 'win' && snd.can(), 1500); over(`<b>${n ? n + 1 + '回目で、入った。' : '一発で、入った。'}</b>${n ? n + '回、戻ってきた。' : '一度も戻ってこなかった。'}${s < 60 ? s + '秒' : (s/60 | 0) + '分' + s%60 + '秒'}かかった。<br>戻ってくるのは、たいてい指の脂のせい。`, 2300); }
-function over(h, ms) { S.run = false; const s = S; setTimeout(() => { if (s === S) { $('txt').innerHTML = h; box.classList.add('end'); } }, ms); }
+function accept() {
+  S.n++; led(S.n*70); snd.coin(); buzz([10, 30, 20]); st.lamp = .7; if (S.n < 5) { hud(); return next(); }
+  S.mode = 'win'; S.t = 0; S.run = false; st.hide = true; st.lamp = 1; snd.ok(); hud(); const s = S, t = Math.round(S.clk*10)/10; let best = null; try { best = +localStorage.getItem('osatsu-best') || null; if (!best || t < best) localStorage.setItem('osatsu-best', t); } catch (e) {}
+  setTimeout(() => s === S && snd.can(), 1300);
+  setTimeout(() => { if (s !== S) return; $('txt').innerHTML = `<b>${t.toFixed(1)}<small>秒</small></b>${S.back ? S.back + '回、戻ってきた。' : '一度も戻ってこなかった。'}<br>${best && t >= best ? `自己ベストは${best.toFixed(1)}秒。` : best ? '自己ベスト更新。' : '5枚とも、入った。'}`; box.classList.add('end'); }, 1900);
+}
 
 function pos(e) { const b = cv.getBoundingClientRect(); return gl.ground((e.clientX - b.left)/b.width*2 - 1, 1 - (e.clientY - b.top)/b.height*2); }
 cv.addEventListener('pointerdown', e => {
-  e.preventDefault(); snd.start(); wake(); if (ptr || !gl || !/free|pause|feed|eject/.test(S.mode)) return; const p = pos(e), [a, b] = local(...p); S.run = true; let k = null, c = null, sg = 0; const q0 = st.cloth, near = Math.max(Math.abs(p[0] - q0[0]), Math.abs(p[1] - q0[1])) < 1.95; if (near) k = 'cloth';
-  if (!k && S.mode === 'free') for (const [q, s] of [[st.cr, 1], [st.cl, -1]]) if (q.th > .5 && Math.abs(along(s, a, b)) < q.c*.71 + .7 && Math.abs(crease(q, s, a, b)) < q.c*.71 + .8) { const d = crease(q, s, a, b), tip = q.c*.71; if (q.th > 1.4 ? d < .5 : d > -.2) { k = 'flap'; c = q; sg = s; break; } }
-  if (!k && b > L - 2.2 && b < L + 4 && Math.abs(a) < W/2 + 1.5) k = 'hold';
-  if (!k && Math.abs(a) < W/2 + .6 && b > -.8 && b <= L - 2.2) k = 'rub'; if (!k) return;
-  ptr = {id: e.pointerId, k, c, sg, p, q: p, o: [q0[0] - p[0], q0[1] - p[1]], d0: c ? crease(c, sg, a, b) : 0, t0: c ? c.th : 0}; try { cv.setPointerCapture(e.pointerId); } catch (_) {} if (k === 'flap') snd.bend();
+  e.preventDefault(); snd.start(); wake(); if (ptr || !gl || S.mode === 'win') return; S.run = true; if (S.mode !== 'free') return; const p = pos(e), [a, b] = local(...p); let k = 'hold', c = null, sg = 0;
+  for (const [q, s] of corners()) { const tip = q.c*.71, d = crease(q, s, a, b); if (q.c && q.th > .6 && Math.abs(along(s, a, b)) < tip + .6 && d < (q.th > 1.5 ? .8 : tip + .8) && d > -tip - .9) { k = 'flap'; c = q; sg = s; break; } }
+  if (k === 'hold' && (Math.abs(a) > W/2 + 1.6 || b < -1.2)) return;
+  ptr = {id: e.pointerId, k, c, sg, p, q: p, a, b: Math.min(b, L), d0: c ? crease(c, sg, a, b) : 0, t0: c ? c.th : 0}; try { cv.setPointerCapture(e.pointerId); } catch (_) {} if (c) snd.bend(); S.jam = false;
 });
 cv.addEventListener('pointermove', e => { if (ptr && e.pointerId === ptr.id) ptr.p = pos(e); });
 const up = e => { if (ptr && e.pointerId === ptr.id) ptr = null; }; ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(n => cv.addEventListener(n, up)); cv.addEventListener('contextmenu', e => e.preventDefault());
 
 function step(dt) {
-  st.time += dt; S.t += dt; if (S.run) S.clk += dt; S.spd = 0; let mv = 0, wr = 0, press = 0;
-  if (ptr) {
-    const [x0, y0] = ptr.q, dx = ptr.p[0] - x0, dy = ptr.p[1] - y0; ptr.q = ptr.p; mv = Math.hypot(dx, dy)/dt; const free = S.mode === 'free';
-    if (ptr.k === 'rub' || ptr.k === 'cloth') {
-      const wipe = ptr.k === 'cloth', o = wipe ? ptr.o : [0, 0], n = Math.max(1, Math.ceil(Math.hypot(dx, dy)/.4)), p = local(x0 + o[0], y0 + o[1]), q = local(ptr.p[0] + o[0], ptr.p[1] + o[1]), da = (q[0] - p[0])/n, db = (q[1] - p[1])/n; let m = 0, cnt = 0;
-      if (wipe) { st.cloth[0] = cl(ptr.p[0] + o[0], -6, 6.2); st.cloth[1] = cl(ptr.p[1] + o[1], -19, -5.9); }
-      for (let i = 0; i < n && free; i++) { const a = p[0] + da*(i + 1), b = p[1] + db*(i + 1), wy = st.y - b*Math.cos(st.ang), e = wipe ? 1.4 : .3; if (Math.abs(a) < W/2 + e && b > -e && b < L + e && wy < -3) { rub(a, b, Math.hypot(da, db), wipe); m += S.w[cl((b/L*NV) | 0, 0, NV - 1)*NU + cl(((a/W + .5)*NU) | 0, 0, NU - 1)]; cnt++; } }
-      S.spd = mv; if (cnt) { wr = .15 + m/cnt; if (!wipe) { press = 1; st.fin[0] = q[0]; st.fin[1] = q[1]; } } else if (!wipe) S.spd = 0; if (wipe) wr *= .4;
-    } else if (ptr.k === 'flap') { const [a, b] = local(...ptr.p), tip = ptr.c.c*.71, d = crease(ptr.c, ptr.sg, a, b); if (free) { const q = cl(Math.cos(ptr.t0) + (d - ptr.d0)/tip, -1, 1); ptr.c.th += (Math.min(Math.acos(q), 2.95) - ptr.c.th)*ease(dt, 30); ptr.c.rest = Math.min(ptr.c.rest, Math.max(ptr.c.th + .45, .55)); } mv = 0; }
-    else if (free) { const n = Math.max(1, Math.ceil(Math.hypot(dx, dy)/.25)); for (let i = 0; i < n && S.mode === 'free'; i++) { shove(dx/n, dy/n); if (st.y >= ROLL) swallow(); } }
-  }
-  st.cloth[2] += ((ptr && ptr.k === 'cloth' ? .22 : 0) - st.cloth[2])*ease(dt, 14); st.fin[2] += (press - st.fin[2])*ease(dt, 25); st.tail += ((ptr && ptr.k === 'hold' ? .9 : 0) - st.tail)*ease(dt, 12);
-  snd.rub(S.spd, wr); snd.slide(ptr && ptr.k === 'hold' && S.mode === 'free' ? mv : S.mode === 'feed' || S.mode === 'eject' ? S.v : 0);
-  const e = 1 - Math.exp(-dt*LV.back); for (let k = 0; k < S.w.length; k++) if (S.w[k] < S.m[k]) S.w[k] += (S.m[k] - S.w[k])*e;   // 紙はくせを覚えていて、じわじわ戻る
-  for (const c of [st.cr, st.cl]) if (!(ptr && ptr.c === c)) c.th += (c.rest - c.th)*ease(dt, c.th > c.rest ? 4 : 2.2);
+  st.time += dt; S.t += dt; if (S.run) { S.clk += dt; hud(); } let mv = 0, vy = 0;
+  if (S.mode === 'in') { st.y += (REST - st.y)*ease(dt, 11); if (st.y > REST - .25) S.mode = 'free'; }
+  if (ptr && S.mode === 'free') {
+    const dx = ptr.p[0] - ptr.q[0], dy = ptr.p[1] - ptr.q[1]; ptr.q = ptr.p; S.idle = 0;
+    if (ptr.k === 'flap') { // 角をめくる。最後まで開くと、くせが取れる
+      const c = ptr.c, [a, b] = local(...ptr.p), tip = c.c*.71, q = cl(Math.cos(ptr.t0) + (crease(c, ptr.sg, a, b) - ptr.d0)/tip, -1, 1); c.th += (Math.min(Math.acos(q), 2.95) - c.th)*ease(dt, 40); if (c.th < .5) { if (c.rest > .3) { snd.bend(); buzz(8); } c.rest = .2; } else c.rest = Math.min(c.rest, Math.max(1.1, c.th)); }
+    else { mv = Math.hypot(dx, dy)/dt; vy = dy/dt; S.vy += (vy - S.vy)*ease(dt, 30); const n = Math.max(1, Math.ceil(Math.hypot(dx, dy)/.25)); for (let i = 0; i < n && ptr && S.mode === 'free'; i++) { shove(dx/n, dy/n, ptr.a, ptr.b); if (st.y >= ROLL) swallow(); } }
+  } else if (S.mode === 'free') { S.vy = 0; S.idle += dt; if (!S.jam && S.idle > .5) st.y += (REST - st.y)*ease(dt, 3); }   // 離すと、手元に戻る
+  for (const [c] of corners()) if (!(ptr && ptr.c === c)) c.th += (c.rest - c.th)*ease(dt, 9);
+  // 先のしなり。急に動かすと、ばたつく
+  const f0 = -.75 + .05*Math.sin(st.time*2.3), acc = cl((vy - (S.pv || 0))/dt, -900, 900); S.pv = vy; S.fv += ((f0 - st.flop)*260 - S.fv*11 - acc*.10)*Math.min(dt, .02); st.flop = cl(st.flop + S.fv*Math.min(dt, .02), -2.2, 1.6);
+  snd.slide(S.mode === 'free' ? mv : S.mode === 'feed' || S.mode === 'eject' ? S.v : 0);
   if (S.mode === 'feed') {
-    S.v += (9.5 - S.v)*ease(dt, 9); const h = H(), d = S.v*dt; st.x += h[0]*d; st.y += h[1]*d; S.feed += d; snd.motor(S.v/9.5, false);
-    const b = st.y - EYE; if (b > 0 && !S.read) { S.read = .01; if (bad(st.cr) > LV.corner || bad(st.cl) > LV.corner) stop('corner', .3); else if (Math.abs(st.ang) > LV.skew) stop('skew', .3); }
-    if (S.mode === 'feed' && b > .15 && b < L - 2.4) { S.read = b; if (rough(b) > LV.row) stop('row', .45); }
-    if (S.mode === 'feed' && b > .8) st.ang *= Math.exp(-dt*3);
-    if (S.mode === 'feed' && st.y > L + 1.4) { S.final = greasy(); stop('oil', 2); }
-  } else if (S.mode === 'pause') { if (S.t > S.wait) { if (S.why === 'oil' && S.final < LV.oil) win(); else spit(); } }
-  else if (S.mode === 'eject') { S.v += (11 - S.v)*ease(dt, 8); snd.motor(S.v/11, true); const h = H(); st.x -= h[0]*S.v*dt; st.y -= h[1]*S.v*dt; if (st.y < -1.9) home(); }
-  else if (S.mode === 'win') st.lit += ((S.t > .45 ? 1 : 0) - st.lit)*ease(dt, 14);
-  st.hide = S.mode === 'win'; if (st.lamp < 0 && S.mode === 'eject') st.lamp = Math.sin(S.t*22) > 0 ? -1 : -.2;
-  for (let k = 0; k < S.w.length; k++) { st.w[k*4] = S.w[k]; st.w[k*4 + 1] = S.wear[k]; st.w[k*4 + 2] = S.oil[k]; st.w[k*4 + 3] = S.smear[k]; }
+    S.v += (LV.feed - S.v)*ease(dt, 9); const h = H(); st.x += h[0]*S.v*dt; st.y += S.v*dt; snd.motor(S.v/LV.feed, false);
+    if (/corner|skew/.test(S.why)) { if (st.y > 1.2) { snd.clunk(.7); stop(.25); } }
+    else { st.ang *= Math.exp(-dt*5); st.x *= Math.exp(-dt*3); if (st.y > L + 1.2) stop(S.why ? LV.late : LV.ok); }
+  } else if (S.mode === 'read') { if (S.t > S.wait) S.why ? spit() : accept(); }
+  else if (S.mode === 'eject') { S.v += (16 - S.v)*ease(dt, 8); snd.motor(S.v/16, true); st.y -= S.v*dt; st.lamp = Math.sin(S.t*22) > 0 ? -1 : -.2; if (st.y < -1.9) home(); }
+  else if (S.mode === 'win') st.lit += ((S.t > .35 ? 1 : 0) - st.lit)*ease(dt, 14);
 }
 function wake() { if (!last && gl) { last = performance.now(); requestAnimationFrame(frame); } }
 function frame(now) {
@@ -138,7 +129,7 @@ function fit() { const b = box.getBoundingClientRect(); if (b.width < 2 || !gl) 
 $('again').onclick = reset; $('mute').onclick = () => { muted = !muted; snd.mute(muted); $('mute').textContent = muted ? '音を出す' : '音を消す'; };
 const img = u => new Promise((ok, ng) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ng(Error(u)); i.src = u; });
 if (!gl) $('err').style.display = 'grid';
-else Promise.all(['idle', 'lit', 'front', 'back', 'cloth'].map(n => img(`img/${n}.webp`))).then(a => { gl.images(a); reset(); new ResizeObserver(fit).observe(box); fit(); box.classList.add('on'); }).catch(e => { console.error(e); $('err').style.display = 'grid'; });
+else Promise.all(['idle', 'lit', 'front', 'back'].map(n => img(`img/${n}.webp`))).then(a => { gl.images(a); reset(); new ResizeObserver(fit).observe(box); fit(); box.classList.add('on'); }).catch(e => { console.error(e); $('err').style.display = 'grid'; });
 cv.addEventListener('webglcontextlost', e => { e.preventDefault(); location.reload(); });
-if (/^(localhost|127\.)/.test(location.hostname)) window.__o = {st, LV, get S() { return S; }, step, reset, rough, greasy, gl, draw: () => gl.draw(st), stop() { window.requestAnimationFrame = () => 0; }};
+if (/^(localhost|127\.)/.test(location.hostname)) window.__o = {st, LV, get S() { return S; }, step, reset, tol, gl, draw: () => gl.draw(st), stop() { window.requestAnimationFrame = () => 0; }};
 }</script></body></html>

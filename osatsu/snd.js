@@ -29,6 +29,7 @@ window.OsatsuSnd = () => {
     bend() { if (!ac) return; for (let i = 0; i < 5; i++) shot(L.crk, {g: .6, f: 1300, type: 'highpass', dur: .06, delay: i*.022, rate: .8 + rnd()*.5}); },
     rip(big) { if (!ac) return; const n = big ? 38 : 9; for (let i = 0; i < n; i++) shot(L.nz, {g: (.25 + .5*rnd())*(1 - i/n*.5), f: 1200 + i*70 + rnd()*1400, q: .8, dur: .02 + rnd()*.03, delay: i*.012 + rnd()*.006}); },
     no() { if (!ac) return; tone(420, .05, .16); tone(420, .05, .16, .24); },
+    coin() { if (!ac) return; tone(1180, .045, .09); tone(1570, .045, .16, .09); },
     ok() { if (!ac) return; tone(1320, .05, .11); tone(1760, .05, .30, .13); for (let i = 0; i < 4; i++) shot(L.nz, {g: .4, f: 900 + i*200, q: 3, dur: .03, delay: .45 + i*.05}); },
     can() { if (!ac) return; [0, .22, .34, .43].forEach((d, i) => { shot(L.nz, {g: [1, .7, .4, .25][i], f: 150, q: 1, dur: .14, delay: d}); shot(L.nz, {g: [.5, .4, .3, .2][i], f: 1450 + i*300, q: 9, dur: .16, delay: d}); shot(L.nz, {g: .25, f: 640, q: 6, dur: .2, delay: d}); }); }
   };
