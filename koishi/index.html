@@ -28,12 +28,12 @@ const $ = i => document.getElementById(i), box = $('box'), cv = $('c'), cl = (v,
 const snd = KoishiSnd(), buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
 // 難しさ。g=小石にかかる重力 max=靴を傾けられる角度 stand=片足で立っていられる秒数 sway=ふらつき ouch=これ以上はみ出すと痛い(cm) pains=がまんできる回数 land=着地のゆれ
 const LV = {g: 260, max: .56, stand: 18, sway: .15, ouch: .19, pains: 3, land: 14,
-  goal: 30, loose: .18, tight: .11, beat: 1.02, rush: .74, kick: 9, toss: 12, side: 8, push: .5, drag: 9, grass: 6, slope: .13};   // goal=待ち合わせまでの歩数 beat,rush=一歩の秒数（ふつう、小走り） kick,toss,side=一歩ごとに小石が跳ねる、前後に、横に動く強さ push=歩きながら傾けたときの効き slope=下り坂 drag,grass=布の上での転がりにくさ（歩くとき、片足立ちのとき） loose,tight=歩くときに許すはみ出し（はじめ、おわり）
+  goal: 30, loose: .18, tight: .11, beat: 1.02, rush: .74, kick: 9, toss: 12, side: 9, push: .5, drag: 9, grow: .7, trip: .6, grass: 6, slope: .13};   // goal=待ち合わせまでの歩数 beat,rush=一歩の秒数（ふつう、小走り） kick,toss,side=一歩ごとに小石が跳ねる、前後に、横に動く強さ push=歩きながら傾けたときの効き slope=下り坂 drag,grass=布の上での転がりにくさ（歩くとき、片足立ちのとき） loose,tight=歩くときに許すはみ出し（はじめ、おわり） grow=進むほどきつくなる割合 trip=段差でよけいに跳ねる割合
 let nth = 0;
 let gl, pb, lum, S, ptr = null, last = 0, muted = false, slow = 16, late = 0, qual = 1;
 const st = {time: 0, lift: 0, up: 0, dent: 0, pp: [0, 0, 0], pr: null, pe: [0, 0, 0], cam: [0, 0, 0], look: [0, 0, 0], roll: 0, fov: 1, near: 3, focus: 12, blur: 1, exp: 1, dark: 0, hurt: 0, toShoe: v => tilt(v, S.r, S.p)};
 const tilt = (v, r, p) => { const c = Math.cos(p), s = Math.sin(p), y = v[1]*c - v[2]*s, z = v[1]*s + v[2]*c, C = Math.cos(r), D = Math.sin(r); return [v[0]*C - z*D, y, v[0]*D + z*C]; };
-function reset() { nth++; S = {n: 0, ph_: 0, shown: 0, wh: 0, tw: 0, mode: 'in', t: 0, r: 0, p: 0, gr: 0, gp: 0, vr: 0, vp: 0, air: 0, steps: 0, pains: 0, clk: 0, held: false, hint: 0, close: 0, tap: 0, shake: 0, up: 0, eye: 1, ph: rnd(0, 9)}; pb.put(rnd(.2, 1.5), rnd(4.6, 5.6)); Object.assign(st, {lift: 0, up: 0, dent: 0, dark: 1, hurt: 0}); $('end').classList.remove('on'); hint(); count(); }
+function reset() { nth++; S = {n: 0, next: 5 + (rnd(0, 3) | 0), trip: false, ph_: 0, shown: 0, wh: 0, tw: 0, mode: 'in', t: 0, r: 0, p: 0, gr: 0, gp: 0, vr: 0, vp: 0, air: 0, steps: 0, pains: 0, clk: 0, held: false, hint: 0, close: 0, tap: 0, shake: 0, up: 0, eye: 1, ph: rnd(0, 9)}; pb.put(rnd(.2, 1.5), rnd(4.6, 5.6)); Object.assign(st, {lift: 0, up: 0, dent: 0, dark: 1, hurt: 0}); $('end').classList.remove('on'); hint(); count(); }
 const left = () => LV.goal - S.n, count = () => { $('left').textContent = `待ち合わせまで、あと${left()}歩`; };
 const note = (h, sec = 2.6) => { hint(h); S.nt = sec; };   // 少しだけ出す言葉
 const hint = h => { $('hint').classList.toggle('on', !!h); if (h) $('hint').innerHTML = h; };
@@ -48,14 +48,15 @@ function hurt(over) { S.mode = 'pain'; S.t = 0; S.pains++; S.shake = 1.6; snd.ou
 // 歩く：かかとが少し浮いているあいだだけ、小石が動く。着地のたびに跳ねて、少しずつずれる
 const hill = () => S.n >= 10 && S.n < 18, run = () => S.n >= 22;
 function walk(dt, B) {
-  const T = run() ? LV.rush : LV.beat, was = S.ph_; S.ph_ += dt/T; const q = S.ph_, sw = q < .52 ? Math.sin(q/.52*Math.PI) : 0, hard = 1 + .35*(S.n/LV.goal) + (run() ? .25 : 0); st.lift = (run() ? .50 : .42)*sw; S.close += (1 - S.close)*ease(dt, 6); S.clk += dt;
+  const T = run() ? LV.rush : LV.beat, was = S.ph_; S.ph_ += dt/T; const q = S.ph_, sw = q < .52 ? Math.sin(q/.52*Math.PI) : 0, hard = 1 + LV.grow*(S.n/LV.goal) + (run() ? .2 : 0) + (S.trip ? LV.trip : 0); st.lift = (run() ? .50 : .42)*sw; S.close += (1 - S.close)*ease(dt, 6); S.clk += dt;
   const f = Math.exp(-dt*(q < .52 ? LV.drag : 26)); B.v[0] *= f; B.v[1] *= f; if (q >= .52) for (let i = 0; i < 3; i++) B.w[i] *= f;   // 布と足にはさまれて、転がりすぎない
-  if (was < .08 && q >= .08) { B.v[2] += LV.kick*hard; B.v[1] -= LV.toss*.7*hard*rnd(.5, 1.2); B.v[0] += rnd(-1, 1)*LV.side*hard; for (let i = 0; i < 3; i++) B.w[i] += rnd(-5, 5); }   // 足が前へ出ると、小石は後ろに残る
+  if (was < .08 && q >= .08) { B.v[2] += LV.kick*hard; B.v[1] -= LV.toss*.7*hard*rnd(.5, 1.2); B.v[0] += (Math.random() < .5 ? -1 : 1)*rnd(.45, 1)*LV.side*hard; for (let i = 0; i < 3; i++) B.w[i] += rnd(-5, 5); }   // 足が前へ出ると、小石は後ろに残る
   if (was < .34 && q >= .34) { B.v[1] += LV.toss*hard*rnd(.4, 1.2); }                                          // 足が止まると、前へ出る
-  if (was < .52 && q >= .52) { snd.down(run()); buzz(8); S.shake = run() ? .6 : .4; }
-  const gap = pb.press(true) - Math.tan(st.lift*.2443)*(22.5 - B.p[1]), lim = mix(LV.loose, LV.tight, S.n/LV.goal); if (gap > lim) return hurt(gap);
+  if (was < .52 && q >= .52) { snd.down(run()); buzz(8); S.shake = S.trip ? 1.1 : run() ? .6 : .4; }
+  const gap = pb.press(true) - Math.tan(st.lift*.2443)*(22.5 - B.p[1]) + .5*ss(-1.45, -2.2, B.p[0]) + .4*ss(8.4, 7.2, B.p[1]) + .4*ss(14.2, 15.6, B.p[1]), lim = mix(LV.loose, LV.tight, S.n/LV.goal); if (gap > lim) return hurt(gap);
+  // 土踏まずの奥、前、後ろのはしに寄せておくだけでは、はさまって痛い（上の gap）
   if (gap > lim - .10 && S.tw <= 0 && q > .5) { S.tw = .8; st.hurt = .35; S.shake = .8; snd.peb(.8); buzz([12, 20, 12]); } S.tw -= dt;   // もう少しで痛い
-  if (q >= 1) { S.ph_ = 0; S.n++; count(); if (S.n >= LV.goal) return win(); if (S.n === 10) note('下り坂。'); if (S.n === 22) note('信号が点滅している。小走り。'); }
+  if (q >= 1) { S.ph_ = 0; S.n++; count(); S.trip = S.n >= S.next; if (S.trip) { S.next = S.n + 4 + (rnd(0, 4) | 0); } if (S.n >= LV.goal) return win(); if (S.n === 10) note('下り坂。'); if (S.n === 22) note('信号が点滅している。小走り。'); if (S.trip && !(S.nt > 0)) note('段差。', 1.1); }
 }
 function step(dt) {
   if (S.nt > 0 && (S.nt -= dt) <= 0) hint();
