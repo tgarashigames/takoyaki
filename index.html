@@ -360,29 +360,45 @@ const games=[...minis.filter(g=>g.live),...[esca,...colls.slice().reverse()].fla
 const by=id=>games.find(g=>g.id===id);
 const isEsc=g=>esca.items.some(x=>x.id===g.id);
 
-/* ---------- いちばん上：プレイ映像を横に送って選ぶ。遊ばれている順（games.js の TG_POPULAR）が先 ---------- */
+/* ---------- よく遊ばれてるの順：遊び始めた回数（lib/tg-ga.js が Firestore の stats/plays に、おおよそで数える）の多い4本。
+   合計が1000回になって4本そろうまでは、games.js の TG_POPULAR のまま。
+   読むのは1件だけで、12時間は端末に残したものを使う（無料枠を使いすぎないため） ---------- */
+const PLAYS='https://firestore.googleapis.com/v1/projects/takoyaki-56a5a/databases/(default)/documents/stats/plays?key=AIzaSyDhXs5Cp8OtUlFDW64TVEruo1ig5EHnMiY';
+function popular(c){const l=games.filter(g=>g.live&&c&&c[g.id]>0).sort((a,b)=>c[b.id]-c[a.id]);
+ return l.length>=4&&l.reduce((n,g)=>n+c[g.id],0)>=1000?{ids:l.slice(0,4).map(g=>g.id),note:'遊ばれた回数が多い順'}:window.TG_POPULAR||{ids:[]}}
+
+/* ---------- いちばん上：プレイ映像を横に送って選ぶ。よく遊ばれてるの順が先。1位だけは、映像（clip）がなくても写真で出す ---------- */
 const now=new Date(),dayNo=Math.floor((now-now.getTimezoneOffset()*6e4)/864e5);
-const rank=(window.TG_POPULAR||{ids:[]}).ids,pool=[...rank.map(by).filter(Boolean),...games.filter(g=>!rank.includes(g.id))].filter(g=>g.clip);
 const shot=g=>'img/play/'+g.id+'.webp';
-{const f=$('feed'),pl=$('plate');
+let fit=()=>{},ios=[];addEventListener('resize',()=>fit());
+function drawTop(p){const f=$('feed'),pl=$('plate'),rank=p.ids.filter(by),pool=[...rank.map(by),...games.filter(g=>!rank.includes(g.id))].filter((g,i)=>g.clip||(!i&&rank.length));
+ ios.forEach(o=>o.disconnect());ios=[];
  f.innerHTML=pool.map((g,i)=>`<a class="sl" href="${esc(link(g.url))}"${ext} data-g="${esc(g.id)}" data-w="${i?'top_other':'top'}"><span class="mv"><img src="${esc(shot(g))}" alt=""${i>1?' loading="lazy"':''}><video muted playsinline loop preload="none" aria-hidden="true"></video></span><small${i?' style="visibility:hidden"':''}>いちばん遊ばれてる</small><b aria-label="${esc(g.title)}">${(g.big||[g.title]).map(t=>`<span>${esc(t)}</span>`).join('')}</b><p>${esc(g.lead||g.hook)}</p><span class="go">いますぐ遊ぶ</span></a>`).join('');
  pl.innerHTML=pool.map(g=>`<button type="button" aria-label="${esc(g.title)}の映像へ"><i></i></button>`).join('');
  const sl=[...f.children],pb=[...pl.children],max=()=>Math.min(74,innerHeight*.1);
  /* 題字は、枠の幅いっぱいの大きさにする */
- const fit=()=>sl.forEach(a=>{const b=a.querySelector('b');b.style.fontSize='50px';const w=Math.max(...[...b.children].map(x=>x.offsetWidth));b.style.fontSize=Math.min(max(),Math.floor(50*(a.clientWidth-44)/w))+'px'});
- fit();addEventListener('resize',fit);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
+ fit=()=>sl.forEach(a=>{const b=a.querySelector('b');b.style.fontSize='50px';const w=Math.max(...[...b.children].map(x=>x.offsetWidth));b.style.fontSize=Math.min(max(),Math.floor(50*(a.clientWidth-44)/w))+'px'});
+ fit();
  let cur=-1;
  const show=i=>{if(i===cur)return;cur=i;pb.forEach((b,k)=>{b.classList.toggle('now',k===i);if(k===i)b.classList.add('y')})};
  const vids=sl.map((a,i)=>{const v=a.querySelector('video');v.muted=true;v.addEventListener('playing',()=>v.classList.add('on'));return v});
- if(window.IntersectionObserver)sl.forEach((a,i)=>new IntersectionObserver(([e])=>{const v=vids[i];if(e.intersectionRatio>.55){show(Math.max(0,Math.round(f.scrollLeft/sl[0].offsetWidth)));if(still)return;if(!v.src)v.src='img/play/'+pool[i].id+'.mp4';v.play().catch(()=>{})}else v.pause()},{threshold:[0,.55,1]}).observe(a));
+ if(window.IntersectionObserver)ios=sl.map((a,i)=>{const o=new IntersectionObserver(([e])=>{const v=vids[i];if(e.intersectionRatio>.55){show(Math.max(0,Math.round(f.scrollLeft/sl[0].offsetWidth)));if(still||!pool[i].clip)return;if(!v.src)v.src='img/play/'+pool[i].id+'.mp4';v.play().catch(()=>{})}else v.pause()},{threshold:[0,.55,1]});o.observe(a);return o});
  show(0);
  /* 鉄板のたこ焼き：押すとその映像へ。同じ玉を押しつづけると、くるっと返って、そのうち焦げる */
- pb.forEach((b,i)=>{let n=0;b.onclick=()=>{if(i===cur){b.classList.remove('turn');void b.offsetWidth;b.classList.add('turn');if(++n>=4){b.classList.add('koge');found('koge')}}else f.scrollTo({left:sl[i].offsetLeft,behavior:still?'auto':'smooth'})}})}
-
-/* ---------- よく遊ばれてる：1位はいちばん上に出ているので、2位から。数字は射的の的で、撃つと倒れる ---------- */
-{const p=window.TG_POPULAR||{ids:[]};$('popNote').textContent=p.note||'';
- $('pop').innerHTML=p.ids.slice(1).map(by).filter(Boolean).map((g,i)=>`<li><button class="no" type="button" aria-label="${i+2}位"><span>${i+2}</span></button><a href="${esc(link(g.url))}"${ext} data-g="${esc(g.id)}" data-w="popular"><img src="${esc(shot(g))}" alt="" width="168" height="214"><b>${esc(g.title)}</b></a></li>`).join('');
+ pb.forEach((b,i)=>{let n=0;b.onclick=()=>{if(i===cur){b.classList.remove('turn');void b.offsetWidth;b.classList.add('turn');if(++n>=4){b.classList.add('koge');found('koge')}}else f.scrollTo({left:sl[i].offsetLeft,behavior:still?'auto':'smooth'})}})
+ /* 下の欄：1位はいちばん上に出ているので、2位から。数字は射的の的で、撃つと倒れる */
+ $('popNote').textContent=p.note||'';
+ $('pop').innerHTML=rank.slice(1).map(by).map((g,i)=>`<li><button class="no" type="button" aria-label="${i+2}位"><span>${i+2}</span></button><a href="${esc(link(g.url))}"${ext} data-g="${esc(g.id)}" data-w="popular"><img src="${esc(shot(g))}" alt="" width="168" height="214"><b>${esc(g.title)}</b></a></li>`).join('');
  $('pop').querySelectorAll('.no').forEach(b=>{b.onclick=()=>{if(b.classList.contains('hit'))return;found('mato');if(still)return;b.classList.add('hit');setTimeout(()=>b.classList.remove('hit'),3450)}})}
+{const old=jget('tg-plays'),t=+(old&&old.t)||0,first=popular(old&&old.c);drawTop(first);
+ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>fit());
+ if(!(Date.now()-t<12*36e5&&t<=Date.now())){
+  let touched=false;const mark=()=>{touched=true};['pointerdown','wheel','keydown','scroll'].forEach(n=>addEventListener(n,mark,{once:true,passive:true}));
+  const save=c=>{try{localStorage.setItem('tg-plays',JSON.stringify({t:Date.now(),c}))}catch(e){}};
+  fetch(PLAYS).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{const c={};for(const k in d.fields||{}){const n=+d.fields[k].integerValue;if(n>0)c[k]=n}
+   save(c);
+   /* 初めての人だけ、その場で並べ直す（さわる前だけ）。前の並びを見ている人は、次に開いたときに変わる */
+   const p=popular(c);if(!t&&!touched&&p.ids.join()!==first.ids.join())drawTop(p)}).catch(()=>save(old&&old.c||null))}}
 
 /* ---------- 台紙 ---------- */
 const num=n=>Math.round(n).toLocaleString('ja-JP');

@@ -40,6 +40,20 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
+    // 遊び始めた回数：stats/plays = {<ゲームのid>:回数, ..., _g:最後に足したゲーム}。トップの「よく遊ばれてる」の並びに使う。
+    // 書きこみは lib/tg-ga.js から。1回に1つのゲームへ 1〜300 を足すことだけを許す
+    function playOk(o, n) {
+      let g = n._g;
+      return g is string && g.matches('[a-z][a-z0-9]{0,19}')
+             && n.diff(o).affectedKeys().hasOnly([g, '_g']) && n.size() <= 200
+             && n[g] is int && n[g] > o.get(g, 0) && n[g] <= o.get(g, 0) + 300;
+    }
+    match /stats/plays {
+      allow get: if true;
+      allow create: if playOk({}, request.resource.data);
+      allow update: if playOk(resource.data, request.resource.data);
+    }
+
     // ---------- 2人用の部屋（lib/tg-room.js）。どのゲームでも同じものを使う ----------
     function me() { return request.auth.uid; }
     function room(id) { return get(/databases/$(database)/documents/rooms/$(id)).data; }
