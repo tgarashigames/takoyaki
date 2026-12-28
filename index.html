@@ -360,12 +360,12 @@ const games=[...minis.filter(g=>g.live),...[esca,...colls.slice().reverse()].fla
 const by=id=>games.find(g=>g.id===id);
 const isEsc=g=>esca.items.some(x=>x.id===g.id);
 
-/* ---------- よく遊ばれてるの順：遊び始めた回数（lib/tg-ga.js が Firestore の stats/plays に数える）の多い4本。
-   合計が100回になって4本そろうまでは、games.js の TG_POPULAR のまま。
+/* ---------- よく遊ばれてるの順：遊び始めた回数（lib/tg-ga.js が Firestore の stats/plays に、おおよそで数える）の多い4本。
+   合計が1000回になって4本そろうまでは、games.js の TG_POPULAR のまま。
    読むのは1件だけで、12時間は端末に残したものを使う（無料枠を使いすぎないため） ---------- */
 const PLAYS='https://firestore.googleapis.com/v1/projects/takoyaki-56a5a/databases/(default)/documents/stats/plays?key=AIzaSyDhXs5Cp8OtUlFDW64TVEruo1ig5EHnMiY';
 function popular(c){const l=games.filter(g=>g.live&&c&&c[g.id]>0).sort((a,b)=>c[b.id]-c[a.id]);
- return l.length>=4&&l.reduce((n,g)=>n+c[g.id],0)>=100?{ids:l.slice(0,4).map(g=>g.id),note:'遊ばれた回数が多い順'}:window.TG_POPULAR||{ids:[]}}
+ return l.length>=4&&l.reduce((n,g)=>n+c[g.id],0)>=1000?{ids:l.slice(0,4).map(g=>g.id),note:'遊ばれた回数が多い順'}:window.TG_POPULAR||{ids:[]}}
 
 /* ---------- いちばん上：プレイ映像を横に送って選ぶ。よく遊ばれてるの順が先。1位だけは、映像（clip）がなくても写真で出す ---------- */
 const now=new Date(),dayNo=Math.floor((now-now.getTimezoneOffset()*6e4)/864e5);
