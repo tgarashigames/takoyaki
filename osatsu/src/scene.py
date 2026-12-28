@@ -1,5 +1,5 @@
 """お札が戻ってくる：自販機の手元の写真を Blender で焼く。
-使い方: python scene.py idle|lit 出力.exr 倍率(0-1) サンプル数 フォント.ttf
+使い方: python scene.py idle|lit|cloth 出力.exr 倍率(0-1) サンプル数 フォント.ttf
 長さは cm。x=右、y=奥（お金を入れる面が y=0）、z=上（台が z=0）。カメラと差し込み口の寸法は ../gl.js と同じ値にすること。"""
 import bpy, sys, math, random
 from mathutils import Vector
@@ -98,10 +98,32 @@ box((75, -40, 34), (1, 26, 22), emit('street', (1.0, .56, .24), 24))
 w = bpy.data.worlds.new('w'); S.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (.10, .14, .24, 1); w.node_tree.nodes['Background'].inputs[1].default_value = .55
 gr = mat('asphalt', Base_Color=(.02, .02, .022), Roughness=.8); gn = node(gr, 'ShaderNodeTexNoise', Scale=.9, Detail=6.0); link(gr, coords(gr, (1, 1, 1)), gn.inputs['Vector']); bump(gr, gn.outputs['Fac'], 1.0); box((0, -80, -70), (400, 200, 1), gr)
 
+if mode == 'cloth':   # ハンカチだけを、背景なしで焼く（画面の横 .32〜.68、下から .36〜.56 を切り出す。gl.js の CLOTH と同じ）
+    for o in list(bpy.data.objects): o.visible_camera = False
+    cx, cy, hw = 0, -8.6, 1.7
+    cl = mat('cloth', Roughness=.95, Sheen_Weight=.35); c = node(cl, 'ShaderNodeTexCoord'); sp = node(cl, 'ShaderNodeSeparateXYZ'); link(cl, c.outputs['Object'], sp.inputs[0])
+    def stripe(ax, per, wd, off):
+        a = node(cl, 'ShaderNodeMath'); a.operation = 'MULTIPLY_ADD'; a.inputs[1].default_value = 1/per; a.inputs[2].default_value = off; link(cl, sp.outputs[ax], a.inputs[0])
+        f = node(cl, 'ShaderNodeMath'); f.operation = 'FRACT'; link(cl, a.outputs[0], f.inputs[0]); g = node(cl, 'ShaderNodeMath'); g.operation = 'LESS_THAN'; g.inputs[1].default_value = wd; link(cl, f.outputs[0], g.inputs[0]); return g.outputs[0]
+    prev = None
+    for ax, per, wd, off, col, k in ((0, 1.5, .42, .3, (.045, .10, .20), .6), (1, 1.5, .42, .1, (.045, .10, .20), .6), (0, 1.5, .06, .05, (.45, .10, .07), .8), (1, 1.5, .06, .85, (.45, .10, .07), .8)):
+        m2 = node(cl, 'ShaderNodeMixRGB'); m2.inputs[1].default_value = (.44, .47, .47, 1); m2.inputs[2].default_value = (*col, 1)
+        if prev: link(cl, prev, m2.inputs[1])
+        q = node(cl, 'ShaderNodeMath'); q.operation = 'MULTIPLY'; q.inputs[1].default_value = k; link(cl, stripe(ax, per, wd, off), q.inputs[0]); link(cl, q.outputs[0], m2.inputs[0]); prev = m2.outputs[0]
+    link(cl, prev, bs(cl).inputs['Base Color'])
+    wn = node(cl, 'ShaderNodeTexNoise', Scale=1.0, Detail=2.0); link(cl, coords(cl, (26, 26, 26)), wn.inputs['Vector']); bump(cl, wn.outputs['Fac'], .03, .7)
+    tx = bpy.data.textures.new('n', 'CLOUDS'); tx.noise_scale = 1.3
+    for i in range(4):          # 四つにたたんだ布
+        o = box((cx + (.05, -.07, .04, 0)[i], cy + (-.02, .06, -.05, .03)[i], .11 + i*.17), (hw*2 - i*.05, hw*2 - (i % 2)*.12, .19), cl); o.rotation_euler[2] = (.10, .07, .12, .09)[i]
+        o.modifiers.clear(); d = o.modifiers.new('b', 'BEVEL'); d.width = .085; d.segments = 3; d = o.modifiers.new('s', 'SUBSURF'); d.subdivision_type = 'SIMPLE'; d.levels = d.render_levels = 5
+        d = o.modifiers.new('d', 'DISPLACE'); d.texture = tx; d.strength = .22; d.mid_level = .5; d.direction = 'Z'; d.texture_coords = 'GLOBAL'
+        for p in o.data.polygons: p.use_smooth = True
+    S.render.film_transparent = True
 cd = bpy.data.cameras.new('c'); co = bpy.data.objects.new('c', cd); S.collection.objects.link(co); S.camera = co
 P, T = Vector((0, -32, 29)), Vector((0, -8.2, 2.5)); co.location = P; co.rotation_euler = (T-P).to_track_quat('-Z', 'Y').to_euler()
 cd.sensor_fit = 'HORIZONTAL'; cd.sensor_width = 36; cd.lens = 18/.2; cd.clip_start = .1; cd.clip_end = 1000     # 横の半分の tan = .2
 cd.dof.use_dof = True; cd.dof.focus_distance = 34.5; cd.dof.aperture_fstop = cd.lens/36*2.6
 S.render.engine = 'CYCLES'; S.cycles.device = 'CPU'; S.cycles.samples = spp; S.cycles.use_adaptive_sampling = True; S.cycles.adaptive_threshold = .02; S.cycles.use_denoising = True; S.cycles.sample_clamp_indirect = 8; S.cycles.max_bounces = 6
 S.render.resolution_x, S.render.resolution_y = int(1242*scale), int(2700*scale); S.render.image_settings.file_format = 'OPEN_EXR'; S.render.image_settings.color_depth = '16'; S.view_settings.view_transform = 'Standard'
+if mode == 'cloth': S.render.use_border = S.render.use_crop_to_border = True; S.render.border_min_x, S.render.border_max_x, S.render.border_min_y, S.render.border_max_y = .32, .68, .36, .56; cd.dof.use_dof = False
 S.render.filepath = out; bpy.ops.render.render(write_still=True)
