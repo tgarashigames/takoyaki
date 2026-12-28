@@ -45,12 +45,12 @@ if (rec) $('share').textContent = 'Xにシェア'; else $('rank').hidden = true;
 const snd = KoishiSnd(), buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
 // 難しさ。g=小石にかかる重力 max=靴を傾けられる角度 stand=片足で立っていられる秒数 sway=ふらつき ouch=これ以上はみ出すと痛い(cm) pains=がまんできる回数 land=着地のゆれ
 const LV = {g: 260, max: .56, stand: 18, sway: .15, ouch: .19, pains: 3, land: 14,
-  goal: 30, loose: .18, tight: .11, beat: 1.15, dash: .45, slow: 1.4, rough: .6, kick: 8, toss: 10, side: 8, push: .5, lean: .25, drag: 9, grow: .4, trip: .6, grass: 6, slope: .13};   // goal=待ち合わせまでの歩数 beat,dash,slow=一歩の秒数（ふつう、前にいっぱい傾けた早足、後ろに傾けたとき） rough=早足でよけいに跳ねる割合 kick,toss,side=一歩ごとに小石が跳ねる、前後に、横に動く強さ push,lean=歩きながら傾けたときの効き（lean は前に傾けたとき） slope=下り坂 drag,grass=布の上での転がりにくさ（歩くとき、片足立ちのとき） loose,tight=歩くときに許すはみ出し（はじめ、おわり） grow=進むほどきつくなる割合 trip=段差でよけいに跳ねる割合
+  goal: 30, loose: .18, tight: .11, beat: 1.15, dash: .45, slow: 1.4, rough: .6, kick: 6.5, toss: 8, side: 5, push: .5, lean: .25, drag: 9, grow: .4, trip: .6, grass: 6, slope: .13, cant: .75, wall: 1.1, edge: -1.3};   // goal=待ち合わせまでの歩数 beat,dash,slow=一歩の秒数（ふつう、前にいっぱい傾けた早足、後ろに傾けたとき） rough=早足でよけいに跳ねる割合 kick,toss,side=一歩ごとに小石が跳ねる、前後に、横に動く強さ push,lean=歩きながら傾けたときの効き（lean は前に傾けたとき） slope=下り坂 cant=道の左右の傾き（数歩ごとに向きが変わる） wall,edge=土踏まずの奥の壁ぎわで痛くなる強さと、そのはじまり drag,grass=布の上での転がりにくさ（歩くとき、片足立ちのとき） loose,tight=歩くときに許すはみ出し（はじめ、おわり） grow=進むほどきつくなる割合 trip=段差でよけいに跳ねる割合
 let nth = 0;
 let gl, pb, lum, S, ptr = null, last = 0, muted = false, slow = 16, late = 0, qual = 1;
 const st = {time: 0, lift: 0, up: 0, dent: 0, pp: [0, 0, 0], pr: null, pe: [0, 0, 0], cam: [0, 0, 0], look: [0, 0, 0], roll: 0, fov: 1, near: 3, focus: 12, blur: 1, exp: 1, dark: 0, hurt: 0, toShoe: v => tilt(v, S.r, S.p)};
 const tilt = (v, r, p) => { const c = Math.cos(p), s = Math.sin(p), y = v[1]*c - v[2]*s, z = v[1]*s + v[2]*c, C = Math.cos(r), D = Math.sin(r); return [v[0]*C - z*D, y, v[0]*D + z*C]; };
-function reset() { nth++; S = {n: 0, next: 5 + (rnd(0, 3) | 0), trip: false, ph_: 0, shown: 0, wh: 0, pace: 0, won: false, tw: 0, mode: 'in', t: 0, r: 0, p: 0, gr: 0, gp: 0, vr: 0, vp: 0, air: 0, steps: 0, pains: 0, clk: 0, held: false, hint: 0, close: 0, tap: 0, shake: 0, up: 0, eye: 1, ph: rnd(0, 9)}; pb.put(rnd(.2, 1.5), rnd(4.6, 5.6)); Object.assign(st, {lift: 0, up: 0, dent: 0, dark: 1, hurt: 0}); $('end').classList.remove('on'); hint(); count(); }
+function reset() { nth++; S = {n: 0, next: 5 + (rnd(0, 3) | 0), trip: false, ph_: 0, shown: 0, wh: 0, pace: 0, won: false, ct: 0, cv: 0, cn: 3, cs: Math.random() < .5 ? -1 : 1, tw: 0, mode: 'in', t: 0, r: 0, p: 0, gr: 0, gp: 0, vr: 0, vp: 0, air: 0, steps: 0, pains: 0, clk: 0, held: false, hint: 0, close: 0, tap: 0, shake: 0, up: 0, eye: 1, ph: rnd(0, 9)}; pb.put(rnd(.2, 1.5), rnd(4.6, 5.6)); Object.assign(st, {lift: 0, up: 0, dent: 0, dark: 1, hurt: 0}); $('end').classList.remove('on'); hint(); count(); }
 const left = () => LV.goal - S.n, sec = v => v.toFixed(1) + '秒', count = () => { const h = `待ち合わせまで、あと${left()}歩` + (S.started ? `　${sec(S.clk)}` : ''); if (h !== S.lt) $('left').textContent = S.lt = h; };
 const note = (h, sec = 2.6) => { hint(h); S.nt = sec; };   // 少しだけ出す言葉
 const hint = h => { $('hint').classList.toggle('on', !!h); if (h) $('hint').innerHTML = h; };
@@ -71,10 +71,10 @@ function walk(dt, B) {
   if (was < .08 && q >= .08) { B.v[2] += LV.kick*hard; B.v[1] -= LV.toss*.7*hard*rnd(.5, 1.2); B.v[0] += (Math.random() < .5 ? -1 : 1)*rnd(.45, 1)*LV.side*hard; for (let i = 0; i < 3; i++) B.w[i] += rnd(-5, 5); }   // 足が前へ出ると、小石は後ろに残る
   if (was < .34 && q >= .34) { B.v[1] += LV.toss*hard*rnd(.4, 1.2); }                                          // 足が止まると、前へ出る
   if (was < .52 && q >= .52) { snd.down(u > .5); buzz(8); S.shake = S.trip ? 1.1 : u > .5 ? .6 : .4; }
-  const gap = pb.press(true) - Math.tan(st.lift*.2443)*(22.5 - B.p[1]) + .5*ss(-1.45, -2.2, B.p[0]) + .4*ss(8.4, 7.2, B.p[1]) + .4*ss(14.2, 15.6, B.p[1]), lim = mix(LV.loose, LV.tight, Math.min(S.n/LV.goal, 1.5)); if (gap > lim) return hurt(gap);
+  const gap = pb.press(true) - Math.tan(st.lift*.2443)*(22.5 - B.p[1]) + LV.wall*ss(LV.edge, LV.edge - .75, B.p[0]) + .4*ss(8.4, 7.2, B.p[1]) + .4*ss(14.2, 15.6, B.p[1]), lim = mix(LV.loose, LV.tight, Math.min(S.n/LV.goal, 1.5)); if (gap > lim) return hurt(gap);
   // 土踏まずの奥、前、後ろのはしに寄せておくだけでは、はさまって痛い（上の gap）
   if (gap > lim - .10 && S.tw <= 0 && q > .5) { S.tw = .8; st.hurt = .35; S.shake = .8; snd.peb(.8); buzz([12, 20, 12]); } S.tw -= dt;   // もう少しで痛い
-  if (q >= 1) { S.ph_ = 0; S.n++; count(); S.trip = S.n >= S.next; if (S.trip) { S.next = S.n + 4 + (rnd(0, 4) | 0); } if (left() <= 0) return arrive(); if (S.n === 10) note('下り坂。'); if (S.trip && !(S.nt > 0)) note('段差。', 1.1); }
+  if (q >= 1) { S.ph_ = 0; S.n++; count(); S.trip = S.n >= S.next; if (S.trip) { S.next = S.n + 4 + (rnd(0, 4) | 0); } if (left() <= 0) return arrive(); if (S.n >= S.cn) { S.cs = -S.cs; S.ct = S.cs*rnd(.6, 1); S.cn = S.n + 2 + (rnd(0, 3) | 0); if (!S.cw) { S.cw = 1; note('道が傾いている。<br>低いほうへ転がるので、逆に傾けて支える。', 3.4); } } if (S.n === 10) note('下り坂。'); if (S.trip && !(S.nt > 0)) note('段差。', 1.1); }
 }
 function arrive() { snd.good(); buzz([10, 40, 20]); S.won = true; lose(); }
 function step(dt) {
@@ -95,7 +95,7 @@ function step(dt) {
     if (!S.land && S.t > .60) { S.land = true; snd.down(); buzz(14); S.shake = .6; if (B.on) { B.v[2] += LV.land; B.v[0] += rnd(-2, 2); } }
     const over = pb.press(true), room = Math.tan(st.lift*.2443)*(22.5 - B.p[1]); 
     if (over - room > LV.ouch) hurt(over);
-    else if (S.t > 1.25) { S.mode = 'walk'; S.t = 0; S.ph_ = 0; S.pace = 0; S.n++; count(); if (left() <= 0) arrive(); else if (!S.wh) { S.wh = 1; note('痛くない。このまま歩く。<br>前に傾けると、早足になる。', 4.2); } }
+    else if (S.t > 1.25) { S.mode = 'walk'; S.t = 0; S.ph_ = 0; S.pace = 0; if (!S.pains) S.n++; count(); if (left() <= 0) arrive(); else if (!S.wh) { S.wh = 1; note('痛くない。このまま歩く。<br>前に傾けると、早足になる。', 4.2); } }
   }
   if (m === 'walk') walk(dt, B); else if (m === 'play' && B.on) { const f = Math.exp(-dt*LV.grass); B.v[0] *= f; B.v[1] *= f; }
   if (m === 'pain') { // 踏んだ瞬間に痛くて、かかとが跳ね上がる
@@ -103,8 +103,9 @@ function step(dt) {
     if (S.t >= .32 && !S.pop) { S.pop = true; if (B.p[1] > 16.5) B.v[1] -= rnd(12, 22); B.v[2] += rnd(12, 20); B.v[0] += rnd(-9, 9); B.v[1] += rnd(-10, 6); }
     if (S.t > 1.1) { S.pop = false; S.air = 0; S.t = 0; if (S.pains >= LV.pains) lose(); else { S.mode = 'play'; if (!S.told) { S.told = 1; S.hint = 2; note('土踏まずなら、痛くない。<br>軽くたたくと、つま先をトントン。', 4.5); } } } } else st.hurt *= Math.exp(-dt*3);
   if (m === 'off') { S.up += (ss(.0, 1.5, S.t)*17 - S.up)*ease(dt, 7); st.lift += (1 - st.lift)*ease(dt, 6); S.close += (0 - S.close)*ease(dt, 4); } st.up = S.up;
+  S.cv += ((m === 'walk' ? S.ct : 0) - S.cv)*ease(dt, 2.5);
   // 小石
-  const g = tilt([0, 0, -LV.g], S.r, S.p), n = 5; g[0] -= wr*9; g[1] += wp*9; if (m === 'walk') { g[0] += S.gr*LV.g*LV.push; g[1] += S.gp*LV.g*(S.gp > 0 ? LV.lean : LV.push); } if (!hold) for (let i = 0; i < n; i++) pb.step(dt/n, g, m === 'off' ? 1 : Math.tan(st.lift*.2443));
+  const g = tilt([0, 0, -LV.g], S.r, S.p), n = 5; g[0] -= wr*9; g[1] += wp*9; if (m === 'walk') { g[0] += (S.gr*LV.push + S.cv*LV.cant*LV.push)*LV.g; g[1] += S.gp*LV.g*(S.gp > 0 ? LV.lean : LV.push); } if (!hold) for (let i = 0; i < n; i++) pb.step(dt/n, g, m === 'off' ? 1 : Math.tan(st.lift*.2443));
   if (B.hit > 1.2) snd.peb(B.hit/16); B.hit = 0; const v = Math.hypot(...B.v); snd.move(st.lift, B.on ? v : 0, Math.abs(wr) + Math.abs(wp));
   const wd = m === 'pain' ? cl(S.over, 0, .5)*ss(.4, .1, S.t) : 0; st.dent += (wd - st.dent)*ease(dt, 25);
   // 目線。ふだんはかかとの後ろから。踏むときは、小石のすぐそばまで寄る
@@ -116,7 +117,7 @@ function step(dt) {
   const A = [S.fx*.10, -4.6 + S.up*.05, 5.3], C = [cl(ax, -2.6, 2.5), ay, pb.floor(cl(ax, -2.6, 2.5), Math.max(ay, 0)) + .72], LA = [S.fx*.22, 9.6 + (S.fy - 8)*.12, 1.0 + S.up*.1], LC = [P[0], P[1], P[2] + .12];
   if (S.sc) { const f = pb.floor(S.sc[0], S.sc[1]); C[0] = S.sc[0]; C[1] = S.sc[1]; C[2] = f + cl((pb.sole(S.sc[0], S.sc[1]) - f)*.5, .3, .72); }
   S.wv = (S.wv || 0) + ((m === 'walk' ? 1 : 0) - (S.wv || 0))*ease(dt, 3); const LW = [mix(-.4, P[0], .7), mix(12, P[1], .6), .95]; for (let i = 0; i < 3; i++) LC[i] = mix(LC[i], LW[i], S.wv); C[2] += S.wv*st.lift*1.3;
-  for (let i = 0; i < 3; i++) { st.cam[i] = mix(A[i], C[i], c); st.look[i] = mix(LA[i], LC[i], c); } st.cam[0] += sx; st.cam[2] += sz; st.look[2] += sz*.6; st.roll = S.r*.55*(1 - c) + sx*.2 + S.r*.35*c; st.look[2] -= S.p*3.2*(1 - c); st.cam[2] += S.p*1.2*(1 - c);
+  for (let i = 0; i < 3; i++) { st.cam[i] = mix(A[i], C[i], c); st.look[i] = mix(LA[i], LC[i], c); } st.cam[0] += sx; st.cam[2] += sz; st.look[2] += sz*.6; st.roll = S.r*.55*(1 - c) + sx*.2 + S.r*.35*c + S.cv*.22; st.look[2] -= S.p*3.2*(1 - c); st.cam[2] += S.p*1.2*(1 - c);
   st.fov = mix(.93, .84, c); st.near = mix(3.2, .15, c); const D = Math.hypot(P[0] - st.cam[0], P[1] - st.cam[1], P[2] - st.cam[2]); st.focus += ((m === 'off' ? Math.max(D, 9) : D) - st.focus)*ease(dt, 7); st.blur = mix(1.5, 1.25, c);
   st.pp = P; st.pr = B.m; st.pe = light(); const e = cl(.62/(.055 + (st.pe[0] + st.pe[1] + st.pe[2])/3), 1.2, 6); S.eye += (mix(2.5, e, c) - S.eye)*ease(dt, m === 'walk' ? 1.5 : 4); st.exp = S.eye;
 }
