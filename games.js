@@ -8,7 +8,7 @@
    新しいゲームをトップに載せるときは、アイコンも作って icon を入れる（無いときは mark の1文字が出る）。
    short はトップの台紙に出る短い説明（10文字くらいまで）。big はトップの映像に重ねる題字（行ごとに分ける）、lead は映像の下の短い説明（なければ hook）。clip:true は img/play/<id>.mp4 と .webp（遊んでいる映像）があるゲームで、トップのいちばん上に出せる。
    ゲーム集の items も、トップでは1本ずつほかのゲームと同じ大きさで並ぶ（ゲーム集のページを通らずに遊べる）。
-   いちばん下の TG_POPULAR は遊ばれている順。先頭がトップのいちばん上に出て、2位からが「よく遊ばれてる」に並ぶ。自動では変わらないので、アクセス解析の game_start を見て書き換える。 */
+   いちばん下の TG_POPULAR は「よく遊ばれてる」の最初の並び。先頭がトップのいちばん上に出て、2位からが欄に並ぶ。遊び始めた回数がたまると、トップが自動で回数の多い順に変える（index.html の「よく遊ばれてるの順」）。 */
 window.TG_GAMES = [
  {id:'matsuri', kind:'collection', title:'祭りばやし', pack:'脳トレの詰め合わせ', url:'matsuri/', live:true, added:'2026-12-15',
   thumb:'img/thumb-matsuri.webp',
@@ -33,6 +33,10 @@ window.TG_GAMES = [
     hook:'札を引っぱると、行列がのびる。すきまなく折りたたんで、何人並ばせられる？', color:'#6a3fb5'},
    {id:'coaster', big:['つぎたし','コースター'], title:'つぎたしコースター', url:'coaster/', added:'2026-12-18', icon:'img/icon-coaster.webp', short:'指でレール', power:'レールを描く', clip:true,
     hook:'走るコースターの先に、指でレールを描き足す。遊園地を出て、海、雪山、宇宙まで。止めたら落ちる。', color:'#ef3b2d'}]},
+
+ {id:'koishi', big:['靴の中の','小石'], lead:'靴に入った小石を、脱がずにずらして歩く。', title:'靴の中の小石', url:'koishi/', live:true, added:'2026-12-29', mark:'石', color:'#3f6484', icon:'img/icon-koishi.webp', short:'脱がずに歩く', clip:true,
+  hook:'靴に小石が入った。脱がずに土踏まずへずらして、待ち合わせまでの30歩を急ぐ。はみ出すと、痛い。',
+  tags:['傾ける','ギリギリ']},
 
  {id:'kotatsu', big:['こたつ'], lead:'こたつの中のリモコンを、足だけで取る。', title:'こたつ', url:'kotatsu/', live:true, added:'2026-12-25', mark:'足', color:'#b5451f', icon:'img/icon-kotatsu.webp', short:'足でリモコン', clip:true,
   hook:'赤い光のこたつの中で、座布団の上のリモコンを足だけでたぐり寄せる。欲ばって伸ばすと、足がつる。',
@@ -87,5 +91,5 @@ window.TG_GAMES = [
   tags:['連打']}
 ];
 
-/* よく遊ばれている3本。いまは、ランキングに載っている記録の多い順（12月23日に数えた） */
+/* よく遊ばれてるの最初の並び。回数がたまるまでと、回数を読めないときに使う（ランキングに載っている記録の多い順。12月23日に数えた） */
 window.TG_POPULAR = {ids:['coaster','takoyaki','kingyo','smartball'], note:'ランキングの記録が多い順'};
