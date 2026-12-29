@@ -384,6 +384,9 @@ details summary{cursor:pointer;color:var(--momo);font-size:14px;margin-top:8px}
 <div class="modal" id="modal" hidden><div class="mbox" id="mbox" role="dialog" aria-modal="true"></div></div>
 <div class="toast hide" id="toast" role="status"></div>
 
+<script src="../lib/tg-lang.js"></script>
+<script src="../lib/matsuri-lang.js"></script>
+<script src="matsuri/lang.js"></script>
 <script src="../lib/matsuri-share.js"></script>
 <script>
 'use strict';
@@ -397,20 +400,20 @@ const LIVE_GAME='https://tgarashigames.com/takoyaki/';
 
 /* ---- 祭りの段階 ---- */
 const LV=[
- {need:0,  name:'ひっそり宵宮',   note:'まだ人もまばら。屋台はどこでも遊べるで。'},
- {need:15, name:'提灯ともる',     note:'通りの提灯に灯がともった。'},
- {need:50, name:'屋台ずらり',     note:'のぼりが立って人が集まってきた。'},
- {need:120,name:'花火あがる',     note:'夜空に花火があがり始めた。'},
- {need:220,name:'神輿がくる',     note:'神輿が練り歩く。'},
- {need:360,name:'盆踊りの大祭り', note:'やぐらが立って盆踊りが始まった。'},
- {need:520,name:'伝説の夜祭り',   note:'金の提灯と金の花火。伝説の夜祭りや！'}];
+ {need:0,  name:$L`ひっそり宵宮`,   note:$L`まだ人もまばら。屋台はどこでも遊べるで。`},
+ {need:15, name:$L`提灯ともる`,     note:$L`通りの提灯に灯がともった。`},
+ {need:50, name:$L`屋台ずらり`,     note:$L`のぼりが立って人が集まってきた。`},
+ {need:120,name:$L`花火あがる`,     note:$L`夜空に花火があがり始めた。`},
+ {need:220,name:$L`神輿がくる`,     note:$L`神輿が練り歩く。`},
+ {need:360,name:$L`盆踊りの大祭り`, note:$L`やぐらが立って盆踊りが始まった。`},
+ {need:520,name:$L`伝説の夜祭り`,   note:$L`金の提灯と金の花火。伝説の夜祭りや！`}];
 
 /* ---- 屋台（ゲーム） lv は LV の番号（0始まり） ---- */
 const GAMES=[
- {id:'takoyaki',name:'たこ焼き屋台',short:'たこ焼き',url:'takoyaki/',lv:0,col:'#e2402b',slot:'fl'},
- {id:'kingyo',  name:'金魚すくい',  short:'金魚すくい',url:'kingyo/',lv:0,col:'#2f6fd0',slot:'fr'},
- {id:'shateki', name:'射的',        short:'射的',url:'shateki/',lv:0,col:'#2f8a5a',slot:'bl'},
- {id:'smartball',name:'スマートボール',short:'スマボ',url:'smartball/',lv:0,col:'#2f5f8a',slot:'br'}];
+ {id:'takoyaki',name:$L`たこ焼き屋台`,short:$L`たこ焼き`,url:'takoyaki/',lv:0,col:'#e2402b',slot:'fl'},
+ {id:'kingyo',  name:$L`金魚すくい`,  short:$L`金魚すくい`,url:'kingyo/',lv:0,col:'#2f6fd0',slot:'fr'},
+ {id:'shateki', name:$L`射的`,        short:$L`射的`,url:'shateki/',lv:0,col:'#2f8a5a',slot:'bl'},
+ {id:'smartball',name:$L`スマートボール`,short:$L`スマボ`,url:'smartball/',lv:0,col:'#2f5f8a',slot:'br'}];
 if(PREVIEW){GAMES[0].url=LIVE_GAME;GAMES[1].url=LIVE_GAME.replace('takoyaki/','kingyo/');GAMES[2].url=LIVE_GAME.replace('takoyaki/','shateki/');GAMES[3].url=LIVE_GAME.replace('takoyaki/','smartball/')}
 
 /* ---- 保存 ---- */
@@ -435,14 +438,14 @@ function readData(){
 }
 /* ---- にぎわいの内訳 ---- */
 const PARTS=[
- {name:'たこ焼きの最高売上',how:'500円ごとに1',cap:40,f:d=>Math.floor(d.best/500),now:d=>yen(d.best)+'円'},
- {name:'たこ焼きの累計売上',how:'5,000円ごとに1',cap:60,f:d=>Math.floor(d.total/5000),now:d=>yen(d.total)+'円'},
- {name:'遊んだ回数',how:'1回につき3',cap:150,f:d=>d.plays*3,now:d=>d.plays+'回'},
- {name:'遊んだ時間',how:'1分につき1',cap:180,f:d=>Math.floor(d.playSec/60),now:d=>Math.floor(d.playSec/60)+'分'},
- {name:'たこ焼きの実績',how:'1つにつき8',cap:96,f:d=>d.ach*8,now:d=>d.ach+'個'},
- {name:'金魚すくいの最高点',how:'250点ごとに1',cap:40,f:d=>Math.floor((d.kbest||0)/250),now:d=>yen(d.kbest||0)+'点'},
- {name:'金魚すくいの実績',how:'1つにつき5',cap:80,f:d=>(d.kach||0)*5,now:d=>(d.kach||0)+'個'},
- {name:'おみくじを引いた日',how:'1日につき2',cap:60,f:d=>d.days*2,now:d=>d.days+'日'}];
+ {name:$L`たこ焼きの最高売上`,how:$L`500円ごとに1`,cap:40,f:d=>Math.floor(d.best/500),now:d=>$L`${yen(d.best)}円`},
+ {name:$L`たこ焼きの累計売上`,how:$L`5,000円ごとに1`,cap:60,f:d=>Math.floor(d.total/5000),now:d=>$L`${yen(d.total)}円`},
+ {name:$L`遊んだ回数`,how:$L`1回につき3`,cap:150,f:d=>d.plays*3,now:d=>$L`${d.plays}回`},
+ {name:$L`遊んだ時間`,how:$L`1分につき1`,cap:180,f:d=>Math.floor(d.playSec/60),now:d=>$L`${Math.floor(d.playSec/60)}分`},
+ {name:$L`たこ焼きの実績`,how:$L`1つにつき8`,cap:96,f:d=>d.ach*8,now:d=>$L`${d.ach}個`},
+ {name:$L`金魚すくいの最高点`,how:$L`250点ごとに1`,cap:40,f:d=>Math.floor((d.kbest||0)/250),now:d=>$L`${yen(d.kbest||0)}点`},
+ {name:$L`金魚すくいの実績`,how:$L`1つにつき5`,cap:80,f:d=>(d.kach||0)*5,now:d=>$L`${d.kach||0}個`},
+ {name:$L`おみくじを引いた日`,how:$L`1日につき2`,cap:60,f:d=>d.days*2,now:d=>$L`${d.days}日`}];
 function calc(){
  const d=readData();
  const rows=PARTS.map(p=>{const v=Math.min(p.cap,Math.max(0,p.f(d)||0));return{p,v,now:p.now(d)}});
@@ -493,12 +496,12 @@ const keyStars=STAR_Y.map((y,i)=>{const x=360*(i+.5)/7;
  return g});
 
 /* 神社と鳥居（おみくじ）：絵は背景に入っている。ここはタップの場所と目印だけ */
-const shrine=el('g',{role:'button',tabindex:0,'aria-label':'鳥居：おみくじを引く',style:'cursor:pointer'});
+const shrine=el('g',{role:'button',tabindex:0,'aria-label':$L`鳥居：おみくじを引く`,style:'cursor:pointer'});
 el('rect',{x:128,y:196,width:104,height:104,fill:'transparent'},shrine);
 /* 鳥居の貫（下の横木）から「おみくじ」の板を吊るす。鳥居は奥にあるので小さめ */
 const OMI_W=46,OMI_H=OMI_W*84/186,OMI_X=180-OMI_W/2,OMI_Y=244;
 el('image',{href:'img/sign_board.webp',x:OMI_X,y:OMI_Y,width:OMI_W,height:OMI_H,preserveAspectRatio:'none'},shrine);
-txt('おみくじ',{x:180,y:OMI_Y+OMI_H*.595+3.2,'text-anchor':'middle','font-size':8.8,fill:'#2a160c',class:'ink'},shrine);
+txt($L`おみくじ`,{x:180,y:OMI_Y+OMI_H*.595+3.2,'text-anchor':'middle','font-size':8.8,fill:'#2a160c',class:'ink'},shrine);
 const omiMark=el('g',{},shrine);
 el('circle',{cx:OMI_X+OMI_W-1,cy:OMI_Y+5,r:5,fill:'#ffcf5a',class:'pulse'},omiMark);
 txt('!',{x:OMI_X+OMI_W-1,y:OMI_Y+8,'text-anchor':'middle','font-size':7.5,fill:'#3a1a10'},omiMark);
@@ -510,7 +513,7 @@ function lanternString(y0,sag,n,minShow,minLit,goldLv){
  el('path',{d:`M-5 ${y0} Q180 ${y0+2*sag} 365 ${y0}`,stroke:'#2a1a14','stroke-width':1.2,fill:'none'},g);
  for(let i=0;i<n;i++){
   const t=(i+.5)/n,x=360*t,y=y0+4*sag*t*(1-t);
-  const L=el('g',{class:'lan',role:'button','aria-label':'提灯',transform:`translate(${x.toFixed(1)} ${y.toFixed(1)})`},g);
+  const L=el('g',{class:'lan',role:'button','aria-label':$L`提灯`,transform:`translate(${x.toFixed(1)} ${y.toFixed(1)})`},g);
   const sw=el('g',{class:'sw'},L);sw.style.animationDelay=(-rnd()*3.6).toFixed(2)+'s';
   el('circle',{cx:0,cy:13,r:15,fill:'#ff8a3a',class:'glow'},sw);
   pic('lan-off.webp',{x:-8,y:1,width:16,height:21,class:'l-off'},sw);
@@ -553,7 +556,8 @@ function stall(game){
  /* 看板と店名（墨で書いた字。板の明かりと木目が透けるように乗算で重ねる） */
  const B=hangSign(g,bx,py-pw*.4,bw,'sign_board.webp');
  const fs=game.short.length>4?S.fs*.84:S.fs;
- lbl(game.short,{x:cx,y:B.cy+fs*.36,'font-size':fs,fill:'#2a160c',class:'ink'},g);
+ const nm=lbl(game.short,{x:cx,y:B.cy+fs*.36,'font-size':fs,fill:'#2a160c',class:'ink'},g);
+ const nw=nm.getComputedTextLength();if(nw>bw*.86)nm.setAttribute('font-size',fs*bw*.86/nw);   /* 訳で長くなった店名は、看板におさまるまで小さくする */
  /* 遊ぶ札：看板の下に短い紐で吊るす */
  const ty=py-pw*.4+B.h-bw*.04;
  const tag=el('g',{class:'tag'},g);
@@ -622,7 +626,7 @@ function sfx(k){if(!F.snd)return;
  else if(k==='fan'){[0,4,7,12].forEach((s,i)=>tone(523.25*2**(s/12),.4,'triangle',.05,i*.12))}}
 let sndCut=false;   /* このページで自分から音を切ったか */
 const sndBtn=document.getElementById('snd');
-function drawSnd(){sndBtn.textContent=F.snd?'音：オン':'音：オフ'}
+function drawSnd(){sndBtn.textContent=F.snd?$L`音：オン`:$L`音：オフ`}
 sndBtn.onclick=e=>{e.stopPropagation();F.snd=!F.snd;saveF();drawSnd();if(F.snd)sfx('chime');else sndCut=true};
 
 /* =========================================================
@@ -638,8 +642,8 @@ function tapLantern(L){used();L.classList.remove('hit');void L.getBBox();L.class
  if(KEY_LANS().includes(L)){secretTap(L);return}
  if(!L.classList.contains('lit')){L.classList.add('lit');setTimeout(()=>applyLantern(),2500)}}
 function tapStall(gm){used();
- if(curLv<gm.lv){toast(`${gm.name}は「${LV[gm.lv].name}」（にぎわいLv${gm.lv+1}）で開店します`);sfx('taiko');return}
- if(!gm.url){toast(`${gm.name}は開店準備中です。もうちょい待っとって！`);return}
+ if(curLv<gm.lv){toast($L`${gm.name}は「${LV[gm.lv].name}」（にぎわいLv${gm.lv+1}）で開店します`);sfx('taiko');return}
+ if(!gm.url){toast($L`${gm.name}は開店準備中です。もうちょい待っとって！`);return}
  go(gm.url)}
 function go(url){if(PREVIEW){const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()}else location.href=url}
 if(PREVIEW)document.querySelectorAll('a[href="takoyaki/"]').forEach(a=>{a.href=LIVE_GAME;a.target='_blank';a.rel='noopener'});
@@ -668,7 +672,7 @@ function secretTap(L){const ks=KEY_LANS(),i=ks.indexOf(L);
   if(keyLit.every((x,j)=>ks.indexOf(x)===P[j]))secretOpen();
   else setTimeout(()=>{keyLit=[];applyLantern();if(F.snd)tone(220,.4,'sine',.04)},700)}}
 /* ひみつの屋台（道の上、やぐらより手前） */
-const secretG=el('g',{role:'button',tabindex:0,'aria-label':'ひみつの屋台','class':'secret off2',style:'cursor:pointer'});
+const secretG=el('g',{role:'button',tabindex:0,'aria-label':$L`ひみつの屋台`,'class':'secret off2',style:'cursor:pointer'});
 /* 月のそばの夜空に、雲に乗って浮かぶ */
 const secretFl=el('g',{class:'fl'},secretG);
 el('circle',{cx:226,cy:84,r:46,fill:'url(#moonsoft)'},secretFl);
@@ -678,13 +682,13 @@ secretG.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preven
 function showSecret(anim){document.dispatchEvent(new Event('hoshi'));secretG.classList.remove('off2');if(anim){secretG.classList.remove('pop');void secretG.getBBox();secretG.classList.add('pop')}}
 if(F.secret)showSecret(false);
 function secretVisit(){
- openModal(`<h2>ひみつの屋台</h2><p>星の順番を見つけた人だけが来られる、夜空に浮かぶ月うさぎの星座屋さん。一瞬光る星座を覚えて、夜空の星をむすびなおす遊びです。使う頭は、形の記憶。</p><p>見つけたしるしに、お囃子の台に「鈴」が加わりました。</p><p><button class="btn" id="secretGo">星むすびで遊ぶ</button></p><p><button class="btn ghost" data-close>閉じる</button></p>`);
+ openModal(`<h2>${$L`ひみつの屋台`}</h2><p>${$L`星の順番を見つけた人だけが来られる、夜空に浮かぶ月うさぎの星座屋さん。一瞬光る星座を覚えて、夜空の星をむすびなおす遊びです。使う頭は、形の記憶。`}</p><p>${$L`見つけたしるしに、お囃子の台に「鈴」が加わりました。`}</p><p><button class="btn" id="secretGo">${$L`星むすびで遊ぶ`}</button></p><p><button class="btn ghost" data-close>${$L`閉じる`}</button></p>`);
  const b=document.getElementById('secretGo');if(b)b.onclick=()=>{closeModal();go(SECRET_URL)}}
 function secretOpen(){
  keyStars.forEach((g,j)=>setTimeout(()=>flashStar(j,1100),j*90));
  if(F.snd)[523,659,784,1047,1319].forEach((f,j)=>tone(f,.5,'triangle',.05,j*.11));
  const first=!F.secret;F.secret=F.secret||today();saveF();
- setTimeout(()=>{showSecret(true);toast(first?'ひみつの屋台が現れた！ 台に鈴が加わった！':'ひみつの屋台が光った！')},900)}
+ setTimeout(()=>{showSecret(true);toast(first?$L`ひみつの屋台が現れた！ 台に鈴が加わった！`:$L`ひみつの屋台が光った！`)},900)}
 
 /* toast & modal */
 const toastEl=document.getElementById('toast');let tt=0;
@@ -704,35 +708,36 @@ const KUJI=[
  {r:'吉',w:3,t:['団体さんに当たる予感。','ソースはたっぷりが吉。']},
  {r:'末吉',w:2,t:['焦がしても笑とったら福が来る。','今日は練習の日。明日に効いてくる。']}];
 const LUCKY=['タコ','チーズ','明太子','キムチ','エビ'];
-function kujiSvg(shake){return`<div class="kuji${shake?' shake':''}" aria-hidden="true"><img src="img/kuji.webp" alt=""><span>みくじ</span></div>`}
+function kujiSvg(shake){return`<div class="kuji${shake?' shake':''}" aria-hidden="true"><img src="img/kuji.webp" alt=""><span>${$L`みくじ`}</span></div>`}
 /* おみくじの絵札（../lib/matsuri-share.js）。三が日は「新年のおみくじ」 */
 function msKuji(o){
- const[,m,d]=o.date.split('-').map(Number),ny=m===1&&d<=3,ttl=ny?'新年のおみくじ':'今日のおみくじ',day=`${m}月${d}日`;
- return{text:`${ttl}は「${o.r}」。${o.t} ラッキー具材は${o.l}。`,url:'https://tgarashigames.com/matsuri/',file:'omikuji',auto:false,draw:async(c,W,H,U)=>{
+ const[,m,d]=o.date.split('-').map(Number),ny=m===1&&d<=3,ttl=ny?$L`新年のおみくじ`:$L`今日のおみくじ`,day=$L`${m}月${d}日`;
+ return{text:$L`${ttl}は「${$L(o.r)}」。${$L(o.t)} ラッキー具材は${$L(o.l)}。`,url:'https://tgarashigames.com/matsuri/',file:'omikuji',auto:false,draw:async(c,W,H,U)=>{
   U.night(ny?'#3a0a12':'#0d0a1e',ny?'#7a1a18':'#2a1424',ny?'#c8641e':'#5a2412');U.lanterns(7,40,'#e2402b');
   /* 札 */
   c.save();c.translate(270,345);c.rotate(-.04);c.shadowColor='rgba(0,0,0,.55)';c.shadowBlur=26;c.shadowOffsetY=10;c.fillStyle='#fbf4e2';c.fillRect(-150,-225,300,450);
   c.shadowColor='transparent';c.strokeStyle='#c8321e';c.lineWidth=6;c.strokeRect(-136,-211,272,422);
-  U.text('おみくじ',0,-150,{font:`34px ${U.FUDE}`,color:'#c8321e',align:'center',ls:4});
-  const cs=[...o.r],fs=cs.length>1?140:180;cs.forEach((ch,i)=>U.text(ch,0,cs.length>1?-38+i*150:30,{font:`${fs}px ${U.FUDE}`,color:'#1b1411',align:'center',base:'middle'}));
+  U.text($L`おみくじ`,0,-150,{font:`34px ${U.FUDE}`,color:'#c8321e',align:'center',ls:4});
+  const wide=TGL.lang==='en',cs=wide?$L(o.r).split(' '):[...$L(o.r)],fs=wide?72:cs.length>1?140:180;   /* 英語は1語ずつ横に書く */
+  cs.forEach((ch,i)=>U.text(ch,0,cs.length>1?-38+i*(wide?90:150):30,{font:`${fs}px ${U.FUDE}`,color:'#1b1411',align:'center',base:'middle',max:250}));
   c.restore();
   /* 右側 */
   const X=490;
   U.text(day,X+4,150,{font:`28px ${U.MARU}`,color:'#ffd9a0'});
   U.text(ttl,X,226,{font:`64px ${U.FUDE}`,color:'#fff6e6',stroke:'#2a0c04',sw:12,max:650});
-  U.text(o.t,X+4,320,{font:`32px ${U.MARU}`,color:'#fff6e6',max:650});
+  U.text($L(o.t),X+4,320,{font:`32px ${U.MARU}`,color:'#fff6e6',max:650});
   c.fillStyle='rgba(0,0,0,.35)';U.rr(X,370,430,120,14);c.fill();
-  U.text('ラッキー具材',X+26,440,{font:`24px ${U.MARU}`,color:'#d9d2c3'});U.text(o.l,X+200,446,{font:`52px ${U.FUDE}`,color:'#ffe066',max:210});
-  U.text('あなたも引いてみて',X+4,560,{font:`28px ${U.MARU}`,color:'#ffd9a0'});
+  U.text($L`ラッキー具材`,X+26,440,{font:`24px ${U.MARU}`,color:'#d9d2c3'});U.text($L(o.l),X+200,446,{font:`52px ${U.FUDE}`,color:'#ffe066',max:210});
+  U.text($L`あなたも引いてみて`,X+4,560,{font:`28px ${U.MARU}`,color:'#ffd9a0'});
   U.footer('https://tgarashigames.com/matsuri/');
  }};
 }
-function showKuji(o,isNew){openModal(`<h2>${isNew?'今日のおみくじ':'今日のおみくじ（引いたで）'}</h2><div class="big">${o.r}</div><p>${o.t}</p><p>ラッキー具材：<b>${o.l}</b></p>${isNew?'<p class="small">お祭りに来た日が1日増えて、にぎわい+2！</p>':'<p class="small">次のおみくじは明日引けます。</p>'}${window.MShare?MShare.button('おみくじをXにシェア','引いた札を画像にします'):''}<p><button class="btn" data-close>閉じる</button></p>`,()=>refresh(true))
+function showKuji(o,isNew){openModal(`<h2>${isNew?$L`今日のおみくじ`:$L`今日のおみくじ（引いたで）`}</h2><div class="big">${$L(o.r)}</div><p>${$L(o.t)}</p><p>${$L`ラッキー具材：`}<b>${$L(o.l)}</b></p>${isNew?$L`<p class="small">お祭りに来た日が1日増えて、にぎわい+2！</p>`:$L`<p class="small">次のおみくじは明日引けます。</p>`}${window.MShare?MShare.button($L`おみくじをXにシェア`,$L`引いた札を画像にします`):''}<p><button class="btn" data-close>${$L`閉じる`}</button></p>`,()=>refresh(true))
  if(window.MShare)MShare.bind(mbox,msKuji(o))}
 function omikuji(){
  const d=today();
  if(F.omi&&F.omi.date===d){showKuji(F.omi,false);return}
- openModal(`<h2>おみくじ</h2>${kujiSvg(true)}<p>ガラガラ…</p>`);sfx('shake');
+ openModal(`<h2>${$L`おみくじ`}</h2>${kujiSvg(true)}<p>${$L`ガラガラ…`}</p>`);sfx('shake');
  setTimeout(()=>{
   let sum=KUJI.reduce((a,k)=>a+k.w,0),x=Math.random()*sum,k=KUJI[0];for(const q of KUJI){if((x-=q.w)<0){k=q;break}}
   F.omi={date:d,r:k.r,t:k.t[Math.random()*k.t.length|0],l:LUCKY[Math.random()*LUCKY.length|0]};
@@ -759,10 +764,10 @@ function applyLevel(lv){
  GAMES.forEach(gm=>{const p=gm.parts;if(!p)return;const isOpen=lv>=gm.lv,ready=isOpen&&!!gm.url;
   gm.g.classList.toggle('closed',!ready);p.glow.setAttribute('opacity',ready?.55:0);
   p.tagOpen.style.display=ready?'':'none';p.tagShut.style.display=ready?'none':'';
-  p.tagT.textContent=ready?(p.big?'あそぶ ▶':'あそぶ'):isOpen?'準備中':`Lv${gm.lv+1}で開店`;
+  p.tagT.textContent=ready?(p.big?$L`あそぶ ▶`:$L`あそぶ`):isOpen?$L`準備中`:$L`Lv${gm.lv+1}で開店`;
   p.tagT.setAttribute('class',ready?'tagt':'ink');p.tagT.setAttribute('fill',ready?'#f8e6c4':'#2a160c');
   p.ctr.textContent='';
-  gm.g.setAttribute('aria-label',ready?`${gm.name}：タップで遊ぶ`:isOpen?`${gm.name}：開店準備中`:`${gm.name}：にぎわいLv${gm.lv+1}で開店`);
+  gm.g.setAttribute('aria-label',ready?$L`${gm.name}：タップで遊ぶ`:isOpen?$L`${gm.name}：開店準備中`:$L`${gm.name}：にぎわいLv${gm.lv+1}で開店`);
   });
  omiMark.style.display=(F.omi&&F.omi.date===today())?'none':'';
 }
@@ -773,9 +778,9 @@ function refresh(celebrate){
  document.getElementById('lvN').textContent=LV[lv].name;
  const nx=LV[lv+1],base=LV[lv].need;
  document.getElementById('lvBar').style.width=(nx?Math.min(100,(c.pts-base)/(nx.need-base)*100):100)+'%';
- document.getElementById('lvNext').textContent=nx?`にぎわい ${c.pts}。次の「${nx.name}」まで あと${nx.need-c.pts}`:`にぎわい ${c.pts}。お祭りは最高の段階や！`;
+ document.getElementById('lvNext').textContent=nx?$L`にぎわい ${c.pts}。次の「${nx.name}」まで あと${nx.need-c.pts}`:$L`にぎわい ${c.pts}。お祭りは最高の段階や！`;
  document.getElementById('lvNote').textContent=LV[lv].note;
- document.getElementById('parts').innerHTML=c.rows.map(r=>`<tr><td>${r.p.name}<div class="small" style="margin:0">いま ${r.now}</div><div class="mini"><i style="width:${r.v/r.p.cap*100}%"></i></div></td><td>${r.p.how}</td><td class="n">${r.v} / ${r.p.cap}</td></tr>`).join('');
+ document.getElementById('parts').innerHTML=c.rows.map(r=>`<tr><td>${r.p.name}<div class="small" style="margin:0">${$L`いま ${r.now}`}</div><div class="mini"><i style="width:${r.v/r.p.cap*100}%"></i></div></td><td>${r.p.how}</td><td class="n">${r.v} / ${r.p.cap}</td></tr>`).join('');
  // 段階が上がったら祝う
  if(F.seenLv==null){F.seenLv=lv;saveF()}
  else if(lv>F.seenLv&&celebrate!==false){
@@ -783,7 +788,7 @@ function refresh(celebrate){
   const opened=GAMES.filter(g=>g.lv>from&&g.lv<=lv);
   setTimeout(()=>{for(let i=0;i<4;i++)setTimeout(()=>launch(50+Math.random()*260,50+Math.random()*100,true,lv>=6),i*300);sfx('fan');
    if(lv===LV.length-1){showThanks();return}
-   openModal(`<h2>お祭りがにぎやかになった！</h2><div class="big" style="font-size:30px">Lv${lv+1}<br>${LV[lv].name}</div><p>${LV[lv].note}</p>${opened.map(g=>`<p><b>${g.name}</b>の屋台が開いた！${g.url?'':'（開店準備中）'}</p>`).join('')}<p><button class="btn" data-close>見にいく</button></p>`)},500);
+   openModal(`<h2>${$L`お祭りがにぎやかになった！`}</h2><div class="big" style="font-size:30px">Lv${lv+1}<br>${LV[lv].name}</div><p>${LV[lv].note}</p>${opened.map(g=>$L`<p><b>${g.name}</b>の屋台が開いた！${g.url?'':$L`（開店準備中）`}</p>`).join('')}<p><button class="btn" data-close>${$L`見にいく`}</button></p>`)},500);
  } else if(lv<F.seenLv){F.seenLv=lv;saveF()}
  /* 前から最高の段階にいる人にも、お礼とひみつのことを一度だけ伝える */
  else if(lv===LV.length-1&&!F.thanks&&celebrate!==false){F.thanks=today();saveF();setTimeout(showThanks,500)}
@@ -792,7 +797,7 @@ function refresh(celebrate){
 /* にぎわいが最高になったときのお礼。夜空のひみつはここでだけ知らせる */
 function showThanks(){
  F.thanks=F.thanks||today();saveF();
- openModal(`<h2>ここまで遊んでくれて、ありがとう！</h2><div class="big" style="font-size:30px">Lv${LV.length}<br>${LV[LV.length-1].name}</div><p>お祭りは、いちばんにぎやかな夜になりました。ここまで遊んでくれて、ほんまにありがとう。</p><p>……そういえば、この夜空にはひみつがあるようです。</p><p><button class="btn" data-close>夜空を見にいく</button></p>`);
+ openModal(`<h2>${$L`ここまで遊んでくれて、ありがとう！`}</h2><div class="big" style="font-size:30px">Lv${LV.length}<br>${LV[LV.length-1].name}</div><p>${$L`お祭りは、いちばんにぎやかな夜になりました。ここまで遊んでくれて、ほんまにありがとう。`}</p><p>${$L`……そういえば、この夜空にはひみつがあるようです。`}</p><p><button class="btn" data-close>${$L`夜空を見にいく`}</button></p>`);
 }
 
 /* =========================================================
@@ -807,19 +812,19 @@ function setupDemo(){
   {best:12000,total:150000,plays:30,min:40,ach:5,days:0},
   {best:16000,total:250000,plays:45,min:70,ach:8,days:5},
   {best:22000,total:300000,plays:50,min:150,ach:12,days:12}];
- const SL=[['best','最高売上',0,25000,500,v=>yen(v)+'円'],['total','累計売上',0,320000,5000,v=>yen(v)+'円'],['plays','営業回数',0,60,1,v=>v+'回'],['min','遊んだ時間',0,200,1,v=>v+'分'],['ach','実績',0,14,1,v=>v+'個'],['days','おみくじ日数',0,30,1,v=>v+'日']];
+ const SL=[['best',$L`最高売上`,0,25000,500,v=>yen(v)+$L`円`],['total',$L`累計売上`,0,320000,5000,v=>yen(v)+$L`円`],['plays',$L`営業回数`,0,60,1,v=>v+$L`回`],['min',$L`遊んだ時間`,0,200,1,v=>v+$L`分`],['ach',$L`実績`,0,14,1,v=>v+$L`個`],['days',$L`おみくじ日数`,0,30,1,v=>v+$L`日`]];
  let st=Object.assign({},PRE[0],jget('tg-demo',{}));
  const slot=document.getElementById('demoSlot');
- slot.innerHTML=`<div class="demo"><h3>試し版：遊んだ記録を変えてみる</h3><p class="small">この試し版は本物のたこ焼き屋台の記録を読めないので、ここで記録を変えてお祭りが育つ様子を確かめられます。本番のサイトにはこの枠は出ません。</p>
+ slot.innerHTML=`<div class="demo"><h3>${$L`試し版：遊んだ記録を変えてみる`}</h3><p class="small">${$L`この試し版は本物のたこ焼き屋台の記録を読めないので、ここで記録を変えてお祭りが育つ様子を確かめられます。本番のサイトにはこの枠は出ません。`}</p>
  ${SL.map(s=>`<label>${s[1]}<input type="range" min="${s[2]}" max="${s[3]}" step="${s[4]}" data-k="${s[0]}"><span class="v" data-v="${s[0]}"></span></label>`).join('')}
- <div class="row">${PRE.map((_,i)=>`<button type="button" data-pre="${i}">Lv${i+1}</button>`).join('')}<button type="button" data-sec>ひみつを見つけた後</button><button type="button" data-reset>おみくじを戻す</button></div></div>`;
+ <div class="row">${PRE.map((_,i)=>`<button type="button" data-pre="${i}">Lv${i+1}</button>`).join('')}<button type="button" data-sec>${$L`ひみつを見つけた後`}</button><button type="button" data-reset>${$L`おみくじを戻す`}</button></div></div>`;
  const sync=(celebrate)=>{SL.forEach(s=>{slot.querySelector(`[data-k="${s[0]}"]`).value=st[s[0]];slot.querySelector(`[data-v="${s[0]}"]`).textContent=s[5](st[s[0]])});
   DEMO={best:st.best,total:st.total,plays:st.plays,playSec:st.min*60,ach:st.ach,days:st.days};ls.set('tg-demo',JSON.stringify(st));refresh(celebrate)};
  slot.addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;st[k]=+e.target.value;sync(true)});
  slot.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.pre!=null){st=Object.assign({},PRE[+b.dataset.pre]);sync(true)}
-  if(b.hasAttribute('data-sec')){F.secret=today();saveF();showSecret(true);toast('お囃子の台に、鈴が加わった！');scrollTo(0,0)}
-  if(b.hasAttribute('data-reset')){F.omi=null;F.days=[];saveF();sync(false);toast('おみくじを引く前に戻しました')}});
+  if(b.hasAttribute('data-sec')){F.secret=today();saveF();showSecret(true);toast($L`お囃子の台に、鈴が加わった！`);scrollTo(0,0)}
+  if(b.hasAttribute('data-reset')){F.omi=null;F.days=[];saveF();sync(false);toast($L`おみくじを引く前に戻しました`)}});
  sync(false);
 }
 
@@ -842,7 +847,7 @@ const $=(s,r=document)=>r.querySelector(s),pick=a=>a[Math.random()*a.length|0],s
 const wait=ms=>new Promise(r=>setTimeout(r,ms)),NSV='http://www.w3.org/2000/svg';
 const IDS=['takoyaki','kingyo','shateki','smartball'];
 /* ---------- お囃子：4つの楽器が、同じ4小節をくり返す。押した楽器だけが鳴る ---------- */
-const PART={shime:'締太鼓',kane:'かね',odaiko:'大太鼓',fue:'笛',suzu:'鈴'},ON=new Set(),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const PART={shime:$L`締太鼓`,kane:$L`かね`,odaiko:$L`大太鼓`,fue:$L`笛`,suzu:$L`鈴`},ON=new Set(),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const STEP=.114,LEN=64,BAR=(...b)=>b.join('');   /* 1文字が16分音符。大文字は強く */
 const SCORE={
  shime:BAR('T.ttT.ttT.T.T.tt','T.ttT.ttT.T.T...','T.ttT.ttT.T.T.tt','T.T.tttt'+'T.T.T...'),
@@ -877,13 +882,13 @@ function roll(){const now=performance.now()/1000;if(next<now-.3)next=now+.02;   
   pos++;next+=STEP}}
 function run(){const go=ON.size&&!document.hidden;if(go&&!timer){pos=0;next=performance.now()/1000+.05;timer=setInterval(roll,30)}else if(!go&&timer){clearInterval(timer);timer=0}}
 document.addEventListener('visibilitychange',run);
-const MSG=['楽器を押すと、お囃子が始まります','ひとつ目の音。提灯がともった','ふたつ重なった。屋台がずらり','みっつ重なった。神輿がきた','ぜんぶ重なって、祭りばやし！'];
+const MSG=[$L`楽器を押すと、お囃子が始まります`,$L`ひとつ目の音。提灯がともった`,$L`ふたつ重なった。屋台がずらり`,$L`みっつ重なった。神輿がきた`,$L`ぜんぶ重なって、祭りばやし！`];
 function part(k,on){if(on===ON.has(k))return;used();on?ON.add(k):ON.delete(k);
  if(on&&!F.snd&&!sndCut){F.snd=true;saveF();drawSnd()}
  document.querySelectorAll(`[data-part="${k}"]`).forEach(b=>{b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
  const tent=$(`[data-tent="${k}"]`);if(tent){tent.classList.toggle('on',on);tent.querySelectorAll('img').forEach(i=>i.src=`img/lan-${on?'red':'off'}.webp`)}
  const s=ON.has('suzu'),n=ON.size-s,all=n===4;   /* 鈴はひみつの音。通りのにぎわいは、もとの4つで決まる */
- $('#msg').textContent=s&&all?'いつつの音が、星までとどいた':s&&!n?'しゃらん。星の音がする':MSG[n];
+ $('#msg').textContent=s&&all?$L`いつつの音が、星までとどいた`:s&&!n?$L`しゃらん。星の音がする`:MSG[n];
  boost=[0,1,2,4,6][n];paintNight();musubi.classList.toggle('on',s&&all);if(s&&all)keyStars.forEach((_,i)=>setTimeout(flashStar,i*430,i,900));
  if(on){if(ON.size===1&&!timer);else hit(k,k==='fue'?7:{shime:'T',kane:'N',odaiko:'D',suzu:'S'}[k],0,4);if(all)[0,350,700].forEach((d,i)=>setTimeout(launch,d,[90,270,180][i],[90,70,50][i],true,true))}
  run()}
@@ -891,7 +896,7 @@ const bindIns=b=>b.addEventListener('click',()=>part(b.dataset.part,!ON.has(b.da
 document.querySelectorAll('.ins').forEach(bindIns);
 /* ひみつの5つ目：星むすびの屋台を見つけた端末にだけ、台に鈴が増える */
 const musubi=el('path',{class:'musubi',pathLength:1,d:'M'+STAR_Y.map((y,i)=>`${(360*(i+.5)/7).toFixed(1)} ${y}`).join('L'),'pointer-events':'none'});
-function addSuzu(){if($('.dai .hoshi'))return;$('.dai').insertAdjacentHTML('beforeend',`<button class="ins hoshi" type="button" data-part="suzu" aria-pressed="false"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M44 84C34 92 30 84 20 96M56 84C66 92 70 84 80 96" fill="none" stroke="#7a86e0" stroke-width="5" stroke-linecap="round"/><path d="M50 8V95" stroke="#2a1510" stroke-width="11" stroke-linecap="round"/><path d="M50 8V62" stroke="#d9b983" stroke-width="5" stroke-linecap="round"/><path d="M50 66V95" stroke="#e2402b" stroke-width="6" stroke-linecap="round"/><path d="M22 52H78M31 31H69" stroke="#2a1510" stroke-width="6" stroke-linecap="round"/><circle cx="50" cy="12" r="9.5" fill="#f2bf45" stroke="#2a1510" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M45 15h10M50 15v4" stroke="#2a1510" stroke-width="2.4" stroke-linecap="round"/><path d="M45 9a6 6 0 0 1 4-3" fill="none" stroke="#fff3c4" stroke-width="2.6" stroke-linecap="round"/><circle cx="33" cy="34" r="9.5" fill="#f2bf45" stroke="#2a1510" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M28 37h10M33 37v4" stroke="#2a1510" stroke-width="2.4" stroke-linecap="round"/><path d="M28 31a6 6 0 0 1 4-3" fill="none" stroke="#fff3c4" stroke-width="2.6" stroke-linecap="round"/><circle cx="50" cy="34" r="9.5" fill="#f2bf45" stroke="#2a1510" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M45 37h10M50 37v4" stroke="#2a1510" stroke-width="2.4" stroke-linecap="round"/><path d="M45 31a6 6 0 0 1 4-3" fill="none" stroke="#fff3c4" stroke-width="2.6" stroke-linecap="round"/><circle cx="67" cy="34" r="9.5" fill="#f2bf45" stroke="#2a1510" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M62 37h10M67 37v4" stroke="#2a1510" stroke-width="2.4" stroke-linecap="round"/><path d="M62 31a6 6 0 0 1 4-3" fill="none" stroke="#fff3c4" stroke-width="2.6" stroke-linecap="round"/><circle cx="20" cy="56" r="9.5" fill="#f2bf45" stroke="#2a1510" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M15 59h10M20 59v4" stroke="#2a1510" stroke-width="2.4" stroke-linecap="round"/><path d="M15 53a6 6 0 0 1 4-3" fill="none" stroke="#fff3c4" stroke-width="2.6" stroke-linecap="round"/><circle cx="40" cy="57" r="9.5" fill="#f2bf45" stroke="#2a1510" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M35 60h10M40 60v4" stroke="#2a1510" stroke-width="2.4" stroke-linecap="round"/><path d="M35 54a6 6 0 0 1 4-3" fill="none" stroke="#fff3c4" stroke-width="2.6" stroke-linecap="round"/><circle cx="60" cy="57" r="9.5" fill="#f2bf45" stroke="#2a1510" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M55 60h10M60 60v4" stroke="#2a1510" stroke-width="2.4" stroke-linecap="round"/><path d="M55 54a6 6 0 0 1 4-3" fill="none" stroke="#fff3c4" stroke-width="2.6" stroke-linecap="round"/><circle cx="80" cy="56" r="9.5" fill="#f2bf45" stroke="#2a1510" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M75 59h10M80 59v4" stroke="#2a1510" stroke-width="2.4" stroke-linecap="round"/><path d="M75 53a6 6 0 0 1 4-3" fill="none" stroke="#fff3c4" stroke-width="2.6" stroke-linecap="round"/></svg><span>鈴<small>形の記憶</small></span></button>`);$('.dai').classList.add('itsu');bindIns($('.dai .hoshi'))}
+function addSuzu(){if($('.dai .hoshi'))return;$('.dai').insertAdjacentHTML('beforeend',`<button class="ins hoshi" type="button" data-part="suzu" aria-pressed="false"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M44 84C34 92 30 84 20 96M56 84C66 92 70 84 80 96" fill="none" stroke="#7a86e0" stroke-width="5" stroke-linecap="round"/><path d="M50 8V95" stroke="#2a1510" stroke-width="11" stroke-linecap="round"/><path d="M50 8V62" stroke="#d9b983" stroke-width="5" stroke-linecap="round"/><path d="M50 66V95" stroke="#e2402b" stroke-width="6" stroke-linecap="round"/><path d="M22 52H78M31 31H69" stroke="#2a1510" stroke-width="6" stroke-linecap="round"/><circle cx="50" cy="12" r="9.5" fill="#f2bf45" stroke="#2a1510" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M45 15h10M50 15v4" stroke="#2a1510" stroke-width="2.4" stroke-linecap="round"/><path d="M45 9a6 6 0 0 1 4-3" fill="none" stroke="#fff3c4" stroke-width="2.6" stroke-linecap="round"/><circle cx="33" cy="34" r="9.5" fill="#f2bf45" stroke="#2a1510" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M28 37h10M33 37v4" stroke="#2a1510" stroke-width="2.4" stroke-linecap="round"/><path d="M28 31a6 6 0 0 1 4-3" fill="none" stroke="#fff3c4" stroke-width="2.6" stroke-linecap="round"/><circle cx="50" cy="34" r="9.5" fill="#f2bf45" stroke="#2a1510" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M45 37h10M50 37v4" stroke="#2a1510" stroke-width="2.4" stroke-linecap="round"/><path d="M45 31a6 6 0 0 1 4-3" fill="none" stroke="#fff3c4" stroke-width="2.6" stroke-linecap="round"/><circle cx="67" cy="34" r="9.5" fill="#f2bf45" stroke="#2a1510" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M62 37h10M67 37v4" stroke="#2a1510" stroke-width="2.4" stroke-linecap="round"/><path d="M62 31a6 6 0 0 1 4-3" fill="none" stroke="#fff3c4" stroke-width="2.6" stroke-linecap="round"/><circle cx="20" cy="56" r="9.5" fill="#f2bf45" stroke="#2a1510" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M15 59h10M20 59v4" stroke="#2a1510" stroke-width="2.4" stroke-linecap="round"/><path d="M15 53a6 6 0 0 1 4-3" fill="none" stroke="#fff3c4" stroke-width="2.6" stroke-linecap="round"/><circle cx="40" cy="57" r="9.5" fill="#f2bf45" stroke="#2a1510" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M35 60h10M40 60v4" stroke="#2a1510" stroke-width="2.4" stroke-linecap="round"/><path d="M35 54a6 6 0 0 1 4-3" fill="none" stroke="#fff3c4" stroke-width="2.6" stroke-linecap="round"/><circle cx="60" cy="57" r="9.5" fill="#f2bf45" stroke="#2a1510" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M55 60h10M60 60v4" stroke="#2a1510" stroke-width="2.4" stroke-linecap="round"/><path d="M55 54a6 6 0 0 1 4-3" fill="none" stroke="#fff3c4" stroke-width="2.6" stroke-linecap="round"/><circle cx="80" cy="56" r="9.5" fill="#f2bf45" stroke="#2a1510" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M75 59h10M80 59v4" stroke="#2a1510" stroke-width="2.4" stroke-linecap="round"/><path d="M75 53a6 6 0 0 1 4-3" fill="none" stroke="#fff3c4" stroke-width="2.6" stroke-linecap="round"/></svg><span>${$L`鈴`}<small>${$L`形の記憶`}</small></span></button>`);$('.dai').classList.add('itsu');bindIns($('.dai .hoshi'))}
 document.addEventListener('hoshi',addSuzu);if(F.secret)addSuzu();
 LANT.forEach((e,i)=>e.addEventListener('click',()=>{sfx('chime');if(!calm)e.animate([{transform:'rotate(0)'},{transform:'rotate(16deg)'},{transform:'rotate(-10deg)'},{transform:'rotate(4deg)'},{transform:'rotate(0)'}],{duration:900,easing:'ease-out'})}));
 
@@ -900,7 +905,7 @@ const KEY={takoyaki:'shime',kingyo:'kane',shateki:'odaiko',smartball:'fue'};
 const warm=()=>{if(!F.warm||F.warm.d!==today())F.warm={d:today(),k:[]};return F.warm.k};
 const marks=()=>{const w=warm();IDS.forEach(k=>$(`.dai [data-id="${k}"]`).classList.toggle('ok',w.includes(k)))};
 function won(k){const w=warm(),p=KEY[k],had=ON.has(p);part(p,true);if(!w.includes(k)){w.push(k);saveF();marks()}
- if(w.length===4&&['shime','kane','odaiko','fue'].every(q=>ON.has(q)))toast('4つの頭で、祭りばやしがそろった！');else if(!had)toast(`${PART[p]}が鳴りだした！`)}
+ if(w.length===4&&['shime','kane','odaiko','fue'].every(q=>ON.has(q)))toast($L`4つの頭で、祭りばやしがそろった！`);else if(!had)toast($L`${PART[p]}が鳴りだした！`)}
 marks();
 
 /* ひとつの「ためし」。play(ui) は、当たれば true、はずれなら false を返す */
@@ -910,51 +915,51 @@ function setup(k,ask,idle,play,good,bad){
  st.onclick=async()=>{st.style.visibility='hidden';ui.say.textContent='';
   const ok=await play(ui);ui.say.textContent=ok?good:bad;
   if(ok)won(k);else{ui.bd.classList.remove('oops');void ui.bd.offsetWidth;ui.bd.classList.add('oops')}
-  st.textContent='もう1回';st.style.visibility=''}}
+  st.textContent=$L`もう1回`;st.style.visibility=''}}
 
 /* 段取り：6つの輪が別々の早さで満ちる。満ちた合図のうちに押す */
-{const make=ui=>{ui.bd.innerHTML='<div class="tk">'+'<button type="button" aria-label="たこ焼き"><i></i></button>'.repeat(6)+'</div>';return[...ui.bd.querySelectorAll('button')]};
-setup('takoyaki','輪が満ちたら、すぐ返す',ui=>make(ui).forEach((b,i)=>b.style.setProperty('--p',[.3,.8,.5,.15,.65,.4][i])),ui=>new Promise(done=>{
+{const make=ui=>{ui.bd.innerHTML='<div class="tk">'+$L`<button type="button" aria-label="たこ焼き"><i></i></button>`.repeat(6)+'</div>';return[...ui.bd.querySelectorAll('button')]};
+setup('takoyaki',$L`輪が満ちたら、すぐ返す`,ui=>make(ui).forEach((b,i)=>b.style.setProperty('--p',[.3,.8,.5,.15,.65,.4][i])),ui=>new Promise(done=>{
  const bs=make(ui),ripe=shuf([1.6,2.5,3.2,4.1,4.7,5.6]),S=bs.map(()=>0);let t=0,last=0,over=false;
- bs.forEach((b,i)=>b.addEventListener('pointerdown',()=>{if(over||S[i]!==1)return;S[i]=2;b.className='fin';b.firstChild.textContent='返';if(S.every(x=>x===2)){over=true;setTimeout(()=>done(true),250)}}));
+ bs.forEach((b,i)=>b.addEventListener('pointerdown',()=>{if(over||S[i]!==1)return;S[i]=2;b.className='fin';b.firstChild.textContent=$L`返`;if(S.every(x=>x===2)){over=true;setTimeout(()=>done(true),250)}}));
  bs.forEach(b=>b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')b.dispatchEvent(new Event('pointerdown'))}));
  const f=now=>{if(over)return;t+=Math.min(.05,(now-(last||now))/1000);last=now;
   bs.forEach((b,i)=>{if(S[i]===2)return;b.style.setProperty('--p',Math.min(1,t/ripe[i]).toFixed(3));
-   if(!S[i]&&t>=ripe[i]){S[i]=1;b.className='now';b.firstChild.textContent='今'}
-   if(S[i]===1&&t>ripe[i]+1.15&&!over){over=true;b.className='bad';b.firstChild.textContent='焦';setTimeout(()=>done(false),500)}});
-  requestAnimationFrame(f)};requestAnimationFrame(f)}),'ええ段取りや！ 本番は12個やで','焦げてもうた。目はひとつに止めんとき');}
+   if(!S[i]&&t>=ripe[i]){S[i]=1;b.className='now';b.firstChild.textContent=$L`今`}
+   if(S[i]===1&&t>ripe[i]+1.15&&!over){over=true;b.className='bad';b.firstChild.textContent=$L`焦`;setTimeout(()=>done(false),500)}});
+  requestAnimationFrame(f)};requestAnimationFrame(f)}),$L`ええ段取りや！ 本番は12個やで`,$L`焦げてもうた。目はひとつに止めんとき`);}
 
 /* 切りかえ：字の意味と字の色がちがうお題で、3問つづけてすくう */
-{const C=[['あか','#d2331c'],['きいろ','#e0a100'],['しろ','#fff'],['くろ','#1a1a22']];
+{const C=[[$L`あか`,'#d2331c'],[$L`きいろ`,'#e0a100'],[$L`しろ`,'#fff'],[$L`くろ`,'#1a1a22']];
 const fish=c=>`<svg viewBox="0 0 104 70" aria-hidden="true"><path d="M70 35C88 12 100 14 98 20C94 30 94 40 98 50C100 56 88 58 70 35Z" fill="${c}" stroke="#2a1510" stroke-width="3" stroke-linejoin="round"/><path d="M34 16C44 2 58 6 60 18Z" fill="${c}" stroke="#2a1510" stroke-width="3" stroke-linejoin="round"/><ellipse cx="42" cy="36" rx="35" ry="21" fill="${c}" stroke="#2a1510" stroke-width="3"/><circle cx="22" cy="32" r="6" fill="#fff" stroke="#2a1510" stroke-width="2.5"/><circle cx="21" cy="32" r="2.6" fill="#2a1510"/></svg>`;
-const lay=(ui,o)=>{ui.bd.innerHTML='<div class="fs">'+o.map(i=>`<button type="button" aria-label="${C[i][0]}い金魚" data-i="${i}">${fish(C[i][1])}</button>`).join('')+'</div>'};
-setup('kingyo','字の色に、だまされないで',ui=>lay(ui,[0,1,2,3]),async ui=>{let was=-1;
+const lay=(ui,o)=>{ui.bd.innerHTML='<div class="fs">'+o.map(i=>`<button type="button" aria-label="${$L`${C[i][0]}い金魚`}" data-i="${i}">${fish(C[i][1])}</button>`).join('')+'</div>'};
+setup('kingyo',$L`字の色に、だまされないで`,ui=>lay(ui,[0,1,2,3]),async ui=>{let was=-1;
  for(let n=0;n<3;n++){let w;do w=Math.random()*4|0;while(w===was);was=w;const not=n===1||(n===2&&Math.random()<.5),ink=pick([0,1,3].filter(i=>i!==w));
-  lay(ui,shuf([0,1,2,3]));ui.q.innerHTML=`<b style="color:${C[ink][1]}">${C[w][0]}</b>${not?'いがいをすくう':'をすくう'}`;ui.say.textContent=`${n+1}／3`;
+  lay(ui,shuf([0,1,2,3]));ui.q.innerHTML=not?$L`${`<b style="color:${C[ink][1]}">${C[w][0]}</b>`}いがいをすくう`:$L`${`<b style="color:${C[ink][1]}">${C[w][0]}</b>`}をすくう`;ui.say.textContent=`${n+1}／3`;
   const i=await new Promise(r=>ui.bd.querySelectorAll('button').forEach(b=>b.onclick=()=>r(+b.dataset.i)));
   if((i===w)===not)return false}
- return true},'おみごとどす。本番は泳いで逃げますえ','字の色につられましたなあ');}
+ return true},$L`おみごとどす。本番は泳いで逃げますえ`,$L`字の色につられましたなあ`);}
 
 /* 記憶：光った順に押す */
-{const make=ui=>{ui.bd.innerHTML='<div class="mt">'+[1,2,3,4].map(n=>`<button type="button" aria-label="的${n}"></button>`).join('')+'</div>';return[...ui.bd.querySelectorAll('button')]};
+{const make=ui=>{ui.bd.innerHTML='<div class="mt">'+[1,2,3,4].map(n=>`<button type="button" aria-label="${$L`的${n}`}"></button>`).join('')+'</div>';return[...ui.bd.querySelectorAll('button')]};
 const flash=async(b,ms)=>{b.classList.add('on');await wait(ms);b.classList.remove('on')};
-setup('shateki','光った順番を、おぼえて押す',make,async ui=>{const bs=make(ui),seq=[];while(seq.length<5){const x=Math.random()*4|0;if(x!==seq[seq.length-1])seq.push(x)}
- ui.say.textContent='見とって！';await wait(450);for(const x of seq){await flash(bs[x],380);await wait(140)}
- ui.say.textContent='はい、同じ順番で';
+setup('shateki',$L`光った順番を、おぼえて押す`,make,async ui=>{const bs=make(ui),seq=[];while(seq.length<5){const x=Math.random()*4|0;if(x!==seq[seq.length-1])seq.push(x)}
+ ui.say.textContent=$L`見とって！`;await wait(450);for(const x of seq){await flash(bs[x],380);await wait(140)}
+ ui.say.textContent=$L`はい、同じ順番で`;
  for(let n=0;n<seq.length;n++){const i=await new Promise(r=>bs.forEach((b,j)=>b.onclick=()=>r(j)));flash(bs[i],160);if(i!==seq[n])return false;ui.say.textContent=`${n+1}／${seq.length}`}
- return true},'よう覚えとったね！ 本番は棚が回るけんね','惜しか！ もう1回見らんね');}
+ return true},$L`よう覚えとったね！ 本番は棚が回るけんね`,$L`惜しか！ もう1回見らんね`);}
 
 /* 先読み：玉が落ちる穴を、転がる前に当てる */
 {const X=c=>42+c*61.5,Y=r=>62+r*42,HY=190;
 const mk=()=>{for(;;){let odd=Math.random()<.5;const g=[0,1,2].map(()=>{const row=[0,0,0,0,0];for(let c=odd?1:0;c<5;c+=2)row[c]=c===0?1:c===4?-1:Math.random()<.5?1:-1;odd=!odd;return row});
  const s=Math.random()*5|0;let c=s,h=0;const P=[[X(s),18]];g.forEach((row,r)=>{const d=row[c];if(d){h++;P.push([X(c),Y(r)-13],[X(c)+d*21,Y(r)-4]);c+=d}P.push([X(c),Y(r)+21])});P.push([X(c),HY]);if(h===3)return{g,s,c,P}}};
-const lay=(ui,q)=>{ui.bd.innerHTML=`<svg class="sm2" viewBox="0 0 330 212" role="group" aria-label="スマートボールの台"><rect width="330" height="212" fill="#e9d3a6" rx="6"/>${[0,1,2,3,4].map(c=>`<path d="M${X(c)} 34V172" stroke="#2a1510" stroke-opacity=".2" stroke-width="2" stroke-dasharray="2 6"/><circle cx="${X(c)}" cy="${HY}" r="17" fill="#2a1510"/><text x="${X(c)}" y="${HY+6}" text-anchor="middle" font-size="17" fill="#fff" style="font-family:var(--dai)">${c+1}</text>`).join('')}${q.g.map((row,r)=>row.map((d,c)=>d?`<rect x="${X(c)-24}" y="${Y(r)-4}" width="48" height="8" fill="${c%4?'#d2331c':'#2a1510'}" transform="rotate(${d*24} ${X(c)} ${Y(r)})"/>`:'').join('')).join('')}<polyline class="ln" fill="none" stroke="#6a4394" stroke-width="3" stroke-linejoin="round"/><circle class="bl" cx="${X(q.s)}" cy="18" r="11" fill="#fff" stroke="#2a1510" stroke-width="3.5"/></svg>`;return ui.bd.firstChild};
-setup('smartball','玉は、どの穴に落ちる？',ui=>lay(ui,mk()),async ui=>{const q=mk(),svg=lay(ui,q);ui.say.textContent='穴の列を押してちょー';svg.setAttribute('tabindex','0');
+const lay=(ui,q)=>{ui.bd.innerHTML=`<svg class="sm2" viewBox="0 0 330 212" role="group" aria-label="${$L`スマートボールの台`}"><rect width="330" height="212" fill="#e9d3a6" rx="6"/>${[0,1,2,3,4].map(c=>`<path d="M${X(c)} 34V172" stroke="#2a1510" stroke-opacity=".2" stroke-width="2" stroke-dasharray="2 6"/><circle cx="${X(c)}" cy="${HY}" r="17" fill="#2a1510"/><text x="${X(c)}" y="${HY+6}" text-anchor="middle" font-size="17" fill="#fff" style="font-family:var(--dai)">${c+1}</text>`).join('')}${q.g.map((row,r)=>row.map((d,c)=>d?`<rect x="${X(c)-24}" y="${Y(r)-4}" width="48" height="8" fill="${c%4?'#d2331c':'#2a1510'}" transform="rotate(${d*24} ${X(c)} ${Y(r)})"/>`:'').join('')).join('')}<polyline class="ln" fill="none" stroke="#6a4394" stroke-width="3" stroke-linejoin="round"/><circle class="bl" cx="${X(q.s)}" cy="18" r="11" fill="#fff" stroke="#2a1510" stroke-width="3.5"/></svg>`;return ui.bd.firstChild};
+setup('smartball',$L`玉は、どの穴に落ちる？`,ui=>lay(ui,mk()),async ui=>{const q=mk(),svg=lay(ui,q);ui.say.textContent=$L`穴の列を押してちょー`;svg.setAttribute('tabindex','0');
  const a=await new Promise(r=>{svg.onclick=e=>{const b=svg.getBoundingClientRect(),k=Math.min(b.width/330,b.height/212);r(Math.max(0,Math.min(4,Math.round(((e.clientX-b.left-(b.width-330*k)/2)/k-42)/61.5))))};svg.onkeydown=e=>{if(/^[1-5]$/.test(e.key))r(e.key-1)}});
- svg.onclick=null;ui.say.textContent=`${a+1}番だね`;const m=document.createElementNS(NSV,'circle');for(const[k,v]of Object.entries({cx:X(a),cy:HY,r:20,fill:'none',stroke:'#d2331c','stroke-width':4}))m.setAttribute(k,v);svg.insertBefore(m,$('.bl',svg));
+ svg.onclick=null;ui.say.textContent=$L`${a+1}番だね`;const m=document.createElementNS(NSV,'circle');for(const[k,v]of Object.entries({cx:X(a),cy:HY,r:20,fill:'none',stroke:'#d2331c','stroke-width':4}))m.setAttribute(k,v);svg.insertBefore(m,$('.bl',svg));
  const bl=$('.bl',svg),ln=$('.ln',svg),L=q.P.slice(1).map((p,i)=>Math.hypot(p[0]-q.P[i][0],p[1]-q.P[i][1])),T=L.reduce((x,y)=>x+y);
  await new Promise(done=>{let t0=0;const f=now=>{t0=t0||now;let d=Math.min(T,(now-t0)/1100*T),i=0;const fin=d>=T;while(i<L.length-1&&d>L[i])d-=L[i++];const p=q.P[i],n=q.P[i+1],k=Math.min(1,d/L[i]),x=p[0]+(n[0]-p[0])*k,y=p[1]+(n[1]-p[1])*k;bl.setAttribute('cx',x);bl.setAttribute('cy',y);ln.setAttribute('points',[...q.P.slice(0,i+1),[x,y]].map(v=>v.join()).join(' '));fin?done():requestAnimationFrame(f)};requestAnimationFrame(f)});
- return a===q.c},'読めとるがや！ 本番は板が裏返るでよ','おしいがね。板の低いほうへ、1列ずつだで');}
+ return a===q.c},$L`読めとるがや！ 本番は板が裏返るでよ`,$L`おしいがね。板の低いほうへ、1列ずつだで`);}
 }
 </script>
 </body>
