@@ -1,19 +1,5 @@
 {
- "pending": {
-  "id": "qt:s-13",
-  "slot": "2026-12-30 13:00",
-  "at": "2026-12-30T04:00:00.000Z",
-  "quote": {
-   "of": "s-13",
-   "kind": "ask",
-   "slot": "2026-12-30 13:00",
-   "at": "2026-12-30T04:00:00.000Z",
-   "link": null,
-   "text": "こたつから出ないで、足だけでリモコンを取るゲームを作りました。\n\n足がつると負けです。\n\ntgarashigames.com/kotatsu/\n\n#個人開発 #個人開発者と繋がりたい",
-   "media": "img/play/kotatsu.mp4",
-   "ofText": ""
-  }
- },
+ "pending": null,
  "posts": [
   {
    "id": "k-01d",
@@ -957,6 +943,17 @@
    "media": "img/play/smartball-rule.png",
    "ofText": "",
    "bufferId": "6b32f0267cf40506c85c7d26"
+  },
+  {
+   "of": "s-13",
+   "kind": "ask",
+   "slot": "2026-12-30 13:00",
+   "at": "2026-12-30T04:00:00.000Z",
+   "link": null,
+   "text": "こたつから出ないで、足だけでリモコンを取るゲームを作りました。\n\n足がつると負けです。\n\ntgarashigames.com/kotatsu/\n\n#個人開発 #個人開発者と繋がりたい",
+   "media": "img/play/kotatsu.mp4",
+   "ofText": "",
+   "bufferId": "6b336efe7ea0379e222a11c4"
   }
  ],
  "metricsAt": "2026-12-26T22:59:43.674Z"
