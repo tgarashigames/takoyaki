@@ -1,7 +1,7 @@
 
 /* ---------- loading: one packed file for shapes, plain pictures for surfaces ---------- */
 const SRC=window.ASSETS||{},url=n=>SRC[n]||new URL('./'+n,document.baseURI).href;
-const need=[];let got=0;const bar=()=>{if(!ready)$('start').textContent=$L`読み込み中 ${Math.round(got/need.length*100)}%`};let ready=false;
+const need=[];let got=0;const bar=()=>{if(!ready)$('start').textContent=`読み込み中 ${Math.round(got/need.length*100)}%`};let ready=false;
 const track=p=>{need.push(p);p.then(()=>{got++;bar()});return p};
 const tex=(n,o={})=>{const t=new THREE.Texture();t.wrapS=t.wrapT=o.clamp?THREE.ClampToEdgeWrapping:THREE.RepeatWrapping;if(o.srgb)t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=o.an??8;if(o.nomip){t.generateMipmaps=false;t.minFilter=THREE.LinearFilter}
  track(new Promise((ok,no)=>{const i=new Image();i.onload=()=>{t.image=i;t.needsUpdate=true;ok()};i.onerror=()=>no(new Error(n));i.src=url('tex/'+n+'.webp')}));return t};

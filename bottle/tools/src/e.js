@@ -40,19 +40,19 @@ function render(){if(!HD){layout();return}tick++;R.info.reset();aim();
 const veilK={value:0},veilS=new THREE.Scene(),veilC=new THREE.OrthographicCamera(-1,1,1,-1,0,1);veilS.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({uniforms:{k:veilK},transparent:true,depthTest:false,depthWrite:false,vertexShader:'varying vec2 v;void main(){v=position.xy;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'uniform float k;varying vec2 v;void main(){float r=length(v*vec2(.75,1.));gl_FragColor=vec4(.012,.016,.022,mix(mix(.30,.62,smoothstep(.2,1.3,r))+.38*smoothstep(.93,1.,v.y),1.,k));}'})));
 
 /* ---------- words: none in play, only behind the hint button and in the diary ---------- */
-const HINTS=[[$L`光っているひもに触れる。`],
- [$L`瓶の上で指を動かしてみる。`,$L`奥に本棚が見える向きで、指を上へ。トランクの下に何かある。`],
- [$L`家具は、床のレールに沿って動く。`,$L`奥に本棚が見える向きで、指を右へ。`],
- [$L`小さな鍵と、大きな鍵穴。`,$L`瓶の口は、この部屋の天井の穴。`,$L`まず栓を抜く。それから、右手の鍵を瓶の口へ。`],
- [$L`巨大な鍵も、レールの上なら滑る。`],
- [$L`扉の向こうに、まだ何か残っている。`],
- [$L`水差しの中身を、瓶の口へ。`],
- [$L`水差しは空になった。でも、水なら足元にある。`,$L`瓶を下へ動かして、この部屋の水に沈めてみる。`],
- [$L`瓶の口から、だれか顔を出している。`,$L`右手は、もう受けとめる形をしている。`,$L`下の画面で、右手を瓶の口のそばへ動かす。`]];
+const HINTS=[['光っているひもに触れる。'],
+ ['瓶の上で指を動かしてみる。','奥に本棚が見える向きで、指を上へ。トランクの下に何かある。'],
+ ['家具は、床のレールに沿って動く。','奥に本棚が見える向きで、指を右へ。'],
+ ['小さな鍵と、大きな鍵穴。','瓶の口は、この部屋の天井の穴。','まず栓を抜く。それから、右手の鍵を瓶の口へ。'],
+ ['巨大な鍵も、レールの上なら滑る。'],
+ ['扉の向こうに、まだ何か残っている。'],
+ ['水差しの中身を、瓶の口へ。'],
+ ['水差しは空になった。でも、水なら足元にある。','瓶を下へ動かして、この部屋の水に沈めてみる。'],
+ ['瓶の口から、だれか顔を出している。','右手は、もう受けとめる形をしている。','下の画面で、右手を瓶の口のそばへ動かす。']];
 const step=()=>S.level>=CEIL?8:S.jug==='empty'?7:S.jug==='hand'?6:S.ins>=1?5:!S.lamp1?0:!S.found?1:S.shelf.x<.95?2:!S.key?3:4;
 let hs=-1,hl=0;const hintUI=()=>{const s=step();if(s!==hs){hs=s;hl=0}$('ht').textContent=HINTS[s][hl];$('hmore').hidden=hl>=HINTS[s].length-1;$('hint').hidden=false};
 $('bhint').onclick=hintUI;$('hmore').onclick=()=>{hl++;hintUI()};$('hclose').onclick=()=>$('hint').hidden=true;
-$('bmute').onclick=()=>{sound=!sound;$('bmute').textContent=sound?$L`音を消す`:$L`音を出す`;$('bmute').setAttribute('aria-pressed',!sound);if(out)out.gain.value=sound?.7:0};
+$('bmute').onclick=()=>{sound=!sound;$('bmute').textContent=sound?'音を消す':'音を出す';$('bmute').setAttribute('aria-pressed',!sound);if(out)out.gain.value=sound?.7:0};
 function restart(){S=fresh();corkP=1;hs=-1;anims.length=0;busy=0;focus=null;fk=hk=0;corkBusy=picking=false;aimAt=null;corkOff=0;Object.assign(Wz,ALL);wet.d?.forEach(d=>d.l=0);A.dist.value=B.dist.value=0;dip=dipT=armDn=0;corkW=0;Object.assign(RH,{k:0,want:0,tuck:0,tip:0,ok:0,over:null,mode:'key'});walkTo=null;drag.clear();shKey='';forget();$('end').hidden=$('hint').hidden=$('page').hidden=true;$('bar').classList.add('on');$('pad').classList.add('on')}
 $('bre').onclick=restart;$('again').onclick=()=>{audio();restart()};
 function buttons(){const s=(i,v)=>{if($(i).hidden!==!v)$(i).hidden=!v},go=!focus&&!S.fin&&S.level<CEIL;const rd=!!focus&&focus.id!=='door'&&!focus.out;s('hold',rd);s('page',rd&&fk>.75);s('tl',go);s('tr',go)}

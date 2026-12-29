@@ -25,15 +25,15 @@ const RISE=.12,LIFT=V(.0042,.0040,.0044),put_=(o,m)=>{o.matrixAutoUpdate=false;o
 const SIDE=-1;
 
 /* ---------- which bottle this was: one number, counted across everyone who has got out ---------- */
-const TGX=window.TG,rec=TGX?TGX.game('bottle',{title:$L`瓶の中の、この部屋`,order:'low',auto:false,rank:s=>Math.max(1,Math.round(s)),unrank:s=>s,format:s=>$L`${Math.floor(s/60)}分${Math.floor(s%60)}秒`}):null;
+const TGX=window.TG,rec=TGX?TGX.game('bottle',{title:'瓶の中の、この部屋',order:'low',auto:false,rank:s=>Math.max(1,Math.round(s)),unrank:s=>s,format:s=>`${Math.floor(s/60)}分${Math.floor(s%60)}秒`}):null;
 const LIVE=location.hostname==='tgarashigames.com',COL='mg_bottleout',num=v=>v.toLocaleString('ja-JP');let before=null,mine=null;
 async function lastOut(){const q=await TGX.backend.top(COL,1,false);return q.length?q[0].score:0}
 const carve=v=>{number=v};let number=0;
 if(LIVE&&TGX)lastOut().then(v=>{before=v;carve(v)}).catch(()=>{});
 async function finish(){if(S.done)return;S.done=true;rec?.finish(S.secs);const s=S;if(LIVE&&TGX){try{const wait=new Promise((_,n)=>setTimeout(n,4000));mine=await Promise.race([(async()=>{const v=await lastOut()+1;await TGX.backend.add(COL,'脱出',v,false);return v})(),wait])}catch(e){mine=null}}if(s!==S)return;
- $('eh').textContent=mine?$L`${num(mine)}本目の瓶から、出ました`:$L`瓶から、出ました`;$('et').textContent=$L`${Math.floor(S.secs/60)}分${Math.floor(S.secs%60)}秒`;$('ec').hidden=!mine;$('share').hidden=!rec;$('end').hidden=false}
-$('share').onclick=()=>{let c=null;try{/* the picture to keep: one of them on the palm, wherever the view is now */const E=S.end,was=E?.u;if(E)E.u=0;render();if(E)E.u=was;c=document.createElement('canvas');c.width=1200;c.height=675;const g=c.getContext('2d'),k=Math.max(1200/cv.width,675/cv.height),dh=cv.height*k,top=w/h<1?-(rD[3]/h*dh-675)*.38:(675-dh)/2;g.drawImage(cv,(1200-cv.width*k)/2,Math.min(0,Math.max(675-dh,top)),cv.width*k,dh);const q=g.createLinearGradient(0,330,0,675);q.addColorStop(0,'rgba(10,8,12,0)');q.addColorStop(1,'rgba(10,8,12,.8)');g.fillStyle=q;g.fillRect(0,0,1200,675);g.fillStyle='#fff6e6';g.textAlign='center';g.font='700 62px "Shippori Mincho",serif';g.fillText($('eh').textContent,600,560);g.font='500 30px "Shippori Mincho",serif';g.fillText($L`瓶の中の、この部屋｜とうがらしGAMES`,600,622)}catch(e){c=null}
- rec?.share(mine?$L`あなたは、${num(mine)}本目の瓶から出ました。`:$L`瓶の中から、出ました。`,c&&{image:c})};
+ $('eh').textContent=mine?`${num(mine)}本目の瓶から、出ました`:'瓶から、出ました';$('et').textContent=`${Math.floor(S.secs/60)}分${Math.floor(S.secs%60)}秒`;$('ec').hidden=!mine;$('share').hidden=!rec;$('end').hidden=false}
+$('share').onclick=()=>{let c=null;try{/* the picture to keep: one of them on the palm, wherever the view is now */const E=S.end,was=E?.u;if(E)E.u=0;render();if(E)E.u=was;c=document.createElement('canvas');c.width=1200;c.height=675;const g=c.getContext('2d'),k=Math.max(1200/cv.width,675/cv.height),dh=cv.height*k,top=w/h<1?-(rD[3]/h*dh-675)*.38:(675-dh)/2;g.drawImage(cv,(1200-cv.width*k)/2,Math.min(0,Math.max(675-dh,top)),cv.width*k,dh);const q=g.createLinearGradient(0,330,0,675);q.addColorStop(0,'rgba(10,8,12,0)');q.addColorStop(1,'rgba(10,8,12,.8)');g.fillStyle=q;g.fillRect(0,0,1200,675);g.fillStyle='#fff6e6';g.textAlign='center';g.font='700 62px "Shippori Mincho",serif';g.fillText($('eh').textContent,600,560);g.font='500 30px "Shippori Mincho",serif';g.fillText('瓶の中の、この部屋｜とうがらしGAMES',600,622)}catch(e){c=null}
+ rec?.share(mine?`あなたは、${num(mine)}本目の瓶から出ました。`:'瓶の中から、出ました。',c&&{image:c})};
 
 /* ---------- leaving and coming back ---------- */
 const SAVE='bottle-room7';let saveT=0;function forget(){try{localStorage.removeItem(SAVE);localStorage.removeItem('bottle-room');localStorage.removeItem('bottle-room2');localStorage.removeItem('bottle-room3');localStorage.removeItem('bottle-room4');localStorage.removeItem('bottle-room5');localStorage.removeItem('bottle-room6')}catch(e){}}
@@ -61,9 +61,9 @@ async function boot(){HD=await track(unpack());for(const m of HD.mesh)if(m.g==='
  makeDrops();makeLimp();items.drops=wet.points(1);items.add(cork,twine,iKey,iJug,stream,items.drops);
  /* the same body three times more: 26 times as large, 26 times as small, and as it is. Outside the cabin its lamp does not reach them; a little light of their own instead */const copyMe=(sk_,w_)=>{const g=new THREE.Group(),v={value:new THREE.Matrix4()},ds={value:0};for(const m of HD.mesh)if(m.g==='me'){const o=new THREE.SkinnedMesh(m.geo,solid(m.m,v,null,{dist:ds,w:w_,real:0,emi:LIFT}));o.bindMode='detached';o.bind(sk_,new THREE.Matrix4());o.frustumCulled=false;g.add(o)}g.visible=false;g.inv=v;g.dist=ds;return g};big=copyMe(sk.skel,waterOf());big.drops=wet.points(K26);big.add(big.drops);{const w_=waterOf();tiny=copyMe(limpSk,w_);tiny.w=w_}self=copyMe(sk.skel,waterOf());gG=bottleOf(1);gG.visible=false;scene.add(tiny,self,gG);
  scene.add(A.g,B.g,C2.g,bA,bB,items,big);
- await Promise.all(need);ready=true;$('start').disabled=false;$('start').textContent=old?$L`つづきから`:$L`はじめる`;$('fresh').hidden=!old;layout();
+ await Promise.all(need);ready=true;$('start').disabled=false;$('start').textContent=old?'つづきから':'はじめる';$('fresh').hidden=!old;layout();
  window.__g={aim,look,setCork:v=>corkP=v,corkAt,RH,off,neck0,having,get busy(){return corkBusy||picking},get focus(){return focus},get walk(){return walkTo},route,get T(){return T},get S(){return S},set S(v){S=v},update,render,scr,scrA,cA,cD,cL,get rD(){return rD},get rA(){return rA},A,B,C2,R,V,step,U,THINGS,tap,hit:(x,y)=>meant(x,y)?.n,wq,finale,Wz,HD,body,sk,scene,set expo(v){expo=v},get P(){return{mB,btl,eyeP}}};
  if(manual){update(.016);render()}else requestAnimationFrame(frame)}
-const fail=e=>{console.error(e);$('start').disabled=false;$('start').textContent=$L`もう一度読み込む`;$('start').onclick=()=>location.reload()};
+const fail=e=>{console.error(e);$('start').disabled=false;$('start').textContent='もう一度読み込む';$('start').onclick=()=>location.reload()};
 let lost=false;cv.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true;location.reload()});
 boot().catch(fail);

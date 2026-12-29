@@ -80,17 +80,17 @@ const view={p:V(),l:V(),k:0};let swipe=0,spun=false,turning=false,heard={},turne
 const show=()=>{front.visible=!q.side;back.visible=!!q.side;st.visible=stPool.visible=!q.side;he.visible=lan.visible=!q.side&&opn()>.2};
 async function turn(d){if(turning)return;turning=true;K.busy=true;K.reset();K.step(.8);const c=K.cam;view.p.copy(c.position);const y=view.p.y;view.l.set(0,y,WALL);view.k=1;const W=13;
  await anim(K.calm?.05:.55,k=>{view.l.x=d*W*k*k;dim=1-.75*k});q.side=1-q.side;show();K.step(.8);await anim(K.calm?.05:.7,k=>{const e=1-(1-k)**2;view.l.x=-d*W*(1-e);dim=.25+.75*k});view.k=0;dim=1;turned++;K.save();turning=false;K.busy=false;after()}
-function after(){if(q.side){if(gap()<.05)once('b0',$L`後ろの壁。鎧戸の隙間から、青い光がもれている。`)}
- else if(opn()>.2){if(!heard.two){heard.two=1;K.sfx('dread',{v:.7});say($L`月明かりが差して、帽子掛けの影が、ふたつになった。`);if(!q.met){q.met=1;K.save();learn('him');setTimeout(()=>{if(K.playing&&!q.side&&!K.busy)say($L`……影が、もうひとつ多い。月を背にした、自分の影だ。`)},4200)}}}}
+function after(){if(q.side){if(gap()<.05)once('b0','後ろの壁。鎧戸の隙間から、青い光がもれている。')}
+ else if(opn()>.2){if(!heard.two){heard.two=1;K.sfx('dread',{v:.7});say('月明かりが差して、帽子掛けの影が、ふたつになった。');if(!q.met){q.met=1;K.save();learn('him');setTimeout(()=>{if(K.playing&&!q.side&&!K.busy)say('……影が、もうひとつ多い。月を背にした、自分の影だ。')},4200)}}}}
 
 /* ---------- examining ---------- */
 const need=()=>q.two?'hand':opn()<.2?'shut':'two';
-const HINTS={shut:[$L`輪は、ふたつ。同時に引かないと、横棒は戻ってしまう。`,$L`帽子掛けの影は、ひとつしかない。灯が、もうひとつあれば。`,$L`何もない所を横になぞると、振り返る。後ろの窓の鎧戸を、横へ引いて開ける。`],
-two:[$L`灯がふたつあると、影もふたつできる。`,$L`帽子掛けを手前へ引くと、灯の影は高く伸びる。月の影は、窓の開いた場所で横に動く。`,$L`灯の影の先を、上の輪へ。月の影の先を、下の輪へ。月の影が右へずれるなら、鎧戸は左の一枚だけを開ける。`],
-hand:[$L`扉には、まっすぐ上げるかんぬきが、ひとつ残っている。`,$L`あなたの手は、扉をすり抜ける。……影の手なら、触れられる。`,$L`影の手を、かんぬきの輪へ。掛かったら、頭の上まで上げる。`]};
-Object.assign(K.clues,{list5:[$L`展示目録（五枚目）`,$L`灯の間　全一点\n\n一　灯\n\n（夜警はここから入り、一周して、ここへ戻る）`,''],
-marks5:[$L`後ろの壁の傷`,$L`五本ずつ、線が引いてある。\n見回りの数だ。\n\n最後の一本は、まだ新しい。\n引いた覚えが、指に残っている。`,''],
-him:[$L`自分の影`,$L`後ろの窓から差す月が、映している。\n\n帽子はない。灯を提げている。\n自分が動くと、同じように動く。`,'']});
+const HINTS={shut:['輪は、ふたつ。同時に引かないと、横棒は戻ってしまう。','帽子掛けの影は、ひとつしかない。灯が、もうひとつあれば。','何もない所を横になぞると、振り返る。後ろの窓の鎧戸を、横へ引いて開ける。'],
+two:['灯がふたつあると、影もふたつできる。','帽子掛けを手前へ引くと、灯の影は高く伸びる。月の影は、窓の開いた場所で横に動く。','灯の影の先を、上の輪へ。月の影の先を、下の輪へ。月の影が右へずれるなら、鎧戸は左の一枚だけを開ける。'],
+hand:['扉には、まっすぐ上げるかんぬきが、ひとつ残っている。','あなたの手は、扉をすり抜ける。……影の手なら、触れられる。','影の手を、かんぬきの輪へ。掛かったら、頭の上まで上げる。']};
+Object.assign(K.clues,{list5:['展示目録（五枚目）','灯の間　全一点\n\n一　灯\n\n（夜警はここから入り、一周して、ここへ戻る）',''],
+marks5:['後ろの壁の傷','五本ずつ、線が引いてある。\n見回りの数だ。\n\n最後の一本は、まだ新しい。\n引いた覚えが、指に残っている。',''],
+him:['自分の影','後ろの窓から差す月が、映している。\n\n帽子はない。灯を提げている。\n自分が動くと、同じように動く。','']});
 const boxes={},PROX={me:[()=>mhx(he.position.x,HZ),()=>.95,()=>WALL+.06,.8,1.7,.05,0],stand:[()=>q.x+.08,()=>1.05,()=>q.z,.75,2.0,.4,0],ca:[()=>CA.x,()=>CA.y,()=>WALL+.15,.7,.7,.2,0],cb:[()=>CB.x,()=>CB.y,()=>WALL+.15,.7,.7,.2,0],door:[()=>DX,()=>1.4,()=>WALL+.25,2.0,2.6,.2,0],bolt:[()=>BX,()=>BY+.2,()=>WALL+.4,.5,1.2,.2,0],marks:[()=>0,()=>1.35,()=>WALL+.1,3.6,1.3,.1,1],sl:[()=>shut[0].position.x,()=>WY,()=>WALL+.4,1.3,2.4,.1,1],sr:[()=>shut[1].position.x,()=>WY,()=>WALL+.4,1.3,2.4,.1,1],window:[()=>0,()=>WY,()=>WALL+.1,2.6,2.4,.05,1]};
 for(const k in PROX){const p=PROX[k];boxes[k]=new THREE.Mesh(box(p[3],p[4],p[5]),GH)}
 const place=()=>{for(const k in PROX){const p=PROX[k];boxes[k].position.set(p[0](),p[1](),p[2]());boxes[k].updateMatrixWorld()}};
@@ -99,11 +99,11 @@ const fov=v=>{if(K.cam.fov!==v){K.cam.fov=v;K.cam.updateProjectionMatrix()}};
 function sync(){for(const[i]of[0,1].entries())leaf[i].rotation.y=0;front.add(bolt);bolt.rotation.set(0,0,0);bolt.visible=true;bolt.position.set(BX,BY,WALL+.38);beyond.visible=false;beyond.material.emissiveIntensity=.05;view.k=0;dim=1;heard={};swipe=0;grip=false;slid=0;moves=0;stuckUp=false;puppet=null;both=0;hand.set(1.25,1.0,0);aim.copy(hand);turning=false;for(const c of catches){c.k=q.two?1:0;c.on=!!q.two}fov(40);show()}
 
 /* ---------- events ---------- */
-async function held(){K.busy=true;q.two=1;K.sfx('unlock');K.sfx('bolt',{t:.15,r:.9});K.reset();K.save();say($L`輪がふたつ、同時に下りた。横棒が、二本とも抜けた。`);await wait(3);say($L`あとは、かんぬきを上げるだけだ。影の手なら、届く。`);await wait(1);K.busy=false}
-async function out(){K.busy=true;stuckUp=true;K.chrome(false);K.hush(2.5);K.sfx('bolt');say($L`かんぬきが、外れた。`);{const x0=he.position.x,a0=-he.arms[1].rotation.z;puppet={x:x0,a:a0};await anim(1.2,k=>puppet.a=a0+(.12-a0)*ease(k))}await wait(.5);beyond.visible=true;leaf[0].attach(bolt);K.sfx('open',{r:.8});await anim(2.6,k=>{leaf[0].rotation.y=-1.75*ease(k);leaf[1].rotation.y=1.75*ease(k)});say($L`扉が開いた。外だ。`);await wait(3);
- say($L`月が、自分の影を外へ伸ばしている。`);const px=puppet.x;if(!K.calm){view.p.set(DX,1.7,1.5);view.l.set(DX-.05,1.05,-8);let c=0;await anim(4.2,k=>{const e=ease(k);view.k=e;view.p.z=2.1-.9*e;puppet.x=px+(DX-px)*e;if(e*5>c+.5){c++;K.step()}})}else puppet.x=DX;await wait(1.6);
- say($L`これで、帰れる。`);await wait(2.6);say($L`……足が、動かない。`);await wait(3);K.sfx('dread');say($L`影が、ひとりでに手を上げた。`);await anim(3,k=>puppet.a=.12+3.0*ease(k));await wait(2.2);
- say($L`つられて、自分の手も上がっていく。`);await wait(3.4);say($L`下ろせない。……この形に、見覚えがある。`);await wait(3.8);await anim(1.8,k=>{dim=1-.985*k;beyond.material.emissiveIntensity=.05*dim});q.done=1;K.save();K.ending()}
+async function held(){K.busy=true;q.two=1;K.sfx('unlock');K.sfx('bolt',{t:.15,r:.9});K.reset();K.save();say('輪がふたつ、同時に下りた。横棒が、二本とも抜けた。');await wait(3);say('あとは、かんぬきを上げるだけだ。影の手なら、届く。');await wait(1);K.busy=false}
+async function out(){K.busy=true;stuckUp=true;K.chrome(false);K.hush(2.5);K.sfx('bolt');say('かんぬきが、外れた。');{const x0=he.position.x,a0=-he.arms[1].rotation.z;puppet={x:x0,a:a0};await anim(1.2,k=>puppet.a=a0+(.12-a0)*ease(k))}await wait(.5);beyond.visible=true;leaf[0].attach(bolt);K.sfx('open',{r:.8});await anim(2.6,k=>{leaf[0].rotation.y=-1.75*ease(k);leaf[1].rotation.y=1.75*ease(k)});say('扉が開いた。外だ。');await wait(3);
+ say('月が、自分の影を外へ伸ばしている。');const px=puppet.x;if(!K.calm){view.p.set(DX,1.7,1.5);view.l.set(DX-.05,1.05,-8);let c=0;await anim(4.2,k=>{const e=ease(k);view.k=e;view.p.z=2.1-.9*e;puppet.x=px+(DX-px)*e;if(e*5>c+.5){c++;K.step()}})}else puppet.x=DX;await wait(1.6);
+ say('これで、帰れる。');await wait(2.6);say('……足が、動かない。');await wait(3);K.sfx('dread');say('影が、ひとりでに手を上げた。');await anim(3,k=>puppet.a=.12+3.0*ease(k));await wait(2.2);
+ say('つられて、自分の手も上がっていく。');await wait(3.4);say('下ろせない。……この形に、見覚えがある。');await wait(3.8);await anim(1.8,k=>{dim=1-.985*k;beyond.material.emissiveIntensity=.05*dim});q.done=1;K.save();K.ending()}
 
 /* the round begins here: he has just come in, and shuts the door behind him. k: how far it still stands open */
 behindDoor();let filming=false;function film(on){filming=on;barsOut=false;q={...NEW,side:on?0:1,x:on?-1.15:NEW.x,z:on?-.7:NEW.z};sync();if(on)lk.onTex(()=>{lk.surround(S);S.environmentIntensity=.34})}
@@ -111,33 +111,33 @@ function ajar(k,b){barsOut=k>0||b>.03;leaf[0].rotation.y=-1.5*k;leaf[1].rotation
 /* ---------- hooks for the page ---------- */
 return{scene:S,boxes,place,view,q:()=>q,get form(){return'side'+q.side+' gap'+q.a.toFixed(2)+'/'+q.b.toFixed(2)+' c'+catches.map(c=>c.on?1:0).join('')+(q.two?' TWO':'')+(q.met?' M':'')+(grip?' grip'+slid.toFixed(2):'')},turn,set(o){Object.assign(q,o)},aim,man:he,
  film,ajar,
- start(o){if(filming)film(false);q={...NEW,...(o&&o.v===2?o:{})};if(q.done)q={...NEW};T.copy(L0);L.copy(L0);LM.set(0,-60,0);learn('list5');K.bag(null);K.pocket(false);document.getElementById('tools').style.visibility='hidden';sync();lk.onTex(()=>{lk.surround(S);S.environmentIntensity=.34});intro=q.side&&gap()<.05&&!q.two?3.4:0;say(q.side?$L`灯の間。見回りを始めた、最初の部屋だ。`:$L`灯の間。正面は、入ってきた扉。`)},
+ start(o){if(filming)film(false);q={...NEW,...(o&&o.v===2?o:{})};if(q.done)q={...NEW};T.copy(L0);L.copy(L0);LM.set(0,-60,0);learn('list5');K.bag(null);K.pocket(false);document.getElementById('tools').style.visibility='hidden';sync();lk.onTex(()=>{lk.surround(S);S.environmentIntensity=.34});intro=q.side&&gap()<.05&&!q.two?3.4:0;say(q.side?'灯の間。見回りを始めた、最初の部屋だ。':'灯の間。正面は、入ってきた扉。')},
  data:()=>({...q}),
  grab(r){swipe=0;spun=false;return pick(r,q.side?['sl','sr']:q.two?[]:['stand'])||'none'},
- drag(k,dx,scale,dy){if(k==='stand'){const nx=Math.max(-1.35,Math.min(1.3,q.x+dx*scale(q.z))),nz=Math.max(-.9,Math.min(1.75,q.z+dy*scale(q.z)*2.4));q.x=nx;q.z=nz;if(Math.random()<.1)K.scrape()}else if(k==='sl'||k==='sr'){const d=dx*scale(WALL),o=k==='sl'?'a':'b',s=k==='sl'?-1:1,was=q[o];q[o]=Math.max(0,Math.min(1.25,was+d*s));if(Math.floor(q[o]*9)!==Math.floor(was*9))K.scrape();if(gap()>.1)once('sh',$L`鎧戸の向こうに、月がある。`)}else if(!spun&&!q.two){swipe+=dx;if(Math.abs(swipe)>75){spun=true;turn(swipe<0?1:-1)}}
-  if(he.visible&&!stuckUp&&!turning&&k!=='stand'){aim.x=Math.max(-1.6,Math.min(2.2,aim.x+dx*scale(WALL)));aim.y=Math.max(.7,Math.min(1.78,aim.y-dy*scale(WALL)));moves+=Math.abs(dx)+Math.abs(dy);if(moves>30&&moves<400)q.two&&once('m1',$L`影の手が、動いた。`);if(moves>420)q.two&&once('m2',$L`あなたの指と、同じに動いている。`)}},
+ drag(k,dx,scale,dy){if(k==='stand'){const nx=Math.max(-1.35,Math.min(1.3,q.x+dx*scale(q.z))),nz=Math.max(-.9,Math.min(1.75,q.z+dy*scale(q.z)*2.4));q.x=nx;q.z=nz;if(Math.random()<.1)K.scrape()}else if(k==='sl'||k==='sr'){const d=dx*scale(WALL),o=k==='sl'?'a':'b',s=k==='sl'?-1:1,was=q[o];q[o]=Math.max(0,Math.min(1.25,was+d*s));if(Math.floor(q[o]*9)!==Math.floor(was*9))K.scrape();if(gap()>.1)once('sh','鎧戸の向こうに、月がある。')}else if(!spun&&!q.two){swipe+=dx;if(Math.abs(swipe)>75){spun=true;turn(swipe<0?1:-1)}}
+  if(he.visible&&!stuckUp&&!turning&&k!=='stand'){aim.x=Math.max(-1.6,Math.min(2.2,aim.x+dx*scale(WALL)));aim.y=Math.max(.7,Math.min(1.78,aim.y-dy*scale(WALL)));moves+=Math.abs(dx)+Math.abs(dy);if(moves>30&&moves<400)q.two&&once('m1','影の手が、動いた。');if(moves>420)q.two&&once('m2','あなたの指と、同じに動いている。')}},
  key(d){swipe=0;turn(d>0?1:-1)},
  hint:()=>HINTS[need()],
  tap(r){const n=pick(r,Object.keys(PROX).filter(k=>k!=='me'||he.visible));if(!n)return;click();
-  if(n==='me'){learn('him');say((meN=!meN)?$L`後ろの窓から月が差して、自分の影を映している。`:$L`灯は手に持っているから、影をつくらない。これは、月がつくった影だ。`);return}
-  if(n==='stand')say($L`帽子掛け。腕の一本が、指のように曲がっている。何かを、引っ掛けられそうだ。`);
-  else if(n==='ca'||n==='cb')say(q.two?$L`輪は、下りたままだ。`:n==='ca'?$L`鎖のついた輪。引けば、上の横棒が抜けそうだ。……手は、すり抜けてしまう。影の指なら。`:$L`鎖のついた輪。引けば、下の横棒が抜けそうだ。……手は、すり抜けてしまう。影の指なら。`);
-  else if(n==='bolt')say(q.two?$L`まっすぐ上げるかんぬき。触れようとした手が、すり抜けた。`:$L`かんぬき。横棒が二本、刺さっていて上がらない。それぞれ、壁の輪につながっている。`);
-  else if(n==='door')say($L`入ってきた扉。触れようとした手が、すり抜けた。あなたには、もう形がない。`);
-  else if(n==='marks'){learn('marks5');say($L`引っかいた線が、五本ずつ。最後の一本は、まだ新しい。`)}
-  else if(n==='sl'||n==='sr')say($L`横へ滑る鎧戸。`);
-  else if(n==='window')say($L`低い窓。月が、正面にある。`)},
+  if(n==='me'){learn('him');say((meN=!meN)?'後ろの窓から月が差して、自分の影を映している。':'灯は手に持っているから、影をつくらない。これは、月がつくった影だ。');return}
+  if(n==='stand')say('帽子掛け。腕の一本が、指のように曲がっている。何かを、引っ掛けられそうだ。');
+  else if(n==='ca'||n==='cb')say(q.two?'輪は、下りたままだ。':n==='ca'?'鎖のついた輪。引けば、上の横棒が抜けそうだ。……手は、すり抜けてしまう。影の指なら。':'鎖のついた輪。引けば、下の横棒が抜けそうだ。……手は、すり抜けてしまう。影の指なら。');
+  else if(n==='bolt')say(q.two?'まっすぐ上げるかんぬき。触れようとした手が、すり抜けた。':'かんぬき。横棒が二本、刺さっていて上がらない。それぞれ、壁の輪につながっている。');
+  else if(n==='door')say('入ってきた扉。触れようとした手が、すり抜けた。あなたには、もう形がない。');
+  else if(n==='marks'){learn('marks5');say('引っかいた線が、五本ずつ。最後の一本は、まだ新しい。')}
+  else if(n==='sl'||n==='sr')say('横へ滑る鎧戸。');
+  else if(n==='window')say('低い窓。月が、正面にある。')},
  notice(){K.save()},
  update(dt,t){if(filming)L.copy(T);else{T.copy(L0);LM.set(0,-60,0);L.set(L0.x+(K.calm?0:.012*Math.sin(t*.7)),L0.y+(K.calm?0:.008*Math.sin(t*1.13)),L0.z)}spark.step(dt);
   st.position.set(q.x,0,q.z);stPool.position.x=q.x;stPool.position.z=q.z;
   /* the moon stands behind whoever faces the door, on the side where the shutter is open; left and right change places when one turns */
   const g=gap();shut[0].position.x+=(-.66-q.a-shut[0].position.x)*Math.min(1,dt*14);shut[1].position.x+=(.66+q.b-shut[1].position.x)*Math.min(1,dt*14);const mid=g>.02?(q.b-q.a)/2:0,mx=-mid*2.95;MO.x+=(mx-MO.x)*Math.min(1,dt*5);beam.position.x=mid;beam.scale.x=Math.max(.05,g/2.2);beam.material.opacity=.4*opn()*dim;
-  if(intro>0&&K.playing&&!K.busy){intro-=dt;if(intro<=0&&q.side){turn(1);setTimeout(()=>{if(!K.busy&&K.playing&&!q.side)say($L`入ってきた扉だ。かんぬきに、横棒が二本刺さっている。`)},1500)}}
+  if(intro>0&&K.playing&&!K.busy){intro-=dt;if(intro<=0&&q.side){turn(1);setTimeout(()=>{if(!K.busy&&K.playing&&!q.side)say('入ってきた扉だ。かんぬきに、横棒が二本刺さっている。')},1500)}}
   /* where the bent finger of the stand falls: once by the lamp, once by the moon */
-  if(!q.side){const tx=q.x+.31,ty=1.86,pts=[[shx(tx,q.z),shy(ty,q.z)]];if(opn()>.2)pts.push([mhx(tx,q.z),mhy(ty,q.z)]);let n=0;for(const c of catches){const dd=Math.min(...pts.map(p=>Math.max(Math.abs(p[0]-c.c.x),Math.abs(p[1]-c.c.y)))),on=!!q.two||barsOut||dd<.27;const nr=on?0:Math.max(0,1-(dd-.27)/.45);if(nr>.35&&c.near<=.35&&K.playing&&!K.busy)K.sfx('cage',{v:.3,r:1.35,gap:1.2});c.near+=(nr-c.near)*Math.min(1,dt*8);if(on!==c.on&&K.playing&&!K.busy){K.sfx('cage',{r:on?1:1.25,v:on?.7:.45});K.sfx('bolt',{t:on?.18:.05,r:on?1:1.3,v:on?.7:.45});if(on){if(!once('c1',$L`影の指が、輪に掛かった。引かれて、横棒が一本抜けた。`))once('c2',$L`また、一本抜けた。片方だけでは、かんぬきは上がらない。`)}else if(!once('c0',$L`影が外れると、輪は戻り、横棒もはまった。`))once('c3',$L`ふたつの輪を、同時に引かなければ。影の指は、一本しかないのに。`)}c.on=on;c.k+=((on?1:0)-c.k)*Math.min(1,dt*(on?7:11));if(on)n++}perf+=dt;rings(dt);
+  if(!q.side){const tx=q.x+.31,ty=1.86,pts=[[shx(tx,q.z),shy(ty,q.z)]];if(opn()>.2)pts.push([mhx(tx,q.z),mhy(ty,q.z)]);let n=0;for(const c of catches){const dd=Math.min(...pts.map(p=>Math.max(Math.abs(p[0]-c.c.x),Math.abs(p[1]-c.c.y)))),on=!!q.two||barsOut||dd<.27;const nr=on?0:Math.max(0,1-(dd-.27)/.45);if(nr>.35&&c.near<=.35&&K.playing&&!K.busy)K.sfx('cage',{v:.3,r:1.35,gap:1.2});c.near+=(nr-c.near)*Math.min(1,dt*8);if(on!==c.on&&K.playing&&!K.busy){K.sfx('cage',{r:on?1:1.25,v:on?.7:.45});K.sfx('bolt',{t:on?.18:.05,r:on?1:1.3,v:on?.7:.45});if(on){if(!once('c1','影の指が、輪に掛かった。引かれて、横棒が一本抜けた。'))once('c2','また、一本抜けた。片方だけでは、かんぬきは上がらない。')}else if(!once('c0','影が外れると、輪は戻り、横棒もはまった。'))once('c3','ふたつの輪を、同時に引かなければ。影の指は、一本しかないのに。')}c.on=on;c.k+=((on?1:0)-c.k)*Math.min(1,dt*(on?7:11));if(on)n++}perf+=dt;rings(dt);
    if(n===2&&!q.two&&K.playing&&!K.busy){both+=dt;if(both>.75)held()}else both=0}
   /* he follows the finger; only the moon shows him */
-  if(he.visible){hand.x+=(aim.x-hand.x)*Math.min(1,dt*9);hand.y+=(aim.y-hand.y)*Math.min(1,dt*9);if(!K.busy&&q.two){const near=Math.hypot(hand.x-BX,hand.y-(BY+slid));if(!grip&&near<.17){grip=true;K.sfx('bolt',{r:1.4,v:.4});once('gr',$L`影の手が、輪を握った。`)}if(grip){if(near>.6)grip=false;else{const s=Math.max(0,Math.min(UP,hand.y-BY));if(s>slid+.01){if(Math.floor(s*22)>Math.floor(slid*22))K.scrape();slid=s}bolt.position.y=BY+slid;if(slid>UP-.03)out()}}}
+  if(he.visible){hand.x+=(aim.x-hand.x)*Math.min(1,dt*9);hand.y+=(aim.y-hand.y)*Math.min(1,dt*9);if(!K.busy&&q.two){const near=Math.hypot(hand.x-BX,hand.y-(BY+slid));if(!grip&&near<.17){grip=true;K.sfx('bolt',{r:1.4,v:.4});once('gr','影の手が、輪を握った。')}if(grip){if(near>.6)grip=false;else{const s=Math.max(0,Math.min(UP,hand.y-BY));if(s>slid+.01){if(Math.floor(s*22)>Math.floor(slid*22))K.scrape();slid=s}bolt.position.y=BY+slid;if(slid>UP-.03)out()}}}
    const kk=mk_(HZ),px=MO.x+(hand.x-MO.x)/kk,py=MO.y+(hand.y-MO.y)/kk,dy=Math.max(-ARM*.97,Math.min(ARM*.985,py-SH)),off=Math.sqrt(Math.max(.0,ARM*ARM-dy*dy))*.92+.02;he.position.set(px+off,0,HZ);he.rotation.y=0;const a=Math.atan2(off,-dy);he.arms[1].rotation.z=-a;he.arms[0].rotation.z=.42;if(puppet){he.position.x=puppet.x;he.arms[1].rotation.z=-puppet.a}
    lan.position.set(he.position.x+Math.sin(.42)*ARM,SH-Math.cos(.42)*ARM-.27,HZ+.1);lan.scale.setScalar(.95)}
   const fl=K.calm?1:1+.025*Math.sin(t*11)+.02*Math.sin(t*17.3),mo=opn();moon.intensity+=((q.side?0:2.5)*mo*dim-moon.intensity)*Math.min(1,dt*4);moon.position.copy(MO);moon.target.position.set(MO.x*.15,2.3,WALL);spot.position.copy(L);spot.target.position.set(filming?L.x*.8:0,filming?2.6:3.7,WALL);spot.intensity=((filming?22:36)-24*mo)*fl*dim;fill.intensity=(1-.7*mo)*dim;hemi.intensity=(.42-.2*mo)*dim;bounce.intensity=(1.8-1.3*mo)*dim;S.environmentIntensity=(.34-.14*mo)*dim}}}
