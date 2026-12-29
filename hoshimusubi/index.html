@@ -132,6 +132,9 @@ body.fever .sky{box-shadow:0 0 0 2px #1b0f08,0 0 30px 8px rgba(160,190,255,.5)}
 <div id="toast" role="status"></div>
 
 <script src="../lib/tg-record.js" data-home="tl" data-home-play="#ov[hidden]"></script>
+<script src="../lib/tg-lang.js"></script>
+<script src="../lib/matsuri-lang.js"></script>
+<script src="lang.js"></script>
 <script src="../lib/matsuri-share.js"></script>
 <script>
 {
@@ -145,21 +148,21 @@ const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const num=n=>Math.round(n).toLocaleString('ja-JP');
 
 /* ---------- ことば（月うさぎの店番） ---------- */
-const NAMES=['たこ焼き座','金魚座','うちわ座','提灯座','風車座','下駄座','綿あめ座','お面座','ヨーヨー座','りんご飴座','鳥居座','神輿座','花火座','射的座','かき氷座','太鼓座','やぐら座','おみくじ座','とうがらし座','月うさぎ座'];
+const NAMES=[$L`たこ焼き座`,$L`金魚座`,$L`うちわ座`,$L`提灯座`,$L`風車座`,$L`下駄座`,$L`綿あめ座`,$L`お面座`,$L`ヨーヨー座`,$L`りんご飴座`,$L`鳥居座`,$L`神輿座`,$L`花火座`,$L`射的座`,$L`かき氷座`,$L`太鼓座`,$L`やぐら座`,$L`おみくじ座`,$L`とうがらし座`,$L`月うさぎ座`];
 const LINES={
- good:['きれいにむすべたね！','ぴったり！','おみごと！','星がよろこんでる！'],
- wrong:['あれれ、ちがう形だよ','おしい！','星が首をかしげてる…'],
- late:['時間切れ…','星が雲にかくれちゃった']};
-const RANKS=[[0,'星を見上げる人'],[800,'星むすび見習い'],[2000,'夏の大三角の友'],[3500,'北斗七星の案内人'],[5500,'天の川の渡し守'],[8000,'星座つくりの名人'],[11000,'月うさぎの相棒']];
+ good:[$L`きれいにむすべたね！`,$L`ぴったり！`,$L`おみごと！`,$L`星がよろこんでる！`],
+ wrong:[$L`あれれ、ちがう形だよ`,$L`おしい！`,$L`星が首をかしげてる…`],
+ late:[$L`時間切れ…`,$L`星が雲にかくれちゃった`]};
+const RANKS=[[0,$L`星を見上げる人`],[800,$L`星むすび見習い`],[2000,$L`夏の大三角の友`],[3500,$L`北斗七星の案内人`],[5500,$L`天の川の渡し守`],[8000,$L`星座つくりの名人`],[11000,$L`月うさぎの相棒`]];
 const rankName=s=>{let k=0;RANKS.forEach((r,i)=>{if(s>=r[0])k=i});return RANKS[k][1]};
 
 /* お題（形の変え方） */
 const OPS={
- same:{s:'そのまま',t:'<b>見えた形</b>のまま むすんでね',mul:1,  f:(x,y,g)=>[x,y]},
- lr:  {s:'鏡',     t:'<b>鏡に映した</b>形で（左右が逆）',mul:1.3,f:(x,y,g)=>[g-1-x,y]},
- ud:  {s:'池',     t:'<b>池に映った</b>形で（上下が逆）',mul:1.3,f:(x,y,g)=>[x,g-1-y]},
- r180:{s:'さかさ', t:'<b>さかさま</b>に（ぐるっと半回転）',mul:1.5,f:(x,y,g)=>[g-1-x,g-1-y]},
- r90: {s:'右に回す',t:'<b>右に90度</b>まわした形で',mul:1.8,f:(x,y,g)=>[g-1-y,x]}};
+ same:{s:$L`そのまま`,t:$L`<b>見えた形</b>のまま むすんでね`,mul:1,  f:(x,y,g)=>[x,y]},
+ lr:  {s:$L`鏡`,     t:$L`<b>鏡に映した</b>形で（左右が逆）`,mul:1.3,f:(x,y,g)=>[g-1-x,y]},
+ ud:  {s:$L`池`,     t:$L`<b>池に映った</b>形で（上下が逆）`,mul:1.3,f:(x,y,g)=>[x,g-1-y]},
+ r180:{s:$L`さかさ`, t:$L`<b>さかさま</b>に（ぐるっと半回転）`,mul:1.5,f:(x,y,g)=>[g-1-x,g-1-y]},
+ r90: {s:$L`右に回す`,t:$L`<b>右に90度</b>まわした形で`,mul:1.8,f:(x,y,g)=>[g-1-y,x]}};
 const ICON={
  same:'<circle cx="20" cy="20" r="13" fill="none" stroke="#2b3a7a" stroke-width="3"/><circle cx="20" cy="20" r="4" fill="#2b3a7a"/>',
  lr:'<path d="M20 4v32" stroke="#2b3a7a" stroke-width="2.5" stroke-dasharray="3 3"/><path d="M15 12 6 20l9 8M25 12l9 8-9 8" fill="none" stroke="#d9381e" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>',
@@ -259,7 +262,7 @@ function setOdai(){
  const el=$('odai'),s=Q;
  if(!s){$('odaiT').textContent='';$('odaiQ').textContent='';$('odaiI').innerHTML='';return}
  el.classList.toggle('tw',s.phase==='ans'&&s.op!=='same');
- if(s.phase==='show'){$('odaiS').textContent='よく見て';$('odaiT').innerHTML=`<b>${s.n}本</b>の星座を覚えてね`;$('odaiI').innerHTML='';$('odaiQ').textContent=''}
+ if(s.phase==='show'){$('odaiS').textContent=$L`よく見て`;$('odaiT').innerHTML=`<b>${$L`${s.n}本`}</b>${$L`の星座を覚えてね`}`;$('odaiI').innerHTML='';$('odaiQ').textContent=''}
  else if(s.phase==='ans'){$('odaiS').textContent=OPS[s.op].s;$('odaiT').innerHTML=OPS[s.op].t;$('odaiI').innerHTML=ICON[s.op];setQ()}
  el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');
 }
@@ -307,13 +310,13 @@ function judge(){
   if(streak%FEVER_EVERY===0)startFever();
   $('tipl').textContent=pick(LINES.good);
  }else{
-  streak=0;ST.wrong++;left=Math.max(0,left-PENALTY);popAt(cx,cy,s.late?pick(LINES.late):pick(LINES.wrong),'#ffb0a0',true);popAt(cx,cy+34,'-'+PENALTY+'秒','#ffb0a0');sBad();
-  $('tipl').textContent='金色の線が正解の形だよ';
+  streak=0;ST.wrong++;left=Math.max(0,left-PENALTY);popAt(cx,cy,s.late?pick(LINES.late):pick(LINES.wrong),'#ffb0a0',true);popAt(cx,cy+34,$L`-${PENALTY}秒`,'#ffb0a0');sBad();
+  $('tipl').textContent=$L`金色の線が正解の形だよ`;
  }
  setStreak();
 }
 function setStreak(){const c=$('combo');c.textContent=streak;c.classList.toggle('hi',streak>=3)}
-function startFever(){fever=FEVER_LEN;document.body.classList.add('fever');popAt(W/2,H*.5,'流れ星タイム！ 点数2倍','#cfe0ff',true);toast('流れ星タイム！');
+function startFever(){fever=FEVER_LEN;document.body.classList.add('fever');popAt(W/2,H*.5,$L`流れ星タイム！ 点数2倍`,'#cfe0ff',true);toast($L`流れ星タイム！`);
  for(let i=0;i<5;i++)setTimeout(()=>shoots.push({x:rand(W*.3,W*1.1),y:rand(-20,H*.3),t:0}),i*300)}
 
 /* ---------- 演出 ---------- */
@@ -382,12 +385,12 @@ function start(){
  window.tgEvent&&tgEvent('game_start',{game_id:'hoshimusubi'});
  audio();S.plays++;persist();
  run=true;paused=false;left=LEN;score=0;streak=0;fever=0;q=0;ST={clears:0,wrong:0,maxN:0,maxStreak:0,ops:{},done:[]};
- document.body.classList.remove('fever');$('score').textContent='0';setStreak();$('tipl').textContent='星から星へ、指でなぞってむすんでね';
+ document.body.classList.remove('fever');$('score').textContent='0';setStreak();$('tipl').textContent=$L`星から星へ、指でなぞってむすんでね`;
  $('ov').hidden=true;$('pz').hidden=false;G=0;newQ();
 }
 /* ---------- 結果の絵札（../lib/matsuri-share.js でXに出す） ---------- */
 /* 絵札の星座には、くらしの中の名前をつける（同じ形なら同じ名前） */
-const MS_NAMES=['満員電車座','二度寝座','定時退社座','未読メール座','冷めたお茶座','片方の靴下座','締切前夜座','有給申請座','置き傘座','充電あと1%座','既読スルー座','月曜の朝座','電子レンジ座','寝ぐせ座','長い会議座','謎のネジ座','自動ドア座','乾かない洗濯物座','レシート座','押し入れ座','開かないジャム座','乗り過ごし座','くしゃみ前座','からまったイヤホン座'];
+const MS_NAMES=[$L`満員電車座`,$L`二度寝座`,$L`定時退社座`,$L`未読メール座`,$L`冷めたお茶座`,$L`片方の靴下座`,$L`締切前夜座`,$L`有給申請座`,$L`置き傘座`,$L`充電あと1%座`,$L`既読スルー座`,$L`月曜の朝座`,$L`電子レンジ座`,$L`寝ぐせ座`,$L`長い会議座`,$L`謎のネジ座`,$L`自動ドア座`,$L`乾かない洗濯物座`,$L`レシート座`,$L`押し入れ座`,$L`開かないジャム座`,$L`乗り過ごし座`,$L`くしゃみ前座`,$L`からまったイヤホン座`];
 function msName(e){let h=7;[...e].sort().join('|').split('').forEach(ch=>{h=(h*31+ch.charCodeAt(0))>>>0});return MS_NAMES[h%MS_NAMES.length]}
 /* 1枚の中で名前がかぶらないように、ちがう形にはちがう名前をつける */
 function msNames(done){const by={},taken=new Set();return done.map(q=>{const k=[...q.e].sort().join('|');if(by[k])return by[k];
@@ -395,14 +398,14 @@ function msNames(done){const by={},taken=new Set();return done.map(q=>{const k=[
  taken.add(MS_NAMES[i]);return by[k]=MS_NAMES[i]})}
 function msHoshi(d){
  const done=d.done,best=done.slice().sort((a,b)=>b.n-a.n)[0],nm=msNames(done),NM=q=>nm[done.indexOf(q)];
- const text=d.clears?`祭りばやしのどこかで、星座を${d.clears}こむすんだ。いちばん長いのは「${NM(best)}」。`:'祭りばやしのどこかで、星をひとつもむすべないまま夜があけた。';
+ const text=d.clears?$L`祭りばやしのどこかで、星座を${d.clears}こむすんだ。いちばん長いのは「${NM(best)}」。`:$L`祭りばやしのどこかで、星をひとつもむすべないまま夜があけた。`;
  return {text,url:'https://tgarashigames.com/matsuri/',file:'hoshi',draw:async(c,W,H,U)=>{
   const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#070a1c');g.addColorStop(1,'#1b2246');c.fillStyle=g;c.fillRect(0,0,W,H);
   const sky=await U.img('img/sky.webp');if(sky){c.globalAlpha=.55;c.drawImage(sky,0,H-sky.naturalHeight*W/sky.naturalWidth,W,sky.naturalHeight*W/sky.naturalWidth);c.globalAlpha=1}
   const rnd=U.seed(d.score+11);c.fillStyle='rgba(255,246,216,.7)';for(let i=0;i<120;i++){c.beginPath();c.arc(rnd()*W,rnd()*H*.8,rnd()*1.6+.3,0,6.29);c.fill()}
   /* 星図：むすんだ星座を8つまで */
   const list=done.length>8&&done.indexOf(best)>=8?[...done.slice(0,7),best]:done.slice(0,8),cols=4,cw=178,ch=196,ox=36,oy=96;
-  U.text('今夜の星図',ox+6,72,{font:`28px ${U.FUDE}`,color:'#f3d98a',ls:4});
+  U.text($L`今夜の星図`,ox+6,72,{font:`28px ${U.FUDE}`,color:'#f3d98a',ls:4});
   list.forEach((q,i)=>{const r=(i/cols)|0,k=i%cols,x0=ox+k*cw,y0=oy+r*ch,sz=128,G=q.g,step=sz/(G-1),px=x0+(cw-sz)/2,py=y0+12;
    const isBest=q===best;
    c.fillStyle=isBest?'rgba(243,217,138,.12)':'rgba(255,255,255,.04)';U.rr(x0+6,y0,cw-12,ch-14,14);c.fill();
@@ -413,19 +416,19 @@ function msHoshi(d){
    const used=new Set();q.e.forEach(key=>{const [a,b]=key.split('-').map(Number);used.add(a);used.add(b);const [x1,y1]=P(a),[x2,y2]=P(b);c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke()});
    c.fillStyle='#fff6d8';used.forEach(a=>{const [x,y]=P(a);c.beginPath();c.arc(x,y,4.5,0,6.29);c.fill()});c.restore();
    U.text(NM(q),x0+cw/2,y0+ch-30,{font:`19px ${U.MARU}`,color:isBest?'#f3d98a':'#e7ecff',align:'center',max:cw-24})});
-  if(!list.length)U.text('星はひとつも、むすばれなかった',ox+360,330,{font:`30px ${U.FUDE}`,color:'rgba(231,236,255,.55)',align:'center',ls:3});
-  if(done.length>8)U.text(`ほか${done.length-8}こ`,ox+4*cw-10,oy+2*ch+10,{font:`20px ${U.MARU}`,color:'#e7ecff',align:'right'});
+  if(!list.length)U.text($L`星はひとつも、むすばれなかった`,ox+360,330,{font:`30px ${U.FUDE}`,color:'rgba(231,236,255,.55)',align:'center',ls:3});
+  if(done.length>8)U.text($L`ほか${done.length-8}こ`,ox+4*cw-10,oy+2*ch+10,{font:`20px ${U.MARU}`,color:'#e7ecff',align:'right'});
   /* 右側 */
   const X=770;
-  U.text('夜があけた',X,150,{font:`54px ${U.FUDE}`,color:'#fff6e6',stroke:'#070a1c',sw:10,max:400});
-  U.text('むすんだ星座',X+4,212,{font:`22px ${U.MARU}`,color:'#cfd8ff'});
+  U.text($L`夜があけた`,X,150,{font:`54px ${U.FUDE}`,color:'#fff6e6',stroke:'#070a1c',sw:10,max:400});
+  U.text($L`むすんだ星座`,X+4,212,{font:`22px ${U.MARU}`,color:'#cfd8ff'});
   U.text(String(d.clears),X,330,{font:`120px ${U.KAZU}`,color:'#f3d98a',stroke:'#1a1a3a',sw:8});
   c.font=`120px ${U.KAZU}`;const nw=c.measureText(String(d.clears)).width;
-  U.text('こ',X+nw+10,326,{font:`46px ${U.FUDE}`,color:'#f3d98a',stroke:'#1a1a3a',sw:8});
-  U.text(`${num(d.score)}点　${d.rank}`,X+4,384,{font:`24px ${U.MARU}`,color:'#fff6e6',max:400});
-  if(best){U.text('いちばん長い星座',X+4,440,{font:`20px ${U.MARU}`,color:'#cfd8ff'});
-   U.text(`${NM(best)}（${best.n}本）`,X+4,480,{font:`30px ${U.FUDE}`,color:'#f3d98a',max:400})}
-  U.stamp(1110,560,44,d.nb?'新記録':'夜明け');
+  U.text($L`こ`,X+nw+10,326,{font:`46px ${U.FUDE}`,color:'#f3d98a',stroke:'#1a1a3a',sw:8});
+  U.text($L`${num(d.score)}点　${d.rank}`,X+4,384,{font:`24px ${U.MARU}`,color:'#fff6e6',max:400});
+  if(best){U.text($L`いちばん長い星座`,X+4,440,{font:`20px ${U.MARU}`,color:'#cfd8ff'});
+   U.text($L`${NM(best)}（${best.n}本）`,X+4,480,{font:`30px ${U.FUDE}`,color:'#f3d98a',max:400})}
+  U.stamp(1110,560,44,d.nb?$L`新記録`:$L`夜明け`);
   U.footer('https://tgarashigames.com/matsuri/');
  }};
 }
@@ -436,33 +439,33 @@ function end(){
  const nb=score>S.best;if(nb)S.best=score;
  persist();
  if(score>0)[0,4,7,12].forEach((s,k)=>tone(523*2**(s/12),.6,'triangle',.04,k*.1));
- card.innerHTML=`<h1>夜があけた</h1><div class="big">${num(score)}<small style="font-size:24px">点</small></div>
- <p class="rank">${rankName(score)}</p>${nb&&score>0?'<p class="new">自分の最高記録！</p>':''}
- <div class="stats"><div><small>むすべた星座</small><b>${ST.clears}こ</b></div><div><small>いちばん長い星座</small><b>${ST.maxN?ST.maxN+'本':'—'}</b></div><div><small>最高の連続</small><b>${ST.maxStreak}回</b></div><div><small>自分の最高記録</small><b>${num(S.best)}点</b></div></div>
+ card.innerHTML=`<h1>${$L`夜があけた`}</h1><div class="big">${num(score)}<small style="font-size:24px">${$L`点`}</small></div>
+ <p class="rank">${rankName(score)}</p>${nb&&score>0?$L`<p class="new">自分の最高記録！</p>`:''}
+ <div class="stats"><div><small>${$L`むすべた星座`}</small><b>${$L`${ST.clears}こ`}</b></div><div><small>${$L`いちばん長い星座`}</small><b>${ST.maxN?$L`${ST.maxN}本`:'—'}</b></div><div><small>${$L`最高の連続`}</small><b>${$L`${ST.maxStreak}回`}</b></div><div><small>${$L`自分の最高記録`}</small><b>${$L`${num(S.best)}点`}</b></div></div>
  ${window.MShare?MShare.button():''}
- <button class="go" data-act="start">もう一回</button>
- <div class="nav"><button class="sm" data-act="home">メニュー</button><a class="sm" href="../matsuri/">お祭りにもどる</a></div>`;
+ <button class="go" data-act="start">${$L`もう一回`}</button>
+ <div class="nav"><button class="sm" data-act="home">${$L`メニュー`}</button><a class="sm" href="../matsuri/">${$L`お祭りにもどる`}</a></div>`;
  if(window.MShare)MShare.bind(card,msHoshi({score,clears:ST.clears,done:ST.done,rank:rankName(score),nb:nb&&score>0}));
  $('ov').hidden=false;card.scrollTop=0;
 }
 const howSvg=(lines,trans)=>`<svg viewBox="0 0 64 64" aria-hidden="true">${[14,32,50].map(y=>[14,32,50].map(x=>`<circle cx="${x}" cy="${y}" r="2.6" fill="#fff6d8"/>`).join('')).join('')}${lines.map(([a,b,c,d])=>`<path d="M${a} ${b}L${c} ${d}" stroke="${trans?'#dfe8ff':'#f3d98a'}" stroke-width="3" stroke-linecap="round"/>`).join('')}</svg>`;
 function home(){
  run=false;$('pz').hidden=true;
- card.innerHTML=`<h1>星むすび</h1>
- <p class="lead">ひみつの屋台へようこそ。ここは月うさぎの星座屋さん。一瞬だけ光る星座を覚えて、夜空の星をむすびなおしてね。</p>
+ card.innerHTML=`<h1>${$L`星むすび`}</h1>
+ <p class="lead">${$L`ひみつの屋台へようこそ。ここは月うさぎの星座屋さん。一瞬だけ光る星座を覚えて、夜空の星をむすびなおしてね。`}</p>
  <div class="how">
-  <div>${howSvg([[14,50,32,32],[32,32,50,32],[50,32,50,14]])}<span><b>1. 光った形を覚える</b>星座は少しのあいだだけ光って消えるよ。</span></div>
-  <div>${howSvg([[50,50,32,32],[32,32,14,32],[14,32,14,14]],1)}<span><b>2. お題どおりにむすぶ</b>「そのまま」「鏡」「池」「さかさま」「右に回す」。頭の中で形を動かしてね。</span></div>
-  <div>${howSvg([[14,14,32,14],[32,14,32,32]],1)}<span><b>3. 指でなぞる</b>星から星へなぞると線がつながるよ。同じ線をもう一度なぞると消えるよ。</span></div>
+  <div>${howSvg([[14,50,32,32],[32,32,50,32],[50,32,50,14]])}<span><b>${$L`1. 光った形を覚える`}</b>${$L`星座は少しのあいだだけ光って消えるよ。`}</span></div>
+  <div>${howSvg([[50,50,32,32],[32,32,14,32],[14,32,14,14]],1)}<span><b>${$L`2. お題どおりにむすぶ`}</b>${$L`「そのまま」「鏡」「池」「さかさま」「右に回す」。頭の中で形を動かしてね。`}</span></div>
+  <div>${howSvg([[14,14,32,14],[32,14,32,32]],1)}<span><b>${$L`3. 指でなぞる`}</b>${$L`星から星へなぞると線がつながるよ。同じ線をもう一度なぞると消えるよ。`}</span></div>
  </div>
- <p class="tiny">時間は${LEN}秒。まちがえると${PENALTY}秒へるよ。${FEVER_EVERY}回続けて当てると流れ星タイムで点数2倍。</p>
- ${S.best?`<p>自分の最高記録 <b style="font:20px var(--kazu)">${num(S.best)}</b>点（${rankName(S.best)}）</p>`:''}
- <button class="go" data-act="start">夜空をひらく</button>
- <div class="nav"><button class="sm" data-act="snd">${S.mute?'音：オフ':'音：オン'}</button><a class="sm" href="../matsuri/">お祭りにもどる</a></div>`;
+ <p class="tiny">${$L`時間は${LEN}秒。まちがえると${PENALTY}秒へるよ。${FEVER_EVERY}回続けて当てると流れ星タイムで点数2倍。`}</p>
+ ${S.best?`<p>${$L`自分の最高記録`} <b style="font:20px var(--kazu)">${num(S.best)}</b>${$L`点（${rankName(S.best)}）`}</p>`:''}
+ <button class="go" data-act="start">${$L`夜空をひらく`}</button>
+ <div class="nav"><button class="sm" data-act="snd">${S.mute?$L`音：オフ`:$L`音：オン`}</button><a class="sm" href="../matsuri/">${$L`お祭りにもどる`}</a></div>`;
  $('ov').hidden=false;card.scrollTop=0;
 }
 function pause(){if(!run)return;paused=true;
- card.innerHTML=`<h1>ひと休み</h1><p>時計は止まっているよ。</p><button class="go" data-act="resume">つづける</button><div class="nav"><button class="sm" data-act="quit">やめる</button><button class="sm" data-act="snd">${S.mute?'音：オフ':'音：オン'}</button></div>`;
+ card.innerHTML=`<h1>${$L`ひと休み`}</h1><p>${$L`時計は止まっているよ。`}</p><button class="go" data-act="resume">${$L`つづける`}</button><div class="nav"><button class="sm" data-act="quit">${$L`やめる`}</button><button class="sm" data-act="snd">${S.mute?$L`音：オフ`:$L`音：オン`}</button></div>`;
  $('ov').hidden=false}
 $('pz').onclick=pause;
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&run&&!paused)pause()});
@@ -470,7 +473,7 @@ card.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)r
  if(a==='start')start();else if(a==='home')home();
  else if(a==='resume'){paused=false;$('ov').hidden=true;btns()}
  else if(a==='quit'){run=false;Q=null;mine=new Set();setOdai();home()}
- else if(a==='snd'){S.mute=!S.mute;persist();b.textContent=S.mute?'音：オフ':'音：オン';if(!S.mute)tone(1046,.2,'sine',.04)}});
+ else if(a==='snd'){S.mute=!S.mute;persist();b.textContent=S.mute?$L`音：オフ`:$L`音：オン`;if(!S.mute)tone(1046,.2,'sine',.04)}});
 
 resize();home();requestAnimationFrame(t=>{last=t;tick(t)});
 }

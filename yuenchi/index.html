@@ -178,6 +178,7 @@ footer p{font-size:13px;margin-top:8px}
  <p>&copy; 2026 とうがらしGAMES</p>
 </div></footer>
 
+<script src="lib/tg-lang.js"></script><script src="yuenchi/lang.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -293,8 +294,8 @@ function hirobaDraw(dt){h.clearRect(0,0,HW,HH);amp=.8;const n=len();if(line.leng
  came+=dt;if(folk.length<n&&came>.13){came=0;folk.push({x:HW*(.3+random()*.4),y:HH+30,f:random()*6,c:random()*3|0,on:false})}if(folk.length>n&&!draw)folk.length=n;
  let on=0;folk.forEach((p,i)=>{const q=line[min(line.length-1,Math.floor((14+i*15)/4))]||[HW/2,HH+30],dx=q[0]-p.x,dy=q[1]-p.y,l=hypot(dx,dy),v=min(l,(calm?900:230)*dt);p.on=l<5;if(l>.5){p.x+=dx/l*v;p.y+=dy/l*v}if(p.on)on++});
  folk.slice().sort((a,b)=>a.y-b.y).forEach(guest);
- if(line.length>1){const[x,y]=line[line.length-1],o=max(0,32-x)+min(0,HW-52-x);stroke(h,[[x-6,y+3],[x-5,y-10],[x+5,y-10],[x+6,y+3]],3,PEN,'#8fd6c4',1);stroke(h,ring(x,y-15,6.5,6.5,10),3,PEN,'#ffe9cf',1);stroke(h,[[x-6,y-19],[x+7,y-19]],4);stroke(h,[[x+8,y+3],[x+9,y-31]],4);stroke(h,[[x-25+o,y-58],[x+44+o,y-60],[x+44+o,y-30],[x-24+o,y-29]],3.5,PEN,KAMI,1);h.fillStyle=PEN;h.textAlign='center';h.textBaseline='middle';h.font='17px "Yusei Magic",sans-serif';h.fillText('最後尾',x+10+o,y-50);h.font='12px "Yusei Magic",sans-serif';h.fillText(on*5+'分待ち',x+10+o,y-37)}
- if(!draw&&!told&&line.mine&&n&&on>=n){told=true;const w=n<8?[`${n}人並んだ。先頭の人は、理由を知らない。`,`${n}人並んだ。まだ友だち同士に見える。`]:n<30?[`${n}人並んだ。何の列かは、誰も知らない。`,`${n}人並んだ。線を描いただけなのに。`]:[`${n}人並んだ。もう、この列が名物です。`,`${n}人並んだ。帰るなら今です。`];retsu.textContent=w[random()*w.length|0]}
+ if(line.length>1){const[x,y]=line[line.length-1],o=max(0,32-x)+min(0,HW-52-x);stroke(h,[[x-6,y+3],[x-5,y-10],[x+5,y-10],[x+6,y+3]],3,PEN,'#8fd6c4',1);stroke(h,ring(x,y-15,6.5,6.5,10),3,PEN,'#ffe9cf',1);stroke(h,[[x-6,y-19],[x+7,y-19]],4);stroke(h,[[x+8,y+3],[x+9,y-31]],4);stroke(h,[[x-25+o,y-58],[x+44+o,y-60],[x+44+o,y-30],[x-24+o,y-29]],3.5,PEN,KAMI,1);h.fillStyle=PEN;h.textAlign='center';h.textBaseline='middle';h.font='17px "Yusei Magic",sans-serif';h.fillText($L`最後尾`,x+10+o,y-50);h.font='12px "Yusei Magic",sans-serif';h.fillText($L`${on*5}分待ち`,x+10+o,y-37)}
+ if(!draw&&!told&&line.mine&&n&&on>=n){told=true;const w=n<8?[$L`${n}人並んだ。先頭の人は、理由を知らない。`,$L`${n}人並んだ。まだ友だち同士に見える。`]:n<30?[$L`${n}人並んだ。何の列かは、誰も知らない。`,$L`${n}人並んだ。線を描いただけなのに。`]:[$L`${n}人並んだ。もう、この列が名物です。`,$L`${n}人並んだ。帰るなら今です。`];retsu.textContent=w[random()*w.length|0]}
  amp=1.5}
 hiroba.addEventListener('pointerdown',e=>{if(!e.isPrimary)return;hiroba.setPointerCapture(e.pointerId);draw=[at(e,hiroba)]});
 hiroba.addEventListener('pointermove',e=>{if(!draw||!e.isPrimary)return;const q=at(e,hiroba);draw.push([max(12,min(HW-12,q[0])),max(34,min(HH-12,q[1]))]);const l=even(draw);if(l.length>8){line=l;line.mine=true;told=false}});
@@ -306,7 +307,7 @@ const merry=$('merry'),pad=$('pad'),hint=$('padHint'),word=$('word');let m,MW,MH
 function toHorse(st){const a=st.flat(),x0=min(...a.map(q=>q[0])),x1=max(...a.map(q=>q[0])),y0=min(...a.map(q=>q[1])),y1=max(...a.map(q=>q[1])),w=max(8,x1-x0),h=max(8,y1-y0),s=1/max(w,h*1.15);
  return{st:st.map(l=>even(l,5).map(q=>[(q[0]-(x0+x1)/2)*s,(q[1]-y1)*s])),w:w*s,h:h*s,leg:.34+(h/w>1.1?.22:0),born:0,n:st.length,big:max(w,h)}}
 const SAMPLE=[[[20,60],[34,44],[70,46],[104,42],[120,20],[134,8],[140,16],[156,28],[150,36],[134,34],[126,58],[104,74],[60,76],[34,72],[20,60]],[[22,58],[8,64],[6,82]],[[136,18],[137,19]],[[120,18],[112,28],[108,40]]];
-const WORDS=h=>h.big<34?['小さい。これは虫では？','遠くの馬ですね。とても遠くの。']:h.h/h.w>1.1?['足が長い。人には言えない速さです。','首なのか体なのか、審議中です。']:h.w/h.h>2.4?['胴が長い。6人は乗れます。','これは馬というより、道です。']:h.n===1?['一筆で描いた。迷いがない馬です。','線1本でも、走れば馬です。']:h.n>12?['描きこみがすごい。本人より馬です。']:['いい馬です。どこが前かは聞きません。','走りました。馬ということにします。','園長が「うちの馬より馬だ」と言っています。'];
+const WORDS=h=>h.big<34?[$L`小さい。これは虫では？`,$L`遠くの馬ですね。とても遠くの。`]:h.h/h.w>1.1?[$L`足が長い。人には言えない速さです。`,$L`首なのか体なのか、審議中です。`]:h.w/h.h>2.4?[$L`胴が長い。6人は乗れます。`,$L`これは馬というより、道です。`]:h.n===1?[$L`一筆で描いた。迷いがない馬です。`,$L`線1本でも、走れば馬です。`]:h.n>12?[$L`描きこみがすごい。本人より馬です。`]:[$L`いい馬です。どこが前かは聞きません。`,$L`走りました。馬ということにします。`,$L`園長が「うちの馬より馬だ」と言っています。`];
 function padDraw(){d.clearRect(0,0,PW,PH);ink.concat(cur?[cur]:[]).forEach(l=>stroke(d,l.length>1?l:[l[0],[l[0][0]+.5,l[0][1]]],6))}
 pad.addEventListener('pointerdown',e=>{if(!e.isPrimary)return;pad.setPointerCapture(e.pointerId);cur=[at(e,pad)];hint.hidden=true;sendT=0;padDraw()});
 pad.addEventListener('pointermove',e=>{if(cur&&e.isPrimary){cur.push(at(e,pad));padDraw()}});
@@ -327,7 +328,7 @@ function merryDraw(dt){rot+=dt*(calm?0:.55);if(sendT&&(sendT-=dt)<=0){sendT=0;se
  stroke(m,[[cx,ap],[cx,3],[cx+20,9],[cx,15]],3.5,PEN,SORA);amp=1.5}
 
 /* ---------- 園内の通り。押すと、店や人が返事をする ---------- */
-const SAY={ue1:['いらっしゃい','塩と、塩です','できたてです','きっぷ、いりません'],nk2:['ご来園どうも','パレード中です','前へならえ','拍手、どうぞ'],yoru:[]};
+const SAY={ue1:[$L`いらっしゃい`,$L`塩と、塩です`,$L`できたてです`,$L`きっぷ、いりません`],nk2:[$L`ご来園どうも`,$L`パレード中です`,$L`前へならえ`,$L`拍手、どうぞ`],yoru:[]};
 const TORI=['ue1','nk2','yoru'].map((id,k)=>({id,k,el:$(id),bits:[],fw:[],say:null,wait:.4,jump:0}));
 for(const t of TORI)t.el.addEventListener('click',e=>{const[x,y]=at(e,t.el);if(t.k===2){t.fw.push({x,y:min(y,t.H-90),t:0,c:t.fw.length});return}
  t.jump=1;t.say={x,s:SAY[t.id][random()*SAY[t.id].length|0],t:1.7};for(let i=0;i<20;i++)t.bits.push({x,y:t.H-112,vx:(random()-.5)*230,vy:-120-random()*190,t:1.6,c:t.k?[HI,KAMI,SORA,MURA][i%4]:KAMI})});
@@ -335,7 +336,7 @@ function toriDraw(t,dt){const{c,W,H,k}=t,G=H-30,big=W>700;c.clearRect(0,0,W,H);a
  const jime=col=>{const p=Array.from({length:32},(_,i)=>[-8+i*(W+16)/31,G+sin(i*.7)*3]);stroke(c,[...p,[W+10,H+8],[-10,H+8]],4,PEN,col,1)};
  const walk=(n,v,o)=>{for(let i=0;i<n;i++){const d=(i+o)%2?1:-1,L=W+140,x=(((i*L/n+tm*(calm?0:d*(v+i%3*7)))%L)+L)%L-70;hito(c,x,G+5+i%2*5,i*2.3+o,i+o,(i+o)%4===0?1:(i+o)%4===2?2:0,d)}};
  if(k===0){const n=big?5:2;lights(c,-10,26,W+10,18,34,big?26:11);jime(HI);
-  const S=[['ポップコーン',HI,(x,b)=>{for(let i=0;i<9;i++)stroke(c,ring(x-30+i*7.5,b-4-abs(sin(i*1.7+(calm?0:tm*6)))*13,4.4,4,8),2.2,PEN,KAMI,1)}],['わたあめ',MURA,(x,b)=>{for(const i of[-1,0,1]){stroke(c,[[x+i*25,b],[x+i*25,b-14]],2.6);stroke(c,ring(x+i*25,b-25,11,12,9),2.6,PEN,i?'#ffb3a3':KAMI,1)}}],['きっぷ',PEN,(x,b)=>{stroke(c,ring(x,b-15,9,9,12),3,PEN,'#ffe9cf',1);stroke(c,[[x-11,b-20],[x+11,b-20],[x+7,b-29],[x-7,b-29]],2.8,PEN,HI,1);stroke(c,[[x-14,b],[x-9,b-6],[x+9,b-6],[x+14,b]],3,PEN,SORA,1)}]];
+  const S=[[$L`ポップコーン`,HI,(x,b)=>{for(let i=0;i<9;i++)stroke(c,ring(x-30+i*7.5,b-4-abs(sin(i*1.7+(calm?0:tm*6)))*13,4.4,4,8),2.2,PEN,KAMI,1)}],[$L`わたあめ`,MURA,(x,b)=>{for(const i of[-1,0,1]){stroke(c,[[x+i*25,b],[x+i*25,b-14]],2.6);stroke(c,ring(x+i*25,b-25,11,12,9),2.6,PEN,i?'#ffb3a3':KAMI,1)}}],[$L`きっぷ`,PEN,(x,b)=>{stroke(c,ring(x,b-15,9,9,12),3,PEN,'#ffe9cf',1);stroke(c,[[x-11,b-20],[x+11,b-20],[x+7,b-29],[x-7,b-29]],2.8,PEN,HI,1);stroke(c,[[x-14,b],[x-9,b-6],[x+9,b-6],[x+14,b]],3,PEN,SORA,1)}]];
   for(let i=0;i<n;i++){const q=S[i%3];mise(c,W*(i+.5)/n,G+2,min(132,W/n-34),q[0],q[1],q[2])}walk(big?9:4,24,0)}
  if(k===1){hata(c,-10,16,W*.5,20,26,big?14:7);hata(c,W*.5,20,W+10,14,26,big?14:7);tent(c,W*(big?.14:.2),G+3,big?190:130,big?150:112,MURA,big?8:6);tent(c,W*(big?.86:.82),G+3,big?210:128,big?164:126,SORA,big?8:6);if(big){shiro(c,W*.5,G+3,1.15);tent(c,W*.32,G+3,120,96,HI);tent(c,W*.69,G+3,120,96,HI)}else shiro(c,W*.51,G+3,.78);jime(MURA);
   /* 園長のパレード */
@@ -349,7 +350,7 @@ function toriDraw(t,dt){const{c,W,H,k}=t,G=H-30,big=W>700;c.clearRect(0,0,W,H);a
   const kr=big?112:74;kanran(c,W*(big?.8:.83),G-kr*1.28,kr,G+4,true);shiro(c,W*(big?.18:.15),G+4,big?1.35:.82);if(big)tent(c,W*.34,G+4,150,116,HI);jime('#1e1240');
   /* 出口の門 */
   const gx=W*.5,gw=big?250:176,gt=G-118;for(const d of[-1,1]){const x=gx+d*gw/2;stroke(c,[[x-13,G+4],[x-13,gt],[x+13,gt],[x+13,G+4]],3.6,PEN,HI,1);for(let y=gt+16;y<G-4;y+=24)stroke(c,[[x-11,y+12],[x+11,y]],5,KAMI);stroke(c,ring(x,gt-11,11,11,14),3.4,PEN,SORA,1)}
-  const arc=(r0)=>Array.from({length:15},(_,i)=>{const a=PI+i/14*PI;return[gx+cos(a)*(gw/2+16),gt+2+sin(a)*r0]});stroke(c,[...arc(48),[gx+gw/2+16,gt+22],[gx-gw/2-16,gt+22]],4,PEN,KAMI,1);arc(48).forEach((q,i)=>{const l=(i+(tm*3|0))%2;stroke(c,ring(q[0],q[1],5,5,8),2.6,PEN,l?SORA:HI,1)});c.font=`${big?31:25}px "Yusei Magic",sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillStyle=PEN;c.fillText('またきてね',gx,gt-4);
+  const arc=(r0)=>Array.from({length:15},(_,i)=>{const a=PI+i/14*PI;return[gx+cos(a)*(gw/2+16),gt+2+sin(a)*r0]});stroke(c,[...arc(48),[gx+gw/2+16,gt+22],[gx-gw/2-16,gt+22]],4,PEN,KAMI,1);arc(48).forEach((q,i)=>{const l=(i+(tm*3|0))%2;stroke(c,ring(q[0],q[1],5,5,8),2.6,PEN,l?SORA:HI,1)});c.font=`${big?31:25}px "Yusei Magic",sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillStyle=PEN;c.fillText($L`またきてね`,gx,gt-4);
   lights(c,-10,G-150,gx-gw/2-14,gt-8,30,big?11:4,true);lights(c,gx+gw/2+14,gt-8,W+10,G-150,30,big?11:4,true);
   for(let i=0;i<(big?5:3);i++)hito(c,gx-gw*.28+i*(big?34:44),G+8,i*2,i,i===1?1:0,i%2?1:-1)}
  for(const b of t.bits){b.t-=dt;b.vy+=520*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;stroke(c,ring(b.x,b.y,4,3.6,7),2,PEN,b.c,1)}t.bits=t.bits.filter(b=>b.t>0&&b.y<H+10);
@@ -365,7 +366,7 @@ function frame(t){const dt=min(.04,(t-(last||t))/1000);last=t;tm+=dt;if(!calm)bo
 /* 遊んでいる映像は、見えているあいだだけ流す */
 if(!calm)for(const v of document.querySelectorAll('.shot video'))new IntersectionObserver(([e])=>{e.isIntersecting?v.play().catch(()=>{}):v.pause()},{threshold:.3}).observe(v);
 /* 自己ベストは共通の記録部品（tg-records）から */
-try{const g=JSON.parse(localStorage.getItem('tg-records')).games;for(const[id,el,u]of[['coaster','best','点'],['saikoubi','best2','人'],['fusen','best3','m']])if(g[id]&&g[id].best!=null){$(el).textContent=`自己ベスト ${Math.round(g[id].best).toLocaleString('ja-JP')}${u}`;$(el).hidden=false}}catch(e){}
+try{const g=JSON.parse(localStorage.getItem('tg-records')).games;for(const[id,el,u]of[['coaster','best',$L`点`],['saikoubi','best2',$L`人`],['fusen','best3','m']])if(g[id]&&g[id].best!=null){$(el).textContent=$L`自己ベスト ${Math.round(g[id].best).toLocaleString('ja-JP')}${u}`;$(el).hidden=false}}catch(e){}
 }
 </script>
 </body>
