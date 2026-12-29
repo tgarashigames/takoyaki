@@ -24,7 +24,7 @@ for(const s of[-1,1]){mk(box(.34,8.4,.3),dark,s*3.0,4.2,WALL+.15);mk(box(.12,8,.
 const DX=1.9,beyond=mk(new THREE.PlaneGeometry(1.1,2.3),new THREE.MeshBasicMaterial({color:'#000',toneMapped:false}),DX,1.17,WALL+.13,S,false);
 for(const s of[-1,1])mk(box(.15,2.45,.24),dark,DX+s*.63,1.22,WALL+.12);mk(box(1.5,.18,.28),dark,DX,2.48,WALL+.14);
 const door=new THREE.Group();door.position.set(DX+.55,0,WALL+.18);S.add(door);mk(box(1.1,2.34,.06),wood,-.55,1.18,0,door);for(const y of[.62,1.7])mk(box(.8,.86,.03),dark,-.55,y,.03,door);
-{const t=canvasTex(512,160,g=>{g.fillStyle='#b98d4a';g.fillRect(0,0,512,160);g.strokeStyle='#2c1b10';g.lineWidth=8;g.strokeRect(8,8,496,144);g.fillStyle='#24150c';g.font='700 62px "Shippori Mincho",serif';g.textAlign='center';g.textBaseline='middle';g.fillText('開かずの扉',256,84)});mk(new THREE.PlaneGeometry(.62,.19),new THREE.MeshStandardMaterial({map:t,roughness:.4,metalness:.4}),-.55,1.32,.055,door,false)}
+{const t=canvasTex(512,160,g=>{g.fillStyle='#b98d4a';g.fillRect(0,0,512,160);g.strokeStyle='#2c1b10';g.lineWidth=8;g.strokeRect(8,8,496,144);g.fillStyle='#24150c';g.font='700 62px "Shippori Mincho",serif';g.textAlign='center';g.textBaseline='middle';g.fillText($L`開かずの扉`,256,84)});mk(new THREE.PlaneGeometry(.62,.19),new THREE.MeshStandardMaterial({map:t,roughness:.4,metalness:.4}),-.55,1.32,.055,door,false)}
 
 /* ---------- one face, painted every day ---------- */
 const faceTX=(()=>{const P=new THREE.Scene();P.background=new THREE.Color('#0d0806');const m=lk.carved({color:'#e2c4aa'}),g=new THREE.Group(),hd=new THREE.Group();g.add(hd);hd.position.set(0,-.098,.012);hd.scale.setScalar(1.05);hd.add(new THREE.Mesh(lk.carve(GOD.head),m));
@@ -89,14 +89,14 @@ const view={p:V(),l:V(),k:0};let probe=0,heard={},inFrame='',going=false;const o
 
 /* ---------- examining ---------- */
 const need=()=>!q.gate?'gate':!q.fall?'fall':!q.hung?'hang':'self';
-const HINTS={gate:['この部屋では、影に呑まれた物が消える。どければ、戻ってくる。','鉄格子の影は、横に広くて低い。','絵を横向きにして左へ。格子の影を、絵の影ですっぽり隠す。'],
-fall:['幕を開ける重りは、壁の高い鉤に止められている。','絵に触れると、縦になる。手前へ引けば、影は高く伸びる。','縦の絵を手前へ引いて、左寄りに。鉤だけを影に入れて、重りは影から出しておく。'],
-hang:['肖像は、右下の一枚だけが欠けている。','画架の上に、空の額がある。','空の額に触れてごらん。あるべき場所に掛かる。'],
-self:['消えた物は、なくなったのではない。空の額の中に、移っている。','扉が開かないなら、扉ごと消してしまえばいい。','絵を縦にして右へ。扉を影ですっぽり隠して、消えたところへ触れる。……その影の中へ、入っておいで。']};
-Object.assign(K.clues,{list4:['展示目録（四枚目）','肖像の間　全三点\n\n一　回廊の絵\n二　空の額\n三　歴代の夜警（一枚欠け）',''],
-rule4:['額の裏の走り書き','影に呑まれた物は、消える。\n\n消えた物は、額の中にいる。',''],
-faces:['歴代の夜警','日付は、一日ずつ違う。\n顔は、どれも同じだ。\n\nどれも、自分の顔だ。',''],
-door4:['扉','「開かずの扉」\n\n鍵穴も、取っ手もない。\n開かないなら、どうする。','']});
+const HINTS={gate:[$L`この部屋では、影に呑まれた物が消える。どければ、戻ってくる。`,$L`鉄格子の影は、横に広くて低い。`,$L`絵を横向きにして左へ。格子の影を、絵の影ですっぽり隠す。`],
+fall:[$L`幕を開ける重りは、壁の高い鉤に止められている。`,$L`絵に触れると、縦になる。手前へ引けば、影は高く伸びる。`,$L`縦の絵を手前へ引いて、左寄りに。鉤だけを影に入れて、重りは影から出しておく。`],
+hang:[$L`肖像は、右下の一枚だけが欠けている。`,$L`画架の上に、空の額がある。`,$L`空の額に触れてごらん。あるべき場所に掛かる。`],
+self:[$L`消えた物は、なくなったのではない。空の額の中に、移っている。`,$L`扉が開かないなら、扉ごと消してしまえばいい。`,$L`絵を縦にして右へ。扉を影ですっぽり隠して、消えたところへ触れる。……その影の中へ、入っておいで。`]};
+Object.assign(K.clues,{list4:[$L`展示目録（四枚目）`,$L`肖像の間　全三点\n\n一　回廊の絵\n二　空の額\n三　歴代の夜警（一枚欠け）`,''],
+rule4:[$L`額の裏の走り書き`,$L`影に呑まれた物は、消える。\n\n消えた物は、額の中にいる。`,''],
+faces:[$L`歴代の夜警`,$L`日付は、一日ずつ違う。\n顔は、どれも同じだ。\n\nどれも、自分の顔だ。`,''],
+door4:[$L`扉`,$L`「開かずの扉」\n\n鍵穴も、取っ手もない。\n開かないなら、どうする。`,'']});
 let gateN=false,gateR=0;const boxes={},PROX={pic:[()=>q.px,()=>.85+(q.up?.2:0),()=>q.pz,1.05,1.5,.4],frame:[()=>fr.position.x,()=>fr.position.y,()=>fr.position.z,.85,1.05,.3],gate:[()=>GX,()=>.6,()=>GZ,1,1.2,.2],hook:[()=>HK.x,()=>HK.y,()=>HK.z,.5,.6,.2],weight:[()=>WX,()=>weight.position.y,()=>WALL+.3,.55,.75,.3],door:[()=>DX,()=>1.25,()=>WALL+.2,1.4,2.4,.3],faces:[()=>0,()=>5.9,()=>WALL+.3,4.2,3.6,.1]};
 for(const k in PROX){const p=PROX[k];boxes[k]=new THREE.Mesh(box(p[3],p[4],p[5]),GH)}
 const place=()=>{for(const k in PROX){const p=PROX[k];boxes[k].position.set(p[0](),p[1](),p[2]());boxes[k].updateMatrixWorld()}};
@@ -107,38 +107,38 @@ const FLOOR=V(.1,FC,-1.05);
 function sync(){ang=q.up?Math.PI/2:0;poseP();fr.rotation.set(0,0,0);if(q.hung)fr.position.copy(bare);else fr.position.copy(q.gate?FLOOR:V(GX,FC,-1.95));easel.position.set(q.gate?FLOOR.x:GX,0,q.gate?FLOOR.z:-1.95);hang(q.fall?W0:W1);ropeA.visible=!q.fall;span(ropeA,HK.y-.02,PY);open(q.fall?1:0);painted.material.opacity=selfie.material.opacity=0;backing.material.opacity=q.hung?1:0;inFrame='';view.k=0;dim=1;door.rotation.y=0;beyond.material.color.set('#150d0a');heard={};probe=0;going=false;fov(40);for(const k in vanish){vanish[k].a=1;vanish[k].off=false}}
 
 /* ---------- events ---------- */
-async function roll(){K.busy=true;say('鉄格子が、消えた。');await wait(.9);K.sfx('drag');const a=fr.position.clone(),b=V(GX+.1,FC,-1.15);const mv=()=>easel.position.set(fr.position.x,0,fr.position.z);await anim(1,k=>{fr.position.lerpVectors(a,b,ease(k));mv()});await anim(1.3,k=>{fr.position.lerpVectors(b,FLOOR,ease(k));mv()});q.gate=1;K.sfx('step2',{r:.6,v:.9});learn('rule4');K.reset();K.save();say('奥の画架が、空の額を載せて滑り出てきた。');await wait(1);K.busy=false}
-async function hangUp(){K.busy=true;const a=fr.position.clone(),r0=fr.rotation.x;say('空の額を持ち上げる。手を離れて、上がっていく。');await anim(2.6,k=>{const e=ease(k);fr.position.lerpVectors(a,bare,e);fr.position.z+=.6*Math.sin(e*Math.PI);fr.rotation.x=r0*(1-e);backing.material.opacity=e});K.sfx('bolt',{r:1.15});q.hung=1;K.reset();K.save();say('右下の、最後の場所に収まった。中は、まだ空だ。');await wait(1);K.busy=false}
-async function drop(){K.busy=true;say('鉤が消えた。綱が、走る。');ropeA.visible=false;K.sfx('cage',{r:1.2});await anim(.55,k=>hang(W1+(W0-W1)*k*k));K.sfx('close');K.sfx('bolt',{v:.7,r:.8});spark.at(WX,.1,WALL+.4,.4,.04);await wait(.3);K.sfx('cage',{v:.7});K.sfx('drag',{v:.5,r:1.3,t:.2});await anim(2.4,k=>open(ease(k)));q.fall=1;learn('faces');K.reset();K.save();say('幕の奥に、夜警の肖像が並んでいる。');await wait(1.4);if(!K.calm){view.p.set(-.2,5.9,WALL+4.6);view.l.set(-.2,5.85,WALL);await anim(2,k=>view.k=ease(k))}say('どれも、自分の顔だ。');await wait(3.4);say('日付だけが、一日ずつ違う。右下の一枚が、まだない。');await wait(3.4);if(!K.calm)await anim(1.4,k=>view.k=1-ease(k));view.k=0;K.busy=false}
-async function through(){going=true;K.busy=true;K.reset();K.chrome(false);K.hush(2.5);say('影の中へ、足を踏み入れる。');let c=0;view.p.set(DX,1.6,WALL+.7);view.l.set(DX,1.5,WALL-1);if(!K.calm)await anim(3.4,k=>{const e=ease(k);view.k=e;view.p.y=1.6+.03*Math.sin(k*22);fov(40+20*e);dim=1-.985*Math.max(0,(k-.55)/.45);if(k*6>c){c++;K.step()}});else await anim(1.2,k=>dim=1-.985*k);
- say('影に呑まれた物は、消える。');await wait(3);say('……物だけでは、なかった。');await wait(2.8);const b=bare;if(!K.calm){view.p.set(b.x-.1,b.y+.05,WALL+2.3);view.l.set(b.x,b.y,WALL);view.k=1;fov(40)}else view.k=0;await anim(2,k=>dim=.015+.985*ease(k));say('消えた物は、額の中にいる。');await wait(2.4);K.sfx('dread');await anim(3.6,k=>{selfie.material.opacity=ease(k)});await wait(1);say('最後の一枚は、自分だった。');await wait(3.6);if(!K.calm)await anim(3,k=>{const e=ease(k);view.p.set(b.x-.1+(-.2-b.x+.1)*e,b.y+.05+(5.9-b.y-.05)*e,WALL+2.3+5.2*e);view.l.set(b.x+(-.2-b.x)*e,b.y+(5.85-b.y)*e,WALL)});say('夜警の肖像が、すべてそろった。');await wait(3.4);await anim(1.8,k=>dim=1-.985*k);await wait(.8);q.done=1;K.busy=false;K.finish()}
-function judge(){if(!q.gate){const g=vanish.gate.off,f=vanish.frame.off;if(g&&!f)roll();else if(g&&f)say('格子が消えた。奥の額まで、一緒に消えた。');return}
- if(!q.fall){const h=vanish.hook.off,w=vanish.weight.off;if(h&&!w)drop();else if(h&&w)say('鉤が消えた。重りも消えた。綱は、張ったまま動かない。');return}
- if(vanish.door.off)say(q.hung?'扉が、消えた。額の中に、扉の絵がある。':'扉が消えた。奥に、暗い廊下が見える。')}
+async function roll(){K.busy=true;say($L`鉄格子が、消えた。`);await wait(.9);K.sfx('drag');const a=fr.position.clone(),b=V(GX+.1,FC,-1.15);const mv=()=>easel.position.set(fr.position.x,0,fr.position.z);await anim(1,k=>{fr.position.lerpVectors(a,b,ease(k));mv()});await anim(1.3,k=>{fr.position.lerpVectors(b,FLOOR,ease(k));mv()});q.gate=1;K.sfx('step2',{r:.6,v:.9});learn('rule4');K.reset();K.save();say($L`奥の画架が、空の額を載せて滑り出てきた。`);await wait(1);K.busy=false}
+async function hangUp(){K.busy=true;const a=fr.position.clone(),r0=fr.rotation.x;say($L`空の額を持ち上げる。手を離れて、上がっていく。`);await anim(2.6,k=>{const e=ease(k);fr.position.lerpVectors(a,bare,e);fr.position.z+=.6*Math.sin(e*Math.PI);fr.rotation.x=r0*(1-e);backing.material.opacity=e});K.sfx('bolt',{r:1.15});q.hung=1;K.reset();K.save();say($L`右下の、最後の場所に収まった。中は、まだ空だ。`);await wait(1);K.busy=false}
+async function drop(){K.busy=true;say($L`鉤が消えた。綱が、走る。`);ropeA.visible=false;K.sfx('cage',{r:1.2});await anim(.55,k=>hang(W1+(W0-W1)*k*k));K.sfx('close');K.sfx('bolt',{v:.7,r:.8});spark.at(WX,.1,WALL+.4,.4,.04);await wait(.3);K.sfx('cage',{v:.7});K.sfx('drag',{v:.5,r:1.3,t:.2});await anim(2.4,k=>open(ease(k)));q.fall=1;learn('faces');K.reset();K.save();say($L`幕の奥に、夜警の肖像が並んでいる。`);await wait(1.4);if(!K.calm){view.p.set(-.2,5.9,WALL+4.6);view.l.set(-.2,5.85,WALL);await anim(2,k=>view.k=ease(k))}say($L`どれも、自分の顔だ。`);await wait(3.4);say($L`日付だけが、一日ずつ違う。右下の一枚が、まだない。`);await wait(3.4);if(!K.calm)await anim(1.4,k=>view.k=1-ease(k));view.k=0;K.busy=false}
+async function through(){going=true;K.busy=true;K.reset();K.chrome(false);K.hush(2.5);say($L`影の中へ、足を踏み入れる。`);let c=0;view.p.set(DX,1.6,WALL+.7);view.l.set(DX,1.5,WALL-1);if(!K.calm)await anim(3.4,k=>{const e=ease(k);view.k=e;view.p.y=1.6+.03*Math.sin(k*22);fov(40+20*e);dim=1-.985*Math.max(0,(k-.55)/.45);if(k*6>c){c++;K.step()}});else await anim(1.2,k=>dim=1-.985*k);
+ say($L`影に呑まれた物は、消える。`);await wait(3);say($L`……物だけでは、なかった。`);await wait(2.8);const b=bare;if(!K.calm){view.p.set(b.x-.1,b.y+.05,WALL+2.3);view.l.set(b.x,b.y,WALL);view.k=1;fov(40)}else view.k=0;await anim(2,k=>dim=.015+.985*ease(k));say($L`消えた物は、額の中にいる。`);await wait(2.4);K.sfx('dread');await anim(3.6,k=>{selfie.material.opacity=ease(k)});await wait(1);say($L`最後の一枚は、自分だった。`);await wait(3.6);if(!K.calm)await anim(3,k=>{const e=ease(k);view.p.set(b.x-.1+(-.2-b.x+.1)*e,b.y+.05+(5.9-b.y-.05)*e,WALL+2.3+5.2*e);view.l.set(b.x+(-.2-b.x)*e,b.y+(5.85-b.y)*e,WALL)});say($L`夜警の肖像が、すべてそろった。`);await wait(3.4);await anim(1.8,k=>dim=1-.985*k);await wait(.8);q.done=1;K.busy=false;K.finish()}
+function judge(){if(!q.gate){const g=vanish.gate.off,f=vanish.frame.off;if(g&&!f)roll();else if(g&&f)say($L`格子が消えた。奥の額まで、一緒に消えた。`);return}
+ if(!q.fall){const h=vanish.hook.off,w=vanish.weight.off;if(h&&!w)drop();else if(h&&w)say($L`鉤が消えた。重りも消えた。綱は、張ったまま動かない。`);return}
+ if(vanish.door.off)say(q.hung?$L`扉が、消えた。額の中に、扉の絵がある。`:$L`扉が消えた。奥に、暗い廊下が見える。`)}
 
 /* the room as it was on the round: the curtain down, the big picture standing by the wall */
 let filming=false;function film(on){filming=on;q={...NEW,px:on?.15:NEW.px,pz:on?-.5:NEW.pz};sync();if(on){paintAll();lk.onTex(()=>{lk.surround(S);S.environmentIntensity=.34})}}
 /* ---------- hooks for the page ---------- */
 return{scene:S,boxes,place,view,q:()=>q,get form(){return Object.keys(vanish).filter(k=>vanish[k].off).join('+')+(q.gate?' G':'')+(q.fall?' F':'')+(q.hung?' H':'')+' ['+inFrame+']'},set(o){Object.assign(q,o);ang=q.up?Math.PI/2:0},judge:()=>probe=.5,
  film,
- start(o){if(filming)film(false);q={...NEW,...(o&&o.v===2?o:{})};if(q.done)q={...NEW};T.copy(L0);L.copy(L0);LM.set(0,-60,0);learn('list4');K.bag(null);K.pocket(false);document.getElementById('tools').style.visibility='hidden';sync();paintAll();lk.onTex(()=>{faceTX.paint();lk.surround(S);S.environmentIntensity=.34});say('いつ椅子を立ったのか、覚えていない。影は、先に行ったままだ。')},
+ start(o){if(filming)film(false);q={...NEW,...(o&&o.v===2?o:{})};if(q.done)q={...NEW};T.copy(L0);L.copy(L0);LM.set(0,-60,0);learn('list4');K.bag(null);K.pocket(false);document.getElementById('tools').style.visibility='hidden';sync();paintAll();lk.onTex(()=>{faceTX.paint();lk.surround(S);S.environmentIntensity=.34});say($L`いつ椅子を立ったのか、覚えていない。影は、先に行ったままだ。`)},
  data:()=>({...q}),
  grab(r){return pick(r,['pic'])||'none'},
  drag(k,dx,scale,dy){if(k==='pic'){q.px=Math.max(-1.45,Math.min(1.45,q.px+dx*scale(q.pz)));q.pz=Math.max(-.85,Math.min(1.75,q.pz+dy*scale(q.pz)*2.4))}else return;if(Math.random()<.1)K.scrape()},
  key(d){q.px=Math.max(-1.45,Math.min(1.45,q.px+d*.06));probe=.5},
  hint:()=>HINTS[need()],
  tap(r){const n=pick(r,Object.keys(PROX));if(!n)return;click();
-  if(n==='pic'){q.up=1-q.up;K.sfx('step4',{r:1.3,v:.6});say(q.up?'絵を、縦に立てた。':'絵を、横に寝かせた。');probe=.9}
-  else if(n==='frame'){if(!q.gate)say('格子の奥に、空の額がある。この格子が無くなれば、動かせそうだ。');else if(q.hung)say(inFrame?'消えたはずの物が、描かれている。':'まだ空の、最後の額。');else if(!q.fall)say('空の額。どこかの壁から、外されたものらしい。');else hangUp()}
-  else if(n==='gate'){K.sfx('rattle');gateR=1;say((gateN=!gateN)?'押しても、鉄格子はびくともしない。この格子が無くなれば、奥の額を動かせそうだ。':'鍵穴は潰されている。開けるのは無理だ。……無くなってしまえば、いいのだけれど。')}
-  else if(n==='hook')say(q.fall?'綱は、もうない。':'高い所の鉤。綱を留めている。手は届かない。');
-  else if(n==='weight')say(q.fall?'落ちた重り。床板が、へこんでいる。':'幕の綱につながった重り。落ちたがっている。');
-  else if(n==='door'){if(vanish.door.off){if(q.hung)through();else say('扉のあった所に、暗い廊下が見える。……額が、ひとつ空いたままだ。')}else{learn('door4');say('「開かずの扉」。鍵穴も、取っ手もない。')}}
-  else if(n==='faces'){if(q.fall){learn('faces');say(q.hung?'どれも、自分の顔だ。':'どれも、自分の顔だ。右下だけが、空いている。')}else say('重い幕が下りている。奥に、額縁の角がのぞいている。')}},
+  if(n==='pic'){q.up=1-q.up;K.sfx('step4',{r:1.3,v:.6});say(q.up?$L`絵を、縦に立てた。`:$L`絵を、横に寝かせた。`);probe=.9}
+  else if(n==='frame'){if(!q.gate)say($L`格子の奥に、空の額がある。この格子が無くなれば、動かせそうだ。`);else if(q.hung)say(inFrame?$L`消えたはずの物が、描かれている。`:$L`まだ空の、最後の額。`);else if(!q.fall)say($L`空の額。どこかの壁から、外されたものらしい。`);else hangUp()}
+  else if(n==='gate'){K.sfx('rattle');gateR=1;say((gateN=!gateN)?$L`押しても、鉄格子はびくともしない。この格子が無くなれば、奥の額を動かせそうだ。`:$L`鍵穴は潰されている。開けるのは無理だ。……無くなってしまえば、いいのだけれど。`)}
+  else if(n==='hook')say(q.fall?$L`綱は、もうない。`:$L`高い所の鉤。綱を留めている。手は届かない。`);
+  else if(n==='weight')say(q.fall?$L`落ちた重り。床板が、へこんでいる。`:$L`幕の綱につながった重り。落ちたがっている。`);
+  else if(n==='door'){if(vanish.door.off){if(q.hung)through();else say($L`扉のあった所に、暗い廊下が見える。……額が、ひとつ空いたままだ。`)}else{learn('door4');say($L`「開かずの扉」。鍵穴も、取っ手もない。`)}}
+  else if(n==='faces'){if(q.fall){learn('faces');say(q.hung?$L`どれも、自分の顔だ。`:$L`どれも、自分の顔だ。右下だけが、空いている。`)}else say($L`重い幕が下りている。奥に、額縁の角がのぞいている。`)}},
  notice(){probe=.35;K.save()},
  update(dt,t){gateR=Math.max(0,gateR-dt*2.2);vanish.gate.g.position.x=GX+(q.gate?0:.022*Math.sin(gateR*38)*gateR);if(filming)L.copy(T);else{T.copy(L0);LM.set(0,-60,0);L.set(L0.x+(K.calm?0:.012*Math.sin(t*.7)),L0.y+(K.calm?0:.008*Math.sin(t*1.13)),L0.z)}spark.step(dt);
   const to=q.up?Math.PI/2:0;ang+=(to-ang)*(1-Math.exp(-dt*11));poseP();frPool.position.x=easel.position.x;frPool.position.z=easel.position.z;picM.color.setScalar(filming?.3:Math.min(.9,((L0.z-q.pz)/3.1)**1.35));
-  const settled=Math.abs(to-ang)<.1;for(const k in vanish){const v=vanish[k],gone=settled&&!going&&inside(v.r())&&!(k==='frame'&&q.hung)&&!(k==='hook'&&q.fall)||going&&k==='door';if(gone!==v.off){v.off=gone;if(K.playing&&!K.busy){K.sfx('shadow',gone?{at:2.55,v:.55,d:1.6,r:1.1}:{at:1.9,v:.35,d:.7,r:1.2});if(gone)once('v'+k,{gate:'鉄格子が、影に呑まれて消えた。',hook:'鉤が、影に呑まれて消えた。',weight:'重りが、影に呑まれて消えた。',door:'扉が、影に呑まれて消えた。',frame:'額が消えた。影に、呑まれた。'}[k])}}
+  const settled=Math.abs(to-ang)<.1;for(const k in vanish){const v=vanish[k],gone=settled&&!going&&inside(v.r())&&!(k==='frame'&&q.hung)&&!(k==='hook'&&q.fall)||going&&k==='door';if(gone!==v.off){v.off=gone;if(K.playing&&!K.busy){K.sfx('shadow',gone?{at:2.55,v:.55,d:1.6,r:1.1}:{at:1.9,v:.35,d:.7,r:1.2});if(gone)once('v'+k,{gate:$L`鉄格子が、影に呑まれて消えた。`,hook:$L`鉤が、影に呑まれて消えた。`,weight:$L`重りが、影に呑まれて消えた。`,door:$L`扉が、影に呑まれて消えた。`,frame:$L`額が消えた。影に、呑まれた。`}[k])}}
    v.a+=((v.off?0:1)-v.a)*Math.min(1,dt*9);if(v.off&&v.a<.02)v.a=0;v.g.visible=v.a>.01;for(const m of v.ms)if(!m.isMeshLambertMaterial)m.opacity=v.a}
   /* what is missing from the room is in the frame */
   if(q.hung){const k=['door','weight','hook','gate'].find(k=>vanish[k].off)||'';if(k!==inFrame){if(k){painted.material.map=shots[k];painted.material.needsUpdate=true}inFrame=k}painted.material.opacity+=((inFrame?1:0)-painted.material.opacity)*Math.min(1,dt*7)}

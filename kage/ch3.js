@@ -110,14 +110,14 @@ const near=()=>Math.abs(chair.position.x-REACH)<.26;
 
 /* ---------- examining ---------- */
 const need=()=>!q.latch?'latch':!q.open?'open':!q.key?'key':'next';
-const HINTS={latch:['この部屋で動くのは、時計の針だけではないけれど、最初は針だ。','針を戻すと、影だけがさっきへ戻る。替えたばかりの蝋燭は、いまより背が高い。','一時半のあたりまで針を戻して。伸びた影が、左の高い留め金を押し上げる。'],
-open:['鳥籠が降りてきた。籠は、空だ。いまは。','二時より前、籠の影には鳥がいる。扉は閉まっている。','籠に触れて、扉を開けてごらん。'],
-key:['扉は開いた。でも、さっきの鳥は、まだ気づいていない。','開けたまま、鳥のいた時刻へ戻ってごらん。それから、ゆっくり進める。','二時より前まで針を戻し、そのまま二時二十分まで進めて。鳥が、くわえた物を時計へ運ぶ。'],
-next:['針は、いまより先へ行けるようになった。','これから起きることを、影が先にする。その手は、まだ届いていない。','椅子を扉の前へ動かしておく。それから針を三時へ。影が椅子に乗って、開けてくれる。座るのは、そのあとでいい。']};
-Object.assign(K.clues,{me3:['自分の影','開けてきた扉の向こうで、\n銅像に渡した灯がともっている。\nその光が、背中から自分の影を映している。\n\nこの部屋の影は、体ではなく、時計に従う。',''],list3:['展示目録（三枚目）','時計の間　全三点\n\n一　蝋燭\n二　鳥籠\n三　椅子',''],
-rounds:['見回り簿（今夜）','一時二十分　　蝋燭を替える\n二時　　　　　鳥に餌をやる\n二時二十分　　楽器の間へ\n二時三十分　　彫刻の間　見回り終わり\n\n二時四十七分　椅子で休む\n\n最後の行だけ、書いた覚えがない。',''],
-clock3:['大時計','二時四十五分。\n「ここでは、影だけが時を守る」と彫られている。',''],
-light3:['灯','ランプは、銅像に渡した。\n灯は、自分の背中の側から差している。',''],cords3:['消えた頁','破り取られている。','']});
+const HINTS={latch:[$L`この部屋で動くのは、時計の針だけではないけれど、最初は針だ。`,$L`針を戻すと、影だけがさっきへ戻る。替えたばかりの蝋燭は、いまより背が高い。`,$L`一時半のあたりまで針を戻して。伸びた影が、左の高い留め金を押し上げる。`],
+open:[$L`鳥籠が降りてきた。籠は、空だ。いまは。`,$L`二時より前、籠の影には鳥がいる。扉は閉まっている。`,$L`籠に触れて、扉を開けてごらん。`],
+key:[$L`扉は開いた。でも、さっきの鳥は、まだ気づいていない。`,$L`開けたまま、鳥のいた時刻へ戻ってごらん。それから、ゆっくり進める。`,$L`二時より前まで針を戻し、そのまま二時二十分まで進めて。鳥が、くわえた物を時計へ運ぶ。`],
+next:[$L`針は、いまより先へ行けるようになった。`,$L`これから起きることを、影が先にする。その手は、まだ届いていない。`,$L`椅子を扉の前へ動かしておく。それから針を三時へ。影が椅子に乗って、開けてくれる。座るのは、そのあとでいい。`]};
+Object.assign(K.clues,{me3:[$L`自分の影`,$L`開けてきた扉の向こうで、\n銅像に渡した灯がともっている。\nその光が、背中から自分の影を映している。\n\nこの部屋の影は、体ではなく、時計に従う。`,''],list3:[$L`展示目録（三枚目）`,$L`時計の間　全三点\n\n一　蝋燭\n二　鳥籠\n三　椅子`,''],
+rounds:[$L`見回り簿（今夜）`,$L`一時二十分　　蝋燭を替える\n二時　　　　　鳥に餌をやる\n二時二十分　　楽器の間へ\n二時三十分　　彫刻の間　見回り終わり\n\n二時四十七分　椅子で休む\n\n最後の行だけ、書いた覚えがない。`,''],
+clock3:[$L`大時計`,$L`二時四十五分。\n「ここでは、影だけが時を守る」と彫られている。`,''],
+light3:[$L`灯`,$L`ランプは、銅像に渡した。\n灯は、自分の背中の側から差している。`,''],cords3:[$L`消えた頁`,$L`破り取られている。`,'']});
 const boxes={},PROX={me:[()=>L0.x+(you.position.x-L0.x)*QK,1.05,WALL+.06,.85,1.7,.05],clk:[()=>CK.x,CK.y,WALL+.2,2.4,2.4,.2],chair:[()=>chair.position.x,.55,PZ,.62,1.2,.5],cage:[()=>PU.x,()=>cage.position.y+.05,PZ,.75,.95,.5],cand:[()=>CX,.75,CZ,.4,1.0,.4],latch:[()=>SX-.05,LY+.05,WALL+.15,.8,.6,.2],door:[()=>DX,1.25,WALL+.2,1.4,2.4,.3],bolt:[()=>DX,3.02,WALL+.2,.8,.95,.2],desk:[()=>DK.x,.75,DK.z,1.3,1.4,.7]};
 for(const k in PROX){const p=PROX[k];boxes[k]=new THREE.Mesh(box(p[3],p[4],p[5]),GH)}
 const place=()=>{for(const k in PROX){const p=PROX[k];boxes[k].position.set(p[0](),typeof p[1]==='function'?p[1]():p[1],p[2]);boxes[k].updateMatrixWorld()}};
@@ -127,44 +127,44 @@ const fov=v=>{if(K.cam.fov!==v){K.cam.fov=v;K.cam.updateProjectionMatrix()}};
 function sync(){min=shown=NOW;chair.position.x=q.x;hang(q.latch?LO:HI);lever.rotation.z=q.latch?.95:0;rope.visible=!q.latch;cdoor.rotation.y=q.open?2.0:0;windG.visible=!!q.key;windG.rotation.z=0;windG.position.z=WALL+.3;kM.emissiveIntensity=0;bolt.position.y=BY;door.rotation.y=0;beyond.visible=false;dim=1;sway=0;falling=opened=gone=cine=false;phase=pose=0;view.k=0;fov(40);door.visible=true;heard={};climb=arm=0;you.scale.setScalar(1);you.position.set(STAND,0,PZ);}
 
 /* ---------- events ---------- */
-async function drop(){K.busy=true;min=88;K.sfx('bolt');say('留め金が、影に押し上げられて外れた。');await anim(.35,k=>lever.rotation.z=.32+.63*k);rope.visible=false;K.sfx('cage');await anim(1.0,k=>hang(HI+(LO-HI)*k*k));K.sfx('cage',{r:.8,v:.8});await anim(.9,k=>{hang(LO+.09*Math.sin(k*9)*(1-k))});hang(LO);cage.rotation.y=0;q.latch=1;K.reset();K.save();await wait(.3);say('鳥籠が、手の届く所まで降りてきた。');K.busy=false}
-async function bring(){K.busy=true;min=141;K.sfx('shadow',{t:.1});await wait(1.0);say('影に、形が返っていく。');windG.visible=true;windG.position.z=WALL+.3;windG.rotation.z=0;beak.visible=false;spark.at(HO.x,HO.y,WALL+.35,.18,.12);await anim(1.7,k=>{const e=ease(k);windG.scale.set(1,1,.03+.97*e);kM.emissiveIntensity=.6*Math.sin(k*Math.PI)});kM.emissiveIntensity=0;q.key=1;await wait(.4);for(let i=0;i<4;i++){if(!(i%2))K.sfx('wind',{at:i?1.15:0,d:.95});await anim(.5,k=>windG.rotation.z=-(i+ease(k))*Math.PI/2)}say('巻き鍵が、ひとりでに回った。時計が、息を吹き返す。');for(let i=0;i<4;i++)K.sfx(i%2?'tock':'tick',{t:.3+i*.5,v:1.4});K.reset();K.save();await wait(1);K.busy=false}
+async function drop(){K.busy=true;min=88;K.sfx('bolt');say($L`留め金が、影に押し上げられて外れた。`);await anim(.35,k=>lever.rotation.z=.32+.63*k);rope.visible=false;K.sfx('cage');await anim(1.0,k=>hang(HI+(LO-HI)*k*k));K.sfx('cage',{r:.8,v:.8});await anim(.9,k=>{hang(LO+.09*Math.sin(k*9)*(1-k))});hang(LO);cage.rotation.y=0;q.latch=1;K.reset();K.save();await wait(.3);say($L`鳥籠が、手の届く所まで降りてきた。`);K.busy=false}
+async function bring(){K.busy=true;min=141;K.sfx('shadow',{t:.1});await wait(1.0);say($L`影に、形が返っていく。`);windG.visible=true;windG.position.z=WALL+.3;windG.rotation.z=0;beak.visible=false;spark.at(HO.x,HO.y,WALL+.35,.18,.12);await anim(1.7,k=>{const e=ease(k);windG.scale.set(1,1,.03+.97*e);kM.emissiveIntensity=.6*Math.sin(k*Math.PI)});kM.emissiveIntensity=0;q.key=1;await wait(.4);for(let i=0;i<4;i++){if(!(i%2))K.sfx('wind',{at:i?1.15:0,d:.95});await anim(.5,k=>windG.rotation.z=-(i+ease(k))*Math.PI/2)}say($L`巻き鍵が、ひとりでに回った。時計が、息を吹き返す。`);for(let i=0;i<4;i++)K.sfx(i%2?'tock':'tick',{t:.3+i*.5,v:1.4});K.reset();K.save();await wait(1);K.busy=false}
 let tired=0,meN=0;
-async function leave(){K.busy=true;opened=true;min=179;K.sfx('bolt');say('影の手が、かんぬきを押し上げた。');await anim(.9,k=>bolt.position.y=BY+.34*ease(k));await wait(.5);beyond.visible=true;K.sfx('open');await anim(2,k=>door.rotation.y=1.7*ease(k));say('まだ触れていない扉が、開いた。');await wait(2.8);say('二時五十九分の自分が、先に開けたのだ。');await wait(3);
- say('針が、ひとりでに「今」へ戻っていく。');await anim(3.2,k=>min=shown=179-14*ease(k));K.sfx('tock',{v:1.6,r:.8});await wait(1);say('二時四十五分。扉は、開いたままだ。');K.reset();tired=0;phase=1;K.busy=false}
+async function leave(){K.busy=true;opened=true;min=179;K.sfx('bolt');say($L`影の手が、かんぬきを押し上げた。`);await anim(.9,k=>bolt.position.y=BY+.34*ease(k));await wait(.5);beyond.visible=true;K.sfx('open');await anim(2,k=>door.rotation.y=1.7*ease(k));say($L`まだ触れていない扉が、開いた。`);await wait(2.8);say($L`二時五十九分の自分が、先に開けたのだ。`);await wait(3);
+ say($L`針が、ひとりでに「今」へ戻っていく。`);await anim(3.2,k=>min=shown=179-14*ease(k));K.sfx('tock',{v:1.6,r:.8});await wait(1);say($L`二時四十五分。扉は、開いたままだ。`);K.reset();tired=0;phase=1;K.busy=false}
 /* first person: the walk to the chair, and what gets up from it */
 const eye=()=>V(chair.position.x+.0,1.2,PZ+.16);
 async function blink(f,d=.35){await anim(.45,k=>dim=1-.985*ease(k));f&&f();await wait(d);await anim(.7,k=>dim=.015+.985*ease(k))}
-async function settle(){K.busy=true;phase=2;K.chrome(false);K.hush(.03);K.sfx('chime');say('二時四十七分。時計が鳴る。');await wait(2.8);say('急に、体が重くなった。');await wait(2.2);say('少しだけ。少しだけ、座ろう。');
- view.p.copy(eye());view.l.set(chair.position.x*QK+.02,1.62,WALL);let st=0;await anim(K.calm?.1:6.5,k=>{const e=ease(k);view.k=e;view.p.y=1.2+.42*(1-Math.max(0,k-.82)/.18)+(K.calm?0:.02*Math.sin(k*30)*(1-k));fov(40+26*e);if(k<.85&&k*9>st){st++;K.step()}});K.sfx('step3',{r:.7,v:.9});say('椅子に、腰を下ろした。');cine=true;await wait(3);
- say('背中からの灯が、座った自分を壁に映している。');await wait(3);say('まぶたが、重い。');await blink();await wait(1.6);await blink(null,.8);await wait(1.2);
- await blink(()=>{pose=0;sit(0);you.pace(0,0);you.position.set(chair.position.x+.02,0,PZ);you.rotation.y=Math.PI},1.4);await wait(1.4);say('影が、立っている。');await wait(3);say('あなたは、座っている。');await wait(3.4);say('影は、時計に従う。さっき針を進めて見たとおりに、動きはじめる。');await wait(4.2);
- you.rotation.y=0;K.sfx('dread');say('影は一度だけ、こちらを振り返った。');await wait(3.4);say('立ち上がろうとした。体が、動かない。……毎晩、ここで動かなくなる。');await wait(3);
- you.rotation.y=Math.PI;say('影だけが、扉を出ていく。');const x=you.position.x,W1=V(DX,0,WALL+.35),W2=V(DX+.1,0,-5.7);await anim(2.6,k=>{you.position.set(x+(W1.x-x)*k,0,PZ+(W1.z-PZ)*k);you.rotation.y=Math.PI*(1-.62*Math.min(1,k*2.2));you.pace(k*11,1)});await anim(4.6,k=>{you.position.lerpVectors(W1,W2,k);you.rotation.y=-Math.PI/2;you.pace(11+k*18,1)});await anim(2,k=>{you.position.set(W2.x+2.2*k,0,W2.z);you.rotation.y=Math.PI;you.pace(29+k*8,1)});you.visible=false;gone=true;await wait(1.2);
- say('扉が、向こう側から閉まる。');K.sfx('open',{r:.85,v:.8});await anim(2.6,k=>door.rotation.y=1.7*(1-ease(k)));beyond.visible=false;K.sfx('close');await wait(2.2);
- say('灯が、背中の側で揺れた。');anim(8,k=>sway=.5*Math.sin(k*Math.PI*4)*(1-k*.5));await wait(3);say('椅子の影が揺れる。');await wait(3);say('そこに、あなたの影はない。');await wait(4);await anim(2.4,k=>dim=1-.985*k);await wait(1);q.done=1;K.busy=false;K.finish()}
+async function settle(){K.busy=true;phase=2;K.chrome(false);K.hush(.03);K.sfx('chime');say($L`二時四十七分。時計が鳴る。`);await wait(2.8);say($L`急に、体が重くなった。`);await wait(2.2);say($L`少しだけ。少しだけ、座ろう。`);
+ view.p.copy(eye());view.l.set(chair.position.x*QK+.02,1.62,WALL);let st=0;await anim(K.calm?.1:6.5,k=>{const e=ease(k);view.k=e;view.p.y=1.2+.42*(1-Math.max(0,k-.82)/.18)+(K.calm?0:.02*Math.sin(k*30)*(1-k));fov(40+26*e);if(k<.85&&k*9>st){st++;K.step()}});K.sfx('step3',{r:.7,v:.9});say($L`椅子に、腰を下ろした。`);cine=true;await wait(3);
+ say($L`背中からの灯が、座った自分を壁に映している。`);await wait(3);say($L`まぶたが、重い。`);await blink();await wait(1.6);await blink(null,.8);await wait(1.2);
+ await blink(()=>{pose=0;sit(0);you.pace(0,0);you.position.set(chair.position.x+.02,0,PZ);you.rotation.y=Math.PI},1.4);await wait(1.4);say($L`影が、立っている。`);await wait(3);say($L`あなたは、座っている。`);await wait(3.4);say($L`影は、時計に従う。さっき針を進めて見たとおりに、動きはじめる。`);await wait(4.2);
+ you.rotation.y=0;K.sfx('dread');say($L`影は一度だけ、こちらを振り返った。`);await wait(3.4);say($L`立ち上がろうとした。体が、動かない。……毎晩、ここで動かなくなる。`);await wait(3);
+ you.rotation.y=Math.PI;say($L`影だけが、扉を出ていく。`);const x=you.position.x,W1=V(DX,0,WALL+.35),W2=V(DX+.1,0,-5.7);await anim(2.6,k=>{you.position.set(x+(W1.x-x)*k,0,PZ+(W1.z-PZ)*k);you.rotation.y=Math.PI*(1-.62*Math.min(1,k*2.2));you.pace(k*11,1)});await anim(4.6,k=>{you.position.lerpVectors(W1,W2,k);you.rotation.y=-Math.PI/2;you.pace(11+k*18,1)});await anim(2,k=>{you.position.set(W2.x+2.2*k,0,W2.z);you.rotation.y=Math.PI;you.pace(29+k*8,1)});you.visible=false;gone=true;await wait(1.2);
+ say($L`扉が、向こう側から閉まる。`);K.sfx('open',{r:.85,v:.8});await anim(2.6,k=>door.rotation.y=1.7*(1-ease(k)));beyond.visible=false;K.sfx('close');await wait(2.2);
+ say($L`灯が、背中の側で揺れた。`);anim(8,k=>sway=.5*Math.sin(k*Math.PI*4)*(1-k*.5));await wait(3);say($L`椅子の影が揺れる。`);await wait(3);say($L`そこに、あなたの影はない。`);await wait(4);await anim(2.4,k=>dim=1-.985*k);await wait(1);q.done=1;K.busy=false;K.finish()}
 
 behindDoor();let filming=false,behind=0,seenAt=0;const flame=new THREE.Sprite(new THREE.SpriteMaterial({map:K.halo.material.map,color:'#ffb860',transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}));flame.scale.setScalar(.3);S.add(flame);const quill=M('#2c2a33',.7);
 function film(on){filming=on;q={...NEW,latch:1};sync();flame.material.opacity=on?.9:0;tall.material=on?wax:GH;bird.traverse(o=>{if(o.isMesh)o.material=on?quill:GH});min=shown=on?120:NOW;gone=on;if(on)lk.onTex(()=>{lk.surround(S);S.environmentIntensity=.34})}
 /* ---------- hooks for the page ---------- */
 return{scene:S,view,film,boxes,place,q:()=>q,get form(){return Math.round(shown)+(q.latch?'L':'')+(q.open?'O':'')+(q.out?'B':'')+(q.key?'K':'')},it:{chair},setMin(m){min=Math.max(MIN,Math.min(lim(),m))},
- start(o){if(filming)film(false);q={...NEW,...(o&&o.v===2?o:{})};if(q.done)q={...NEW};T.copy(L0);L.copy(L0);LM.set(0,-60,0);learn('list3');K.bag(null);K.pocket(false);document.getElementById('tools').style.visibility='hidden';sync();lk.onTex(()=>{lk.surround(S);S.environmentIntensity=.34});say(q.latch?'時計の間。影は、まだ時刻を守っている。':'時計の間へ戻ってきた。灯は、銅像に渡した。それなのに、影が落ちている。');clearTimeout(behind);behind=setTimeout(()=>{if(performance.now()-seenAt<600&&K.playing&&!K.busy&&!phase&&!K.covered()&&Math.abs(shown-NOW)<2)say('開けてきた扉から、銅像の灯が差している。背中が、すこし温かい。')},7000)},
+ start(o){if(filming)film(false);q={...NEW,...(o&&o.v===2?o:{})};if(q.done)q={...NEW};T.copy(L0);L.copy(L0);LM.set(0,-60,0);learn('list3');K.bag(null);K.pocket(false);document.getElementById('tools').style.visibility='hidden';sync();lk.onTex(()=>{lk.surround(S);S.environmentIntensity=.34});say(q.latch?$L`時計の間。影は、まだ時刻を守っている。`:$L`時計の間へ戻ってきた。灯は、銅像に渡した。それなのに、影が落ちている。`);clearTimeout(behind);behind=setTimeout(()=>{if(performance.now()-seenAt<600&&K.playing&&!K.busy&&!phase&&!K.covered()&&Math.abs(shown-NOW)<2)say($L`開けてきた扉から、銅像の灯が差している。背中が、すこし温かい。`)},7000)},
  data:()=>({...q,x:chair.position.x}),
  grab(r){return phase?'none':pick(r,['chair','clk'])||'none'},
  drag(k,dx,scale,dy,e){if(k==='chair'){chair.position.x=Math.max(-.1,Math.min(1.5,chair.position.x+dx*scale(PZ)));if(Math.random()<.12)K.scrape()}
-  else if(k==='clk'&&e){const v=CK.clone().project(K.cam),r=K.canvas.getBoundingClientRect(),cx=(v.x+1)/2*r.width+r.left,cy=(1-v.y)/2*r.height+r.top,a=Math.atan2(e.clientX-cx,cy-e.clientY),b=Math.atan2(e.clientX-dx-cx,cy-(e.clientY-dy)),d=Math.atan2(Math.sin(a-b),Math.cos(a-b)),w=min+d/6.2832*60;min=Math.max(MIN,Math.min(lim(),w));if(w>lim()+.2&&!q.key&&stuck<=0){stuck=1.4;K.sfx('bolt',{r:1.5,v:.4});say('針は、今より先へは回らない。文字盤の穴が、空いている。')}}},
+  else if(k==='clk'&&e){const v=CK.clone().project(K.cam),r=K.canvas.getBoundingClientRect(),cx=(v.x+1)/2*r.width+r.left,cy=(1-v.y)/2*r.height+r.top,a=Math.atan2(e.clientX-cx,cy-e.clientY),b=Math.atan2(e.clientX-dx-cx,cy-(e.clientY-dy)),d=Math.atan2(Math.sin(a-b),Math.cos(a-b)),w=min+d/6.2832*60;min=Math.max(MIN,Math.min(lim(),w));if(w>lim()+.2&&!q.key&&stuck<=0){stuck=1.4;K.sfx('bolt',{r:1.5,v:.4});say($L`針は、今より先へは回らない。文字盤の穴が、空いている。`)}}},
  key(d){if(!phase)min=Math.max(MIN,Math.min(lim(),min+d*3))},
  hint:()=>HINTS[need()],
  tap(r){const n=pick(r,Object.keys(PROX).filter(k=>k!=='me'||you.visible));if(!n)return;click();
-  if(n==='me'){learn('me3');meN++;say(shown>166?'影が、これから先の自分を歩いている。時計の針が、そこにあるからだ。':shown<163?'影だけが、さっきの自分に戻っている。時計の針が、そこにあるからだ。':meN%2?'後ろからの灯が、自分の影を映している。開けてきた扉の向こうで、銅像の灯がともったままだ。':'手を上げてみた。影は、上げない。時計の針ばかり、気にしている。');return}
-  if(n==='clk'){learn('clock3');say(phase?'針は、もう止められない。':q.key?'大時計。針は、今より先へも動く。':'大時計。長い針は、留まっていない。右下の穴に、巻き鍵がない。')}
-  else if(n==='chair')say(phase?'座れば、楽になる。':pose>.5?'椅子は空だ。影だけが、先に座っている。':'古い椅子。見回りのあいだ、一度も座らなかった。');
-  else if(n==='cand')say(shown<150?'蝋燭は溶けきっている。影だけが、背を伸ばしている。':'溶けきった蝋燭。替えたのは、ついさっきなのに。');
-  else if(n==='latch')say(q.latch?'外れた留め金。':'高い所の留め金。鳥籠の綱を押さえている。手は届かない。');
-  else if(n==='cage'){if(!q.latch)say('鳥籠。高すぎて、手が届かない。');else if(!q.open){q.open=1;K.save();K.reset();K.sfx('unlock',{r:1.4,v:.5});K.sfx('cage',{t:.1,r:1.2,v:.6});say('籠の扉を開けた。中には、白い羽が一枚だけ。');anim(.8,k=>cdoor.rotation.y=2.0*ease(k))}else say('扉の開いた、空の籠。さっきまで、鳥がいた。')}
-  else if(n==='door'){if(phase){say('足が、重い。扉が、ひどく遠い。');tired+=.5}else say('高い所で、かんぬきが下りている。来たときは、開いていたのに。')}
-  else if(n==='bolt')say(opened?'かんぬきは、上がっている。':'高い所のかんぬき。押し上げれば外れそうだ。手は、届かない。');
-  else if(n==='desk'){learn('rounds');say('今夜の見回り簿。あなたの字だ。');book('rounds')}},
+  if(n==='me'){learn('me3');meN++;say(shown>166?$L`影が、これから先の自分を歩いている。時計の針が、そこにあるからだ。`:shown<163?$L`影だけが、さっきの自分に戻っている。時計の針が、そこにあるからだ。`:meN%2?$L`後ろからの灯が、自分の影を映している。開けてきた扉の向こうで、銅像の灯がともったままだ。`:$L`手を上げてみた。影は、上げない。時計の針ばかり、気にしている。`);return}
+  if(n==='clk'){learn('clock3');say(phase?$L`針は、もう止められない。`:q.key?$L`大時計。針は、今より先へも動く。`:$L`大時計。長い針は、留まっていない。右下の穴に、巻き鍵がない。`)}
+  else if(n==='chair')say(phase?$L`座れば、楽になる。`:pose>.5?$L`椅子は空だ。影だけが、先に座っている。`:$L`古い椅子。見回りのあいだ、一度も座らなかった。`);
+  else if(n==='cand')say(shown<150?$L`蝋燭は溶けきっている。影だけが、背を伸ばしている。`:$L`溶けきった蝋燭。替えたのは、ついさっきなのに。`);
+  else if(n==='latch')say(q.latch?$L`外れた留め金。`:$L`高い所の留め金。鳥籠の綱を押さえている。手は届かない。`);
+  else if(n==='cage'){if(!q.latch)say($L`鳥籠。高すぎて、手が届かない。`);else if(!q.open){q.open=1;K.save();K.reset();K.sfx('unlock',{r:1.4,v:.5});K.sfx('cage',{t:.1,r:1.2,v:.6});say($L`籠の扉を開けた。中には、白い羽が一枚だけ。`);anim(.8,k=>cdoor.rotation.y=2.0*ease(k))}else say($L`扉の開いた、空の籠。さっきまで、鳥がいた。`)}
+  else if(n==='door'){if(phase){say($L`足が、重い。扉が、ひどく遠い。`);tired+=.5}else say($L`高い所で、かんぬきが下りている。来たときは、開いていたのに。`)}
+  else if(n==='bolt')say(opened?$L`かんぬきは、上がっている。`:$L`高い所のかんぬき。押し上げれば外れそうだ。手は、届かない。`);
+  else if(n==='desk'){learn('rounds');say($L`今夜の見回り簿。あなたの字だ。`);book('rounds')}},
  notice(){q.x=chair.position.x},
  update(dt,t){seenAt=performance.now();if(filming)L.copy(T);else{T.copy(L0);LM.set(0,-60,0);L.set(L0.x+sway+(K.calm?0:.012*Math.sin(t*.7)),L0.y+(K.calm?0:.008*Math.sin(t*1.13)),L0.z)}flame.position.set(CX,CB+waxAt(shown)+.06,CZ);flame.scale.y=.42+.04*Math.sin(t*9);stuck=Math.max(0,stuck-dt);spark.step(dt);
   const was=shown;shown+=(min-shown)*(1-Math.exp(-dt*9));if(Math.abs(min-shown)<.01)shown=min;const h=shown,flow=(h-was)/Math.max(dt,.001);
@@ -172,12 +172,12 @@ return{scene:S,view,film,boxes,place,q:()=>q,get form(){return Math.round(shown)
   if(K.playing&&Math.floor(h)!==Math.floor(was))K.sfx(Math.floor(h)%2?'tock':'tick',{gap:.055,v:.8});else if(q.key&&K.playing&&!K.busy&&Math.floor(t)!==lastSec)K.sfx(Math.floor(t)%2?'tock':'tick',{v:.6});lastSec=Math.floor(t);
   /* the candle remembers its height */
   const w=waxAt(h);tall.scale.y=w;tall.position.y=CB+w/2;const over=tipAt(h)-LY;
-  if(!q.latch&&!K.busy){lever.rotation.z=Math.max(0,Math.min(.32,over*1.3));if(over>.1)drop();else if(over>0)once('push','影の先が、留め金に触れた。')}
-  if(h<140&&h>95)once('tall','溶けたはずの蝋燭が、影の中で背を伸ばしていく。');
+  if(!q.latch&&!K.busy){lever.rotation.z=Math.max(0,Math.min(.32,over*1.3));if(over>.1)drop();else if(over>0)once('push',$L`影の先が、留め金に触れた。`)}
+  if(h<140&&h>95)once('tall',$L`溶けたはずの蝋燭が、影の中で背を伸ばしていく。`);
   /* the bird */
-  flap+=dt;const inCage=h<150&&!(q.out&&h>=118);if(q.open&&!q.out&&h<117&&!K.busy){q.out=1;K.save();K.sfx('wings');say('影の鳥が、開いた扉に気づいた。')}
+  flap+=dt;const inCage=h<150&&!(q.out&&h>=118);if(q.open&&!q.out&&h<117&&!K.busy){q.out=1;K.save();K.sfx('wings');say($L`影の鳥が、開いた扉に気づいた。`)}
   const C=cage.position,[hx,hy]=on(HO.x,HO.y),rest=V(hx+.25,hy+.02,PZ);bird.visible=h<150;beak.visible=!q.key;
-  if(inCage){const c=q.latch&&h<118?Math.sin(t*2.2)*.02:0;bird.position.set(C.x+.03+c,C.y-.03+Math.abs(c)*.6,PZ);bird.scale.set(.72,.72,1);wing.rotation.x=.9+.5*Math.max(0,Math.sin(t*9)*(Math.sin(t*1.3)>.6?1:0));if(!K.busy&&q.latch&&!q.open&&h<140)once('caged','籠の影に、鳥がいる。何かをくわえている。籠は、空なのに。')}
+  if(inCage){const c=q.latch&&h<118?Math.sin(t*2.2)*.02:0;bird.position.set(C.x+.03+c,C.y-.03+Math.abs(c)*.6,PZ);bird.scale.set(.72,.72,1);wing.rotation.x=.9+.5*Math.max(0,Math.sin(t*9)*(Math.sin(t*1.3)>.6?1:0));if(!K.busy&&q.latch&&!q.open&&h<140)once('caged',$L`籠の影に、鳥がいる。何かをくわえている。籠は、空なのに。`)}
   else{const a=span(h,118,122),b=span(h,122,139),p=V(C.x+.03,C.y-.03,PZ).lerp(V(C.x+.62,C.y+.12,PZ),ease(a));if(b>0){const e=ease(b);p.lerp(rest,e);p.x+=.55*Math.sin(e*Math.PI);p.y-=.1*Math.sin(e*Math.PI*2)}bird.position.copy(p);bird.scale.set(.72+.28*b,.72+.28*b,1);wing.rotation.x=b>0&&b<1?1.15*Math.sin(h*4.2+t*(Math.abs(flow)>.5?0:7)):.9}
   if(q.out&&!q.key&&!K.busy&&h>=139){if(h<146||was<139)bring();else{min=Math.min(min,141)}}
   /* the night's walk, read off the clock */
@@ -187,9 +187,9 @@ return{scene:S,view,film,boxes,place,q:()=>q,get form(){return Math.round(shown)
    if(h>80&&h<92)up=1.25+.08*Math.sin(h*1.7);if(h>115.5&&h<126){up=2.15+.1*Math.sin(h*2.1);if(q.out&&h>121)face=Math.PI,up=1.9}
    hat.visible=h<145;you.visible=see&&!gone;you.rotation.y=face;you.pace(x*9,walk);you.position.z=PZ;pose=s1;you.position.x=x-.03*s1;arm+=(up-arm)*Math.min(1,dt*10);if(arm>.01)you.arms[1].rotation.z=-arm;if(s1>0)sit(s1);
    const onSeat=Math.abs(x-cx)<.17&&!walk&&(h<=165||h>173.6);climb+=((onSeat?SEAT:0)-climb)*Math.min(1,dt*7);you.position.y=climb+SIT*s1;
-   if(K.playing&&!K.busy&&!phase){if(h>81&&h<91)once('wax','一時二十分。影が、蝋燭を替えている。さっきの、あなただ。');else if(h>116&&h<120&&q.latch)once('feed','二時。影が、鳥に餌をやっている。手つきまで、覚えている。');else if(h>121&&h<131&&you.visible)once('hat','影が、帽子をかぶっている。……銅像にあげる前の、自分だ。');else if(h>136&&h<155&&!heard.feed)once('away','影がいない。あなたが、ほかの部屋を見回っていた時刻だ。');
-    if(h<=165&&h>164.9&&onSeat)once('step','影が、椅子に乗った。あなたは、床に立っている。');if(s1>.9)once('sit','二時四十七分。影が、椅子に腰を下ろした。まだ、来ていない時刻だ。')}
-   if(q.key&&!opened&&!K.busy&&h>177.2){if(near()&&climb>SEAT*.9)leave();else if(!near()&&h>178)once('short'+Math.round(cx*2),'影は、かんぬきへ手を伸ばしている。届いていない。')}}
-  if(phase===1&&!K.busy&&K.playing&&!K.covered()){tired+=dt;min=Math.min(167.1,165+tired*.16);if(tired>3)once('lead','針が進む。影が、あなたより先に椅子へ向かう。');if(shown>=167)settle()}
+   if(K.playing&&!K.busy&&!phase){if(h>81&&h<91)once('wax',$L`一時二十分。影が、蝋燭を替えている。さっきの、あなただ。`);else if(h>116&&h<120&&q.latch)once('feed',$L`二時。影が、鳥に餌をやっている。手つきまで、覚えている。`);else if(h>121&&h<131&&you.visible)once('hat',$L`影が、帽子をかぶっている。……銅像にあげる前の、自分だ。`);else if(h>136&&h<155&&!heard.feed)once('away',$L`影がいない。あなたが、ほかの部屋を見回っていた時刻だ。`);
+    if(h<=165&&h>164.9&&onSeat)once('step',$L`影が、椅子に乗った。あなたは、床に立っている。`);if(s1>.9)once('sit',$L`二時四十七分。影が、椅子に腰を下ろした。まだ、来ていない時刻だ。`)}
+   if(q.key&&!opened&&!K.busy&&h>177.2){if(near()&&climb>SEAT*.9)leave();else if(!near()&&h>178)once('short'+Math.round(cx*2),$L`影は、かんぬきへ手を伸ばしている。届いていない。`)}}
+  if(phase===1&&!K.busy&&K.playing&&!K.covered()){tired+=dt;min=Math.min(167.1,165+tired*.16);if(tired>3)once('lead',$L`針が進む。影が、あなたより先に椅子へ向かう。`);if(shown>=167)settle()}
   chairPool.position.x=chair.position.x;
   const fl=K.calm?1:1+.025*Math.sin(t*11)+.02*Math.sin(t*17.3);spot.position.copy(L);if(filming)spot.target.position.set(L.x*.8,2.6,WALL);else spot.target.position.set(sway*.4,3.7,WALL);spot.intensity=(filming?20:36)*fl*dim;fill.intensity=1.2*dim;hemi.intensity=.36*dim;bounce.intensity=2*dim;S.environmentIntensity=.34*dim}}}
