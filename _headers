@@ -1,0 +1,8 @@
+# Cloudflare で配るときの応答の決まり。どちらも GitHub Pages と同じにしてある
+/*
+  Cache-Control: public, max-age=600
+  Access-Control-Allow-Origin: *
+
+# 確認用のアドレスは、検索に出さない
+https://:version.:subdomain.workers.dev/*
+  X-Robots-Tag: noindex

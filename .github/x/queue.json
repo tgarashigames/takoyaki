@@ -136,23 +136,6 @@
    "qt": "真顔だけど、怒ってるわけじゃないんですよ"
   },
   {
-   "id": "k-08",
-   "audience": "new",
-   "pattern": "ふざけ",
-   "game": "dogeza",
-   "hooks": [
-    "土下座で地面掘って謝るゲームなんだけど",
-    "オカン怖い",
-    "930億光年掘らされる",
-    "店長は優しい",
-    "謝る相手で深さが違う"
-   ],
-   "pick": 0,
-   "why": "最後の1行で急におかしくなる",
-   "text": "土下座で地面掘って謝るゲームなんだけど\n\n店長は10mで許してくれる\nオカンは930億光年\n\nオカンどうした",
-   "qt": "ちなみに地球は12,742kmで許してくれる。オカン、地球より厳しい\n\ntgarashigames.com/dogeza/"
-  },
-  {
    "id": "k-09d",
    "audience": "new",
    "pattern": "ぼやき",
@@ -351,7 +334,8 @@
    "pick": 0,
    "why": "ほかの人も自分の一行を書きたくなる",
    "text": "自分のゲームを一行で説明してって言われたら、空から土下座する、になる\n\nみんなのも一行で教えて\n\n#個人開発 #個人開発者と繋がりたい",
-   "qt": "なんか、みんなのはちゃんとゲームっぽい一行なんだろうな"
+   "qt": "なんか、みんなのはちゃんとゲームっぽい一行なんだろうな",
+   "media": "img/play/dogeza.mp4"
   },
   {
    "id": "k-23",
@@ -386,7 +370,8 @@
    "pick": 0,
    "why": "言い訳のくだらなさで笑わせる",
    "text": "閉じようとすると命乞いしてくる広告を作りました。\n\n実家は×屋だそうです。\n\ntgarashigames.com/batsu/\n\n#個人開発 #個人開発者と繋がりたい",
-   "qt": "3回押したら閉じるんで、泣かれても押してください"
+   "qt": "3回押したら閉じるんで、泣かれても押してください",
+   "media": "img/play/batsu.mp4"
   },
   {
    "id": "k-25d",
@@ -456,23 +441,6 @@
    "qt": "しかも棚が動きます。じっとしててほしい\n\ntgarashigames.com/shateki/"
   },
   {
-   "id": "k-29",
-   "audience": "new",
-   "pattern": "ふざけ",
-   "game": "dogeza",
-   "hooks": [
-    "急に土下座したくなった人いる？",
-    "土下座したい人",
-    "土下座スペース",
-    "謝りたい人へ",
-    "土下座の用意できてます"
-   ],
-   "pick": 0,
-   "why": "いきなり用意してあるのがおかしい",
-   "text": "急に土下座したくなった人いる？\n\nこっちに用意してあるんで。空からのやつ\n\n#個人開発 #個人開発者と繋がりたい",
-   "qt": "家賃を肩たたき券で払った人とかもいるんで、気軽にどうぞ"
-  },
-  {
    "id": "k-30d",
    "audience": "new",
    "pattern": "ぼやき",
@@ -502,25 +470,8 @@
    ],
    "pick": 0,
    "why": "宣伝だと先に言ってしまう",
-   "text": "宣伝します\n\n変なゲームばっか置いてるサイトやってます。無料だし登録もいらない。失うものは時間だけ\n\ntgarashigames.com\n\n#個人開発 #個人開発者と繋がりたい"
-  },
-  {
-   "id": "k-32",
-   "audience": "new",
-   "pattern": "一文ゲーム",
-   "game": "batsu",
-   "hooks": [
-    "×だと思って押したら、ちくわだったゲームを作りました。",
-    "ちくわ押した",
-    "×じゃなくてちくわ",
-    "箸も出る",
-    "ちくわ避けるゲーム"
-   ],
-   "pick": 0,
-   "why": "意味の分からなさを自分で認める",
-   "text": "×だと思って押したら、ちくわだったゲームを作りました。\n\n箸と骨もあります。\n\ntgarashigames.com/batsu/\n\n#個人開発 #個人開発者と繋がりたい",
-   "media": "img/play/batsu.mp4",
-   "qt": "箸と骨もあります。×のふりをするな\n\ntgarashigames.com/batsu/"
+   "text": "宣伝します\n\n変なゲームばっか置いてるサイトやってます。無料だし登録もいらない。失うものは時間だけ\n\ntgarashigames.com\n\n#個人開発 #個人開発者と繋がりたい",
+   "media": "img/play/site.mp4"
   },
   {
    "id": "k-33",
@@ -587,7 +538,8 @@
    "pick": 0,
    "why": "教える気のなさで気にさせる",
    "text": "サイトに隠しゲーム入れてあるんだけど、行き方は教えない\n\nヒントは夜祭りの屋台。これ以上は言わん\n\ntgarashigames.com/matsuri/\n\n#個人開発 #個人開発者と繋がりたい",
-   "qt": "行けた人いたら、そっと教えてほしい"
+   "qt": "行けた人いたら、そっと教えてほしい",
+   "media": "img/play/matsuri.mp4"
   },
   {
    "id": "k-37",
@@ -1522,24 +1474,6 @@
  ],
  "asks": [
   {
-   "id": "s-03",
-   "text": "神社から出られなくなるゲームを作りました。\n\n閉じ込めてくる狐は、祭りの景品がもらえなくてすねています。\n\ntgarashigames.com/jinja/\n\n#個人開発 #個人開発者と繋がりたい",
-   "only": "2026-12-28 13:00",
-   "media": "img/play/jinja-page.png"
-  },
-  {
-   "id": "s-06",
-   "text": "玉を打つところを全部なくしたスマートボールを作りました。\n\nどこに落ちるかだけ当ててください。\n\ntgarashigames.com/smartball/\n\n#個人開発 #個人開発者と繋がりたい",
-   "only": "2026-12-29 21:00",
-   "media": "img/play/smartball-rule.png"
-  },
-  {
-   "id": "s-13",
-   "text": "こたつから出ないで、足だけでリモコンを取るゲームを作りました。\n\n足がつると負けです。\n\ntgarashigames.com/kotatsu/\n\n#個人開発 #個人開発者と繋がりたい",
-   "only": "2026-12-30 13:00",
-   "media": "img/play/kotatsu.mp4"
-  },
-  {
    "id": "s-12",
    "text": "じゃんけんに負けた人が、相手のチョキを禁止できるゲームを作りました。\n\n対戦相手は、経理の佐藤です。\n\ntgarashigames.com/janken/\n\n#個人開発 #個人開発者と繋がりたい",
    "only": "2027-01-01 21:00",
@@ -1549,55 +1483,55 @@
    "id": "s-08",
    "text": "サボってる園長を撮ると、園長の給料が3万円減るゲームを作りました。\n\n珍しいサボり方だと、7万円減ります。\n\ntgarashigames.com/kanransha/\n\n#個人開発 #個人開発者と繋がりたい",
    "only": "2027-01-02 13:00",
-   "media": "img/play/kanransha-page.png"
+   "media": "img/play/kanransha.mp4"
   },
   {
    "id": "s-10",
    "text": "閉じた広告を見返せる図鑑を作りました。\n\n36種類あります。\n\ntgarashigames.com/batsu/\n\n#個人開発 #個人開発者と繋がりたい",
    "only": "2027-01-03 21:00",
-   "media": "img/play/batsu-page.png"
+   "media": "img/play/batsu.mp4"
   },
   {
    "id": "s-04",
    "text": "株価のグラフの上を走るゲームを作りました。\n\n途中で社長が逃げます。\n\ntgarashigames.com/chartsurf/\n\n#個人開発 #個人開発者と繋がりたい",
    "only": "2027-01-04 13:00",
-   "media": "img/play/chartsurf-page.png"
+   "media": "img/play/chartsurf.mp4"
   },
   {
    "id": "s-09",
-   "text": "言い忘れてましたが、実写ではないです。\n\ntgarashigames.com/wrap/\n\n#個人開発 #個人開発者と繋がりたい",
+   "text": "ラップの端を探すゲーム、言い忘れてましたが、実写ではないです。\n\ntgarashigames.com/wrap/\n\n#個人開発 #個人開発者と繋がりたい",
    "only": "2027-01-05 21:00",
-   "quote": "k-49"
+   "media": "img/play/wrap.mp4"
   },
   {
    "id": "s-11",
-   "text": "150人並ばせると、札が3本に増えます。\n\ntgarashigames.com/saikoubi/\n\n#個人開発 #個人開発者と繋がりたい",
+   "text": "行列を並ばせるゲームで、150人並ばせると、札が3本に増えます。\n\ntgarashigames.com/saikoubi/\n\n#個人開発 #個人開発者と繋がりたい",
    "only": "2027-01-06 13:00",
-   "quote": "k-48"
+   "media": "img/play/saikoubi.mp4"
   },
   {
    "id": "s-05",
    "text": "空から土下座するゲームの絵を、全部描き直しました。\n\n土下座がきれいになりました。\n\ntgarashigames.com/dogeza/\n\n#個人開発 #個人開発者と繋がりたい",
    "only": "2027-01-07 21:00",
-   "media": "img/play/dogeza-page.png"
+   "media": "img/play/dogeza.mp4"
   },
   {
    "id": "s-14",
    "text": "瓶の中に、いまいる部屋が入っている脱出ゲームを作りました。\n\n自分も入っています。\n\ntgarashigames.com/bottle/\n\n#個人開発 #個人開発者と繋がりたい",
    "only": "2027-01-08 13:00",
-   "media": "img/og/bottle.jpg"
+   "media": "img/play/bottle.mp4"
   },
   {
    "id": "s-07",
    "text": "脱出ゲームだけ集めたページを作りました。\n\ntgarashigames.com/dasshutsu/\n\n#個人開発 #個人開発者と繋がりたい",
    "only": "2027-01-09 21:00",
-   "media": "img/play/dasshutsu-page.png"
+   "media": "img/play/dasshutsu.mp4"
   },
   {
    "id": "s-15",
    "text": "屋台の人の方言が全員ちがうお祭りを作りました。\n\nたこ焼きが大阪で、金魚が京都です。\n\ntgarashigames.com/matsuri/\n\n#個人開発 #個人開発者と繋がりたい",
    "only": "2027-01-10 13:00",
-   "media": "img/play/matsuri-page.png"
+   "media": "img/play/matsuri.mp4"
   },
   {
    "id": "s-16",

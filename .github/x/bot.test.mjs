@@ -321,6 +321,15 @@ test('予約ずみの紹介を Buffer で自分の投稿の引用に替えたら
   w.close();
 });
 
+test('ゲームの紹介には動画がいる。動画のないゲームの投稿は引用しない', async () => {
+  const need = /動画（mp4）を付ける/;
+  assert.match(L.check([item('a', { game: 'g' })], CFG, HERE).join(), need);
+  assert.match(L.check([item('a')], CFG, HERE, [{ id: 'x', text: '紹介', media: 'img/a.png' }]).join(), need);
+  assert.doesNotMatch(L.check([item('a', { game: 'g', media: 'img/a.mp4' })], CFG, HERE, [{ id: 'x', text: '紹介', media: 'img/a.mp4' }]).join(), need);
+  const log = { posts: [{ id: 'a', at: '2026-12-28', game: 'g', qt: 'x' }, { id: 'b', at: '2026-12-28', game: 'g', media: 'img/a.mp4', qt: 'x' }, { id: 'c', at: '2026-12-28', qt: 'x' }] };
+  assert.deepEqual(L.quotable([], log).map(p => p.qt), [null, 'x', 'x']);
+});
+
 test('引用が断られても、ふだんの投稿は予約する', async () => {
   const w = await world({ posts: many(20).map(p => ({ ...p, qt: 'ひとこと' })), fail: { quote: true } });
   await w.run('2026-12-28T03:23');
