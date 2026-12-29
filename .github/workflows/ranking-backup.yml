@@ -1,0 +1,32 @@
+# ランキングの控えを毎日1回取り、90日ぶん残す。
+# 見かた：Actions タブ →「ランキングの控え」→ 見たい日 → 下の Artifacts から ranking をダウンロード。
+# 中身は、サイトでだれでも見られる上位20人の名前と点数だけ。書きこみはせず、鍵も使わない。
+
+name: ランキングの控え
+
+on:
+  schedule:
+    - cron: '17 9 * * *' # 日本時間 18:17。Firebase の無料枠が戻る夕方のあと
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node .github/backup/backup.mjs ranking.json
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ranking
+          path: ranking.json
+          retention-days: 90
