@@ -6,7 +6,7 @@
 'use strict';
 const $=id=>document.getElementById(id),ie=$('ie'),cv=$('cv'),WX=150,WT=300,MW=76;
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches,IMG='real/img/';
-const items=((window.TG_GAMES||[]).find(g=>g.id==='real')||{items:[]}).items;
+const L=TGL.t,items=((window.TG_GAMES||[]).find(g=>g.id==='real')||{items:[]}).items.map(g=>({...g,title:L(g.title),aru:g.aru&&[L(g.aru.join(''))]}));   // ことばは lang.js
 /* hit=さわれる所 [左,上,右,下]、fuda=貼り紙のまん中 [x,t,幅,傾き,床の高さ] */
 const OKI={
  koishi:{hit:[-26,50,31,86],fuda:[17.6,68,26,-.045,-13]},
@@ -33,7 +33,7 @@ const X=x=>(x+vis/2)*px,T=t=>t*px;
 size();
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const put=items.filter(g=>OKI[g.id]),rest=items.filter(g=>!OKI[g.id]);
-put.sort((a,b)=>OKI[a.id].hit[1]-OKI[b.id].hit[1]).forEach(g=>{const a=document.createElement('a');a.className='mono';a.href=g.url;a.dataset.g=g.id;a.innerHTML=`${(g.aru||[]).map(esc).join('')} ${esc(g.title)}で遊ぶ`;ie.appendChild(a)});
+put.sort((a,b)=>OKI[a.id].hit[1]-OKI[b.id].hit[1]).forEach(g=>{const a=document.createElement('a');a.className='mono';a.href=g.url;a.dataset.g=g.id;a.innerHTML=L`${(g.aru||[]).map(esc).join('')} ${esc(g.title)}で遊ぶ`;ie.appendChild(a)});
 if(rest.length){$('sonota').hidden=false;$('sonota').innerHTML=rest.map(g=>`<li><a href="${esc(g.url)}" data-g="${esc(g.id)}">${esc(g.title)}</a>　${esc(g.lead||g.hook)}</li>`).join('')}
 function place(){ie.querySelectorAll('.mono').forEach(a=>{const [l,t,r,b]=OKI[a.dataset.g].hit;a.style.cssText=`left:${X(l)}px;top:${T(t)}px;width:${(r-l)*px}px;height:${(b-t)*px}px`});const r=TOKEI.r+1.8;$('tokei').style.cssText=`left:${X(TOKEI.x-r)}px;top:${T(TOKEI.t-r)}px;width:${2*r*px}px;height:${2*r*px}px`}
 place();
@@ -84,14 +84,14 @@ const want=()=>need(light(hour())).flatMap(k=>[load(pre+k),load('l_'+k)]);
 /* ---------- 貼り紙（ラベルライターのテープ）を描く ---------- */
 const fuda=[];
 function tapes(){const Z=22,F='"Zen Kaku Gothic New",sans-serif';fuda.length=0;
- put.forEach((g,n)=>{const o=OKI[g.id],w=o.fuda[2],c=document.createElement('canvas'),x=c.getContext('2d'),big=2.35,sm=1.75;c.width=(w+2)*Z;
-  const text=(g.aru||[g.title]).join(''),m=(t,s)=>{x.font=`700 ${s*Z}px ${F}`;return x.measureText(t).width/Z};let s1=Math.min(big,(w-2)/m(text,1)),w1=m(text,s1)+1.8,w2=m(g.title,sm)+1.5,w3=m('遊ぶ',sm)+1.7;const h1=s1*1.62,h2=sm*1.72,h=h1+h2+.35;c.height=Math.ceil((h+2)*Z);
+ put.forEach((g,n)=>{const o=OKI[g.id],w=o.fuda[2],c=document.createElement('canvas'),x=c.getContext('2d'),big=2.35,ASO=L`遊ぶ`;let sm=1.75;c.width=(w+2)*Z;
+  const text=(g.aru||[g.title]).join(''),m=(t,s)=>{x.font=`700 ${s*Z}px ${F}`;return x.measureText(t).width/Z};let s1=Math.min(big,(w-2)/m(text,1)),w1=m(text,s1)+1.8,w2=m(g.title,sm)+1.5,w3=m(ASO,sm)+1.7;if(w2+w3+.55>w){sm*=(w-3.75)/(w2+w3-3.2);w2=m(g.title,sm)+1.5;w3=m(ASO,sm)+1.7}const h1=s1*1.62,h2=sm*1.72,h=h1+h2+.35;c.height=Math.ceil((h+2)*Z);
   const tape=(l,t,W_,H_,r,bg,fg,str,s)=>{x.save();x.translate((l+W_/2)*Z,(t+H_/2)*Z);x.rotate(r);const a=-W_/2*Z,b=-H_/2*Z;
    x.shadowColor='rgba(0,0,0,.55)';x.shadowBlur=.30*Z;x.shadowOffsetY=.12*Z;x.shadowOffsetX=.05*Z;x.fillStyle=bg;x.beginPath();x.roundRect?x.roundRect(a,b,W_*Z,H_*Z,.22*Z):x.rect(a,b,W_*Z,H_*Z);x.fill();x.shadowColor='transparent';
    const gr=x.createLinearGradient(0,b,0,-b);gr.addColorStop(0,'rgba(255,255,255,.35)');gr.addColorStop(.12,'rgba(255,255,255,0)');gr.addColorStop(.88,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,.16)');x.fillStyle=gr;x.fill();
    x.fillStyle=fg;x.font=`700 ${s*Z}px ${F}`;x.textAlign='center';x.textBaseline='middle';x.fillText(str,0,s*.04*Z);x.restore()};
   const l0=1+Math.max(0,(w-Math.max(w1,w2+w3+.5))/2);
-  tape(l0,1,w1,h1,.004,'#f4f3ee','#161616',text,s1);tape(l0+.15,1+h1+.35,w2,h2,-.008,'#f4f3ee','#161616',g.title,sm);tape(l0+w2+.55,1+h1+.30,w3,h2,.014,'#c81f10','#ffffff','遊ぶ',sm);
+  tape(l0,1,w1,h1,.004,'#f4f3ee','#161616',text,s1);tape(l0+.15,1+h1+.35,w2,h2,-.008,'#f4f3ee','#161616',g.title,sm);tape(l0+w2+.55,1+h1+.30,w3,h2,.014,'#c81f10','#ffffff',ASO,sm);
   fuda.push({t:tex(c),f:o.fuda,s:[c.width/Z,c.height/Z]})})}
 
 /* ---------- 描く ---------- */
@@ -126,7 +126,7 @@ cv.addEventListener('webglcontextlost',e=>{e.preventDefault();on=false;ie.classL
 
 /* ---------- 目覚まし時計：回すと時間が動く。はなしてしばらくすると、いまの時刻へ戻る ---------- */
 const tk=$('tokei');let pa=0,back=0,off0=0,ac=null,lastTick=0;
-function aria(){const h=hour();tk.setAttribute('aria-valuenow',h.toFixed(1));tk.setAttribute('aria-valuetext',Math.floor(h)+'時'+Math.floor(h%1*60)+'分')}
+function aria(){const h=hour();tk.setAttribute('aria-valuenow',h.toFixed(1));tk.setAttribute('aria-valuetext',L`${Math.floor(h)}時${Math.floor(h%1*60)}分`)}
 function kachi(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();const n=ac.createBufferSource(),b=ac.createBuffer(1,600,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<600;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/45);n.buffer=b;const f=ac.createBiquadFilter(),g=ac.createGain();f.type='bandpass';f.frequency.value=3400;f.Q.value=2.5;g.gain.value=.22;n.connect(f).connect(g).connect(ac.destination);n.start()}catch(e){}}
 function turn(d){off+=d;dirty=true;want();['sky','am','pm','lamp'].forEach(k=>{load(pre+k).catch(()=>{});load('l_'+k).catch(()=>{})});const n=Math.floor(hour()*4);if(n!==lastTick){lastTick=n;kachi()}aria()}
 const hold=()=>{off=((off+12)%24+24)%24-12;off0=off;back=performance.now()+7000};
@@ -137,7 +137,7 @@ const up=()=>{if(drag){drag=false;hold()}};tk.addEventListener('pointerup',up);t
 tk.addEventListener('keydown',e=>{const d={ArrowRight:.5,ArrowUp:.5,ArrowLeft:-.5,ArrowDown:-.5}[e.key];if(!d)return;e.preventDefault();turn(d);hold()});
 
 /* ---------- 始める ---------- */
-const font=document.fonts&&document.fonts.load?Promise.race([document.fonts.load('700 40px "Zen Kaku Gothic New"','遊ぶ'+put.map(g=>g.title+(g.aru||[]).join('')).join('')),new Promise(r=>setTimeout(r,2500))]).catch(()=>{}):Promise.resolve();
+const font=document.fonts&&document.fonts.load?Promise.race([document.fonts.load('700 40px "Zen Kaku Gothic New"',L`遊ぶ`+put.map(g=>g.title+(g.aru||[]).join('')).join('')),new Promise(r=>setTimeout(r,2500))]).catch(()=>{}):Promise.resolve();
 Promise.all([load('height'),load('heat'),font,...want()]).then(()=>{tapes();on=true;t0=performance.now();ie.classList.add('on');requestAnimationFrame(frame)}).catch(e=>{console.warn(e);base(false)});
 if(/^(localhost|127\.)/.test(location.hostname))window.__r={at:h=>{off=h-nowH();back=0;t0=-1e4;return Promise.all(want()).then(()=>{dirty=true})},light};
 })();
