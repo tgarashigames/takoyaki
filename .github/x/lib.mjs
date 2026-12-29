@@ -109,10 +109,13 @@ export function pickQuote(sent, log, at, cfg) {
     .sort((a, b) => a.at - b.at)[0] || null;
 }
 
-/** 記録の投稿に、いまのストックのひとことを合わせる。ひとことは、投稿が出たあとからでも足せる */
+/** 6秒くらいの動画か。ゲームの紹介には必ず付ける（本人が 2026-12-30 に決めた） */
+export const isVideo = file => /\.mp4$/i.test(file || '');
+
+/** 記録の投稿に、いまのストックのひとことを合わせる。ひとことは、投稿が出たあとからでも足せる。動画のないゲームの投稿は引用しない */
 export function quotable(posts, log) {
   const by = new Map(posts.map(p => [p.id, p]));
-  return log.posts.map(p => ({ id: p.id, at: Date.parse(p.at), link: p.link, text: p.text, game: p.game, qt: by.has(p.id) ? by.get(p.id).qt : p.qt }));
+  return log.posts.map(p => ({ id: p.id, at: Date.parse(p.at), link: p.link, text: p.text, game: p.game, qt: p.game && !isVideo(p.media) ? null : by.has(p.id) ? by.get(p.id).qt : p.qt }));
 }
 
 /** これから出る投稿の一覧（Markdown）。前半は Buffer にある予約、後半はストックを順に当てはめた見込み。 */
@@ -134,7 +137,7 @@ export function schedulePage(posts, log, scheduled, now, cfg, asks = []) {
     plan.posts.push({ ...item, slot: slot.key });
     times.push(slot.at);
     rows.push({ at: slot.at, text: item.text, media: item.media, quoted: null });
-    later.push({ id: item.id, at: slot.at, link: '予定', text: item.text, game: item.game, qt: item.qt });
+    later.push({ id: item.id, at: slot.at, link: '予定', text: item.text, game: item.game, qt: item.game && !isVideo(item.media) ? null : item.qt });
   }
   const last = Math.max(0, ...rows.map(r => r.at));
   const booked = new Set(plan.quotes.map(q => q.slot));
@@ -178,6 +181,7 @@ export function check(posts, cfg, root, asks = []) {
     if (a.only?.includes(' ') && ![...(cfg.quote?.slots || []), ...(cfg.ask?.slots || [])].includes(a.only.slice(11))) no('only の時刻が、引用と紹介の枠にない');
     if (a.only && asks.slice(0, i).some(b => b.only === a.only)) no(`${a.only} の紹介が、もう1本ある`);
     if (a.media && (!/^img\/.+\.(mp4|jpe?g|png)$/i.test(a.media) || !fs.existsSync(path.resolve(root, a.media)))) no(`${a.media} がないか、付けられない形`);
+    if (!isVideo(a.media)) no('ゲームの紹介には、6秒くらいの動画（mp4）を付ける');
     if (a.media && a.quote) no('引用に画像や動画は付けない');
     if (a.quote && !posts.some(p => p.id === a.quote)) no(`引用する ${a.quote} がストックにない`);
     for (const b of asks.slice(0, i)) if (similarity(a.text, b.text) > 0.5) no(`${b.id} とほぼ同じ文`);
@@ -199,6 +203,7 @@ export function check(posts, cfg, root, asks = []) {
     if (tags > cfg.rules.maxHashtags) no(`ハッシュタグが${tags}個`);
     if (p.only && !/^\d{4}-\d\d-\d\d( \d\d:\d\d)?$/.test(p.only)) no('only は 2027-01-01 か 2027-01-01 07:00 の形');
     if (p.only?.includes(' ') && !cfg.slots.includes(p.only.slice(11))) no('only の時刻が、投稿の枠にない');
+    if (p.game && !isVideo(p.media)) no('ゲームの紹介には、6秒くらいの動画（mp4）を付ける');
     if (p.poll) no('投票は Buffer から出せないので、本文に選択肢を書く');
     if (p.media) {
       const f = path.resolve(root, p.media);
