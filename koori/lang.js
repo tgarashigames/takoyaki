@@ -2,7 +2,7 @@
 TGL.add({
   '氷が全部顔に来る': ['얼음이 전부 얼굴로', 'All the Ice, Right in the Face'],
   '口をつけたグラスの中。底に、氷がくっついている': ['입을 댄 유리잔 안. 바닥에 얼음이 붙어 있다', 'Inside a glass at your lips. The ice is stuck to the bottom'],
-  'シェア': ['공유', 'Share'], '結果の画像': ['결과 이미지', 'Result picture'], '画像を長押しすると保存できます。': ['이미지를 길게 누르면 저장할 수 있어요.', 'Press and hold the picture to save it.'],
+  'シェア': ['공유', 'Share'], 'ランキング': ['랭킹', 'Ranking'], '結果の画像': ['결과 이미지', 'Result picture'], '画像を長押しすると保存できます。': ['이미지를 길게 누르면 저장할 수 있어요.', 'Press and hold the picture to save it.'],
   '{0}秒': ['{0}초', '{0}s'], 'あと{0}mL': ['{0}mL 남음', '{0} mL left'],
   '指を上へ動かすと、グラスが傾く。<br>最後のひと口まで、飲みきる。': ['손가락을 위로 움직이면 잔이 기울어요.<br>마지막 한 모금까지 다 마시기.', 'Drag up to tip the glass.<br>Drink it down to the last sip.'],
   'スマホを傾けて飲む': ['폰을 기울여서 마시기', 'Tilt your phone to drink'], '指で飲む': ['손가락으로 마시기', 'Drink with a finger'],

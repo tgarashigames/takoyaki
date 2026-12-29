@@ -34,7 +34,7 @@ size();
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const put=items.filter(g=>OKI[g.id]),rest=items.filter(g=>!OKI[g.id]);
 put.sort((a,b)=>OKI[a.id].hit[1]-OKI[b.id].hit[1]).forEach(g=>{const a=document.createElement('a');a.className='mono';a.href=g.url;a.dataset.g=g.id;a.innerHTML=L`${(g.aru||[]).map(esc).join('')} ${esc(g.title)}で遊ぶ`;ie.appendChild(a)});
-if(rest.length){$('sonota').hidden=false;$('sonota').innerHTML=rest.map(g=>`<li><a href="${esc(g.url)}" data-g="${esc(g.id)}">${esc(g.title)}</a>　${esc(g.lead||g.hook)}</li>`).join('')}
+if(rest.length){$('sonota').hidden=false;$('sonota').innerHTML=rest.map(g=>`<li><a href="${esc(g.url)}" data-g="${esc(g.id)}">${esc(g.title)}</a>　${esc(L(g.lead||g.hook))}</li>`).join('')}
 function place(){ie.querySelectorAll('.mono').forEach(a=>{const [l,t,r,b]=OKI[a.dataset.g].hit;a.style.cssText=`left:${X(l)}px;top:${T(t)}px;width:${(r-l)*px}px;height:${(b-t)*px}px`});const r=TOKEI.r+1.8;$('tokei').style.cssText=`left:${X(TOKEI.x-r)}px;top:${T(TOKEI.t-r)}px;width:${2*r*px}px;height:${2*r*px}px`}
 place();
 

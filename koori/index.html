@@ -1,8 +1,19 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
+<script async src="/lib/tg-ga.js"></script>
 <title>氷が全部顔に来る</title>
 <meta name="claude:search" content="スマホで遊ぶ、本物みたいな見た目のゲーム。グラスを傾けて、底に残った冷たいお茶を最後のひと口まで飲む。残りが少ないほど急に傾けないと流れてこないが、傾けすぎると底にくっついた氷がはがれて、全部顔に落ちてくる。Realistic drinking game: tip the glass for the last sip before all the ice slides into your face.">
-<meta name="robots" content="noindex">
+<meta name="description" content="氷が全部顔に来る は、グラスを傾けて、底に残った最後のひと口を飲みきる無料のブラウザゲーム。傾けすぎると、氷が全部顔に落ちてくる。登録なしですぐ遊べる。">
+<meta property="og:title" content="氷が全部顔に来る｜とうがらしGAMES">
+<meta property="og:description" content="最後のひと口を飲みたいだけなのに、氷が全部、顔に来る。落とさずに飲みきれる？">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://tgarashigames.com/koori/">
+<meta property="og:site_name" content="とうがらしGAMES">
+<meta property="og:image" content="https://tgarashigames.com/img/og/koori.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@tgarashigames">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#1a100b">
 <style>
@@ -14,7 +25,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
 #end b{display:block;font-weight:300;font-size:38px;line-height:1.35;margin-bottom:4px}
 :where(#box) button{border:0;background:none;color:inherit;font:500 15px/1 inherit;font-family:inherit;min-height:44px;padding:0 16px;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px;pointer-events:auto}
 #left{position:absolute;left:0;right:0;text-align:center;top:max(62px,calc(env(safe-area-inset-top) + 58px));font-size:15px;line-height:1.4;font-weight:600;font-variant-numeric:tabular-nums;text-shadow:0 1px 6px #0009,0 0 2px #000a;pointer-events:none}
-#mute{position:absolute;right:0;top:max(2px,env(safe-area-inset-top));font-size:13px;text-decoration:none;text-shadow:0 1px 6px #0009,0 0 2px #000a}
+#mute{position:absolute;right:0;top:max(2px,env(safe-area-inset-top));font-size:13px;text-decoration:none;text-shadow:0 1px 5px #000,0 0 3px #000,0 0 2px #000}
 :where(#box) button:focus-visible{outline:2px solid currentColor}
 #pic{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#160d08f2;font-size:14px;text-align:center}
 #pic.on{display:flex}
@@ -23,14 +34,14 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
 #err{position:absolute;inset:0;display:none;place-items:center;font-size:15px;padding:30px;text-align:center}
 </style></head><body>
 <div id="box"><canvas id="c" aria-label="口をつけたグラスの中。底に、氷がくっついている"></canvas>
-<div id="hint" class="t"><div id="msg" role="status"></div><button id="tilt" hidden>スマホを傾けて飲む</button></div><div id="end" class="t" role="status"><div id="txt"></div><button id="share">シェア</button><button id="again">もう一度</button></div>
+<div id="hint" class="t"><div id="msg" role="status"></div><button id="tilt" hidden>スマホを傾けて飲む</button></div><div id="end" class="t" role="status"><div id="txt"></div><button id="share">シェア</button><button id="rank">ランキング</button><button id="again">もう一度</button></div>
 <div id="left"></div><button id="mute">音を消す</button><div id="pic" role="dialog" aria-label="結果の画像"><img alt="結果の画像"><p>画像を長押しすると保存できます。</p><button id="shut">閉じる</button></div><div id="err">この端末では表示できませんでした。</div></div>
 <script src="../lib/tg-record.js" data-home="tl"></script><script src="../lib/tg-lang.js"></script><script src="lang.js"></script><script src="ice.js"></script><script src="gl.js"></script><script src="snd.js"></script>
 <script>{
 const $ = i => document.getElementById(i), box = $('box'), cv = $('c'), cl = (v, a, b) => Math.min(b, Math.max(a, v)), ss = (a, b, x) => { x = cl((x - a)/(b - a), 0, 1); return x*x*(3 - 2*x); }, ease = (dt, k) => 1 - Math.exp(-dt*k), L = TGL.t, DEG = 180/Math.PI;
-// 試作のあいだは、ランキングに載せない（auto:false）
-const rec = window.TG ? TG.game('koori', {title: L`氷が全部顔に来る`, tags: TGL.tags('얼음이전부얼굴로', 'AllTheIce'), auto: false, order: 'low', format: s => s == null ? '―' : L`${s.toFixed(1)}秒`}) : null;
-if (rec) $('share').textContent = L`Xにシェア`;
+const rec = window.TG ? TG.game('koori', {title: L`氷が全部顔に来る`, tags: TGL.tags('얼음이전부얼굴로', 'AllTheIce'), order: 'low', rank: s => Math.max(1, Math.round(s*10)), unrank: r => r/10, format: s => s == null ? '―' : L`${s.toFixed(1)}秒`}) : null;   // 記録は、飲みきるまでの秒数
+if (rec) { $('share').textContent = L`Xにシェア`; if (TG.ui.next) TG.ui.next(rec, $('end')); } else $('rank').hidden = true;
+$('rank').onclick = () => rec && TG.ui.ranking(rec);
 // 難しさ。角度は度。V=残りの量(mL) first,last=流れはじめる角度（はじめ、最後の一滴） bend=残りが減ったときの急になり方 flow=流れる速さ soft=いっぱいに流れるまでの余分な角度 melt=とけて増える量(mL/秒)
 // safe=これより傾けると氷がはがれていく wear=はがれる速さ jerk=急に傾けたときの効き luck=毎回の氷のくっつき方の差 heal,mend=この角度より戻すとくっつき直す、その速さ age=時間がたつほど弱くなる速さ steps=ミシッとずれる所 shake=手のふるえ
 const LV = {V: 45, first: -6, last: 39.5, bend: .42, flow: 15, soft: 8, melt: .10, safe: 21, wear: .18, jerk: .09, luck: .16, heal: 6, mend: .13, age: .006, steps: [.2, .42, .6, .76, .9], shake: .5, fall: 420, face: -2.7, rest: -38/DEG, max: 58/DEG};
