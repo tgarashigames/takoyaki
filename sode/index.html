@@ -49,9 +49,9 @@ if (rec) { $('share').hidden = $('rank').hidden = false; $('rank').onclick = () 
 const snd = SodeSnd(), buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
 /* 泡を落としきるまでの秒数を競う。運はほとんどない。
    c=袖口の位置（手首からの cm）。こするほど泡は落ちるが、袖も落ちる。手を上げると、残った水が袖のほうへ流れる。
-   rinse=全力でこすったときに泡が落ちきる秒数 base,shake=何もしないときと、全力でこすったときの落ちる速さ(cm/s) dry=手から水が切れるまで flow=しずくの数(毎秒) run=しずくの速さ drop=しずく1つのしみ pull=あごへ届くまでに、指を下へ引く長さ(画面の高さの半分=1) gain=あごではさんだあと、指の動きに対する腕の動き
+   rinse=全力でこすったときに泡が落ちきる秒数 base,shake=何もしないときと、全力でこすったときの落ちる速さ(cm/s) dry=手から水が切れるまで flow=しずくの数(毎秒) run=しずくの速さ drop=しずく1つのしみ pull=あごへ届くまでに、指を下へ引く長さ(画面の高さの半分=1) gain=あごではさんだあと、指の動きに対する腕の動き climb=袖が上がる速さの上限(cm/s)
    reach=あご1回で上がる長さ chin,elbow=上げられる位置と、ひじ1回で上げられる位置と長さ worn=上げるたびに袖口がのびて、落ちるのが速くなる割合 knock=ひじを使うと、反対の袖が落ちる長さ low=これより下がると、手首の水がしみる */
-const LV = {rinse: 12, base: .20, shake: 1.3, bunch: .030, dry: .75, flow: 15, run: 31, drop: .18, worn: .05, pull: .24, gain: 1.4, reach: 8.5, chin: 15, elbow: 5, knock: .7, low: 1.1, seep: .40, start: [9.5, 12.5]};
+const LV = {rinse: 12, base: .20, shake: 1.6, bunch: .030, dry: .75, flow: 15, run: 38, drop: .31, worn: .09, pull: .24, gain: 1.4, climb: 16.5, reach: 8, chin: 15, elbow: 5, knock: 1.2, low: 1.1, seep: .40, start: [9.5, 12.5]};
 let gl = null, S, ptr = null, last = 0, slow = 16, late = 0, qual = 1, muted = false, sayT = 0, tries = 0;
 const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 const st = {time: 0, foam: 1, flow: 1, fo: 1, hit: [0, 4], chin: 0, sp: [], ca: new Float32Array(24), cb: new Float32Array(24), jets: [], arms: [-1, 1].map(s => ({s, m: new Float32Array(9), o: [0, 0, 0], c: 8, curl: 0, wet: 1, sq: 0, wetC: mk(128, 256), stainC: mk(128, 128)}))};
@@ -93,7 +93,7 @@ function lift(a, dt) {
   const p = ptr.p, s = a.s;
   if (a.hook) { // 袖口を押さえたまま、腕を前へ引く
     const h = a.hook, w = 37, per = gl.ty*w/.95, want = h.c + Math.max(0, p[1] - h.y)*per*LV.gain; h.y = Math.min(h.y, p[1]);
-    const c = Math.min(want, h.max, a.c + 32*dt); if (c > a.c) { h.s += c - a.c; if (h.s > 1.6) { h.s = 0; snd.pull(); } a.c = a.d = c; }
+    const c = Math.min(want, h.max, a.c + LV.climb*dt); if (c > a.c) { h.s += c - a.c; if (h.s > 1.6) { h.s = 0; snd.pull(); } a.c = a.d = c; }
     a.up += (1 - a.up)*ease(dt, 16); const q = (h.k ? elbPose : chinPose)(s, a.c); a.W = V.mix(a.W, q.W, ease(dt, 30)); a.D = V.nz(V.mix(a.D, q.D, ease(dt, 30))); a.Y = V.mix(a.Y, q.Y, ease(dt, 20)); if (a.c >= h.max - .02 && !h.full) { h.full = 1; buzz(10); } return;
   }
   // 下へ少し引けば、横にずれていても、あごへ届く。はっきり横へ引いたときだけ、反対のひじ
@@ -108,7 +108,7 @@ function drops(a, dt) { // しずく。手が上を向くと、袖のほうへ�
   const sl = a.D[2], rest = a.up < .05; a.wet = rest ? a.wet + (1 - a.wet)*ease(dt, 6) : a.wet*Math.exp(-dt/LV.dry);
   if (sl > .03 && a.wet > .10) { a.sp += dt*LV.flow*a.wet; while (a.sp > 1) { a.sp--; const m = rnd(.75, 1.25); a.drops.push({s: rnd(-.6, 1), th: 1.57 + rnd(-1.2, 1.2), m, v: 7, w: rnd(0, 6), tr: 0}); if (Math.random() < .5) snd.drip(); } }
   for (const d of a.drops) { const v = sl > 0 ? LV.run*(.55 + .45*Math.sin(d.w + d.s*1.7))*d.m*sl/.27 : sl*16; d.v += (v - d.v)*ease(dt, 7); d.s += d.v*dt; d.th += Math.sin(d.s*1.3 + d.w)*.35*dt*Math.abs(d.v)*.3;
-    if (d.s > a.c - .05) { d.dead = 1; soak(a, LV.drop*d.m, d.th); if (S.mode === 'play') once('dr', J`手を上げると、水が袖へ流れてくる。<br>先に、水を切る。`, 4200); } else if (d.s < -2.4) d.dead = 1; }
+    if (d.s > a.c - .05) { d.dead = 1; soak(a, LV.drop*d.m, d.th); if (S.mode === 'play') once('dr', J`手を上げると、水が袖へ流れてくる。<br>指を途中で止めると、水が切れる。`, 4200); } else if (d.s < -2.4) d.dead = 1; }
   a.drops = a.drops.filter(d => !d.dead);
   const g = a.v.wetC.getContext('2d'); g.globalCompositeOperation = 'source-over'; g.fillStyle = `rgba(0,0,0,${1 - Math.exp(-dt*2.6)})`; g.fillRect(0, 0, 128, 256);
   for (const d of a.drops) { const x = ((d.th/6.2832 + .5)%1)*128, y = (d.s + 3)/22*256, r = 3.4*Math.sqrt(d.m), q = g.createRadialGradient(x, y, 0, x, y, r*1.2); q.addColorStop(0, '#fff'); q.addColorStop(.55, '#999'); q.addColorStop(1, '#0000'); g.fillStyle = q; g.beginPath(); g.ellipse(x, y, r*.95, r*1.5, 0, 0, 7); g.fill(); g.fillStyle = 'rgba(130,130,130,.10)'; g.fillRect(x - .8, y - 5, 1.6, 5); }
