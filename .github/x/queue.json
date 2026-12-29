@@ -1538,16 +1538,16 @@
  ],
  "asks": [
   {
-   "id": "s-18",
+   "id": "s-26",
    "only": "2027-01-01 21:00",
-   "text": "お札を入れても入れても戻ってくるゲームを作りました。\n\n自販機でもできます。\n\ntgarashigames.com/osatsu/\n\n#個人開発 #個人開発者と繋がりたい",
-   "media": "img/play/osatsu.mp4"
+   "text": "氷を落とさないで、最後のひと口を飲みきるゲームを作りました。\n\n傾けすぎると、顔が冷たいです。\n\ntgarashigames.com/koori/\n\n#個人開発 #個人開発者と繋がりたい",
+   "media": "img/play/koori.mp4"
   },
   {
-   "id": "s-17",
+   "id": "s-18",
    "only": "2027-01-02 13:00",
-   "text": "こたつから出ないで、足だけでリモコンを取るゲームを作りました。\n\n足がつると負けです。\n\ntgarashigames.com/kotatsu/\n\n#個人開発 #個人開発者と繋がりたい",
-   "media": "img/play/kotatsu.mp4"
+   "text": "お札を入れても入れても戻ってくるゲームを作りました。\n\n自販機でもできます。\n\ntgarashigames.com/osatsu/\n\n#個人開発 #個人開発者と繋がりたい",
+   "media": "img/play/osatsu.mp4"
   },
   {
    "id": "s-19",
@@ -1580,9 +1580,9 @@
    "media": "img/play/janken.mp4"
   },
   {
-   "id": "s-23",
+   "id": "s-17",
    "only": "2027-01-08 13:00",
-   "text": "こたつのリモコン、足だけで4.0秒で取った人がいます。\n\nどうやってんの\n\ntgarashigames.com/kotatsu/\n\n#個人開発 #個人開発者と繋がりたい",
+   "text": "こたつから出ないで、足だけでリモコンを取るゲームを作りました。\n\n足がつると負けです。\n\ntgarashigames.com/kotatsu/\n\n#個人開発 #個人開発者と繋がりたい",
    "media": "img/play/kotatsu.mp4"
   },
   {
@@ -1644,6 +1644,12 @@
    "text": "空から土下座するゲームの絵を、全部描き直しました。\n\n土下座がきれいになりました。\n\ntgarashigames.com/dogeza/\n\n#個人開発 #個人開発者と繋がりたい",
    "only": "2027-01-18 13:00",
    "media": "img/play/dogeza.mp4"
+  },
+  {
+   "id": "s-23",
+   "only": "2027-01-19 21:00",
+   "text": "こたつのリモコン、足だけで4.0秒で取った人がいます。\n\nどうやってんの\n\ntgarashigames.com/kotatsu/\n\n#個人開発 #個人開発者と繋がりたい",
+   "media": "img/play/kotatsu.mp4"
   }
  ]
 }
