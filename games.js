@@ -54,7 +54,10 @@ window.TG_GAMES = [
     tags:['たぐり寄せる','ギリギリ']},
   {id:'wrap', big:['ラップの端、','どこ'], lead:'消えたラップの端を、指でこすって探す。', title:'ラップの端、どこ', url:'wrap/', added:'2026-12-24', mark:'端', color:'#7d8ea3', icon:'img/icon-wrap.webp', short:'端をさがす', power:'端をさがす', aru:['ラップの端が、','消えた。'], clip:true,
     hook:'消えたラップの端を、指でこすって探す。見つけたら、裂けないようにゆっくりはがす。',
-    tags:['さがす','こする']}]},
+    tags:['さがす','こする']},
+  {id:'sode', big:['袖が','落ちてくる'], lead:'手を洗う途中で落ちてくる袖を、あごで上げる。', title:'袖が落ちてくる', url:'sode/', added:'2026-12-30', mark:'袖', color:'#6d8a92', icon:'img/icon-sode.webp', short:'あごで袖を上げる', power:'あごで上げる', aru:['手を洗っていたら、','袖が落ちてきた。'], clip:true,
+   hook:'泡だらけの手を洗っていると、袖が落ちてくる。さわれないので、あごとひじで上げ直す。手を上げると、水が袖へ流れてくる。',
+   tags:['こする','ギリギリ']}]},
 
  {id:'janken', big:['連戦','じゃんけん'], lead:'5戦つづけて、じゃんけん。負けた人は、カードを1枚出せる。', title:'連戦じゃんけん', url:'janken/', live:true, added:'2026-12-25', mark:'拳', color:'#d8433f', icon:'img/icon-janken.webp', short:'2人でも遊べる', clip:true,
   hook:'5戦つづけて、じゃんけん。15枚から3枚を選び、負けるたびに1枚出して逆転をねらう。コンピューター、友だち、知らない人と遊べる。',

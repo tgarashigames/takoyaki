@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<script async src="/lib/tg-ga.js"></script>
+<title>袖が落ちてくる</title>
+<meta name="claude:search" content="スマホで遊ぶ、本物みたいな見た目の短いゲーム。泡だらけの手を洗っている途中で、トレーナーの袖が落ちてくる。手はぬれているので、あごと反対のひじだけで上げ直し、袖をぬらさずに泡を洗い流す。Realistic hand-washing game: rinse the soap off before your sliding sleeves get wet, using only your chin and elbow.">
+<meta name="description" content="袖が落ちてくる は、泡だらけの手を洗い流す速さを競うゲーム。落ちてくる袖を、あごとひじだけで上げ直し、袖がぬれきる前に泡を落としきる。">
+<meta property="og:title" content="袖が落ちてくる｜とうがらしGAMES">
+<meta property="og:description" content="手を洗っている途中で、トレーナーの袖が落ちてくる。手はぬれているので、あごとひじだけで上げ直す。袖をぬらさずに、何秒で洗い流せる？">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://tgarashigames.com/sode/">
+<meta property="og:site_name" content="とうがらしGAMES">
+<meta property="og:image" content="https://tgarashigames.com/img/og/sode.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@tgarashigames">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#15191b">
+<style>
+html,body{margin:0;height:100%;background:#15191b;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",sans-serif;color:#f6f4ef}
+#box{position:fixed;inset:0;margin:auto;max-width:62vh;max-width:62dvh;overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block;opacity:0;transition:opacity .7s}.on canvas{opacity:1}
+#msg{position:absolute;z-index:1;left:16px;right:16px;bottom:max(20px,calc(env(safe-area-inset-bottom) + 12px));text-align:center;font-size:15px;line-height:1.65;font-weight:500;pointer-events:none;opacity:0;transition:opacity .4s;text-shadow:0 1px 8px #000c,0 0 2px #000a}
+#msg::before{content:'';position:absolute;z-index:-1;inset:-50px -16px -60px;background:linear-gradient(#0c0f1000,#0c0f10cc 55%)}#msg.v{opacity:1}.end #msg{opacity:0}
+#end{box-sizing:border-box;position:absolute;left:0;right:0;bottom:0;padding:130px 20px max(18px,calc(env(safe-area-inset-bottom) + 8px));text-align:center;background:linear-gradient(#0c0f1000,#0c0f10e6 46%);opacity:0;visibility:hidden;transition:opacity .8s;pointer-events:none}
+.end #end{opacity:1;visibility:visible}.end button{pointer-events:auto}
+#txt{font-size:16px;line-height:1.75;font-weight:500;text-wrap:balance}#txt b{display:block;font-weight:300;font-size:46px;line-height:1.35;font-variant-numeric:tabular-nums}#txt b small{font-size:18px;font-weight:400;margin-left:3px}
+button{border:0;background:none;color:inherit;font:500 15px/1 inherit;font-family:inherit;min-height:44px;padding:0 18px;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px}button:focus-visible{outline:2px solid currentColor}
+#clk{position:absolute;left:0;right:0;text-align:center;top:max(4px,env(safe-area-inset-top));height:44px;line-height:44px;font-size:14px;font-weight:500;font-variant-numeric:tabular-nums;pointer-events:none;text-shadow:0 1px 5px #000b,0 0 2px #000a}
+#mute{position:absolute;right:2px;top:max(4px,env(safe-area-inset-top));font-size:13px;padding:0 12px;text-decoration:none;text-shadow:0 1px 5px #000b,0 0 2px #000a}
+#end button{padding:0 11px}
+dialog.tg-dlg{border:0;border-radius:4px;background:#ece7dc;color:#1d1b18;font-family:inherit;box-shadow:0 20px 60px #000a}
+dialog.tg-dlg button,dialog.tg-dlg input{border:1px solid #1d1b1866;border-radius:3px;text-decoration:none}
+dialog.tg-dlg li.me,dialog.tg-dlg .tg-place{background:#d6ddd2}dialog.tg-dlg .tg-box{border:0;background:#dfd9cb;border-radius:3px}
+body .tg-home{border:0!important;background:none!important;color:#f2eee6!important;min-height:44px!important;padding:0 8px;text-decoration:none;text-shadow:0 1px 6px #000,0 0 2px #000;top:max(4px,env(safe-area-inset-top))!important}body .tg-home[data-open]{background:#141018!important;opacity:1}
+body .tg-toast{border:0;border-radius:4px;background:#ece7dc;box-shadow:0 8px 30px #0008;text-decoration:none}
+#err{position:absolute;inset:0;display:none;place-items:center;font-size:15px;padding:30px;text-align:center}
+</style></head><body>
+<div id="box"><canvas id="c" aria-label="洗面台で手を洗っている。トレーナーの袖が、少しずつ落ちてくる"></canvas>
+<div id="clk"></div><div id="msg" role="status"></div><div id="end" role="status"><div id="txt"></div><button id="again">もう一度</button><button id="share" hidden>Xにシェア</button><button id="rank" hidden>ランキング</button></div><button id="mute">音を消す</button><div id="err">この端末では表示できませんでした。</div></div>
+<script src="../lib/tg-record.js" data-home="tl"></script><script src="../lib/tg-lang.js"></script><script src="lang.js"></script><script src="gl.js"></script><script src="snd.js"></script>
+<script>{
+const $ = i => document.getElementById(i), box = $('box'), cv = $('c'), msg = $('msg'), J = TGL.t;
+const cl = (v, a, b) => Math.min(b, Math.max(a, v)), rnd = (a, b) => a + (b - a)*Math.random(), ease = (dt, k) => 1 - Math.exp(-dt*k), mix = (a, b, t) => a + (b - a)*t, sm = t => (t = cl(t, 0, 1), t*t*(3 - 2*t));
+const V = {mix: (a, b, t) => a.map((v, i) => v + (b[i] - v)*t), add: (a, b, k = 1) => a.map((v, i) => v + b[i]*k), nz: a => { const l = Math.hypot(...a) || 1; return a.map(v => v/l); }, dot: (a, b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2], x: (a, b) => [a[1]*b[2] - a[2]*b[1], a[2]*b[0] - a[0]*b[2], a[0]*b[1] - a[1]*b[0]]};
+const rec = window.TG ? TG.game('sode', {title: J`袖が落ちてくる`, tags: TGL.tags('소매가자꾸내려온다', 'MySleevesKeepSlidingDown'), order: 'low', rank: s => Math.max(1, Math.round(s*100)), unrank: r => r/100, format: s => s == null ? '―' : J`${s.toFixed(2)}秒`}) : null;   // 0.01秒きざみのタイム
+if (rec && TG.ui.next) TG.ui.next(rec, $('end'));
+if (rec) { $('share').hidden = $('rank').hidden = false; $('rank').onclick = () => TG.ui.ranking(rec); }
+const snd = SodeSnd(), buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
+/* 泡を落としきるまでの秒数を競う。運はほとんどない。
+   c=袖口の位置（手首からの cm）。こするほど泡は落ちるが、袖も落ちる。手を上げると、残った水が袖のほうへ流れる。
+   rinse=全力でこすったときに泡が落ちきる秒数 base,shake=何もしないときと、全力でこすったときの落ちる速さ(cm/s) dry=手から水が切れるまで flow=しずくの数(毎秒) run=しずくの速さ drop=しずく1つのしみ pull=あごへ届くまでに、指を下へ引く長さ(画面の高さの半分=1) gain=あごではさんだあと、指の動きに対する腕の動き climb=袖が上がる速さの上限(cm/s)
+   reach=あご1回で上がる長さ chin,elbow=上げられる位置と、ひじ1回で上げられる位置と長さ worn=上げるたびに袖口がのびて、落ちるのが速くなる割合 knock=ひじを使うと、反対の袖が落ちる長さ low=これより下がると、手首の水がしみる */
+const LV = {rinse: 12, base: .20, shake: 1.6, bunch: .030, dry: .75, flow: 15, run: 38, drop: .31, worn: .09, pull: .24, gain: 1.4, climb: 16.5, reach: 8, chin: 15, elbow: 5, knock: 1.2, low: 1.1, seep: .40, start: [9.5, 12.5]};
+let gl = null, S, ptr = null, last = 0, slow = 16, late = 0, qual = 1, muted = false, sayT = 0, tries = 0;
+const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+const st = {time: 0, foam: 1, flow: 1, fo: 1, hit: [0, 4], chin: 0, sp: [], ca: new Float32Array(24), cb: new Float32Array(24), jets: [], arms: [-1, 1].map(s => ({s, m: new Float32Array(9), o: [0, 0, 0], c: 8, curl: 0, wet: 1, sq: 0, wetC: mk(128, 256), stainC: mk(128, 128)}))};
+const say = (h, ms = 0) => { clearTimeout(sayT); if (h) msg.innerHTML = h; msg.classList.toggle('v', !!h); if (ms) sayT = setTimeout(() => msg.classList.remove('v'), ms); };
+const once = (k, t, ms = 3600) => { if (!S.told[k]) { S.told[k] = 1; say(t, ms); } };
+let told = {}; try { told = JSON.parse(sessionStorage.getItem('sode-told') || '{}'); } catch (e) {}
+
+function reset() {
+  tries++; S = {t: 0, clk: 0, run: false, mode: 'play', rub: 0, ph: 0, n: 0, vig: 0, foam: 1, told, touched: 0, a: st.arms.map((v, i) => { const c = LV.start[i]; return {v, s: v.s, c, d: c, W: null, D: null, up: 0, wet: 1, hook: null, soak: 0, drops: [], stain: [], sp: 0, acc: .1 + i*.3, step: .5, cd: 0}; })};
+  st.arms.forEach(a => { a.stainC.getContext('2d').clearRect(0, 0, 128, 128); }); ptr = null; box.classList.remove('end'); st.flow = 1; hud(); say(J`手は、もう泡だらけ。<br>袖は、さわれない。` + '<br>' + J`手の上で指を動かして、泡を落とす。`, 6500); wake();
+}
+const hud = () => { $('clk').textContent = S.run && S.mode === 'play' ? J`泡、あと${Math.ceil(S.foam*100)}%` + '　' + J`${S.clk.toFixed(1)}秒` : ''; };
+
+/* 腕の姿勢。W=手首 D=手の向き。あごとひじの場所は、画面の比率が変わっても同じ見え方にする */
+const CH = [0, -.60], EL = [.66, -.50];
+const restPose = s => ({W: [s*5.7, -8, 4.4], D: V.nz([-s*.24, .92, -.30]), Y: [s*.76, 0, .65]});
+const chinPose = (s, c) => { const D = V.nz([-s*.17, .94, .27]); return {W: V.add(gl.ray(s*.07, CH[1] + .04, 37), D, c), D, Y: [s*.35, -.2, .92]}; };
+const elbPose = (s, c) => { const D = V.nz([-s*.16, .97, -.16]); return {W: V.add(gl.ray(-s*EL[0]*.80, EL[1], 45), D, c), D, Y: [s*.45, .1, .88]}; };
+const mixP = (a, b, t) => ({W: V.mix(a.W, b.W, t), D: V.nz(V.mix(a.D, b.D, t)), Y: V.mix(a.Y, b.Y, t)});
+function place(a) { // 描画用の行列。列 = x, y(手の甲), z(ひじの向き)
+  const z = a.D.map(v => -v), y = V.nz(V.add(a.Y, z, -V.dot(a.Y, z))), x = V.x(y, z), k = a.s > 0 ? -1 : 1; a.v.m.set([x[0]*k, x[1]*k, x[2]*k, ...y, ...z]); a.v.o = a.W; a.v.c = a.c;
+}
+const cuff = a => V.add(a.W, a.D, -a.c);
+
+function pos(e) { const b = cv.getBoundingClientRect(); return [(e.clientX - b.left)/b.width*2 - 1, 1 - (e.clientY - b.top)/b.height*2]; }
+function grab(p) { // 手の上なら こする、腕や袖の上なら 腕を動かす
+  const w = gl.at([0, -10.5, 5])[1]; return p[1] > w ? {k: 'rub', w} : arm(p);
+}
+const arm = p => ({k: 'lift', a: Math.abs(p[0]) < .14 ? (S.a[0].c < S.a[1].c ? S.a[0] : S.a[1]) : S.a[p[0] < 0 ? 0 : 1], p0: p});   // まん中なら、落ちているほうの腕
+cv.addEventListener('pointerdown', e => { e.preventDefault(); snd.start(); wake(); if (ptr || !gl || !S || S.mode !== 'play') return; const p = pos(e); ptr = {id: e.pointerId, p, q: p, ...grab(p)}; if (!S.run) { S.run = true; if (rec) rec.start(); } try { cv.setPointerCapture(e.pointerId); } catch (_) {} });
+cv.addEventListener('pointermove', e => { if (ptr && e.pointerId === ptr.id) ptr.p = pos(e); });
+const up = e => { if (ptr && e.pointerId === ptr.id) drop(); }; ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(n => cv.addEventListener(n, up)); cv.addEventListener('contextmenu', e => e.preventDefault());
+function drop() { if (ptr && ptr.a) ptr.a.hook = null; ptr = null; }
+
+function stain(a, th, m, k) { a.stain.push({th, m, k, r: 0}); }
+function soak(a, k, th, big) { a.soak += k; stain(a, th, .3 + rnd(0, .8), k); snd.soak(big ? 1 : .7); buzz(big ? [30, 30, 60] : 22); }
+
+function lift(a, dt) {
+  const p = ptr.p, s = a.s;
+  if (a.hook) { // 袖口を押さえたまま、腕を前へ引く
+    const h = a.hook, w = 37, per = gl.ty*w/.95, want = h.c + Math.max(0, p[1] - h.y)*per*LV.gain; h.y = Math.min(h.y, p[1]);
+    const c = Math.min(want, h.max, a.c + LV.climb*dt); if (c > a.c) { h.s += c - a.c; if (h.s > 1.6) { h.s = 0; snd.pull(); } a.c = a.d = c; }
+    a.up += (1 - a.up)*ease(dt, 16); const q = (h.k ? elbPose : chinPose)(s, a.c); a.W = V.mix(a.W, q.W, ease(dt, 30)); a.D = V.nz(V.mix(a.D, q.D, ease(dt, 30))); a.Y = V.mix(a.Y, q.Y, ease(dt, 20)); if (a.c >= h.max - .02 && !h.full) { h.full = 1; buzz(10); } return;
+  }
+  // 下へ少し引けば、横にずれていても、あごへ届く。はっきり横へ引いたときだけ、反対のひじ
+  const x = Math.abs(p[0] - ptr.p0[0]), y = ptr.p0[1] - p[1], el = p[0]*s < -.30 && x > .45 && x > y*1.3, A = el ? [-s*EL[0], EL[1]] : CH;
+  const t = el || p[1] < -.56 ? 1 : cl(y/LV.pull, 0, 1); a.up += (t - a.up)*ease(dt, 13);
+  const q = mixP(restPose(s), (el ? elbPose : chinPose)(s, a.c), sm(a.up)); a.W = V.mix(a.W, q.W, ease(dt, 17)); a.D = V.nz(V.mix(a.D, q.D, ease(dt, 17))); a.Y = V.mix(a.Y, q.Y, ease(dt, 17));
+  if (a.up > .88 && a.cd <= 0) { const c = gl.at(cuff(a)); if (Math.hypot(c[0] - (el ? A[0]*.8 : 0), c[1] - A[1]) < .32) {
+    a.hook = {k: el, c: a.c, y: p[1], max: el ? Math.min(LV.chin, a.c + LV.elbow) : Math.max(Math.min(LV.chin, a.c + LV.reach), a.c), s: 0}; a.sq = 1; a.cd = .5; S.n++; snd.clamp(!el); buzz(el ? 14 : 24); if (el) { const o = S.a[s < 0 ? 1 : 0]; o.d -= LV.knock; snd.slip(.6); once('el', J`反対のひじで押さえた。<br>少しだけ上がる。`); } else once('ch', J`あごではさんだ。<br>そのまま、指を上へ。`);
+  } }
+}
+function drops(a, dt) { // しずく。手が上を向くと、袖のほうへ流れる
+  const sl = a.D[2], rest = a.up < .05; a.wet = rest ? a.wet + (1 - a.wet)*ease(dt, 6) : a.wet*Math.exp(-dt/LV.dry);
+  if (sl > .03 && a.wet > .10) { a.sp += dt*LV.flow*a.wet; while (a.sp > 1) { a.sp--; const m = rnd(.75, 1.25); a.drops.push({s: rnd(-.6, 1), th: 1.57 + rnd(-1.2, 1.2), m, v: 7, w: rnd(0, 6), tr: 0}); if (Math.random() < .5) snd.drip(); } }
+  for (const d of a.drops) { const v = sl > 0 ? LV.run*(.55 + .45*Math.sin(d.w + d.s*1.7))*d.m*sl/.27 : sl*16; d.v += (v - d.v)*ease(dt, 7); d.s += d.v*dt; d.th += Math.sin(d.s*1.3 + d.w)*.35*dt*Math.abs(d.v)*.3;
+    if (d.s > a.c - .05) { d.dead = 1; soak(a, LV.drop*d.m, d.th); if (S.mode === 'play') once('dr', J`手を上げると、水が袖へ流れてくる。<br>指を途中で止めると、水が切れる。`, 4200); } else if (d.s < -2.4) d.dead = 1; }
+  a.drops = a.drops.filter(d => !d.dead);
+  const g = a.v.wetC.getContext('2d'); g.globalCompositeOperation = 'source-over'; g.fillStyle = `rgba(0,0,0,${1 - Math.exp(-dt*2.6)})`; g.fillRect(0, 0, 128, 256);
+  for (const d of a.drops) { const x = ((d.th/6.2832 + .5)%1)*128, y = (d.s + 3)/22*256, r = 3.4*Math.sqrt(d.m), q = g.createRadialGradient(x, y, 0, x, y, r*1.2); q.addColorStop(0, '#fff'); q.addColorStop(.55, '#999'); q.addColorStop(1, '#0000'); g.fillStyle = q; g.beginPath(); g.ellipse(x, y, r*.95, r*1.5, 0, 0, 7); g.fill(); g.fillStyle = 'rgba(130,130,130,.10)'; g.fillRect(x - .8, y - 5, 1.6, 5); }
+}
+function stains(a, dt) {
+  if (!a.stain.length) return; const g = a.v.stainC.getContext('2d'); g.globalCompositeOperation = 'lighter';
+  for (const q of a.stain) { if (q.r > 1) continue; q.r += dt*.9; const x = ((q.th/6.2832)%1 + 1)%1*128, y = q.m/14*128, R = (9 + 60*q.k)*(.35 + .65*Math.min(q.r, 1)), A = dt*(1.0 + 1.2*q.k); for (const o of [-128, 0, 128]) { if (x + o < -R || x + o > 128 + R) continue; const f = g.createRadialGradient(x + o, y, 0, x + o, y, R); f.addColorStop(0, `rgba(255,0,0,${Math.min(A, 1)})`); f.addColorStop(.6, `rgba(255,0,0,${Math.min(A*.6, 1)})`); f.addColorStop(1, 'rgba(255,0,0,0)'); g.fillStyle = f; g.fillRect(x + o - R, y - R, R*2, R*2); } }
+  a.stain = a.stain.filter(q => q.r <= 1);
+}
+function step(dt) {
+  st.time += dt; S.t += dt; const play = S.mode === 'play'; if (S.run && play) S.clk += dt;
+  let r = 0; if (ptr && ptr.k === 'rub') { const d = Math.hypot((ptr.p[0] - ptr.q[0])*.55, ptr.p[1] - ptr.q[1]); r = cl(d/dt/1.9, 0, 1); ptr.q = ptr.p; S.ph += d*7; if (ptr.p[1] < ptr.w - .10 && play) Object.assign(ptr, arm(ptr.p)); } else if (ptr) ptr.q = ptr.p;
+  const both = S.a.every(a => a.up < .06); S.rub += ((both && play ? r : 0) - S.rub)*ease(dt, 9); const R = S.rub;
+  if (play && S.run) { S.foam = Math.max(0, S.foam - dt*R/LV.rinse); }
+  for (const a of S.a) {
+    a.cd -= dt; const held = ptr && ptr.a === a && play; if (held) lift(a, dt); const h2 = ptr && ptr.a === a;
+    if (!(held && h2)) { a.hook = null; a.up += (0 - a.up)*ease(dt, 9); const q = restPose(a.s), o = a.s*(.5 + R*2.1*Math.sin(S.ph*2.4)), w = V.add(V.add(q.W, q.D, o), [0, 0, .25*Math.sin(S.ph*4.8)*R]); const k = ease(dt, a.up > .1 ? 11 : 26); a.W = a.W ? V.mix(a.W, w, k) : w; a.D = a.D ? V.nz(V.mix(a.D, q.D, k)) : q.D; a.Y = a.Y ? V.mix(a.Y, q.Y, k) : q.Y; if (a.up < .01) a.up = 0; }
+    // 袖が落ちる。引っかかって、ずるっと落ちるのをくり返す
+    if (!a.hook && S.run && play && a.D[2] < 0) { const v = (LV.base + LV.shake*R)*(1 + LV.bunch*(a.c - 6))*(1 + LV.worn*S.n); a.acc += v*dt; if (a.acc > a.step) { a.d -= a.acc; snd.slip(cl(a.acc, .2, 1)); a.acc = 0; a.step = .35 + .55*Math.abs(Math.sin(a.d*2.7 + a.s)); } }
+    a.d = Math.max(a.d, -2.2); if (!a.hook) a.c += (a.d - a.c)*ease(dt, 13); a.sq = (a.sq || 0) + ((a.hook ? 1 : 0) - (a.sq || 0))*ease(dt, 16); a.v.sq = a.sq*(a.hook ? .8 : 1);
+    a.v.curl = cl(.30 + .35*R*Math.sin(S.ph*2.4 + a.s) + .5*sm(a.up), 0, 1); drops(a, dt);
+    if (a.c < LV.low && play && S.run) { const k = dt*LV.seep*(1 + LV.low - a.c); a.soak += k; a.seep = (a.seep || 0) + k; if (a.seep > .09) { a.seep = 0; stain(a, rnd(0, 6.28), rnd(0, .8), .16); snd.soak(.5); buzz(14); } }
+    if (play && !ptr?.a && S.n >= 2) once('el2', J`反対の腕のひじに押しつけても、上がる。<br>水は流れないが、少しだけ。`, 4600); if (play && !ptr?.a && S.n >= 6) once('worn', J`袖口が、のびてきた。`, 2600);
+    if (a.c < 4.2 && play && S.run && !(ptr && ptr.a)) once('lo', J`落ちてきた。<br>腕を、下のあごへ引っぱる。`, 5000);
+    stains(a, dt); place(a); a.v.wet = Math.max(a.wet, .35); if (a.soak >= 1 && play) lose(a);
+  }
+  if (S.foam <= 0 && play) win(); hud(); st.foam = S.foam; st.fo = Math.min(1, S.foam*1.6)*(.35 + .65*R);
+  const ch = S.a.some(a => a.hook && !a.hook.k); st.chin += ((ch ? .62 : Math.max(0, ...S.a.map(a => ptr && ptr.a === a && !(ptr.p[0]*a.s < -.34) ? .16 + .14*sm(a.up*1.4 - .4) : 0))) - st.chin)*ease(dt, 14);
+  water(dt); shapes(); snd.water(st.flow, S.a.some(a => a.up < .2)); snd.rub(R);
+}
+function water(dt) { // 蛇口の水と、はねる水
+  st.flow += ((S.mode === 'win' ? 0 : 1) - st.flow)*ease(dt, S.mode === 'win' ? 9 : 5); const on = S.a.filter(a => a.up < .25), J_ = st.jets = [], f = Math.sqrt(st.flow), sp = [0, 6.1, 11.5];
+  if (f > .06) {
+    const top = on.length ? 4.6 + (on.length < 2 ? -.8 : 0) : -12.7; J_.push({p: [...sp, .82*f, on.length < 2 ? on.length*on[0]?.s*1.2 || 0 : 0, on.length ? 5 : 5.4, top, (on.length ? .85 : .62)*f], sp: 1, f: on.length ? 7 : 24, w: .06});
+    if (on.length) { const k = on.length < 2 ? on[0].s*1.6 : 0; J_.push({p: [k - .6, 8.4, .2, .55*f, k - 1.4, 8.8, -12.2, .30*f], sp: 1.1, f: 20, w: .5}, {p: [k + 1.5, 4.0, -.5, .42*f, k + 2.2, 3.4, -12.5, .22*f], sp: .93, f: 26, w: -.6}); }
+    st.hit = on.length ? [on.length < 2 ? on[0].s*1.6 : 0, 7] : [0, 5.4];
+    S.em = (S.em || 0) + dt*(on.length ? 75 + 70*S.rub : 55)*f; while (S.em > 1) { S.em--; const h = on.length ? 4.4 : -12.4, a = rnd(0, 6.28), v = rnd(8, on.length ? 46 : 34); st.sp.push({p: [st.hit[0]*.4 + rnd(-.8, .8), 5.2 + rnd(-.7, .7), h], v: [Math.cos(a)*v, Math.sin(a)*v, rnd(15, 62)], r: rnd(.03, .13)**1.0, t: 0}); }
+  }
+  for (const a of S.a) if (a.up > .12 && Math.random() < dt*26*a.wet) { const q = V.add(a.W, a.D, rnd(8, 16)); st.sp.push({p: V.add(q, [rnd(-1.5, 1.5), 0, -1.6]), v: [0, 0, 0], r: rnd(.08, .15), t: 0}); }
+  if (S.mode === 'win' && Math.random() < dt*7) { const a = S.a[Math.random()*2 | 0]; st.sp.push({p: V.add(V.add(a.W, a.D, rnd(9, 16)), [0, 0, -1.8]), v: [0, 0, 0], r: rnd(.09, .16), t: 0}); }
+  for (const s of st.sp) { s.t += dt; s.v[2] -= 700*dt*.8; s.p = V.add(s.p, s.v, dt); } st.sp = st.sp.filter(s => s.t < .8 && s.p[2] > -12.8).slice(-90);
+}
+function shapes() { S.a.forEach((a, i) => { const B = (k, p, q, r) => { st.ca.set([...p, r], (i*3 + k)*4); st.cb.set([...q, 0], (i*3 + k)*4); }, at = s => V.add(a.W, a.D, -s); B(0, at(-14), at(-3.5), 3.1); B(1, at(-3), at(Math.max(a.c, -2)), 2.6); B(2, at(a.c + 1), at(a.c + 24), 5.2); }); }
+function lose(a) { S.mode = 'lose'; S.end = S.t; drop(); a.soak = 1; for (let i = 0; i < 9; i++) stain(a, i*.7, rnd(0, 3.5), .5); snd.soak(1); snd.slip(1); buzz([60, 40, 90]); S.a.forEach(b => { b.d -= b === a ? 1.5 : 0; }); if (rec) rec.finish(null); fin(() => `<b>${J`じわっ。`}</b>${J`泡は、あと${Math.ceil(S.foam*100)}%だった。`}<br>${J`${tries}回目の挑戦。`}`, 1300); }
+function win() { S.mode = 'win'; drop(); snd.tap(); buzz([12, 60, 12]); S.time = Math.round(S.clk*100)/100; fin(() => { const r = rec ? rec.finish(S.time) : {}; return `<b>${S.time.toFixed(2)}<small>${J`秒`}</small></b>${J`袖は、無事。`}${TGL.lang === 'ja' ? '' : ' '}${J`タオルが、ない。`}${r.isNew && !r.firstRecord ? '<br>' + J`自己ベスト更新。` : r.best != null && !r.isNew ? '<br>' + J`自己ベストは${r.best.toFixed(2)}秒。` : ''}`; }, 1700); }
+function fin(h, ms) { say(''); try { sessionStorage.setItem('sode-told', JSON.stringify(told)); } catch (e) {} const s = S; setTimeout(() => { if (s === S) { $('txt').innerHTML = h(); box.classList.add('end'); } }, ms); }
+
+// 結果の画像に使う場面。勝ったら、あごで袖を上げているところ。負けたら、ぬれた袖
+const pic = mk(500, 675);
+function shoot() {
+  if (!S.run) return; const h = S.a.find(a => a.hook && !a.hook.k), up_ = h && h.c > h.hook.c + 3 && S.shot !== S.n, wet = S.mode === 'lose' && !S.snap && S.t - S.end > .9; if (!up_ && !wet && S.shot != null) return; if (wet) S.snap = 1; if (h) S.shot = S.n; else if (S.shot == null) S.shot = 0;
+  const w = cv.width, q = cv.height, k = Math.min(w/500, q/675); pic.getContext('2d').drawImage(cv, (w - 500*k)/2, (q - 675*k)*(wet ? .55 : .3), 500*k, 675*k, 0, 0, 500, 675);
+}
+function card() {
+  const c = mk(1200, 675), g = c.getContext('2d'), F = '"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",sans-serif', win = S.mode === 'win'; g.fillStyle = '#15191b'; g.fillRect(0, 0, 1200, 675); g.drawImage(pic, 0, 0);
+  const t = (s, y, px, w, col = '#f6f4ef') => { let q = px; do g.font = `${w} ${q}px ${F}`; while (g.measureText(s).width > 590 && --q > 20); g.fillStyle = col; g.fillText(s, 556, y); };
+  if (win) { t(J`袖をぬらさずに、`, 190, 60, 600); t(J`${S.time.toFixed(2)}秒`, 332, 132, 700); t(J`で洗いきった。`, 430, 60, 600); } else { t(J`手を洗っていたら、`, 170, 56, 600); t(J`袖がぬれた。`, 290, 92, 700); t(J`泡は、あと${Math.ceil(S.foam*100)}%だった。`, 400, 44, 400, '#c4cacb'); }
+  t(J`袖が落ちてくる`, 620, 32, 600, '#c4cacb'); return c;
+}
+$('share').onclick = () => rec && rec.share(S.mode === 'win' ? J`袖をぬらさずに、${S.time.toFixed(2)}秒で手を洗いきった。` : J`手を洗っていたら、袖がぬれた。泡は、あと${Math.ceil(S.foam*100)}%だった。`, {image: card()});
+
+function wake() { if (!last && gl) { last = performance.now(); requestAnimationFrame(frame); } }
+function frame(now) {
+  const raw = now - last, dt = cl(raw/1000, .001, .04); last = now; if (raw < 200) { slow += (raw - slow)*.05; if (slow > 24 && qual > .45 && ++late > 24) { late = 0; slow = 16; qual *= .82; fit(); } else if (slow <= 24) late = 0; }   // 重い端末では細かさを下げる
+  if (S.run && S.mode === 'play') S.clk += Math.max(0, Math.min(raw/1000, .5) - dt); step(dt); if (!document.hidden) { gl.draw(st); shoot(); } requestAnimationFrame(frame);
+}
+function fit() { const b = box.getBoundingClientRect(); if (b.width < 2 || !gl) return; gl.resize(b.width, b.height, Math.min(window.devicePixelRatio || 1, 2.25)*qual); wake(); }
+document.addEventListener('visibilitychange', () => { if (document.hidden) snd.water(0, 0); });
+$('again').onclick = reset; $('mute').onclick = () => { muted = !muted; snd.mute(muted); $('mute').textContent = muted ? J`音を出す` : J`音を消す`; };
+const own = window.SODE, img = u => new Promise((ok, ng) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ng(Error(u)); i.src = own ? own[u] : 'img/' + u; });
+Promise.all([own ? own.shape : fetch('img/shape.json').then(r => r.json()), ...['bg.webp', 'pos.png', 'env.webp', 'knit.webp', 'foam.webp'].map(img)]).then(([m, bg, pos_, env, knit, foam]) => {
+  const s = atob(m.bin), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); gl = SodeGL(cv, m, b.buffer, {bg, pos: pos_, env, knit, foam}); if (!gl) throw Error('webgl2'); fit(); reset(); new ResizeObserver(fit).observe(box); box.classList.add('on');
+}).catch(e => { console.error(e); $('err').style.display = 'grid'; });
+cv.addEventListener('webglcontextlost', e => { e.preventDefault(); location.reload(); });
+if (/^(localhost|127\.)/.test(location.hostname)) window.__o = {st, LV, V, get S() { return S; }, get gl() { return gl; }, get ptr() { return ptr; }, step, reset, cuff, card, pic, draw: () => { gl.draw(st); shoot(); }, stop() { window.requestAnimationFrame = () => 0; }, down(p) { if (S.mode !== 'play') return; ptr = {id: -1, p, q: p, ...grab(p)}; S.run = true; }, move(p) { if (ptr) ptr.p = p; }, up: drop};
+}</script></body></html>
