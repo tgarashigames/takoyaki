@@ -150,12 +150,14 @@ ruby{ruby-align:center}rt{font-size:.56em;line-height:1.1;letter-spacing:0;font-
 <div id="end5" class="veil" hidden><div class="card" role="dialog" aria-label="終わり"><h3>影だけの美術館</h3><p>今夜の夜警は、あなた。</p><p id="et5"></p>
 <div class="row"><button id="toOne" class="main">見回りを始める</button><button id="replay5">灯の間をもう一度</button></div><div class="col"><button data-go="title">タイトルに戻る</button><a class="btn" data-go="site" href="https://tgarashigames.com/">とうがらしGAMESへ戻る</a></div></div></div>
 
+<script src="../lib/tg-lang.js"></script>
+<script src="lang.js"></script>
 <script type="module">
 const $=i=>document.getElementById(i);
 let THREE;
 let LOOK,GOD,MEN;
 try{const[t,l,g,m]=await Promise.all([import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js'),import('./look.js'),import('./goddess.js'),import('./shadowmen.js')]);THREE={...t,ShaderChunk:t.ShaderChunk};LOOK=l.look;GOD=g.default;MEN=m.default;boot()}
-catch(e){console.error(e);$('loadT').textContent='3Dを表示できません。通信環境かブラウザを変えてお試しください'}
+catch(e){console.error(e);$('loadT').textContent=$L`3Dを表示できません。通信環境かブラウザを変えてお試しください`}
 
 function boot(){
 const V=(x,y,z)=>new THREE.Vector3(x,y,z), WALL=-2.5, calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -214,7 +216,7 @@ for(const x of[-6.6,-3.15,3.15,6.6]){const p=[];p.push([.0,0],[.42,0],[.42,.16],
 /* ---------- pedestal and statue ---------- */
 const PED=.9;
 add(box(1.02,.12,.86),stone,0,.06,0);add(box(.84,.62,.7),stone,0,.43,0);add(box(.94,.06,.78),stone,0,.77,0);add(box(1,.1,.84),stone,0,.85,0);
-{const t=canvasTex(512,160,(g)=>{g.fillStyle='#c18d43';g.fillRect(0,0,512,160);g.strokeStyle='#4b2e14';g.lineWidth=5;g.strokeRect(10,10,492,140);g.fillStyle='#2b190d';g.textAlign='center';g.font='700 40px "Shippori Mincho","Hiragino Mincho ProN","Noto Serif CJK JP",serif';g.fillText('手の届かぬものに',256,68);g.fillText('影は届く',256,122)});
+{const t=canvasTex(512,160,(g)=>{g.fillStyle='#c18d43';g.fillRect(0,0,512,160);g.strokeStyle='#4b2e14';g.lineWidth=5;g.strokeRect(10,10,492,140);g.fillStyle='#2b190d';g.textAlign='center';g.font='700 40px "Shippori Mincho","Hiragino Mincho ProN","Noto Serif CJK JP",serif';g.fillText($L`手の届かぬものに`,256,68);g.fillText($L`影は届く`,256,122)});
  add(new THREE.PlaneGeometry(.62,.2),new THREE.MeshStandardMaterial({map:t,roughness:.42,metalness:.8,color:'#8a7f70'}),0,.43,.356,scene,false)}
 function limb(pts,r0,r1,seg=20){const c=new THREE.CatmullRomCurve3(pts.map(p=>V(...p))),n=10,g=new THREE.TubeGeometry(c,seg,1,n),a=g.attributes.position,q=V();for(let i=0;i<=seg;i++){const o=c.getPointAt(i/seg),r=r0+(r1-r0)*i/seg;for(let j=0;j<=n;j++){const k=i*(n+1)+j;q.fromBufferAttribute(a,k).sub(o).multiplyScalar(r).add(o);a.setXYZ(k,q.x,q.y,q.z)}}g.computeVertexNormals();return g}
 function robe(){const P=[[0,.34],[.12,.3],[.5,.235],[.86,.155],[.98,.165],[1.13,.205],[1.26,.195],[1.33,.13],[1.38,.062],[1.5,.055]];
@@ -381,81 +383,81 @@ function yomi(el){const seen=new Set(),w=document.createTreeWalker(el,NodeFilter
  for(const n of l){const t=n.data;let i=0;const f=document.createDocumentFragment(),put=(k,r)=>{const u=document.createElement('ruby'),q=document.createElement('rt');u.append(k);q.textContent=r;u.append(q);f.append(u)};for(const m of t.matchAll(YRE)){const k=m[0],v=YOMI[k];if(seen.has(k))continue;seen.add(k);f.append(t.slice(i,m.index));i=m.index+k.length;if(v[0]==='!')for(const p of v.slice(1).split(/(\{[^}]+\})/)){if(p[0]==='{'){const[a,b]=p.slice(1,-1).split('|');put(a,b);seen.add(a)}else if(p)f.append(p)}else put(k,v)}if(i){f.append(t.slice(i));n.replaceWith(f)}}return el}
 for(const e of document.querySelectorAll('#title p:not(.site),.card>h3,.card>p,.card .page>p,.card .page>h4'))if(!e.id)yomi(e);
 const say=t=>{const s=document.createElement('span');s.textContent=t;$('say').replaceChildren(yomi(s));$('say').dataset.t=t};
-const LINES=['女神がいるはずの台座。影だけが壁に立っている。','鍵が床に落ちた。','真鍮の鍵を拾った。暗がりで、鍵が宙に浮いて見える。','見えない鳥を、手に入れた。','見えない鳥が、止まり木にとまった。壁に、影だけが現れた。','鳥はレバーの留め金を外し、窓へ消えた。','「2:47」。……2:47って、何のことだろう。',''];
-const LEVH=['左の壁の高い所で、レバーの留め金が外れた。','レバーは左へ倒れる。灯は左右に少ししか寄れないので、そのままでは影の手が届かない。像の向きを変えてみよう。','女神像に指で触れて半回転させ、手を左へ向ける。つまみは右端近く。灯を台座の右、天面と同じくらいの高さに置き、右へ動かして影の腕でレバーを左へ押す。'];
-const HINTS=[['壁の右上に、鍵が掛かっている。台座の言葉も読んでみよう。','台座に触れて、横になぞってみよう。見えない何かが回る。影の手で、鍵を押せるかもしれない。','像を半回転させて、影の手を右へ向ける。つまみは右端近く。灯を台座の左端、天面と同じくらいの高さに置き、左右に揺らして影の腕で鍵を押し出す。'],
-['床を見てみよう。','落ちた鍵は台座と棚の間にある。','床の鍵をタップする。'],
-['鍵穴のある家具がある。','右奥の棚に鍵穴がある。','右奥の棚をタップする。'],
-['鳥には、止まる場所がいる。','台座の右に細い止まり木がある。','真鍮の止まり木をタップする。'],
-['壁にある金の鳥と、影を見比べよう。違いは「向き」「大きさ」「場所」の三つ。','まず向き。止まり木に触れて横になぞると、鳥が回る。金の鳥は左を向いている。向きが合ったら、距離のつまみで大きさを合わせる。','影が左向きに翼を広げるまで止まり木を回す。つまみは真ん中より少し左。ランプは台座の右下、天面より少し低い位置に置く。'],
-['欠片と一緒に落ちてきた紙を、手帳で読み返そう。女神にさせる仕草が書いてある。','壁の右側に、金の月と金の星がある。女神の影の指を月に、頭を星に、同時に重ねる。女神の手は右へ。そう。もっと、こっちを見て。','つまみをほぼ真ん中に。ランプは台座のすぐ左、天面より少し低い位置に置く。'],
-['扉の錠と壁には、同じ三つの紋がある。','壁では、紋のすぐ下にその紋の数がある。けれど、扉は紋の並び順が違う。','壁は 鍵2・鳥4・灯7。扉は 鳥・灯・鍵 の順なので、4・7・2。もうすぐ。あと、ひとり。']];
-const ICON={2:['真鍮の鍵',svg('key')],3:['見えない鳥',svg('bird','#8fa4d8',1.1).replace('fill="none"','fill="#05060f"')]};
-const SKETCH='<svg width="190" height="150" viewBox="0 0 190 150" fill="none" stroke="#2a2030" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="女神の挿絵。上げた指先に月、頭に星"><path d="M66 146c4-30 12-44 12-62-6-4-8-14-2-18l12-4 12 3c10-3 18-14 22-30M100 65c4 8-2 16-2 22 2 20 14 36 18 59M76 68c-8 8-14 16-12 24l14 2" fill="none"/><ellipse cx="88" cy="48" rx="9" ry="12"/><path transform="translate(77 36) scale(.55)" d="'+ICO.star+'" fill="#b5782a" stroke="#7a4a14"/><path transform="translate(108 6) scale(.75)" d="'+ICO.moon+'" fill="#b5782a" stroke="#7a4a14"/></svg>';
+const LINES=[$L`女神がいるはずの台座。影だけが壁に立っている。`,$L`鍵が床に落ちた。`,$L`真鍮の鍵を拾った。暗がりで、鍵が宙に浮いて見える。`,$L`見えない鳥を、手に入れた。`,$L`見えない鳥が、止まり木にとまった。壁に、影だけが現れた。`,$L`鳥はレバーの留め金を外し、窓へ消えた。`,$L`「2:47」。……2:47って、何のことだろう。`,''];
+const LEVH=[$L`左の壁の高い所で、レバーの留め金が外れた。`,$L`レバーは左へ倒れる。灯は左右に少ししか寄れないので、そのままでは影の手が届かない。像の向きを変えてみよう。`,$L`女神像に指で触れて半回転させ、手を左へ向ける。つまみは右端近く。灯を台座の右、天面と同じくらいの高さに置き、右へ動かして影の腕でレバーを左へ押す。`];
+const HINTS=[[$L`壁の右上に、鍵が掛かっている。台座の言葉も読んでみよう。`,$L`台座に触れて、横になぞってみよう。見えない何かが回る。影の手で、鍵を押せるかもしれない。`,$L`像を半回転させて、影の手を右へ向ける。つまみは右端近く。灯を台座の左端、天面と同じくらいの高さに置き、左右に揺らして影の腕で鍵を押し出す。`],
+[$L`床を見てみよう。`,$L`落ちた鍵は台座と棚の間にある。`,$L`床の鍵をタップする。`],
+[$L`鍵穴のある家具がある。`,$L`右奥の棚に鍵穴がある。`,$L`右奥の棚をタップする。`],
+[$L`鳥には、止まる場所がいる。`,$L`台座の右に細い止まり木がある。`,$L`真鍮の止まり木をタップする。`],
+[$L`壁にある金の鳥と、影を見比べよう。違いは「向き」「大きさ」「場所」の三つ。`,$L`まず向き。止まり木に触れて横になぞると、鳥が回る。金の鳥は左を向いている。向きが合ったら、距離のつまみで大きさを合わせる。`,$L`影が左向きに翼を広げるまで止まり木を回す。つまみは真ん中より少し左。ランプは台座の右下、天面より少し低い位置に置く。`],
+[$L`欠片と一緒に落ちてきた紙を、手帳で読み返そう。女神にさせる仕草が書いてある。`,$L`壁の右側に、金の月と金の星がある。女神の影の指を月に、頭を星に、同時に重ねる。女神の手は右へ。そう。もっと、こっちを見て。`,$L`つまみをほぼ真ん中に。ランプは台座のすぐ左、天面より少し低い位置に置く。`],
+[$L`扉の錠と壁には、同じ三つの紋がある。`,$L`壁では、紋のすぐ下にその紋の数がある。けれど、扉は紋の並び順が違う。`,$L`壁は 鍵2・鳥4・灯7。扉は 鳥・灯・鍵 の順なので、4・7・2。もうすぐ。あと、ひとり。`]];
+const ICON={2:[$L`真鍮の鍵`,svg('key')],3:[$L`見えない鳥`,svg('bird','#8fa4d8',1.1).replace('fill="none"','fill="#05060f"')]};
+const SKETCH='<svg width="190" height="150" viewBox="0 0 190 150" fill="none" stroke="#2a2030" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="'+$L`女神の挿絵。上げた指先に月、頭に星`+'"><path d="M66 146c4-30 12-44 12-62-6-4-8-14-2-18l12-4 12 3c10-3 18-14 22-30M100 65c4 8-2 16-2 22 2 20 14 36 18 59M76 68c-8 8-14 16-12 24l14 2" fill="none"/><ellipse cx="88" cy="48" rx="9" ry="12"/><path transform="translate(77 36) scale(.55)" d="'+ICO.star+'" fill="#b5782a" stroke="#7a4a14"/><path transform="translate(108 6) scale(.75)" d="'+ICO.moon+'" fill="#b5782a" stroke="#7a4a14"/></svg>';
 const row=(a,c)=>`<div style="display:flex;gap:18px;justify-content:center;margin-top:8px">${a.map(n=>svg(n,c).replace('<svg','<svg width="40" height="40" style="margin:0"')).join('')}</div>`;
-const CLUES={list:['展示目録（夜警の引き継ぎ）','彫刻の間　全五点\n\n一　女神（夜警のお気に入り）\n二　鳥\n三　鍵\n四　欠片\n五　灯\n\n申し送り\n毎晩、決まった時刻に、おかしなことが起きる。',''],
- plaque:['台座の銘板','「手の届かぬものに、影は届く」',''],
- bird:['壁の金の鳥','鳥の形をした、金の線。\n左を向いて、翼を上げている。\n\n線だけで、鳥はいない。',''],
- marks:['壁の月と星','金の月と、その左下に金の星。\n\n月には、何度も指で触れたような跡がある。',''],
- row:['壁の三つの紋','左から、鍵・鳥・灯。\n\n下の壁に、点がふたつ。\n数を書く場所のように、まわりが空いている。',row(['key','bird','lamp'],'#7a4a14')],
- note:['落ちてきた紙','女神の指が、月に触れ、\n女神の頭が、星をいただくとき、\n欠片は、あの時刻になる。\n\n……自分の字に、よく似ている。',SKETCH],
- code:['壁に浮かんだ数','影が、壁の点をはさんで数を結んだ。\n\n「2:47」\n\n何のことだろう。',''],
- cap:['棚の埃','埃が、丸い帽子の形に抜けている。\n自分の帽子と、同じ形だ。',''],
- moon:['窓の月明かり','光の帯が、見るたびに違う場所を差している。',''],
- lampc:['ランプ','鏡のような床に、ランプの灯だけが映っている。\n持っている自分の姿は、暗くて見えない。',''],
- lock:['扉の錠','「紋に宿る数を、紋のもとへ」\n左から、鳥・灯・鍵。',row(['bird','lamp','key'],'#7a4a14')]};
+const CLUES={list:[$L`展示目録（夜警の引き継ぎ）`,$L`彫刻の間　全五点\n\n一　女神（夜警のお気に入り）\n二　鳥\n三　鍵\n四　欠片\n五　灯\n\n申し送り\n毎晩、決まった時刻に、おかしなことが起きる。`,''],
+ plaque:[$L`台座の銘板`,$L`「手の届かぬものに、影は届く」`,''],
+ bird:[$L`壁の金の鳥`,$L`鳥の形をした、金の線。\n左を向いて、翼を上げている。\n\n線だけで、鳥はいない。`,''],
+ marks:[$L`壁の月と星`,$L`金の月と、その左下に金の星。\n\n月には、何度も指で触れたような跡がある。`,''],
+ row:[$L`壁の三つの紋`,$L`左から、鍵・鳥・灯。\n\n下の壁に、点がふたつ。\n数を書く場所のように、まわりが空いている。`,row(['key','bird','lamp'],'#7a4a14')],
+ note:[$L`落ちてきた紙`,$L`女神の指が、月に触れ、\n女神の頭が、星をいただくとき、\n欠片は、あの時刻になる。\n\n……自分の字に、よく似ている。`,SKETCH],
+ code:[$L`壁に浮かんだ数`,$L`影が、壁の点をはさんで数を結んだ。\n\n「2:47」\n\n何のことだろう。`,''],
+ cap:[$L`棚の埃`,$L`埃が、丸い帽子の形に抜けている。\n自分の帽子と、同じ形だ。`,''],
+ moon:[$L`窓の月明かり`,$L`光の帯が、見るたびに違う場所を差している。`,''],
+ lampc:[$L`ランプ`,$L`鏡のような床に、ランプの灯だけが映っている。\n持っている自分の姿は、暗くて見えない。`,''],
+ lock:[$L`扉の錠`,$L`「紋に宿る数を、紋のもとへ」\n左から、鳥・灯・鍵。`,row(['bird','lamp','key'],'#7a4a14')]};
 let seen=['list'],turn=3,idle=0,lev=false,th=Math.PI,ths=Math.PI,shTurn=0,headY=.55,touched=0,stare=false,zoomT=0,zoom=0,cabT=0,cabK=0;
 function learn(k){if(!seen.includes(k)){seen.push(k);save()}}
-function book(only){const l=only?[only]:Object.keys(CLUES).filter(k=>seen.includes(k)).sort((a,b)=>seen.indexOf(b)-seen.indexOf(a));$('bt').textContent=only?'手帳に書き留めた':'手帳';peek();$('pages').innerHTML=l.length?l.map(k=>`<div class="page"><h4>${CLUES[k][0]}</h4><p>${CLUES[k][1]}</p>${CLUES[k][2]}</div>`).join(''):'<p style="margin:0">まだ何も書いていない。<br>気になる物を調べると、ここに残る。</p>';yomi($('pages'));$('book').hidden=false;$('bclose').focus();$('book').scrollTop=0}
+function book(only){const l=only?[only]:Object.keys(CLUES).filter(k=>seen.includes(k)).sort((a,b)=>seen.indexOf(b)-seen.indexOf(a));$('bt').textContent=only?$L`手帳に書き留めた`:$L`手帳`;peek();$('pages').innerHTML=l.length?l.map(k=>`<div class="page"><h4>${CLUES[k][0]}</h4><p>${CLUES[k][1]}</p>${CLUES[k][2]}</div>`).join(''):$L`<p style="margin:0">まだ何も書いていない。<br>気になる物を調べると、ここに残る。</p>`;yomi($('pages'));$('book').hidden=false;$('bclose').focus();$('book').scrollTop=0}
 /* she only ever moves while the screen is covered */
 function peek(){if(st>0)stare=true;if(stare)for(const e of eyes)e.scale.y=.0088}
 /* what the player notices on letting go of the lamp */
 const hand=()=>HAND.clone().applyAxisAngle(YAX,ths),facing=()=>Math.cos(turn*Math.PI/4)>.985;
 function notice(){if(busy)return;
- if(st===0||st===5&&!lev){const b=st?LEV:HOOK,h=hand(),c=cast(h,T),d=Math.hypot(c.x-b.x,c.y-b.y);if(d<1.1&&c.y<b.y-.45)say(st?'影の指先が、レバーのすぐ下まで来ている。':'影の指先が、鍵のすぐ下まで来ている。')}
+ if(st===0||st===5&&!lev){const b=st?LEV:HOOK,h=hand(),c=cast(h,T),d=Math.hypot(c.x-b.x,c.y-b.y);if(d<1.1&&c.y<b.y-.45)say(st?$L`影の指先が、レバーのすぐ下まで来ている。`:$L`影の指先が、鍵のすぐ下まで来ている。`)}
  else if(st===4){const c=cast(BIRD,T),k=l=>(l.z-WALL)/(l.z-BIRD.z),q=k(T)/k(P2),d=c.distanceTo(O2);if(d>.8)return;
-  if(!facing())say('金の鳥とは、向きが違う。');else if(q>1.09)say('向きは合っている。影が少し大きい。');else if(q<.92)say('向きは合っている。影が少し小さい。');else if(d>.2)say('向きも大きさも近い。あとは場所だ。')}
- else if(st===5){const h=cast(hand(),T).distanceTo(MH)<.3,s=cast(HEAD,T).distanceTo(MS)<.26;if(h&&!s)say('指は月に触れた。けれど、頭は星から外れている。');else if(s&&!h)say('頭は星を戴いた。けれど、指は月から外れている。')}}
+  if(!facing())say($L`金の鳥とは、向きが違う。`);else if(q>1.09)say($L`向きは合っている。影が少し大きい。`);else if(q<.92)say($L`向きは合っている。影が少し小さい。`);else if(d>.2)say($L`向きも大きさも近い。あとは場所だ。`)}
+ else if(st===5){const h=cast(hand(),T).distanceTo(MH)<.3,s=cast(HEAD,T).distanceTo(MS)<.26;if(h&&!s)say($L`指は月に触れた。けれど、頭は星から外れている。`);else if(s&&!h)say($L`頭は星を戴いた。けれど、指は月から外れている。`)}}
 function sync(){cabT=cabK=0;nest.visible=slip.visible=false;solid(statue,marble,st>0?1:0);
  key.visible=st<2;if(st===0){key.position.copy(HOOK);key.rotation.set(0,0,0)}else{key.position.copy(FLOORKEY);key.rotation.set(-1,0,.7)}
  leaf[0].rotation.y=st>2?-1.9:0;leaf[1].rotation.y=st>2?1.9:0;
  bird.visible=st===4;bird.position.copy(BIRD);bird.rotation.set(0,turn*Math.PI/4,0);wings.forEach((w,i)=>w.rotation.x=(i?1:-1)*.22);solid(bird,glass,0);
  statue.rotation.y=th;ths=th;shTurn=0;pin.visible=st<5;PK.a=PK.v=PL.v=0;PL.a=lev?-1.05:0;shards.visible=st>5||st===5&&lev;shards.position.y=0;digits.material.opacity=st>5?.95:0;door.rotation.y=0;beyond.material.color.set('#000');bagUI()}
 /* any number of things can be carried; an empty frame shows where they go */
-function items(l,pick){$('bag').innerHTML=l.length?l.map(i=>`<button data-id="${i.id}" aria-pressed="${!!i.on}" aria-label="${i.name}">${i.svg}</button>`).join(''):'<span aria-label="持ち物なし"></span>';$('bag').onclick=e=>{const b=e.target.closest('button');if(b&&!busy)pick(b.dataset.id)}}
-function bagUI(){const i=ICON[st];items(i?[{id:st,name:i[0],svg:i[1]}]:[],()=>say(st===3?'見えない鳥。姿はなく、影だけがある。とまる所を探すように、羽が動いた。':i[0]+'。'))}
+function items(l,pick){$('bag').innerHTML=l.length?l.map(i=>`<button data-id="${i.id}" aria-pressed="${!!i.on}" aria-label="${i.name}">${i.svg}</button>`).join(''):'<span aria-label="'+$L`持ち物なし`+'"></span>';$('bag').onclick=e=>{const b=e.target.closest('button');if(b&&!busy)pick(b.dataset.id)}}
+function bagUI(){const i=ICON[st];items(i?[{id:st,name:i[0],svg:i[1]}]:[],()=>say(st===3?$L`見えない鳥。姿はなく、影だけがある。とまる所を探すように、羽が動いた。`:$L`${i[0]}。`))}
 function go(n){st=n;hintLv=0;idle=0;hold=0;say(LINES[n]);bagUI();save()}
 const anims=[];const ease=k=>k<.5?2*k*k:1-(-2*k+2)**2/2;
 const anim=(d,f)=>new Promise(r=>anims.push({t:0,d,f,r}));
 
 async function nestOpen(){busy=true;key.visible=false;const wait=t=>anim(t,()=>{}),o=T.clone();items([],()=>{});nest.visible=true;cabT=1;sfx('unlock',{r:1.5,v:.8});
  T.set(NEST.x-.5,NEST.y,NEST.z);await anim(1.5,k=>{leaf[0].rotation.y=-1.9*ease(k);leaf[1].rotation.y=1.9*ease(k)});
- say('棚の中には、何もない。');await wait(2.2);say('……何もないのに、鳥の影がある。');await anim(3.2,k=>{T.x=NEST.x-.5+.62*ease(k);wings2(k*3.2)});
- say('影の手前に、手をのばす。冷たい羽に、触れた。');await wait(2.4);sfx('wings',{v:.5});const y=nest.position.y,z=nest.position.z;
+ say($L`棚の中には、何もない。`);await wait(2.2);say($L`……何もないのに、鳥の影がある。`);await anim(3.2,k=>{T.x=NEST.x-.5+.62*ease(k);wings2(k*3.2)});
+ say($L`影の手前に、手をのばす。冷たい羽に、触れた。`);await wait(2.4);sfx('wings',{v:.5});const y=nest.position.y,z=nest.position.z;
  await anim(1.1,k=>{nest.position.y=y+.25*ease(k);nest.position.z=z+1.5*ease(k);wings2(k*2)});nest.visible=false;nest.position.y=y;nest.position.z=z;
  go(3);T.copy(o);cabT=0;await wait(1.2);busy=false}
 const CABP=V(1.72,1.0,WALL+3.6),CABL=V(1.84,.42,WALL+.5),NEST=V(1.72,.78,WALL+2.6),wings2=t=>wings.forEach((o,i)=>nest.children[bird.children.indexOf(o)].rotation.x=(i?1:-1)*(.22+.16*Math.sin(t*5)));
 async function solve(){busy=true;if(st===5&&lev)sfx('shadow',{at:1.4});else if(st===4)sfx('shadow',{at:2});else click();
- if(st===0){const a=key.position.clone(),a0=PK.a;say('影の腕が、鍵を押し出した。');await anim(1.1,k=>{key.position.lerpVectors(a,FLOORKEY,k);key.position.y=a.y+(FLOORKEY.y-a.y)*k*k;key.position.z=a.z+(FLOORKEY.z-a.z)*Math.min(1,k*1.1);key.rotation.set(-k,0,a0*(1-k)+.7*k+k*(1-k)*9)});sfx('unlock',{r:1.5,v:.8});
-  await anim(.25,k=>key.position.y=FLOORKEY.y+.25*Math.sin(k*Math.PI));sfx('shadow',{at:1.3});say('影に、形が返っていく。');await anim(2,k=>solid(statue,marble,Math.max(.01,k)));solid(statue,marble,1);go(1)}
- else if(st===4){say('影が、金の線に重なった。鳥に、姿が戻っていく。');await anim(1.3,k=>solid(bird,glass,Math.max(.01,k*.85)));
+ if(st===0){const a=key.position.clone(),a0=PK.a;say($L`影の腕が、鍵を押し出した。`);await anim(1.1,k=>{key.position.lerpVectors(a,FLOORKEY,k);key.position.y=a.y+(FLOORKEY.y-a.y)*k*k;key.position.z=a.z+(FLOORKEY.z-a.z)*Math.min(1,k*1.1);key.rotation.set(-k,0,a0*(1-k)+.7*k+k*(1-k)*9)});sfx('unlock',{r:1.5,v:.8});
+  await anim(.25,k=>key.position.y=FLOORKEY.y+.25*Math.sin(k*Math.PI));sfx('shadow',{at:1.3});say($L`影に、形が返っていく。`);await anim(2,k=>solid(statue,marble,Math.max(.01,k)));solid(statue,marble,1);go(1)}
+ else if(st===4){say($L`影が、金の線に重なった。鳥に、姿が戻っていく。`);await anim(1.3,k=>solid(bird,glass,Math.max(.01,k*.85)));
   const f=(a,b,d,o=0)=>anim(d,k=>{const e=ease(k);bird.position.set(a.x+(b.x-a.x)*e,a.y+(b.y-a.y)*e+Math.sin(k*Math.PI)*.4,a.z+(b.z-a.z)*e+Math.sin(k*Math.PI)*.8);wings.forEach((w,i)=>w.rotation.x=(i?1:-1)*(.5+Math.sin(k*d*19)*.6))}),near1=V(LEV.x+.3,LEV.y-.1,WALL+.6);
   sfx('wings');await f(BIRD,near1,2.2);pin.visible=false;sfx('bolt',{r:1.25,v:.7});sfx('wings',{t:.2,v:.7});await f(near1,V(-.35,7.3,WALL+.1),1.5);bird.visible=false;go(5)}
- else if(st===5&&!lev){lev=true;sfx('bolt',{r:.8});sfx('cage',{t:.5});say('レバーが倒れ、天井のどこかで鎖が鳴る。');const a=PL.a;await anim(.5,k=>PL.a=a+(-1.05-a)*k);
-  shards.visible=true;[880,1318,1047,1568,1175].forEach((f,i)=>sfx('glass',{t:.2+i*.22,r:f/1100,v:.7}));await anim(2.2,k=>shards.position.y=6*(1-ease(k)));shards.position.y=0;idle=0;hintLv=0;save();say('光る欠片が降りてきた。影はまだ、ばらばらだ。');await anim(1.6,()=>{});say('欠片のあいだから、紙が一枚、落ちてくる。');slip.visible=true;sfx('cloth',{v:.5,r:1.6});await anim(2.8,k=>{slip.position.set(.35+.35*Math.sin(k*9)*(1-k*.5),4.2-3.1*k,1.3);slip.rotation.set(-.5+.5*Math.cos(k*9),.3,.5*Math.sin(k*9))});slip.visible=false;learn('note');save();book('note')}
+ else if(st===5&&!lev){lev=true;sfx('bolt',{r:.8});sfx('cage',{t:.5});say($L`レバーが倒れ、天井のどこかで鎖が鳴る。`);const a=PL.a;await anim(.5,k=>PL.a=a+(-1.05-a)*k);
+  shards.visible=true;[880,1318,1047,1568,1175].forEach((f,i)=>sfx('glass',{t:.2+i*.22,r:f/1100,v:.7}));await anim(2.2,k=>shards.position.y=6*(1-ease(k)));shards.position.y=0;idle=0;hintLv=0;save();say($L`光る欠片が降りてきた。影はまだ、ばらばらだ。`);await anim(1.6,()=>{});say($L`欠片のあいだから、紙が一枚、落ちてくる。`);slip.visible=true;sfx('cloth',{v:.5,r:1.6});await anim(2.8,k=>{slip.position.set(.35+.35*Math.sin(k*9)*(1-k*.5),4.2-3.1*k,1.3);slip.rotation.set(-.5+.5*Math.cos(k*9),.3,.5*Math.sin(k*9))});slip.visible=false;learn('note');save();book('note')}
  else if(st===5){await anim(1.2,k=>digits.material.opacity=k*.95);learn('code');go(6)}
  busy=false}
-async function open(){busy=true;$('lock').hidden=true;$('view').focus();sfx('unlock');sfx('open',{t:.7});say('錠が、静かに外れた。');beyond.material.color.set('#f7dba4');
+async function open(){busy=true;$('lock').hidden=true;$('view').focus();sfx('unlock');sfx('open',{t:.7});say($L`錠が、静かに外れた。`);beyond.material.color.set('#f7dba4');
  $('top').hidden=true;$('tools').style.visibility='hidden';
  const wait=t=>anim(t,()=>{});
  await anim(2.4,k=>{door.rotation.y=-1.75*ease(k);shards.position.y=6*k*k;digits.material.opacity=.95*(1-k)});shards.visible=false;
- say('重い扉だ。両手で引くために、ランプを後ろの床に置いた。');T.set(1,.24,3);await wait(3);
- say('その灯が、後ろから自分の影を映す。');guard.visible=true;
+ say($L`重い扉だ。両手で引くために、ランプを後ろの床に置いた。`);T.set(1,.24,3);await wait(3);
+ say($L`その灯が、後ろから自分の影を映す。`);guard.visible=true;
  const walk=(d,a,b)=>anim(d,k=>{guard.position.set(a[0]+(b[0]-a[0])*k,0,a[1]+(b[1]-a[1])*k);pace(k*d*5.2,Math.min(1,k*8,(1-k)*8))});
- await walk(3.2,[2.5,.6],[1.3,.6]);say('帽子をかぶった、夜警の影。……今、自分は立ち止まっている。');await wait(2.8);
- say('振り返っても、誰もいない。女神の影だけが、それを目で追う。');await anim(3.4,k=>shTurn=1.9*ease(k));
- say('踏み出すより先に、影が歩き出した。少し先の自分を、追いかけるように。');await walk(4.6,[1.3,.6],[-1.45,-2.1]);guard.visible=false;await wait(1);
- st=7;save();playing=false;$('et').textContent=`かかった時間　${Math.floor(secs/60)}分${Math.floor(secs%60)}秒`;$('recap').hidden=true;$('look').hidden=false;$('end').hidden=false;$('look').focus();busy=false}
+ await walk(3.2,[2.5,.6],[1.3,.6]);say($L`帽子をかぶった、夜警の影。……今、自分は立ち止まっている。`);await wait(2.8);
+ say($L`振り返っても、誰もいない。女神の影だけが、それを目で追う。`);await anim(3.4,k=>shTurn=1.9*ease(k));
+ say($L`踏み出すより先に、影が歩き出した。少し先の自分を、追いかけるように。`);await walk(4.6,[1.3,.6],[-1.45,-2.1]);guard.visible=false;await wait(1);
+ st=7;save();playing=false;$('et').textContent=$L`かかった時間　${Math.floor(secs/60)}分${Math.floor(secs%60)}秒`;$('recap').hidden=true;$('look').hidden=false;$('end').hidden=false;$('look').focus();busy=false}
 
 /* ---------- the round, seen by whoever carries the lamp: five rooms, last to first, and no way out ---------- */
 let film=null,skip=false;const FP={p:V(0,1.65,3),l:V(0,1.65,WALL),f:58,s:0};
@@ -470,16 +472,16 @@ async function opening(){film=true;skip=false;busy=true;playing=false;$('title')
  /* from one place and glance to the next, on foot */
  const go=(p,l,d,n)=>{const a=FP.p.clone(),b=FP.l.clone(),s0=FP.s;let c=0;const P=V(...p),Q=V(...l);return cue(d*.85,k=>{const e=calm?1:ease(k);FP.p.lerpVectors(a,P,e);FP.l.lerpVectors(b,Q,e);FP.s=s0+n*Math.PI*2*e;if(!skip&&Math.floor(e*n)>c){c=Math.floor(e*n);foot()}})},put=(p,l)=>{FP.p.set(...p);FP.l.set(...l);filmCam(0);L.copy(T);LM.copy(T)};
  const room=async n=>{if(skip)return false;try{if(!rooms[n])rooms[n]=(await import(`./ch${n}.js`)).default(KIT);await settled();if(skip)return false;C2=rooms[n];C2.film(true);return true}catch(e){console.error(e);return false}};
- bgm.rest();brim(1);say('今夜の夜警は、あなた。');await cue(2.4);say('自分の帽子をかぶって、灯を持つ。');if(!skip){sfx('cloth');sfx('ignite',{t:.7})}await cue(2.4);for(let i=0;i<4;i++)setTimeout(()=>skip||foot(),i*620);say('午前零時四十分。');if(await room(5)){const five=C2;five.ajar(1,1);put([.62,1.65,2.6],[.62,1.6,WALL]);await dark(0,1.4);say('外から入り、扉を閉める。');if(!skip)sfx('open',{v:.8});await cue(2,k=>five.ajar(1-ease(k),1));if(!skip)sfx('close');five.ajar(0,1);await cue(.5);await cue(.5,k=>five.ajar(0,1-k));if(!skip)sfx('bolt');await cue(.6);say('灯の間。異状なし。');await go([-.5,1.65,3.0],[-1.5,2.1,WALL],3,3);await cue(.8);await go([-2.0,1.65,2.6],[-3.2,1.6,WALL],2.4,3);await dark(1,.7)}else await cue(2);
- say('午前一時。');if(await room(4)){put([2.2,1.65,2.2],[1.2,2.0,WALL]);await dark(0,1);say('肖像の間。今夜も、幕は下りたままだ。');await go([.7,1.75,3.0],[.1,4.6,WALL],3.4,3);await cue(1.2);await go([.25,1.55,1.3],[.15,1.2,-.5],2.6,2);say('輪になった廊下の絵。この美術館に、よく似ている。');await cue(2.8);await go([-1.7,1.65,2.6],[-2.8,1.5,WALL],2.6,3);await dark(1,.7)}else await cue(2);
+ bgm.rest();brim(1);say($L`今夜の夜警は、あなた。`);await cue(2.4);say($L`自分の帽子をかぶって、灯を持つ。`);if(!skip){sfx('cloth');sfx('ignite',{t:.7})}await cue(2.4);for(let i=0;i<4;i++)setTimeout(()=>skip||foot(),i*620);say($L`午前零時四十分。`);if(await room(5)){const five=C2;five.ajar(1,1);put([.62,1.65,2.6],[.62,1.6,WALL]);await dark(0,1.4);say($L`外から入り、扉を閉める。`);if(!skip)sfx('open',{v:.8});await cue(2,k=>five.ajar(1-ease(k),1));if(!skip)sfx('close');five.ajar(0,1);await cue(.5);await cue(.5,k=>five.ajar(0,1-k));if(!skip)sfx('bolt');await cue(.6);say($L`灯の間。異状なし。`);await go([-.5,1.65,3.0],[-1.5,2.1,WALL],3,3);await cue(.8);await go([-2.0,1.65,2.6],[-3.2,1.6,WALL],2.4,3);await dark(1,.7)}else await cue(2);
+ say($L`午前一時。`);if(await room(4)){put([2.2,1.65,2.2],[1.2,2.0,WALL]);await dark(0,1);say($L`肖像の間。今夜も、幕は下りたままだ。`);await go([.7,1.75,3.0],[.1,4.6,WALL],3.4,3);await cue(1.2);await go([.25,1.55,1.3],[.15,1.2,-.5],2.6,2);say($L`輪になった廊下の絵。この美術館に、よく似ている。`);await cue(2.8);await go([-1.7,1.65,2.6],[-2.8,1.5,WALL],2.6,3);await dark(1,.7)}else await cue(2);
  const r3=await room(3);
- if(r3){put([2.2,1.65,2.0],[.3,1.7,WALL]);say('一時二十分。時計の間。蝋燭を替えた。');await dark(0,1.2);await go([.75,1.65,2.7],[-.75,1.75,.6],4,4);await cue(1);say('二時。鳥に餌をやった。');await go([.15,1.7,2.2],[-.55,2.5,-.6],3,2);await cue(1);await go([-1.7,1.65,2.6],[-2.6,1.6,WALL],3,4);await dark(1,.8)}
- if(await room(2)){put([2.1,1.65,2.6],[.6,2.2,WALL]);say('二時二十分。楽器の間、異状なし。');await dark(0,1);await go([.1,1.7,2.9],[-.2,2.9,WALL],4,4);await cue(.8);await go([-1.7,1.65,2.8],[-2.6,1.8,WALL],2.6,4);await dark(1,.8)}
+ if(r3){put([2.2,1.65,2.0],[.3,1.7,WALL]);say($L`一時二十分。時計の間。蝋燭を替えた。`);await dark(0,1.2);await go([.75,1.65,2.7],[-.75,1.75,.6],4,4);await cue(1);say($L`二時。鳥に餌をやった。`);await go([.15,1.7,2.2],[-.55,2.5,-.6],3,2);await cue(1);await go([-1.7,1.65,2.6],[-2.6,1.6,WALL],3,4);await dark(1,.8)}
+ if(await room(2)){put([2.1,1.65,2.6],[.6,2.2,WALL]);say($L`二時二十分。楽器の間、異状なし。`);await dark(0,1);await go([.1,1.7,2.9],[-.2,2.9,WALL],4,4);await cue(.8);await go([-1.7,1.65,2.8],[-2.6,1.8,WALL],2.6,4);await dark(1,.8)}
  for(const n of[2,3,4,5])rooms[n]?.film(false);C2=null;solid(statue,marble,1);statue.rotation.y=th;stare=false;
- th=ths=0;statue.rotation.y=0;put([DX+.1,1.65,.9],[.1,2.1,-.2]);say('二時半。彫刻の間。見回りは、ここで終わる。');await dark(0,1.2);await go([-.35,2.0,2.7],[0,2.35,0],4,3);await cue(.4);say('女神像、異状なし。');await cue(2);FP.d=-.75;await go([-.12,2.5,1.5],[0,2.45,0],2.6,1);say('この像は、気に入っている。');await cue(2.6);say('自分の顔に、似ている気がするからだ。');await cue(3.4);
- FP.d=.95;say('あとは、出口から帰るだけだ。');await go([1.2,1.65,2.2],[4.2,1.7,WALL],3,3);await cue(.8);say('……出口が、ない。');await go([3.0,1.65,1.2],[6.2,1.7,WALL],3,3);await cue(1.6);
- const e0=R.toneMappingExposure;bgm.stop(.03);say('灯が、またたく。');if(!skip)sfx('flicker');await cue(1.35,k=>R.toneMappingExposure=e0*(1-flutter(k)));if(!skip){sfx('boom');sfx('unlock',{t:1.15,r:.85});sfx('bolt',{t:1.5,r:.85})}await cue(.7);solid(statue,marble,0);th=ths=Math.PI;await cue(.5,k=>R.toneMappingExposure=e0*(.03+.97*k));R.toneMappingExposure=e0;say('背後で、錠の下りる音がした。');await cue(1.8);
- say('振り返る。');await go([.9,1.7,3.6],[.0,2.4,-.6],1.5,1);if(!skip)sfx('dread');say('像が、ない。影だけが、壁に残っている。');await cue(3);await go([.5,1.65,2.6],[DX,1.45,WALL],2.2,1);say('来た扉には、錠が掛かっている。');await cue(2.4);
+ th=ths=0;statue.rotation.y=0;put([DX+.1,1.65,.9],[.1,2.1,-.2]);say($L`二時半。彫刻の間。見回りは、ここで終わる。`);await dark(0,1.2);await go([-.35,2.0,2.7],[0,2.35,0],4,3);await cue(.4);say($L`女神像、異状なし。`);await cue(2);FP.d=-.75;await go([-.12,2.5,1.5],[0,2.45,0],2.6,1);say($L`この像は、気に入っている。`);await cue(2.6);say($L`自分の顔に、似ている気がするからだ。`);await cue(3.4);
+ FP.d=.95;say($L`あとは、出口から帰るだけだ。`);await go([1.2,1.65,2.2],[4.2,1.7,WALL],3,3);await cue(.8);say($L`……出口が、ない。`);await go([3.0,1.65,1.2],[6.2,1.7,WALL],3,3);await cue(1.6);
+ const e0=R.toneMappingExposure;bgm.stop(.03);say($L`灯が、またたく。`);if(!skip)sfx('flicker');await cue(1.35,k=>R.toneMappingExposure=e0*(1-flutter(k)));if(!skip){sfx('boom');sfx('unlock',{t:1.15,r:.85});sfx('bolt',{t:1.5,r:.85})}await cue(.7);solid(statue,marble,0);th=ths=Math.PI;await cue(.5,k=>R.toneMappingExposure=e0*(.03+.97*k));R.toneMappingExposure=e0;say($L`背後で、錠の下りる音がした。`);await cue(1.8);
+ say($L`振り返る。`);await go([.9,1.7,3.6],[.0,2.4,-.6],1.5,1);if(!skip)sfx('dread');say($L`像が、ない。影だけが、壁に残っている。`);await cue(3);await go([.5,1.65,2.6],[DX,1.45,WALL],2.2,1);say($L`来た扉には、錠が掛かっている。`);await cue(2.4);
  /* step back to where the whole room can be seen */
  brim(0);$('skip').hidden=true;playing=true;layout();const f0=FP.f,A=FP.p.clone(),B=FP.l.clone();const s0=skip;await cue(s0?.01:3,k=>{const e=ease(k);FP.p.lerpVectors(A,base,e);FP.l.lerpVectors(B,V(0,base.y,WALL),e);FP.f=f0+(40-f0)*e});$('dark').style.opacity=0;film=null;FP.f=58;cam.fov=40;layout();busy=false}
 
@@ -492,28 +494,28 @@ async function ending(){try{window.TG&&rec.finish(Math.round(secs))}catch(e){}le
   const skin=lk.carved({color:'#d09a78'});face=head.clone(true);face.traverse(o=>{if(o.isMesh&&!o.userData.eye){o.material=skin;o.castShadow=false}});face.position.set(0,.0,.012);face.rotation.set(0,0,0);face.scale.setScalar(1.05);face.position.y=-.098;for(const o of face.children)if(o.userData.eye)o.scale.y=.0085;man.add(face)}
  const walk=(to,d,n,a=.42)=>{if(!man)return cue(d);const f=man.position.clone(),T1=V(...to),h1=Math.atan2(T1.x-f.x,T1.z-f.z),h0=man.rotation.y;let c=0;return cue(d,k=>{man.position.lerpVectors(f,T1,k);const w=Math.min(1,k*5);man.rotation.y=h0+Math.atan2(Math.sin(h1-h0),Math.cos(h1-h0))*w;two.gait.value.set(k*n*Math.PI,a*Math.min(1,k*8,(1-k)*8),1);if(!skip&&Math.floor(k*n)>c){c=Math.floor(k*n);foot()}})};
  two&&(two.manLight.intensity=0,man.visible=false);th=ths=0;statue.rotation.y=0;twin.visible=true;solid(statue,marble,1);
- FP.f=40;FP.p.set(0,2.9,9.2);FP.l.set(0,2.9,WALL);filmCam(0);L.copy(T);R.toneMappingExposure=e0*.7;say('手が、下りない。');await cue(3);say('……ここは、どこだ。');await cue(2.4);await dark(0,2);await go([0,2.75,5.2],[0,2.45,0],4,0,40);say('彫刻の間の、台座の上だった。');await cue(3.4);await go([-.1,2.7,1.75],[0,2.62,0],3,0,40);say('鏡を見なくても、分かる。これは、自分の顔だ。');await cue(3.6);
- if(!skip)bgm.play('film');say('夜が、明ける。');await go([0,3.0,11.4],[0,3.2,WALL],4.5,0,40);await cue(3,k=>{R.toneMappingExposure=e0*(.7+1.2*k);moon.color.copy(mc).lerp(new THREE.Color('#ffe2b8'),k);moon.intensity=mi+1.9*k;scene.userData.pane.color.setRGB(1+1.6*k,1+1.2*k,1+.5*k)});
- const v=[people('visitor',false),people('visitor',false)];v.forEach(o=>{scene.add(o);o.visible=true;o.rotation.y=Math.PI});say('昼の客が、通りすぎる。');const stop=k=>k<.45?k/.45*.5:k<.7?.5:.5+(k-.7)/.3*.5;await cue(8,k=>{v[0].position.set(-3.4+7.4*k,0,1.2);v[0].pace(k*34,1);const q=stop(k);v[1].position.set(-4.4+8.8*q,0,.7);v[1].pace(q*36,k>.45&&k<.7?0:1);if(k>.46&&k<.5)say('「この手、誰かを呼び止めてるみたい」')});v.forEach(o=>scene.remove(o));
- say('叫んでも、声にならない。そして、また夜が来る。');await cue(3.4,k=>{R.toneMappingExposure=e0*(1.9-1.1*k);moon.color.set('#ffe2b8').lerp(mc,k);moon.intensity=mi+1.9*(1-k);scene.userData.pane.color.setRGB(2.6-1.6*k,2.2-1.2*k,1.5-.5*k)});await cue(.6);await dark(1,1);
+ FP.f=40;FP.p.set(0,2.9,9.2);FP.l.set(0,2.9,WALL);filmCam(0);L.copy(T);R.toneMappingExposure=e0*.7;say($L`手が、下りない。`);await cue(3);say($L`……ここは、どこだ。`);await cue(2.4);await dark(0,2);await go([0,2.75,5.2],[0,2.45,0],4,0,40);say($L`彫刻の間の、台座の上だった。`);await cue(3.4);await go([-.1,2.7,1.75],[0,2.62,0],3,0,40);say($L`鏡を見なくても、分かる。これは、自分の顔だ。`);await cue(3.6);
+ if(!skip)bgm.play('film');say($L`夜が、明ける。`);await go([0,3.0,11.4],[0,3.2,WALL],4.5,0,40);await cue(3,k=>{R.toneMappingExposure=e0*(.7+1.2*k);moon.color.copy(mc).lerp(new THREE.Color('#ffe2b8'),k);moon.intensity=mi+1.9*k;scene.userData.pane.color.setRGB(1+1.6*k,1+1.2*k,1+.5*k)});
+ const v=[people('visitor',false),people('visitor',false)];v.forEach(o=>{scene.add(o);o.visible=true;o.rotation.y=Math.PI});say($L`昼の客が、通りすぎる。`);const stop=k=>k<.45?k/.45*.5:k<.7?.5:.5+(k-.7)/.3*.5;await cue(8,k=>{v[0].position.set(-3.4+7.4*k,0,1.2);v[0].pace(k*34,1);const q=stop(k);v[1].position.set(-4.4+8.8*q,0,.7);v[1].pace(q*36,k>.45&&k<.7?0:1);if(k>.46&&k<.5)say($L`「この手、誰かを呼び止めてるみたい」`)});v.forEach(o=>scene.remove(o));
+ say($L`叫んでも、声にならない。そして、また夜が来る。`);await cue(3.4,k=>{R.toneMappingExposure=e0*(1.9-1.1*k);moon.color.set('#ffe2b8').lerp(mc,k);moon.intensity=mi+1.9*(1-k);scene.userData.pane.color.setRGB(2.6-1.6*k,2.2-1.2*k,1.5-.5*k)});await cue(.6);await dark(1,1);
  /* from behind the raised hand: the lamp comes out of the dark */
- FP.p.set(-.5,2.95,-1.35);FP.l.set(.35,1.9,4);FP.f=52;if(man){man.visible=true;man.position.set(1.4,0,9);man.rotation.y=Math.PI;face.visible=true;two.manLight.intensity=4.5}await dark(0,1.4);say('午前二時半。灯が、近づいてくる。');await walk([.55,0,2.35],5.4,9,.36);if(man){const a=man.rotation.y,b=Math.atan2(-.8,-3.2);await cue(.6,k=>man.rotation.y=a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*ease(k))}
- await go([-.12,2.35,.75],[.55,1.66,2.35],3,0,34);say('夜警の顔は、自分の顔だった。');await cue(3.6);say('「女神像、異状なし」');await cue(2.6);say('「この像は、気に入っている」');await cue(2.8);say('「自分の顔に、似ている気がするからだ」');await cue(3.4);say('ちがう。似ているんじゃない。');await cue(3);
- await go([-.5,2.95,-1.35],[.9,1.9,4],2,0,52);say('「あとは、出口から帰るだけだ」');await walk([3.4,0,3.4],3,6,.36);say('出口は、ない。');await cue(2);
+ FP.p.set(-.5,2.95,-1.35);FP.l.set(.35,1.9,4);FP.f=52;if(man){man.visible=true;man.position.set(1.4,0,9);man.rotation.y=Math.PI;face.visible=true;two.manLight.intensity=4.5}await dark(0,1.4);say($L`午前二時半。灯が、近づいてくる。`);await walk([.55,0,2.35],5.4,9,.36);if(man){const a=man.rotation.y,b=Math.atan2(-.8,-3.2);await cue(.6,k=>man.rotation.y=a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*ease(k))}
+ await go([-.12,2.35,.75],[.55,1.66,2.35],3,0,34);say($L`夜警の顔は、自分の顔だった。`);await cue(3.6);say($L`「女神像、異状なし」`);await cue(2.6);say($L`「この像は、気に入っている」`);await cue(2.8);say($L`「自分の顔に、似ている気がするからだ」`);await cue(3.4);say($L`ちがう。似ているんじゃない。`);await cue(3);
+ await go([-.5,2.95,-1.35],[.9,1.9,4],2,0,52);say($L`「あとは、出口から帰るだけだ」`);await walk([3.4,0,3.4],3,6,.36);say($L`出口は、ない。`);await cue(2);
  bgm.stop(.03);const e1=R.toneMappingExposure;if(!skip)sfx('flicker');await cue(1.35,k=>R.toneMappingExposure=e1*(1-flutter(k)));if(!skip)sfx('boom');await cue(.7);solid(statue,marble,0);th=ths=Math.PI;FP.p.set(.4,2.6,8.4);FP.l.set(.25,2.35,WALL);FP.f=40;if(man){man.position.set(2.2,0,1.6);man.rotation.y=1.57}await cue(.5,k=>R.toneMappingExposure=e1*(.03+.97*k));await cue(.8);if(man){await cue(.7,k=>man.rotation.y=1.57-3.4*ease(k))}
- say('女神がいるはずの台座。影だけが壁に立っている。');await cue(4);await walk([1.05,0,1.0],1.8,3,.36);say('その手が、影に触れる。');await cue(1.4);await cue(3,k=>{th=Math.PI-1.9*ease(k)});say('最初にそうしたのも、自分だった。');await cue(3.8);await dark(1,2);
+ say($L`女神がいるはずの台座。影だけが壁に立っている。`);await cue(4);await walk([1.05,0,1.0],1.8,3,.36);say($L`その手が、影に触れる。`);await cue(1.4);await cue(3,k=>{th=Math.PI-1.9*ease(k)});say($L`最初にそうしたのも、自分だった。`);await cue(3.8);await dark(1,2);
  if(man){man.remove(face);two.wM.color.setHex(man.userData.c);two.wM.metalness=man.userData.m;two.manLight.intensity=0;from?.add(man);man.visible=false;two.gait.value.set(0,0,0);two.wM.envMapIntensity=1}
- scene.userData.pane.color.set('#fff');moon.color.copy(mc);moon.intensity=mi;R.toneMappingExposure=1;door.rotation.y=0;st=0;th=Math.PI;sync();$('skip').hidden=true;film=null;cam.fov=40;layout();$('dark').style.opacity=0;busy=false;ch=5;try{localStorage.setItem(SAVE,JSON.stringify({st:0,secs:0,seen:['list']}))}catch(e){}old=null;{let n=1;try{n=+(localStorage.getItem('shadow-museum-laps')||0)+1;localStorage.setItem('shadow-museum-laps',n)}catch(e){}$('et5').textContent=(n<9?'一二三四五六七八'[n-1]:n)+'周目の夜が、終わった。'}bgm.play('coda');$('end5').hidden=false;$('toOne').focus()}
+ scene.userData.pane.color.set('#fff');moon.color.copy(mc);moon.intensity=mi;R.toneMappingExposure=1;door.rotation.y=0;st=0;th=Math.PI;sync();$('skip').hidden=true;film=null;cam.fov=40;layout();$('dark').style.opacity=0;busy=false;ch=5;try{localStorage.setItem(SAVE,JSON.stringify({st:0,secs:0,seen:['list']}))}catch(e){}old=null;{let n=1;try{n=+(localStorage.getItem('shadow-museum-laps')||0)+1;localStorage.setItem('shadow-museum-laps',n)}catch(e){}$('et5').textContent=$L`${n<9?$L`一二三四五六七八`[n-1]:n}周目の夜が、終わった。`}bgm.play('coda');$('end5').hidden=false;$('toOne').focus()}
 
 /* ---------- later rooms live in their own files and borrow this kit ---------- */
-let C2=null,ch=1;const rooms={},NAME={2:'楽器の間',3:'時計の間',4:'肖像の間',5:'灯の間'};
+let C2=null,ch=1;const rooms={},NAME={2:$L`楽器の間`,3:$L`時計の間`,4:$L`肖像の間`,5:$L`灯の間`};
 const KIT={R,ending:()=>ending(),THREE,V,M,add,sfx,step:footfall,scrape,music:(n,w)=>bgm.play(n,w),hush:d=>bgm.stop(d),brim:v=>brim(v),canvasTex,shaft,ink,limb,lathe,box,cyl,flat,cast,svg,tone,bell,click,anim,ease,say,book,learn,T,L,LM,WALL,solidGH:GH,brass,stone,dark,wood,rnd,veins,lamp,halo:lampGlow,lk,people,spot,calm,cam,covered:()=>covered(),has:k=>seen.includes(k),pocket(v){$('bag').style.display=v?'':'none'},canvas:$('view'),goddess:twin,env:scene.environment,clues:CLUES,save,
  slide:()=>slide(),get busy(){return busy},set busy(v){busy=v},get playing(){return playing},get drag(){return!!drag||sliding},
  reset(){hintLv=0;idle=0},bag(i){items(i?[{id:0,name:i[0],svg:i[1]}]:[],()=>{})},items,
  chrome(v){$('top').hidden=!v;$('tools').style.visibility=v?'':'hidden'},
- finish(){save();playing=false;$('et'+ch).textContent=`かかった時間　${Math.floor(secs/60)}分${Math.floor(secs%60)}秒`;$('end'+ch).hidden=false;$({2:'next3',3:'next4',4:'next5',5:'toOne'}[ch]).focus()}};
+ finish(){save();playing=false;$('et'+ch).textContent=$L`かかった時間　${Math.floor(secs/60)}分${Math.floor(secs%60)}秒`;$('end'+ch).hidden=false;$({2:'next3',3:'next4',4:'next5',5:'toOne'}[ch]).focus()}};
 const settled=()=>Promise.race([new Promise(r=>lk.onTex(r)),nap(9000)]);
-async function enter(n,d){audio();const b=['next','next3','next4','next5'].map($);b.forEach(x=>x.disabled=true);try{if(!rooms[n])rooms[n]=(await import(`./ch${n}.js`)).default(KIT);await settled()}catch(e){console.error(e);b[n-2].textContent='読み込めませんでした。もう一度';b.forEach(x=>x.disabled=false);return false}bgm.play(n,6);
+async function enter(n,d){audio();const b=['next','next3','next4','next5'].map($);b.forEach(x=>x.disabled=true);try{if(!rooms[n])rooms[n]=(await import(`./ch${n}.js`)).default(KIT);await settled()}catch(e){console.error(e);b[n-2].textContent=$L`読み込めませんでした。もう一度`;b.forEach(x=>x.disabled=false);return false}bgm.play(n,6);
  b.forEach(x=>x.disabled=false);ch=n;C2=rooms[n];secs=d?.secs||0;KIT.reset();R.toneMappingExposure=1.0;$('room').textContent=NAME[n],yomi($('room'));for(const i of['title','end','end2','end3','end4','end5'])$(i).hidden=true;$('bottom').hidden=false;KIT.chrome(true);playing=true;busy=false;C2.start(d?.c2);layout();slide();save();cv.focus();return true}
 const enter2=d=>enter(2,d);
 
@@ -526,19 +528,19 @@ function tap(px,py){if(busy)return;const r=$('view').getBoundingClientRect();ray
  if((!n||n==='stat')&&ray.ray.distanceToPoint(LM)<.22)n='lamp';
  if(!n)return;click();
  if(n==='key'){key.visible=false;go(2)}
- else if(n==='cab'){if(st===2)nestOpen();else say(st<2?'古い棚。小さな鍵穴があり、開かない。':(learn('cap'),'棚は空だ。埃が、丸い帽子の形に抜けている。'))}
- else if(n==='perch'){if(st===3){bird.visible=true;turn=3;bird.rotation.y=turn*Math.PI/4;go(4)}else if(st===4){turn=Math.round(turn)+1;save();say('止まり木が回り、鳥の影も向きを変えた。')}else say(st<3?'空の止まり木。何かがここにいたらしい。':'鳥はもう飛び立った。')}
+ else if(n==='cab'){if(st===2)nestOpen();else say(st<2?$L`古い棚。小さな鍵穴があり、開かない。`:(learn('cap'),$L`棚は空だ。埃が、丸い帽子の形に抜けている。`))}
+ else if(n==='perch'){if(st===3){bird.visible=true;turn=3;bird.rotation.y=turn*Math.PI/4;go(4)}else if(st===4){turn=Math.round(turn)+1;save();say($L`止まり木が回り、鳥の影も向きを変えた。`)}else say(st<3?$L`空の止まり木。何かがここにいたらしい。`:$L`鳥はもう飛び立った。`)}
  else if(n==='door'){lockUI()}
- else if(n==='ped'){learn('plaque');say('銘板「手の届かぬものに、影は届く」')}
- else if(n==='hook')say(st?'鍵の掛かっていた金具。':'高い壁に鍵が掛かっている。手はとても届かない。');
- else if(n==='lever')say(lev?'レバーは倒れたまま動かない。':st<5?'高い所の古いレバー。留め金で止まっている。':'レバーの留め金は外れている。手は届かない。')
- else if(n==='stat'){if(st){touched++;sfx('heart',{gap:1.5});say(['石の手に触れた。冷たくない。','温かい。指の奥で、とくん、と何かが打った。','女神の目は、こちらではなくランプを見ている。……見ていた、はずだ。'][(touched-1)%3]);zoomT=4.2}else say('何も見えない。けれど触れた所に、確かに肩がある。')}
- else if(n==='out'){learn('bird');say('左を向いた鳥の、金の輪郭。中身だけが抜け落ちている。')}
- else if(n==='row'){learn('row');say(st>5?'鍵は二、鳥は四、灯は七。「2:47」と読める。何のことだろう。':'左から、鍵・鳥・灯の紋。鍵の右下に、点がふたつ打ってある。数がないのに。')}
- else if(n==='moon'||n==='star'){learn('marks');say(n==='moon'?'金の月。指先ほどの擦れた跡がある。':'金の星。冠の飾りのようにも見える。右上には月がある。')}
- else if(n==='window'){learn('moon');say('月明かりが帯になって差している。見るたびに、差す場所が違う。')}
- else if(n==='lamp'){learn('lampc');say('床にはランプの灯だけが映る。持っている自分は、暗くて見えない。')}
- else if(n==='shard')say('宙に浮く欠片。形も並びもでたらめに見える。影はどうだろう。')}
+ else if(n==='ped'){learn('plaque');say($L`銘板「手の届かぬものに、影は届く」`)}
+ else if(n==='hook')say(st?$L`鍵の掛かっていた金具。`:$L`高い壁に鍵が掛かっている。手はとても届かない。`);
+ else if(n==='lever')say(lev?$L`レバーは倒れたまま動かない。`:st<5?$L`高い所の古いレバー。留め金で止まっている。`:$L`レバーの留め金は外れている。手は届かない。`)
+ else if(n==='stat'){if(st){touched++;sfx('heart',{gap:1.5});say([$L`石の手に触れた。冷たくない。`,$L`温かい。指の奥で、とくん、と何かが打った。`,$L`女神の目は、こちらではなくランプを見ている。……見ていた、はずだ。`][(touched-1)%3]);zoomT=4.2}else say($L`何も見えない。けれど触れた所に、確かに肩がある。`)}
+ else if(n==='out'){learn('bird');say($L`左を向いた鳥の、金の輪郭。中身だけが抜け落ちている。`)}
+ else if(n==='row'){learn('row');say(st>5?$L`鍵は二、鳥は四、灯は七。「2:47」と読める。何のことだろう。`:$L`左から、鍵・鳥・灯の紋。鍵の右下に、点がふたつ打ってある。数がないのに。`)}
+ else if(n==='moon'||n==='star'){learn('marks');say(n==='moon'?$L`金の月。指先ほどの擦れた跡がある。`:$L`金の星。冠の飾りのようにも見える。右上には月がある。`)}
+ else if(n==='window'){learn('moon');say($L`月明かりが帯になって差している。見るたびに、差す場所が違う。`)}
+ else if(n==='lamp'){learn('lampc');say($L`床にはランプの灯だけが映る。持っている自分は、暗くて見えない。`)}
+ else if(n==='shard')say($L`宙に浮く欠片。形も並びもでたらめに見える。影はどうだろう。`)}
 let drag=null;const cv=$('view');
 /* a finger that starts on an object turns that object; anywhere else it carries the lamp */
 function grab(e){const r=cv.getBoundingClientRect();ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),cam);if(ray.ray.distanceToPoint(LM)<.3)return'lamp';if(C2)return C2.grab(ray)||'lamp';
@@ -561,29 +563,29 @@ $('look').onclick=()=>{$('recap').hidden=false;$('look').hidden=true};
 $('hint').onclick=()=>{if(!busy){hintUI();$('hclose').focus()}};$('hmore').onclick=()=>{hintLv++;hintUI()};$('hclose').onclick=()=>{$('hintbox').hidden=true;cv.focus()};
 const D=[0,0,0];
 $('note').onclick=()=>{if(!busy)book()};$('bclose').onclick=()=>{$('book').hidden=true;cv.focus()};
-$('dials').innerHTML=D.map((_,i)=>`<div>${svg(['bird','lamp','key'][i])}<button data-i="${i}" data-d="1" aria-label="${i+1}桁目を上げる">▲</button><output id="d${i}">0</output><button data-i="${i}" data-d="9" aria-label="${i+1}桁目を下げる">▼</button></div>`).join('');
+$('dials').innerHTML=D.map((_,i)=>`<div>${svg(['bird','lamp','key'][i])}<button data-i="${i}" data-d="1" aria-label="${$L`${i+1}桁目を上げる`}">▲</button><output id="d${i}">0</output><button data-i="${i}" data-d="9" aria-label="${$L`${i+1}桁目を下げる`}">▼</button></div>`).join('');
 $('dials').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;D[i]=(D[i]+ +b.dataset.d)%10;$('d'+i).textContent=D[i];click()};
-function lockUI(){learn('lock');$('lt').textContent='「紋に宿る数を、紋のもとへ」';yomi($('lt'));$('lock').hidden=false;$('ltry').focus()}
-$('lclose').onclick=()=>{$('lock').hidden=true;cv.focus()};$('ltry').onclick=()=>{if(busy)return;if(D.join('')===ANSWER)open();else{$('lt').textContent=D.join('')===CODE?'数は合っているはずだ。けれど、紋の並びが壁と違う。':'重い手応え。まだ外れない。';sfx('rattle')}};
+function lockUI(){learn('lock');$('lt').textContent=$L`「紋に宿る数を、紋のもとへ」`;yomi($('lt'));$('lock').hidden=false;$('ltry').focus()}
+$('lclose').onclick=()=>{$('lock').hidden=true;cv.focus()};$('ltry').onclick=()=>{if(busy)return;if(D.join('')===ANSWER)open();else{$('lt').textContent=D.join('')===CODE?$L`数は合っているはずだ。けれど、紋の並びが壁と違う。`:$L`重い手応え。まだ外れない。`;sfx('rattle')}};
 addEventListener('keydown',e=>{if(e.key==='Escape'){$('menu').hidden=$('lock').hidden=$('hintbox').hidden=$('book').hidden=true}});
-const hear=()=>{$('mute').textContent=sound?'音を消す':'音を出す';$('mute').setAttribute('aria-pressed',!sound);if(out)out.gain.value=sound?.5:0};$('mute').onclick=()=>{sound=!sound;hear();try{localStorage.setItem('shadow-museum-mute',sound?'':'1')}catch(e){}};
+const hear=()=>{$('mute').textContent=sound?$L`音を消す`:$L`音を出す`;$('mute').setAttribute('aria-pressed',!sound);if(out)out.gain.value=sound?.5:0};$('mute').onclick=()=>{sound=!sound;hear();try{localStorage.setItem('shadow-museum-mute',sound?'':'1')}catch(e){}};
 try{if(localStorage.getItem('shadow-museum-mute')){sound=false;hear()}}catch(e){}
-$('menuB').onclick=()=>{if(film)return;$('mnote').textContent='タイトルに戻ると、次は今の部屋の最初から始まります。';$('menu').hidden=false;$('mclose').focus()};$('mclose').onclick=()=>{$('menu').hidden=true;cv.focus()};
+$('menuB').onclick=()=>{if(film)return;$('mnote').textContent=$L`タイトルに戻ると、次は今の部屋の最初から始まります。`;$('menu').hidden=false;$('mclose').focus()};$('mclose').onclick=()=>{$('menu').hidden=true;cv.focus()};
 /* the title is the page as it first opens; what has been done so far is already kept */
 for(const e of document.querySelectorAll('[data-go]')){if(e.dataset.go==='site'&&SITE)e.href='../';e.addEventListener('click',()=>{if(playing&&!busy&&!film)save();if(AC)AC.suspend();if(e.dataset.go==='title')location.reload()})}
-function begin(fresh){audio();bgm.play(1,6);C2=null;ch=1;for(const i of['end3','end4','end5'])$(i).hidden=true;$('room').textContent='彫刻の間',yomi($('room'));$('end2').hidden=true;busy=false;guard.visible=false;KIT.pocket(true);$('tools').style.visibility='';if(fresh){st=0;secs=0;hintLv=0;seen=['list'];turn=3;lev=false;th=Math.PI;headY=.55;touched=0;stare=false;for(const e of eyes)e.scale.y=.0016;D.fill(0);D.forEach((_,i)=>$('d'+i).textContent=0);T.set(.9,2.1,2.9);R.toneMappingExposure=1.0}sync();slide();$('title').hidden=$('end').hidden=true;$('top').hidden=$('bottom').hidden=false;playing=true;layout();say(LINES[st]);save();cv.focus()}
+function begin(fresh){audio();bgm.play(1,6);C2=null;ch=1;for(const i of['end3','end4','end5'])$(i).hidden=true;$('room').textContent=$L`彫刻の間`,yomi($('room'));$('end2').hidden=true;busy=false;guard.visible=false;KIT.pocket(true);$('tools').style.visibility='';if(fresh){st=0;secs=0;hintLv=0;seen=['list'];turn=3;lev=false;th=Math.PI;headY=.55;touched=0;stare=false;for(const e of eyes)e.scale.y=.0016;D.fill(0);D.forEach((_,i)=>$('d'+i).textContent=0);T.set(.9,2.1,2.9);R.toneMappingExposure=1.0}sync();slide();$('title').hidden=$('end').hidden=true;$('top').hidden=$('bottom').hidden=false;playing=true;layout();say(LINES[st]);save();cv.focus()}
 const restore=o=>{st=o.st;secs=o.secs||0;seen=o.seen||[];turn=o.turn??3;lev=o.lev??true;th=o.th??(st?0:Math.PI);if(!seen.includes('list'))seen.unshift('list');if((st>5||st===5&&lev)&&!seen.includes('note'))seen.push('note')};
 /* while the game is being tried out every room opens at its beginning; set to false for the finished one, which goes on where it was left */
 
-const rec=window.TG?TG.game('kage',{title:'影だけの美術館',order:'low',auto:false,rank:s=>Math.max(1,Math.round(s)),unrank:s=>s,format:s=>`${Math.floor(s/60)}分${Math.floor(s%60)}秒`}):null;
+const rec=window.TG?TG.game('kage',{title:$L`影だけの美術館`,order:'low',auto:false,rank:s=>Math.max(1,Math.round(s)),unrank:s=>s,format:s=>$L`${Math.floor(s/60)}分${Math.floor(s%60)}秒`}):null;
 const fresh=async()=>{rec?.start();begin(true);KIT.chrome(false);await opening();begin(true)};
 const go2=old?(old.ch>1?(old.c2?.done?Math.min(5,old.ch+1):old.ch):old.st===7?2:0):0,in2=go2>0,has=old&&(old.st>0||old.ch>1);
-$('start').onclick=()=>{if(in2){restore(old);st=7;enter(go2,null).then(ok=>{if(!ok)$('start').textContent='読み込めませんでした。もう一度'});return}if(has)begin(true);else fresh()};$('again').onclick=()=>fresh();$('replay').onclick=()=>fresh();$('next').onclick=()=>enter2();$('replay2').onclick=()=>enter2();for(const n of[3,4,5])$('next'+n).onclick=$('replay'+n).onclick=()=>enter(n);$('toOne').onclick=()=>fresh();
-for(const b of $('pickroom').querySelectorAll('button'))b.onclick=()=>{const n=+b.dataset.r;if(n===1){fresh();return}st=7;enter(n,null).then(ok=>{if(!ok)b.textContent='読み込めませんでした'})};
+$('start').onclick=()=>{if(in2){restore(old);st=7;enter(go2,null).then(ok=>{if(!ok)$('start').textContent=$L`読み込めませんでした。もう一度`});return}if(has)begin(true);else fresh()};$('again').onclick=()=>fresh();$('replay').onclick=()=>fresh();$('next').onclick=()=>enter2();$('replay2').onclick=()=>enter2();for(const n of[3,4,5])$('next'+n).onclick=$('replay'+n).onclick=()=>enter(n);$('toOne').onclick=()=>fresh();
+for(const b of $('pickroom').querySelectorAll('button'))b.onclick=()=>{const n=+b.dataset.r;if(n===1){fresh();return}st=7;enter(n,null).then(ok=>{if(!ok)b.textContent=$L`読み込めませんでした`})};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({...snap(),playing}));
 const nap=t=>new Promise(r=>setTimeout(r,t)),bar=v=>$('loadB').style.width=Math.round(v*100)+'%';addEventListener('tex',e=>{if(!once_)bar(.75*e.detail)});
 /* textures, then the lettering and the short sounds, then a few frames drawn behind the cover */
-let once_=false;async function opened(){if(once_)return;once_=true;bar(.78);await Promise.race([Promise.all([document.fonts?.load?.('700 40px "Shippori Mincho"','影').catch(()=>{}),document.fonts?.ready]),nap(4000)]);bar(.86);for(let i=0;i<60&&(Object.keys(FX).length<33||!bgm.alt);i++)await nap(100);bar(.95);lk.surround(scene);scene.environmentIntensity=.34;queueMicrotask(()=>0);const at='一二三四五'[Math.max(1,go2)-1];$('start').textContent=has?`つづきから（第${at}室）`:'はじめから';$('again').hidden=!has;$('fromhead').hidden=!has;$('pickroom').hidden=!TRIAL;for(let i=0;i<4;i++)await new Promise(r=>{requestAnimationFrame(r);setTimeout(r,250)});bar(1);await nap(300);$('loadT').textContent='画面に触れると、灯がともる';yomi($('loadT'));$('load').classList.add('wait');await new Promise(r=>{const go=e=>{if(e.type==='keydown'&&!/^(Enter| )$/.test(e.key))return;$('load').removeEventListener('click',go);removeEventListener('keydown',go);r()};$('load').addEventListener('click',go);addEventListener('keydown',go)});audio();sfx('ignite');bgm.play('title',1);$('start').disabled=false;$('load').classList.add('off');setTimeout(()=>$('load').remove(),1000);}
+let once_=false;async function opened(){if(once_)return;once_=true;bar(.78);await Promise.race([Promise.all([document.fonts?.load?.('700 40px "Shippori Mincho"','影').catch(()=>{}),document.fonts?.ready]),nap(4000)]);bar(.86);for(let i=0;i<60&&(Object.keys(FX).length<33||!bgm.alt);i++)await nap(100);bar(.95);lk.surround(scene);scene.environmentIntensity=.34;queueMicrotask(()=>0);const at=$L`一二三四五`[Math.max(1,go2)-1];$('start').textContent=has?$L`つづきから（第${at}室）`:$L`はじめから`;$('again').hidden=!has;$('fromhead').hidden=!has;$('pickroom').hidden=!TRIAL;for(let i=0;i<4;i++)await new Promise(r=>{requestAnimationFrame(r);setTimeout(r,250)});bar(1);await nap(300);$('loadT').textContent=$L`画面に触れると、灯がともる`;yomi($('loadT'));$('load').classList.add('wait');await new Promise(r=>{const go=e=>{if(e.type==='keydown'&&!/^(Enter| )$/.test(e.key))return;$('load').removeEventListener('click',go);removeEventListener('keydown',go);r()};$('load').addEventListener('click',go);addEventListener('keydown',go)});audio();sfx('ignite');bgm.play('title',1);$('start').disabled=false;$('load').classList.add('off');setTimeout(()=>$('load').remove(),1000);}
 if(texOK)opened();
 
 /* ---------- loop ---------- */
