@@ -133,6 +133,7 @@ function card() {
 }
 const line = () => S.won ? `靴に小石が入ったまま30歩あるいて、${sec(S.clk)}で待ち合わせに着いた。` : `靴に小石が入ったまま歩いて、${S.n}歩で靴を脱いだ。待ち合わせまで、あと${left()}歩だった。`;
 $('rank').onclick = () => rec && TG.ui.ranking(rec);
+if (rec && TG.ui.next) TG.ui.next(rec, $('end'));
 $('share').onclick = () => { const c = card(); if (rec) return rec.share(line(), {image: c}); $('pic').querySelector('img').src = c.toDataURL('image/jpeg', .93); $('pic').classList.add('on'); };
 $('shut').onclick = () => $('pic').classList.remove('on');
 function lose() { S.mode = 'off'; S.t = 0; $('left').textContent = ''; const s = S; ptr = null; hint(); setTimeout(() => { if (s !== S) return;

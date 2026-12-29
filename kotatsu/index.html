@@ -48,6 +48,7 @@ button:focus-visible{outline:2px solid currentColor}
 const $ = i => document.getElementById(i), box = $('box'), cv = $('c');
 const cl = (v, a, b) => Math.min(b, Math.max(a, v)), ss = (a, b, x) => { x = cl((x - a)/(b - a), 0, 1); return x*x*(3 - 2*x); }, rnd = (a, b) => a + (b - a)*Math.random(), ease = (dt, k) => 1 - Math.exp(-dt*k);
 const rec = window.TG ? TG.game('kotatsu', {title: 'こたつ', order: 'low', rank: s => Math.max(1, Math.round(s*10)), unrank: r => r/10, format: s => s == null ? '―' : s.toFixed(1) + '秒'}) : null;
+if (rec && TG.ui.next) TG.ui.next(rec, $('end'));
 if (rec) { $('share').textContent = 'Xにシェア'; $('rank').hidden = false; $('rank').onclick = () => TG.ui.ranking(rec); }
 const snd = KotatsuSnd(), buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
 // 難しさ。grip=指の力 creep=足の指が表面で滑る割合 fast=これより速いと指が離れる(cm/s) reach=腰が前へ出られる限界 stretch=伸ばすと足がつる速さ work=引く疲れ haul=座布団を引く疲れ heal=休むと戻る速さ tire=休んでも戻らない疲れの割合

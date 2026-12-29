@@ -36,12 +36,14 @@ dialog.tg-dlg li.me,dialog.tg-dlg .tg-place{background:#d8d3c8}dialog.tg-dlg .tg
 body .tg-home{border:0!important;background:none!important;color:#e9e4da!important;opacity:.85;min-height:44px!important;padding:0 8px;top:max(4px,env(safe-area-inset-top))!important}body .tg-home[data-hide]{opacity:0}
 body .tg-toast{border:0;border-radius:4px;background:#efece6;box-shadow:0 8px 30px #0008}
 #mute{right:4px;top:max(4px,env(safe-area-inset-top));color:#e9e4da;font-size:13px;opacity:.75}
-.end #msg{bottom:max(64px,calc(env(safe-area-inset-bottom) + 58px))}
+#give{left:50%;transform:translateX(-50%);top:max(4px,env(safe-area-inset-top));color:#e9e4da;font-size:13px;opacity:0;visibility:hidden;transition:opacity .8s,visibility .8s}#give.on{opacity:.85;visibility:visible}
+#end{flex-wrap:wrap}#end .tg-next{order:-1;margin:0 16px 4px;background:#fffdf8d9;color:#1d1a17;box-shadow:0 1px 10px #0002}
+.end #msg{bottom:calc(max(12px,env(safe-area-inset-bottom)) + var(--e,132px) + 8px)}.end #msg b.w{font-size:34px;margin-bottom:4px}
 button:focus-visible{outline:2px solid #1d1a17}
 #err{position:absolute;inset:0;display:none;place-items:center;color:#ddd;font-size:15px;padding:30px;text-align:center}
 </style></head><body>
 <div id="box"><canvas id="c" aria-label="台所に置かれたラップのロール"></canvas>
-<div id="msg" role="status"></div><div id="end"><button id="again">もう一度</button><button id="share">Xにシェア</button><button id="rank">ランキング</button></div><div id="clk"></div><button id="mute">音を消す</button><div id="err">この端末では表示できませんでした。</div></div>
+<div id="msg" role="status"></div><div id="end"><button id="again">もう一度</button><button id="share">Xにシェア</button><button id="rank">ランキング</button></div><div id="clk"></div><button id="give">あきらめる</button><button id="mute">音を消す</button><div id="err">この端末では表示できませんでした。</div></div>
 <script src="../lib/tg-record.js" data-home="tl"></script><script src="gl.js"></script><script src="snd.js"></script>
 <script>{
 const $ = i => document.getElementById(i), box = $('box'), cv = $('c'), msg = $('msg');
@@ -53,20 +55,46 @@ const xi = x => cl(Math.round((x - XL)/(XR - XL)*63), 0, 63), ix = i => XL + (XR
 const st = {edge: new Float32Array(N*4), theta: 0, base: 0, S: 0, sheet: false, time: 0, speed: 0, tens: 0, rub: 0, touch: [0, 0, 0, 1], hand: {x: 0, z: HZ}, dist: 0, sag: 0, xg: 0, eg: 0, drop: 0, fade: 1, dark: 1, vis: 1};
 // 難しさ。vis=端の見えやすさ gain=1こすりでめくれる量 tick=にせの折れ目の手ごたえ lim=裂けない速さ(cm/s) stick=貼りつく所でどれだけ遅くするか
 const LV = {vis: .32, gain: .20, tick: .42, lim: 5.6, stick: .56};
-const rec = window.TG ? TG.game('wrap', {title: 'ラップの端、どこ', order: 'low', rank: s => Math.max(1, Math.round(s*10)), unrank: r => r/10, format: s => s.toFixed(1) + '秒'}) : null;
+// ことば。日本語・韓国語・それ以外は英語（?lang=ko のように書くと選べる）。n=裂いた回数 t=秒
+const LANG = (l => /^ja/.test(l) ? 'ja' : /^ko/.test(l) ? 'ko' : 'en')((new URLSearchParams(location.search).get('lang') || navigator.language || 'ja').toLowerCase());
+const W = {
+  ja: {title: 'ラップの端、どこ', tags: null, s: '秒', start: '指でこすって、ラップの端をさがす。', pull: 'ゆっくり、手前へ。', found: 'あった。端をつまんで、手前へ。', rip: '裂けた。端は、また消えた。', hint: 'いちばん強く引っかかる所を、下から上へ。',
+    got: n => n ? n + '回裂いて、やっと取れた。' : '1回も裂かずに、取れた。', isBest: '自己ベスト更新。', best: t => `自己ベストは${t}秒。`, first: t => `端が見つかるまで、${t}秒。`,
+    lost: '取れなかった。', lostBy: (t, n) => n ? `${t}秒で${n}回裂いて、あきらめた。` : `${t}秒さがして、あきらめた。`,
+    pic: n => n ? `ラップを1枚取るまで。${n}回裂いた。` : 'ラップを1枚取るまで。1回も裂かずに。',
+    post: (t, n) => `ラップの端が見つからない。1枚取るまで${t}秒。${n ? n + '回裂いた。' : '1回も裂かなかった。'}`, postLost: (t, n) => `ラップの端に負けた。${n ? `${t}秒で${n}回裂いて、あきらめた。` : `${t}秒さがして、あきらめた。`}`,
+    give: 'あきらめる', again: 'もう一度', share: 'Xにシェア', rank: 'ランキング', mute: '音を消す', unmute: '音を出す', copied: 'シェアの文をコピーした。', copiedB: 'コピーした', fail: 'シェアできなかった。', failB: 'シェアできない', err: 'この端末では表示できませんでした。'},
+  ko: {title: '랩 끝, 어디?', tags: ['랩끝어디', 'とうがらしGAMES'], s: '초', start: '손가락으로 문질러서 랩 끝을 찾으세요.', pull: '천천히, 앞으로 당기세요.', found: '찾았다. 끝을 잡고 앞으로 당기세요.', rip: '찢어졌다. 랩 끝이 또 사라졌다.', hint: '가장 세게 걸리는 곳을 아래에서 위로 문지르세요.',
+    got: n => n ? n + '번 찢고 나서야 겨우 뜯었다.' : '한 번도 안 찢고 뜯었다.', isBest: '최고 기록 경신.', best: t => `최고 기록은 ${t}초.`, first: t => `끝을 찾는 데 ${t}초.`,
+    lost: '못 뜯었다.', lostBy: (t, n) => n ? `${t}초 동안 ${n}번 찢고 포기했다.` : `${t}초 동안 찾다가 포기했다.`,
+    pic: n => n ? `랩 한 장 뜯기까지. ${n}번 찢었다.` : '랩 한 장 뜯기까지. 한 번도 안 찢고.',
+    post: (t, n) => `랩 끝이 안 보인다. 한 장 뜯는 데 ${t}초. ${n ? n + '번 찢었다.' : '한 번도 안 찢었다.'}`, postLost: (t, n) => `랩 끝에 졌다. ${n ? `${t}초 동안 ${n}번 찢고 포기했다.` : `${t}초 동안 찾다가 포기했다.`}`,
+    give: '포기하기', again: '다시 하기', share: 'X에 공유', rank: '랭킹', mute: '소리 끄기', unmute: '소리 켜기', copied: '공유할 글을 복사했다.', copiedB: '복사했다', fail: '공유하지 못했다.', failB: '공유 실패', err: '이 기기에서는 표시할 수 없습니다.'},
+  en: {title: 'Where’s the End of the Wrap?', tags: ['WheresTheEnd', 'とうがらしGAMES'], s: 's', start: 'Rub the roll to find the end of the wrap.', pull: 'Slowly, toward you.', found: 'There it is. Pinch it and pull toward you.', rip: 'It ripped. The end is gone again.', hint: 'Find where it catches most. Rub upward there.',
+    got: n => n ? `Got it, after ${n} rip${n > 1 ? 's' : ''}.` : 'Got it without a single rip.', isBest: 'New personal best.', best: t => `Your best is ${t}s.`, first: t => `Finding the end took ${t}s.`,
+    lost: 'No wrap today.', lostBy: (t, n) => n ? `Gave up after ${t} seconds and ${n} rip${n > 1 ? 's' : ''}.` : `Gave up after ${t} seconds of searching.`,
+    pic: n => n ? `One sheet of wrap. ${n} rip${n > 1 ? 's' : ''}.` : 'One sheet of wrap. No rips.',
+    post: (t, n) => `I couldn’t find the end of the cling wrap. One sheet took me ${t}s, with ${n || 'no'} rip${n === 1 ? '' : 's'}.`, postLost: (t, n) => `I lost to a roll of cling wrap. Gave up after ${t} seconds${n ? ` and ${n} rip${n > 1 ? 's' : ''}` : ''}.`,
+    give: 'Give up', again: 'Try again', share: 'Share on X', rank: 'Ranking', mute: 'Sound off', unmute: 'Sound on', copied: 'Text copied.', copiedB: 'Copied', fail: 'Couldn’t share.', failB: 'Couldn’t share', err: 'This device can’t show the game.'}
+}[LANG];
+if (LANG !== 'ja') { box.lang = LANG; ['give', 'again', 'share', 'rank', 'mute', 'err'].forEach(k => { $(k).textContent = W[k]; }); }
+if (window.TG && TG.setLang) TG.setLang(LANG);
+const rec = window.TG ? TG.game('wrap', {title: W.title, tags: W.tags, order: 'low', rank: s => Math.max(1, Math.round(s*10)), unrank: r => r/10, format: s => s.toFixed(1) + W.s}) : null;
+if (rec && TG.ui.next) TG.ui.next(rec, $('end'));
+let giveOn = false, lost = false; // あきらめて終わった
 let mode = 'search', om = 0, ptr = null, found = false, sec = 0, tear = null, over = 0, sticky = [], snaps = 0, fall = 0, hint = 0, clk = 0, run = false, soft0 = 0, finds = [], card = null, busy = 0, last = 0, awake = 0, sTarget = 0;
 const FALSE = [3.1, 8.4, 12.9, 17.3]; // 端に見えて端でない折れ目（gl.js の dq と同じ）
 const E = (i, k) => st.edge[i*4 + k];
 
-function say(h, cls) { msg.innerHTML = h; msg.classList.toggle('v', !!h); box.classList.toggle('end', cls === 'end'); }
+function say(h, cls) { msg.innerHTML = h; msg.classList.toggle('v', !!h); box.classList.toggle('end', cls === 'end'); if (cls) box.style.setProperty('--e', $('end').offsetHeight + 'px'); }
 function noBounds() { for (let i = 0; i < N; i++) { st.edge[i*4 + 2] = -99; st.edge[i*4 + 3] = 99; } }
 function newSheet() { // 端がロールのどこかへ消える
   st.vis = LV.vis; soft0 = rnd(-2.8, 2.2); mode = 'search'; found = false; sec = 0; hint = 0; ptr = null; st.sheet = false; st.tens = st.speed = st.rub = 0;
   for (let i = 0; i < N; i++) { const x = ix(i); st.edge[i*4] = .49*Math.sin(i*.09 + st.base) + .02*Math.sin(i*2.1); st.edge[i*4 + 1] = 0; } noBounds();
 }
 function reset() {
-  clk = 0; run = false; snaps = 0; finds = []; card = null; om = 0; busy++; st.base = rnd(0, 20); st.theta = Math.PI + rnd(-.9, 1.1);
-  newSheet(); say('指でこすって、ラップの端をさがす。'); $('clk').textContent = ''; wake();
+  clk = 0; run = false; lost = false; snaps = 0; finds = []; card = null; om = 0; busy++; st.base = rnd(0, 20); st.theta = Math.PI + rnd(-.9, 1.1);
+  newSheet(); say(W.start); $('clk').textContent = ''; wake();
 }
 // 画面の点から視線を作る（カメラは gl.js と同じ）
 function ray(e) {
@@ -111,12 +139,12 @@ function grab(e, d, h) {
   st.hand.x = st.xg; st.hand.z = HZ; st.dist = Math.max(p.f - TF, .2); st.sag = 0; noBounds();
   sticky = [rnd(2.4, 3.6), rnd(4.6, 6.2), rnd(7.2, 8.6)];
   ptr = {id: e.pointerId, d, ox: st.xg - p.x, of: 0}; snd.lift(); buzz(12);
-  if (!snaps) say('ゆっくり、手前へ。');
+  if (!snaps) say(W.pull);
 }
 function lifted(x) {
   found = true; sec = clk - (finds.t0 || 0); finds.push(sec);
   for (let i = 0; i < N; i++) st.edge[i*4 + 1] = Math.max(st.edge[i*4 + 1]*.5, 1.05*Math.exp(-((ix(i) - x)**2)/3.4));
-  snd.lift(); buzz([14, 30, 22]); say(`<b>${sec.toFixed(1)}<small>秒</small></b>あった。端をつまんで、手前へ。`);
+  snd.lift(); buzz([14, 30, 22]); say(`<b>${sec.toFixed(1)}<small>${W.s}</small></b>${W.found}`);
 }
 const weld = x => .10 + .90*Math.exp(-((x - soft0)**2)/2.2); // めくれやすい場所は1か所だけ
 function falseEdge(a, b, x, v) { // にせの折れ目をまたいだときの、弱い引っかかり
@@ -137,7 +165,7 @@ function snapOff(whole) { // ちぎれて、端がまた消える
     for (let j = 0; j < N; j++) { const s = -4.5 + C*j/63; if (s > S) break; if (s >= E(i, 0) && (x < E(j, 2) || x > E(j, 3))) { v = s; break; } }
     e[i] = Math.max(v - S, -3.9) + .06*Math.sin(i*2.7) + rnd(-.03, .03);
   }
-  snapOff.next = {e, S}; say('裂けた。端は、また消えた。');
+  snapOff.next = {e, S}; say(W.rip);
 }
 function finishSnap() {
   const {e, S} = snapOff.next; for (let i = 0; i < N; i++) { st.edge[i*4] = e[i]; st.edge[i*4 + 1] = 0; } noBounds();
@@ -148,21 +176,32 @@ function done() {
   mode = 'done'; run = false; ptr = null; snd.peel(0, 0); snd.cut(); buzz([8, 12, 8, 12, 8, 12, 40]); fall = 0; const my = busy;
   const go = (ms, f) => setTimeout(() => my === busy && f(), ms);
   const t = Math.round(clk*10)/10, r = rec ? rec.finish(t) : {}; clk = t; $('clk').textContent = '';
-  go(900, () => { card = photo(t); say(`<b>${t.toFixed(1)}<small>秒</small></b>${snaps ? snaps + '回裂いて、やっと取れた。' : '1回も裂かずに、取れた。'}<br>${r.isNew && !r.firstRecord ? '自己ベスト更新。' : r.best != null && !r.firstRecord ? '自己ベストは' + r.best.toFixed(1) + '秒。' : `端が見つかるまで、${finds[0].toFixed(1)}秒。`}`, 'end'); });
+  go(900, () => { card = photo(t); say(`<b>${t.toFixed(1)}<small>${W.s}</small></b>${W.got(snaps)}<br>${r.isNew && !r.firstRecord ? W.isBest : r.best != null && !r.firstRecord ? W.best(r.best.toFixed(1)) : W.first(finds[0].toFixed(1))}`, 'end'); });
 }
+// あきらめる。2回裂けるか30秒たつと、上に小さく出る。難しさは変えずに、取れなかった人にも終わりを用意する
+function giveUp() {
+  if (!run || mode === 'snap' || mode === 'done') return;
+  mode = 'done'; lost = true; run = false; ptr = null; snd.peel(0, 0); snd.rub(0, 0); fall = 0; $('clk').textContent = ''; const my = busy;
+  if (rec) rec.finish(null); try { window.tgEvent && tgEvent('give_up', {game_id: 'wrap', play_sec: Math.round(clk), rips: snaps}); } catch (e) {}
+  setTimeout(() => { if (my !== busy) return; card = photo(null); say(`<b class="w">${W.lost}</b>${W.lostBy(Math.round(clk), snaps)}`, 'end'); }, 700);
+}
+$('give').onclick = giveUp;
 // シェア用の写真（1200×675）。同じ台所を横長に撮り直す
 function photo(t) {
   const c = document.createElement('canvas'); c.width = 1200; c.height = 675; const g = c.getContext('2d'), keep = {...st, edge: st.edge.slice(), hand: {...st.hand}};
   Object.assign(st, {S: 5.6, dist: 5.4, xg: -3.4, eg: 0, sag: .05, drop: 0, fade: 1, tens: .35, speed: 3, rub: 0, sheet: true, theta: PT + 5.6/R, vis: 1}); st.hand = {x: -3.6, z: HZ};
   for (let i = 0; i < N; i++) { st.edge[i*4] = 0; st.edge[i*4 + 1] = 0; } noBounds();
+  if (lost) { Object.assign(st, {S: 0, sheet: false, tens: 0, speed: 0, theta: Math.PI + .3, vis: LV.vis}); for (let i = 0; i < N; i++) st.edge[i*4] = .49*Math.sin(i*.09) + .02*Math.sin(i*2.1); }
   gl.resize(1200, 675, 1, .30); gl.draw(st); g.drawImage(cv, 0, 0); Object.assign(st, keep); fit(); gl.draw(st);
-  const f = (w, z) => `${w} ${z}px "Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif`, sh = g.createLinearGradient(0, 330, 0, 675); sh.addColorStop(0, '#0a080700'); sh.addColorStop(1, '#0a0807d9'); g.fillStyle = sh; g.fillRect(0, 330, 1200, 345);
-  g.fillStyle = '#f4f0e8'; g.textAlign = 'right'; g.font = f(300, 132); const w = t == null ? 0 : (g.fillText(t.toFixed(1), 1090, 600), 1); if (w) { g.font = f(400, 40); g.fillText('秒', 1144, 600); }
-  g.textAlign = 'left'; g.font = f(500, 44); g.fillText('ラップの端、どこ', 56, 598); g.font = f(400, 22); g.globalAlpha = .8; g.fillText('tgarashigames.com/wrap/', 56, 640); if (w) { g.textAlign = 'right'; g.fillText(snaps ? `ラップを1枚取るまで。${snaps}回裂いた。` : 'ラップを1枚取るまで。1回も裂かずに。', 1144, 640); }
+  const f = (w, z) => `${w} ${z}px ${LANG === 'ko' ? '"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",' : ''}"Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif`, sh = g.createLinearGradient(0, 330, 0, 675); sh.addColorStop(0, '#0a080700'); sh.addColorStop(1, '#0a0807d9'); g.fillStyle = sh; g.fillRect(0, 330, 1200, 345);
+  g.fillStyle = '#f4f0e8'; g.textAlign = 'right'; g.font = f(300, 132); const w = t == null ? 0 : (g.fillText(t.toFixed(1), 1090, 600), 1); if (w) { g.font = f(400, 40); g.fillText(W.s, 1144, 600); }
+  if (lost) { g.font = f(300, 76); g.fillText(W.lost, 1144, 590); g.font = f(400, 22); g.globalAlpha = .8; g.fillText(W.lostBy(Math.round(clk), snaps), 1144, 640); g.globalAlpha = 1; }
+  g.textAlign = 'left'; g.font = f(500, 44); g.fillText(W.title, 56, 598, 520); g.font = f(400, 22); g.globalAlpha = .8; g.fillText('tgarashigames.com/wrap/', 56, 640); if (w) { g.textAlign = 'right'; g.fillText(W.pic(snaps), 1144, 640); }
   return c;
 }
 function step(dt, now) {
   st.time += dt; if (run) { clk += dt; const k = clk.toFixed(1); if ($('clk').textContent !== k) $('clk').textContent = k; }
+  const gv = run && mode !== 'snap' && (snaps > 1 || clk > 30); if (gv !== giveOn) $('give').classList.toggle('on', giveOn = gv);
   if (mode === 'search') {
     let slip = 0, crease = 0;
     if (ptr) {
@@ -181,7 +220,7 @@ function step(dt, now) {
     } else { om *= Math.exp(-dt*3.2); if (Math.abs(om) < .02) om = 0; st.theta += om*dt; }
     st.rub += ((ptr ? cl(slip/9, 0, 1) : 0) - st.rub)*Math.min(1, dt*10); snd.rub(ptr ? slip : 0, Math.max(crease, 0));
     const el = clk - (finds.t0 || 0); if (run && !found && el > 3 && !hint) { hint = 1; say(''); }
-    if (run && !found && el > 25 && hint === 1) { hint = 2; say('いちばん強く引っかかる所を、下から上へ。'); }
+    if (run && !found && el > 25 && hint === 1) { hint = 2; say(W.hint); }
   } else if (mode === 'pull' || mode === 'rest') {
     let D = st.dist;
     if (mode === 'pull' && ptr) { const p = hitPlane(ptr.d, HZ); st.hand.x += (cl(p.x + ptr.ox, -8, 5) - st.hand.x)*Math.min(1, dt*22); D = Math.max(p.f + ptr.of - TF, .15); st.hand.z += (HZ - st.hand.z)*Math.min(1, dt*8); }
@@ -217,11 +256,11 @@ function fit() { const b = box.getBoundingClientRect(); if (b.width < 2) return;
 const load = u => new Promise((ok, ng) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ng; i.src = u; });
 $('again').onclick = reset;
 $('rank').onclick = () => rec && TG.ui.ranking(rec);
-$('share').onclick = async () => { if (!rec) return; const t = clk.toFixed(1), r = await rec.share(`ラップの端が見つからない。1枚取るまで${t}秒。${snaps ? snaps + '回裂いた。' : '1回も裂かなかった。'}`, card && {image: card});
-  const m = {copied: 'シェアの文をコピーした。', fail: 'シェアできなかった。'}[r]; if (m) { const b = $('share'); b.textContent = r === 'copied' ? 'コピーした' : 'シェアできない'; setTimeout(() => b.textContent = 'Xにシェア', 2200); } };
-let muted = false; $('mute').onclick = () => { muted = !muted; snd.mute(muted); $('mute').textContent = muted ? '音を出す' : '音を消す'; };
+$('share').onclick = async () => { if (!rec) return; const r = await rec.share(lost ? W.postLost(Math.round(clk), snaps) : W.post(clk.toFixed(1), snaps), card && {image: card});
+  const m = {copied: W.copied, fail: W.fail}[r]; if (m) { const b = $('share'); b.textContent = r === 'copied' ? W.copiedB : W.failB; setTimeout(() => b.textContent = W.share, 2200); } };
+let muted = false; $('mute').onclick = () => { muted = !muted; snd.mute(muted); $('mute').textContent = muted ? W.unmute : W.mute; };
 if (!gl) $('err').style.display = 'grid';
 else Promise.all([load('plate.webp'), load('env.webp')]).then(([p, e]) => { gl.images(p, e); new ResizeObserver(fit).observe(box); fit(); reset(); box.classList.add('on'); }).catch(e => { console.error(e); $('err').style.display = 'grid'; });
 cv.addEventListener('webglcontextlost', e => { e.preventDefault(); location.reload(); });
-if (/^(localhost|127\.)/.test(location.hostname)) window.__wrap = {st, step, draw: () => gl.draw(st), set: (f, l) => { found = f; }, get: () => ({mode, found, sec, tear, om, clk, run, soft0}), photo, reset, stop: () => { awake = -1; }};
+if (/^(localhost|127\.)/.test(location.hostname)) window.__wrap = {st, step, draw: () => gl.draw(st), set: (f, l) => { found = f; }, get: () => ({mode, found, sec, tear, om, clk, run, soft0}), photo, reset, skip: t => { clk += t; wake(); }, win: () => { finds = [1.2]; done(); wake(); }, stop: () => { awake = -1; }};
 }</script></body></html>
