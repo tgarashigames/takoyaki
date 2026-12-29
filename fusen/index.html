@@ -48,7 +48,7 @@ button:active{transform:scale(.97)}button:focus-visible{outline:4px solid #ffc23
 [hidden]{display:none!important}
 #say{position:fixed;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 </style>
-<script src="../lib/tg-record.js" data-home="tl" data-home-url="../yuenchi/"></script>
+<script src="../lib/tg-record.js" data-home="tl" data-home-sub="../yuenchi/|ゆうえんちへ"></script>
 <script src="sora.js"></script>
 </head>
 <body>
@@ -225,7 +225,6 @@ function photo(m){const cv=document.createElement('canvas'),keep=[c,W,H,cx,cy];c
 
 let lt=0;function tick(dt){tm+=dt;if(!calm)boil=floor(tm*6);if(S!=='end'){step(dt);scene()}}
 function frame(t){const dt=min(.04,(t-(lt||t))/1000);lt=t;tick(dt);requestAnimationFrame(frame)}
-addEventListener('DOMContentLoaded',()=>{const h=TG.home.el;if(h){h.textContent='ゆうえんちへ';h.setAttribute('aria-label','ゆうやけ遊園地へ戻る');TG.home.place()}});
 addEventListener('resize',()=>{size();if(S==='end')scene()});document.addEventListener('visibilitychange',()=>{lt=0});size();
 document.fonts&&document.fonts.load&&['60px "Rampart One"','20px "Yusei Magic"'].forEach(f=>document.fonts.load(f,'らくがき風船パン0123456789m'));
 /* 動作確認と、紹介の絵づくり用 */
