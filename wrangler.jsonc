@@ -1,0 +1,15 @@
+{
+  // Cloudflare でサイトを配るときの設定。このリポジトリのファイルを、ほぼそのまま配る。
+  // 配らないファイルは .assetsignore、応答の決まりは _headers。
+  // tgarashigames.com は、2026-12-29 からここで配っている。GitHub Pages は、戻すときのために残してある。
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "tgarashigames",
+  "compatibility_date": "2026-12-01",
+  // プログラムを通すのは動画だけ（iPhone で再生するため。理由は cloudflare/worker.js の先頭）。
+  // ほかのファイルは通さないので、何回読まれても無料枠の回数に入らない。ない住所には 404.html を出す
+  "main": "cloudflare/worker.js",
+  "assets": { "directory": ".", "binding": "ASSETS", "run_worker_first": ["/img/play/*.mp4"], "not_found_handling": "404-page" },
+  // 本番のアドレス以外（確認用のアドレス）も使う。見られる人は、管理画面の Access で決める
+  "workers_dev": true,
+  "preview_urls": true
+}

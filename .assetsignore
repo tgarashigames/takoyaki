@@ -1,0 +1,17 @@
+# Cloudflare で配らないもの（作業用のファイル）
+.git
+.github
+.claude
+.wrangler
+.gitignore
+.assetsignore
+node_modules
+firebase
+cloudflare
+CLAUDE.md
+README.md
+CNAME
+wrangler.jsonc
+bottle/tools
+*/src
+**/__pycache__

@@ -1,0 +1,19 @@
+# サーバーまわりの小さなプログラム（動画の切り出し、ランキングの控え、確認用サイトの順位表）を変えたときに試す。
+name: サーバーまわりを確認
+
+on:
+  pull_request:
+    paths: ['cloudflare/**', '.github/backup/**', '.github/workflows/server-check.yml', 'wrangler.jsonc', 'lib/tg-board.js']
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test $(ls cloudflare/*.test.mjs .github/backup/*.test.mjs 2>/dev/null)
