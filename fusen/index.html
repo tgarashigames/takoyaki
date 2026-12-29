@@ -48,7 +48,7 @@ button:active{transform:scale(.97)}button:focus-visible{outline:4px solid #ffc23
 [hidden]{display:none!important}
 #say{position:fixed;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 </style>
-<script src="../lib/tg-record.js" data-home="tl" data-home-url="../yuenchi/"></script>
+<script src="../lib/tg-record.js" data-home="tl" data-home-url="../yuenchi/"></script><script src="../lib/tg-lang.js"></script><script src="lang.js"></script>
 <script src="sora.js"></script>
 </head>
 <body>
@@ -64,7 +64,7 @@ const PEN='#241645',HI='#ff6a4d',KAMI='#fff9ea',SORA='#ffc23d',MURA='#6a3fb5',DA
 const RUBBER=[[255,84,62],[92,200,180],[150,96,226],[255,240,214],[255,128,168]];
 const {sin,cos,min,max,abs,hypot,floor,sqrt,random,PI,pow}=Math,TAU=PI*2,mix=(a,b,t)=>a+(b-a)*t,ease=t=>t*t*(3-2*t);
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const rec=TG.game('fusen',{title:'らくがき風船',format:s=>Math.round(s).toLocaleString('ja-JP')+'m',tags:['らくがき風船','とうがらしGAMES']});
+const rec=TG.game('fusen',{title:$L`らくがき風船`,format:s=>Math.round(s).toLocaleString('ja-JP')+'m',tags:TGL.tags('낙서풍선','DoodleBalloon')||[$L`らくがき風船`,'とうがらしGAMES']});
 const view=$('view');let c=view.getContext('2d'),VW,VH,W,H=760,Z=1,dpr=1,boil=0,tm=0;
 const GROUND=96; /* 画面の下から地面まで。空の高さ0は、ここ */
 
@@ -113,7 +113,7 @@ function wheelArt(o,X,Y,far){const r=WHEEL.r,n=WHEEL.n;c.save();c.globalAlpha=fa
  for(let i=0;i<n;i++){const a=-(o.t*WHEEL.v+i/n*TAU),x=X+cos(a)*r,y=Y+sin(a)*r+8;stroke([[x-17,y-2],[x-12,y-16],[x+12,y-16],[x+17,y-2]],3,PEN,COL[i%3],1);stroke([[x-17,y],[x+17,y],[x+13,y+17],[x-13,y+17]],3,PEN,COL[i%3],1);stroke(ring(x,y-3,4.6,4.6,8),2.4,PEN,'#ffe9cf',1)}c.restore()}
 function crow(o,X,Y){const f=calm?.4:sin(tm*9+o.f);c.save();c.translate(X,Y);c.scale(o.d,1);stroke([[-14,2],[-31,-4],[-29,6],[-13,8]],3,PEN,PEN,1);stroke(ring(0,1,17,11.5,14),3,PEN,PEN,1);stroke(ring(14,-5,9,8.5,12),3,PEN,PEN,1);stroke([[21,-8],[32,-3],[21,0]],2.6,PEN,SORA,1);stroke([[5,-3],[-6,-6-f*24],[-22,-9-f*30],[-13,2]],3,KAMI,PEN,1);stroke(ring(15.5,-7,3.4,3.4,8),0,PEN,KAMI,1,0);c.fillStyle=PEN;c.fillRect(15.6,-8,2,2.6);c.restore()}
 function cloud(o,X,Y){at0(X,Y,o.s,()=>{const p=[];for(const[x,y,r,a,b]of[[-46,0,20,PI*.95,PI*1.5],[-18,-12,28,PI*1.12,PI*1.72],[18,-8,30,PI*1.4,PI*1.9],[46,2,20,PI*1.5,PI*2.1]])for(let i=0;i<=6;i++){const t=a+(b-a)*i/6;p.push([x+cos(t)*r,y+sin(t)*r])}p.push([52,20],[26,27],[0,30],[-26,26],[-52,20]);stroke(p,3.6,PEN,'#ffd9c2',1);stroke([[-22,3],[-14,-4],[-4,-2]],2.6);stroke([[14,6],[24,0],[34,4]],2.6)})}
-const AD=['閉園は5時','迷子です','焼きたて','本日最終','帰りは西門'];
+const AD=[$L`閉園は5時`,$L`迷子です`,$L`焼きたて`,$L`本日最終`,$L`帰りは西門`];
 function plane(o,X,Y){const d=o.d;const w=p=>Y-sin(tm*5+p)*3;stroke([[X-d*30,Y-6],[X-d*66,w(0)]],2);const a=[],b=[];for(let q=0;q<=6;q++){a.push([X-d*(66+q*20),w(q)-13]);b.push([X-d*(66+q*20),w(q)+13])}stroke(a.concat(b.reverse()),3,PEN,KAMI,1);text(AD[(o.f%5+5)%5],X-d*126,Y+1,17);
  c.save();c.translate(X,Y);c.scale(d,1);stroke([[-34,-6],[-42,-22],[-28,-20],[-16,-10],[22,-11],[35,-2],[24,10],[-14,8]],3.5,PEN,HI,1);stroke([[-6,-11],[0,-21],[12,-20],[16,-11]],3,PEN,AO,1);stroke([[-10,2],[14,2],[8,9],[-16,9]],3,PEN,KAMI,1);const r=calm?14:14*abs(sin(tm*40));stroke([[40,-r-1],[40,r-1]],4.5);stroke(ring(38,-1,4,4,8),2.5,PEN,SORA,1);c.restore()}
 function star(o,X,Y){const p=[],k=calm?1:1+sin(tm*3+o.f)*.1;for(let i=0;i<10;i++){const a=i/10*TAU-PI/2+sin(o.f)*.3,r=(i%2?.46:1.25)*o.r*k;p.push([X+cos(a)*r,Y+sin(a)*r])}stroke(p,2.6,PEN,SORA,1,.7)}
@@ -130,25 +130,25 @@ const wake=()=>{try{AC=AC||new(window.AudioContext||webkitAudioContext)();if(AC.
 function tone(a,b,l,v=.12,ty='sine',at=0){if(!AC||!sound)return;const t=AC.currentTime+at,o=AC.createOscillator(),g=AC.createGain();o.type=ty;o.frequency.setValueAtTime(a,t);o.frequency.exponentialRampToValueAtTime(b,t+l);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+l);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+l)}
 function hiss(a,b,l,v=.2,at=0,Q=1){if(!AC||!sound||!noise)return;const t=AC.currentTime+at,s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=noise;f.type='bandpass';f.Q.value=Q;f.frequency.setValueAtTime(a,t);f.frequency.exponentialRampToValueAtTime(b,t+l);g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(v,t+l*.15);g.gain.exponentialRampToValueAtTime(.001,t+l);s.connect(f).connect(g).connect(AC.destination);s.start(t);s.stop(t+l)}
 const SE={puff(i){hiss(500+i*260,900+i*420,.2,.3);tone(150+i*70,260+i*110,.2,.13)},pop(){hiss(1800,300,.22,.9,0,.5);tone(420,60,.16,.4,'square')},bump(v){tone(210,110+v*.3,.13,.16);tone(700,420,.07,.05)},breath(){hiss(700,1500,.5,.45,0,.8)},caw(){tone(620,430,.17,.09,'sawtooth');tone(600,400,.2,.09,'sawtooth',.22)},sag(){hiss(1400,300,1.3,.22,0,4);tone(520,110,1.2,.07,'sawtooth')},go(){tone(330,880,.5,.1);},moon(){[523,659,784,1046,1318].forEach((f,i)=>tone(f,f,.5,.1,'triangle',i*.11))}};
-const sndUI=()=>{$('snd').textContent=sound?'音 あり':'音 なし';$('snd').setAttribute('aria-pressed',sound)};$('snd').onclick=()=>{sound=!sound;store.set('fusen-snd',sound);sndUI();wake()};sndUI();
+const sndUI=()=>{$('snd').textContent=sound?$L`音 あり`:$L`音 なし`;$('snd').setAttribute('aria-pressed',sound)};$('snd').onclick=()=>{sound=!sound;store.set('fusen-snd',sound);sndUI();wake()};sndUI();
 
 /* ---------- 流れ：draw（描く）→ puff（ふくらむ）→ fly（飛ぶ）→ over（割れる・しぼむ）→ end（写真） ---------- */
-let S='draw',ink=null,s=null,F=null,col=RUBBER[0],turn=0,T=0,acc=0,cx=0,cy=0,from=[0,0],goto=0,str=[],wob=0,wv=0,bits=[],puffs=[],last=null,ghost=null,best=rec.best||0,tries=0,shake=0,squeak=0,bub=null,lim=0,cross=null,pic=null,cheer=0,plus=false,HINT='指で、形をひとつ描く。';
+let S='draw',ink=null,s=null,F=null,col=RUBBER[0],turn=0,T=0,acc=0,cx=0,cy=0,from=[0,0],goto=0,str=[],wob=0,wv=0,bits=[],puffs=[],last=null,ghost=null,best=rec.best||0,tries=0,shake=0,squeak=0,bub=null,lim=0,cross=null,pic=null,cheer=0,plus=false,HINT=$L`指で、形をひとつ描く。`;
 function size(){dpr=min(devicePixelRatio||1,2);VW=innerWidth;VH=innerHeight;view.width=VW*dpr;view.height=VH*dpr;Z=VH/H;W=VW/Z}
 const sx=x=>x-cx+W/2,sy=y=>H-GROUND-(y-cy);
 const say=t=>{$('say').textContent=t};
 function reset(){S='draw';ink=s=F=null;cx=cy=0;bits=[];puffs=[];T=0;$('end').hidden=true;$('top').hidden=$('snd').hidden=false;$('hint').textContent=HINT}
-function done(){const r=ink;ink=null;s=build(r);if(!s){$('hint').textContent='もう少し大きく描く。';return}
+function done(){const r=ink;ink=null;s=build(r);if(!s){$('hint').textContent=$L`もう少し大きく描く。`;return}
  lim=limit(s);S='puff';T=0;squeak=0;col=RUBBER[turn++%RUBBER.length];from=[s.cx,s.cy];const m=max(0,W/2-s.size*.5-6);goto=max(-m,min(m,s.cx-W/2));$('top').hidden=$('snd').hidden=true;tries++}
-function launch(){S='fly';rec.start();F=new Flight(s,goto);str=Array.from({length:9},(_,i)=>{const[x,y]=F.point(s.knot);return{x,y:y-i*6,px:x,py:y-i*6}});acc=0;SE.go();say('飛びました。画面をさわると、息を吹けます。3回だけです')}
-const WHY={crow:'カラスにつつかれた',plane:'プロペラに巻きこまれた',star:'星の角にささった',air:'空気がなくなった',moon:'月に着いた'};
+function launch(){S='fly';rec.start();F=new Flight(s,goto);str=Array.from({length:9},(_,i)=>{const[x,y]=F.point(s.knot);return{x,y:y-i*6,px:x,py:y-i*6}});acc=0;SE.go();say($L`飛びました。画面をさわると、息を吹けます。3回だけです`)}
+const WHY={crow:$L`カラスにつつかれた`,plane:$L`プロペラに巻きこまれた`,star:$L`星の角にささった`,air:$L`空気がなくなった`,moon:$L`月に着いた`};
 const tilt=s=>atanSafe(s.knot);function atanSafe(k){return Math.atan2(-k[0],-k[1])}
 /* 次の一手：いちばん効くことを、ひとつだけ言う */
-function tipOf(){if(F.dead==='moon')return'ここから先の空は、まだ描いていない。';
- if(F.dead==='air'){if(s.tube)return'線のままだと、空気がすぐ抜ける。輪を閉じて描く。';if(F.m10<lim*.75)return F.top>2800?'雲の下で止まると、空気だけ減る。横から息を吹く。':'ぶつかると、空気が減る。息を吹いて、横へよける。';if(s.wide>1.5)return'この形では、ここまで。横より、たてに長いほうが上がる。';if(s.A<6000)return'この形では、ここまで。大きく描くほど上がれる。';return'この形では、ここまで。でこぼこを減らすと、もっと上がる。'}
- if(F.breath)return`息が${F.breath}回、残っていた。危ないと思ったら、すぐ吹く。`;if(s.A>9000)return'大きい風船は、よけにくい。ひとまわり小さく描く。';if(lim<450)return s.wide>1.5?'たてに長く描くと、もっと上がれる。':'もう少し大きく描くと、もっと上がれる。';return'ギリギリでよけると、息が1回もどる。'}
-function finish(){S='end';const m=F.m10,cv=pic=photo(m);$('photo').src=cv.toDataURL('image/jpeg',.9);$('photo').alt=`描いた風船の写真。${m}メートル`;$('why').textContent=`${m}m。${WHY[F.dead]}`;$('tip').textContent=tipOf().replace(/。(?=.)/g,'。\n');rec.finish(m>0?m:null);best=max(best,m);last=m;ghost=F.path;cross=F.at&&['crow','plane','star'].includes(F.dead)?F.at:null;HINT=`前は${m}m。次の形を描く。`;$('lim').textContent=`この形の限界 ${lim}m`;$('bar').style.width=min(100,m/lim*100)+'%';$('end').hidden=false;say(`${m}メートル。${WHY[F.dead]}`)}
-$('share').onclick=async()=>{const b=$('share'),r=await rec.share(`描いた風船が、${F.m10}mまで上がった。${WHY[F.dead]}。`,{image:pic});b.textContent={shared:'シェアした',copied:'コピーした',cancel:'Xにシェア',fail:'できなかった'}[r]||'Xにシェア';setTimeout(()=>b.textContent='Xにシェア',2500)};
+function tipOf(){if(F.dead==='moon')return $L`ここから先の空は、まだ描いていない。`;
+ if(F.dead==='air'){if(s.tube)return $L`線のままだと、空気がすぐ抜ける。輪を閉じて描く。`;if(F.m10<lim*.75)return F.top>2800?$L`雲の下で止まると、空気だけ減る。横から息を吹く。`:$L`ぶつかると、空気が減る。息を吹いて、横へよける。`;if(s.wide>1.5)return $L`この形では、ここまで。横より、たてに長いほうが上がる。`;if(s.A<6000)return $L`この形では、ここまで。大きく描くほど上がれる。`;return $L`この形では、ここまで。でこぼこを減らすと、もっと上がる。`}
+ if(F.breath)return $L`息が${F.breath}回、残っていた。危ないと思ったら、すぐ吹く。`;if(s.A>9000)return $L`大きい風船は、よけにくい。ひとまわり小さく描く。`;if(lim<450)return s.wide>1.5?$L`たてに長く描くと、もっと上がれる。`:$L`もう少し大きく描くと、もっと上がれる。`;return $L`ギリギリでよけると、息が1回もどる。`}
+function finish(){S='end';const m=F.m10,cv=pic=photo(m);$('photo').src=cv.toDataURL('image/jpeg',.9);$('photo').alt=$L`描いた風船の写真。${m}メートル`;$('why').textContent=$L`${m}m。${WHY[F.dead]}`;$('tip').textContent=tipOf().replace(/。(?=.)/g,'。\n');rec.finish(m>0?m:null);best=max(best,m);last=m;ghost=F.path;cross=F.at&&['crow','plane','star'].includes(F.dead)?F.at:null;HINT=$L`前は${m}m。次の形を描く。`;$('lim').textContent=$L`この形の限界 ${lim}m`;$('bar').style.width=min(100,m/lim*100)+'%';$('end').hidden=false;say($L`${m}メートル。${WHY[F.dead]}`)}
+$('share').onclick=async()=>{const b=$('share'),r=await rec.share($L`描いた風船が、${F.m10}mまで上がった。${WHY[F.dead]}。`,{image:pic});b.textContent={shared:$L`シェアした`,copied:$L`コピーした`,cancel:$L`Xにシェア`,fail:$L`できなかった`}[r]||$L`Xにシェア`;setTimeout(()=>b.textContent=$L`Xにシェア`,2500)};
 $('rank').onclick=()=>TG.ui.ranking(rec);
 $('again').onclick=()=>{wake();reset()};
 
@@ -187,21 +187,21 @@ function scene(){c.setTransform(dpr*Z,0,0,dpr*Z,0,0);c.save();if(shake>0&&!calm)
  if(cy>8600){const Y=sy(GOAL+S0());moon(W/2,Y,150)}
  ground(sy(0),cx,S==='fly'&&F.t<5||S==='puff'&&T>1);
  const mid=cy+H/2-GROUND,list=sky(cx,mid,max(W,H)/2+150,t);for(const o of list){const X=sx(o.x),Y=sy(o.y);if(o.k!=='wheel'&&(X<-190||X>W+190||Y<-70||Y>H+70))continue;thing(o,X,Y,S==='draw'?(ink?.16:.5):S==='puff'?mix(.3,1,ease(max(0,min(1,(T-1)/.6)))):1)}
- if(S==='fly'){if(ghost){c.save();c.setLineDash([3,11]);stroke(ghost.filter(p=>abs(sy(p[1])-H/2)<H*.6).map(p=>[sx(p[0]),sy(p[1])]),3,'rgba(255,249,234,.75)',null,0,0);c.restore()}if(best)markLine(best,'いちばん');if(lim<1000)markLine(lim,'この形の限界');if(cross){const X=sx(cross[0]),Y=sy(cross[1]);if(Y>-30&&Y<H){stroke([[X-10,Y-10],[X+10,Y+10]],6,HI);stroke([[X+10,Y-10],[X-10,Y+10]],6,HI);text('前はここ',X,Y+25,14,KAMI)}}}
+ if(S==='fly'){if(ghost){c.save();c.setLineDash([3,11]);stroke(ghost.filter(p=>abs(sy(p[1])-H/2)<H*.6).map(p=>[sx(p[0]),sy(p[1])]),3,'rgba(255,249,234,.75)',null,0,0);c.restore()}if(best)markLine(best,$L`いちばん`);if(lim<1000)markLine(lim,$L`この形の限界`);if(cross){const X=sx(cross[0]),Y=sy(cross[1]);if(Y>-30&&Y<H){stroke([[X-10,Y-10],[X+10,Y+10]],6,HI);stroke([[X+10,Y-10],[X-10,Y+10]],6,HI);text($L`前はここ`,X,Y+25,14,KAMI)}}}
  if(S==='draw'){if(ink){stroke(ink,7,PEN,null,0,.8);const a=ink[0],b=ink[ink.length-1];if(ink.length>12&&hypot(a[0]-b[0],a[1]-b[1])<40)stroke(ring(a[0],a[1],13,13,14),3,HI,null,1,1)}else if(!calm||!tries)demo()}
  if(S==='puff'){const q=T<.95?min(1,(floor(T/.3)+ease(min(1,T%.3/.16)))/3)*.98:1,g=ease(max(0,min(1,(T-1.05)/.7))),k=mix(1,SMALL,g)*(.93+.07*q),X=mix(from[0],W/2+goto,g),Y=mix(from[1],sy(START),g)-sin(g*PI)*-20;balloon(s,col,X,Y,k,0,q,{wob,line:mix(6,3.4,min(1,T/1.2))});}
  if(F){if(!(S==='over'||S==='end')||F.dead==='air'||F.dead==='moon'){string();balloon(s,col,sx(F.x),sy(F.y),SMALL*F.k,-F.a,mix(.45,1,min(1,F.air*2.2)),{wob:wob+(F.dead==='air'?sin(tm*40)*.06:0),look:S==='fly'?look():F.dead==='moon'?2:1})}else string();
   
   for(const b of bits){c.save();c.translate(sx(b.x),sy(b.y));c.rotate(b.a);c.globalAlpha=min(1,b.t*2);stroke([[-b.r,-b.r*.4],[b.r*.3,-b.r*.8],[b.r,b.r*.2],[-b.r*.2,b.r*.7]],2.2,PEN,`rgb(${col})`,1,0);c.restore()}
-  if(S==='over'&&bits.length&&T<.9){const X=sx(F.x),Y=sy(F.y);if(T<.16)for(let i=0;i<11;i++){const a=i/11*TAU,r=s.size*.4+T*300;stroke([[X+cos(a)*r,Y+sin(a)*r],[X+cos(a)*(r+24),Y+sin(a)*(r+24)]],5,KAMI)}big('パン',max(80,min(W-80,X)),Y,82*min(1,T*9))}}
+  if(S==='over'&&bits.length&&T<.9){const X=sx(F.x),Y=sy(F.y);if(T<.16)for(let i=0;i<11;i++){const a=i/11*TAU,r=s.size*.4+T*300;stroke([[X+cos(a)*r,Y+sin(a)*r],[X+cos(a)*(r+24),Y+sin(a)*(r+24)]],5,KAMI)}big($L`パン`,max(80,min(W-80,X)),Y,82*min(1,T*9))}}
  for(const p of puffs)stroke(ring(sx(p.x),sy(p.y),6+p.t*70,6+p.t*70,12),3,KAMI,null,1);
  if(bub&&F){const dx=sx(F.x)-bub.x,dy=sy(F.y)-bub.y,d=hypot(dx,dy)||1,u=dx/d,v=dy/d;c.globalAlpha=max(0,1-bub.t/.7);for(let i=-1;i<=1;i++){const a=bub.t*260+20,l=Array.from({length:9},(_,k)=>{const r=a+k*7,e=i*(12+k*1.6)+sin(k*.9+tm*14)*3;return[bub.x+u*r-v*e,bub.y+v*r+u*e]});stroke(l,4,KAMI,null,0,0)}c.globalAlpha=1;stroke(ring(bub.x,bub.y,14-bub.t*8,14-bub.t*8,12),3.5,KAMI,null,1)}
  c.restore();
- if(S==='fly'&&cheer>0){c.globalAlpha=min(1,cheer*2);const X=max(90,min(W-90,sx(F.x))),Y=sy(F.y)-s.size*.5-34-(1.3-cheer)*16;c.font='25px '+HAND;c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';c.strokeStyle=KAMI;c.lineWidth=9;const g=plus?'ギリギリ！ 息+1':'ギリギリ！';c.strokeText(g,X,Y);text(g,X,Y,25,HI);c.globalAlpha=1}
+ if(S==='fly'&&cheer>0){c.globalAlpha=min(1,cheer*2);const X=max(90,min(W-90,sx(F.x))),Y=sy(F.y)-s.size*.5-34-(1.3-cheer)*16;c.font='25px '+HAND;c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';c.strokeStyle=KAMI;c.lineWidth=9;const g=plus?$L`ギリギリ！ 息+1`:$L`ギリギリ！`;c.strokeText(g,X,Y);text(g,X,Y,25,HI);c.globalAlpha=1}
  if(S==='fly'||S==='over'){num(F.m10,48);
-  /* 下の帯 */c.fillStyle=PEN;c.fillRect(0,H-58,W,60);if(S==='fly'){text('息',22,H-30,19,KAMI,'left');for(let i=0;i<BREATH;i++)stroke(ring(58+i*24,H-30,8,8,12),2.6,KAMI,i<F.breath?KAMI:null,1,.6);
-   /* 残りの空気 */const w=96,x=W-w-20;text('空気',x-10,H-30,19,KAMI,'right');stroke([[x,H-38],[x+w,H-38],[x+w,H-22],[x,H-22]],2.6,KAMI,null,1,.8);c.fillStyle=F.air<.3?HI:KAMI;c.fillRect(x+4,H-34,(w-8)*F.air,8);
-   if(tries<4&&F.t>.8&&F.t<5){stroke([[W/2-158,H-108],[W/2+158,H-110],[W/2+156,H-72],[W/2-157,H-73]],3,PEN,KAMI,1);text(tries===2?'ギリギリでよけると、息が1回もどる':'さわった所から、息を吹く。3回だけ',W/2,H-90,17)}}}}
+  /* 下の帯 */c.fillStyle=PEN;c.fillRect(0,H-58,W,60);if(S==='fly'){text($L`息`,TGL.lang==='en'?16:22,H-30,TGL.lang==='en'?16:19,KAMI,'left');for(let i=0;i<BREATH;i++)stroke(ring(58+i*24,H-30,8,8,12),2.6,KAMI,i<F.breath?KAMI:null,1,.6);
+   /* 残りの空気 */const w=96,x=W-w-20;text($L`空気`,x-10,H-30,19,KAMI,'right');stroke([[x,H-38],[x+w,H-38],[x+w,H-22],[x,H-22]],2.6,KAMI,null,1,.8);c.fillStyle=F.air<.3?HI:KAMI;c.fillRect(x+4,H-34,(w-8)*F.air,8);
+   if(tries<4&&F.t>.8&&F.t<5){stroke([[W/2-158,H-108],[W/2+158,H-110],[W/2+156,H-72],[W/2-157,H-73]],3,PEN,KAMI,1);text(tries===2?$L`ギリギリでよけると、息が1回もどる`:$L`さわった所から、息を吹く。3回だけ`,W/2,H-90,17)}}}}
 const num=(m,Y)=>{c.lineJoin='round';c.font=`54px "Rampart One",${HAND}`;c.textAlign='center';c.textBaseline='middle';c.strokeStyle=KAMI;c.lineWidth=12;c.strokeText(m+'m',W/2,Y);c.fillStyle=PEN;c.fillText(m+'m',W/2,Y);c.lineWidth=1.2;c.strokeStyle=PEN;c.strokeText(m+'m',W/2,Y)};
 const S0=()=>150-40;
 function big(t,X,Y,px){if(px<2)return;c.save();c.translate(X,Y);c.rotate(-.08);c.font=`${px}px "Rampart One",${HAND}`;c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';c.strokeStyle=KAMI;c.lineWidth=16;c.strokeText(t,0,0);c.fillStyle=HI;c.fillText(t,0,0);c.strokeStyle=PEN;c.lineWidth=1.5;c.strokeText(t,0,0);c.restore()}
@@ -220,12 +220,12 @@ function photo(m){const cv=document.createElement('canvas'),keep=[c,W,H,cx,cy];c
  const bw=max(...s.q.map(p=>abs(p[0]-s.cx)))*2,bh=max(...s.q.map(p=>abs(p[1]-s.cy)))*2,k=min(262/bw,232/bh,1.5),X=466,Y=146,a=max(-.5,min(.5,-F.rest));
  const kx=s.knot[0]/SMALL*k,ky=-s.knot[1]/SMALL*k,qx=X+kx*cos(a)-ky*sin(a),qy=Y+kx*sin(a)+ky*cos(a);stroke(Array.from({length:12},(_,i)=>[qx+sin(i*.75)*i*.9,qy+14*k+i*8]),3,y>6000?KAMI:PEN,null,0,0);balloon(s,col,X,Y,k,a,1,{look:F.dead==='moon'?2:0,line:4.4});
  c.textAlign='left';c.lineJoin='round';c.textBaseline='middle';const put=(t,x,yy,px)=>{c.font=`${px}px "Rampart One",${HAND}`;c.strokeStyle=KAMI;c.lineWidth=px*.2;c.strokeText(t,x,yy);c.fillStyle=PEN;c.fillText(t,x,yy);c.lineWidth=1.3;c.strokeStyle=PEN;c.strokeText(t,x,yy)};
- put(m+'m',26,122,m>999?92:104);put('らくがき風船',28,40,34);const l=WHY[F.dead];c.font='22px '+HAND;const w=c.measureText(l).width;stroke([[28,180],[52+w,178],[50+w,214],[29,215]],3,PEN,KAMI,1,1);text(l,39,197,22,PEN,'left');
+ put(m+'m',26,122,m>999?92:104);put($L`らくがき風船`,28,40,34);const l=WHY[F.dead];c.font='22px '+HAND;const w=c.measureText(l).width;stroke([[28,180],[52+w,178],[50+w,214],[29,215]],3,PEN,KAMI,1,1);text(l,39,197,22,PEN,'left');
  [c,W,H,cx,cy]=keep;return cv}
 
 let lt=0;function tick(dt){tm+=dt;if(!calm)boil=floor(tm*6);if(S!=='end'){step(dt);scene()}}
 function frame(t){const dt=min(.04,(t-(lt||t))/1000);lt=t;tick(dt);requestAnimationFrame(frame)}
-addEventListener('DOMContentLoaded',()=>{const h=TG.home.el;if(h){h.textContent='ゆうえんちへ';h.setAttribute('aria-label','ゆうやけ遊園地へ戻る');TG.home.place()}});
+addEventListener('DOMContentLoaded',()=>{const h=TG.home.el;if(h){h.textContent=$L`ゆうえんちへ`;h.setAttribute('aria-label',$L`ゆうやけ遊園地へ戻る`);TG.home.place()}});
 addEventListener('resize',()=>{size();if(S==='end')scene()});document.addEventListener('visibilitychange',()=>{lt=0});size();
 document.fonts&&document.fonts.load&&['60px "Rampart One"','20px "Yusei Magic"'].forEach(f=>document.fonts.load(f,'らくがき風船パン0123456789m'));
 /* 動作確認と、紹介の絵づくり用 */
