@@ -1,0 +1,48 @@
+# YouTube に、できあがったショート動画を1本ずつ予約する。動かすのは手動（workflow_dispatch）だけ。
+# 使う鍵：GitHub の Secrets にある YT_CLIENT_ID / YT_CLIENT_SECRET / YT_REFRESH_TOKEN。
+# 止めかた：Secrets の YT_REFRESH_TOKEN を消す。
+name: YouTubeに予約
+
+on:
+  workflow_dispatch:
+    inputs:
+      cmd:
+        description: 'verify=つながりの確認だけ / list=最近の動画 / upload=1本予約'
+        type: choice
+        options: [verify, list, upload]
+        default: verify
+      video_url: { description: '動画の場所（mp4）', type: string }
+      title: { description: '題名', type: string }
+      description: { description: '説明（改行は \n）', type: string }
+      publish_at: { description: '公開日時（例 2027-01-01T19:18:00+09:00）', type: string }
+
+permissions:
+  contents: read
+
+concurrency:
+  group: youtube
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test .github/youtube/upload.test.mjs
+      - run: node .github/youtube/upload.mjs "$CMD"
+        env:
+          CMD: ${{ inputs.cmd }}
+          VIDEO_URL: ${{ inputs.video_url }}
+          TITLE: ${{ inputs.title }}
+          DESCRIPTION: ${{ inputs.description }}
+          PUBLISH_AT: ${{ inputs.publish_at }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}

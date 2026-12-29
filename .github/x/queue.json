@@ -1544,10 +1544,10 @@
    "media": "img/play/koori.mp4"
   },
   {
-   "id": "s-18",
+   "id": "s-27",
    "only": "2027-01-02 13:00",
-   "text": "お札を入れても入れても戻ってくるゲームを作りました。\n\n自販機でもできます。\n\ntgarashigames.com/osatsu/\n\n#個人開発 #個人開発者と繋がりたい",
-   "media": "img/play/osatsu.mp4"
+   "text": "手を洗ってると袖が落ちてくるので、あごで上げるゲームを作りました。\n\nほっとくと、袖がびしょびしょになります。\n\ntgarashigames.com/sode/\n\n#個人開発 #個人開発者と繋がりたい",
+   "media": "img/play/sode.mp4"
   },
   {
    "id": "s-19",
@@ -1562,16 +1562,16 @@
    "media": "img/play/real.mp4"
   },
   {
-   "id": "s-21",
+   "id": "s-18",
    "only": "2027-01-05 21:00",
-   "text": "靴に入った小石を、脱がずにずらして歩くゲームを作りました。\n\n脱いだほうが早いです。\n\ntgarashigames.com/koishi/\n\n#個人開発 #個人開発者と繋がりたい",
-   "media": "img/play/koishi.mp4"
+   "text": "お札を入れても入れても戻ってくるゲームを作りました。\n\n自販機でもできます。\n\ntgarashigames.com/osatsu/\n\n#個人開発 #個人開発者と繋がりたい",
+   "media": "img/play/osatsu.mp4"
   },
   {
-   "id": "s-22",
+   "id": "s-21",
    "only": "2027-01-06 13:00",
-   "text": "くたびれたお札5枚、15.08秒で自販機に入れきった人がいます。\n\nこれ抜ける人いる？\n\ntgarashigames.com/osatsu/\n\n#個人開発 #個人開発者と繋がりたい",
-   "media": "img/play/osatsu.mp4"
+   "text": "靴に入った小石を、脱がずにずらして歩くゲームを作りました。\n\n脱いだほうが早いです。\n\ntgarashigames.com/koishi/\n\n#個人開発 #個人開発者と繋がりたい",
+   "media": "img/play/koishi.mp4"
   },
   {
    "id": "s-12",
@@ -1586,10 +1586,10 @@
    "media": "img/play/kotatsu.mp4"
   },
   {
-   "id": "s-08",
-   "text": "サボってる園長を撮ると、園長の給料が3万円減るゲームを作りました。\n\n珍しいサボり方だと、7万円減ります。\n\ntgarashigames.com/kanransha/\n\n#個人開発 #個人開発者と繋がりたい",
+   "id": "s-22",
    "only": "2027-01-09 21:00",
-   "media": "img/play/kanransha.mp4"
+   "text": "くたびれたお札5枚、15.08秒で自販機に入れきった人がいます。\n\nこれ抜ける人いる？\n\ntgarashigames.com/osatsu/\n\n#個人開発 #個人開発者と繋がりたい",
+   "media": "img/play/osatsu.mp4"
   },
   {
    "id": "s-24",
@@ -1650,6 +1650,12 @@
    "only": "2027-01-19 21:00",
    "text": "こたつのリモコン、足だけで4.0秒で取った人がいます。\n\nどうやってんの\n\ntgarashigames.com/kotatsu/\n\n#個人開発 #個人開発者と繋がりたい",
    "media": "img/play/kotatsu.mp4"
+  },
+  {
+   "id": "s-08",
+   "text": "サボってる園長を撮ると、園長の給料が3万円減るゲームを作りました。\n\n珍しいサボり方だと、7万円減ります。\n\ntgarashigames.com/kanransha/\n\n#個人開発 #個人開発者と繋がりたい",
+   "only": "2027-01-20 13:00",
+   "media": "img/play/kanransha.mp4"
   }
  ]
 }

@@ -16,11 +16,8 @@ TGL.add({
   '痛くない。このまま歩く。<br>前に傾けると、早足になる。': ['안 아프다. 이대로 걷자.<br>앞으로 기울이면 걸음이 빨라져요.', 'No pain. Keep walking like this.<br>Tilt forward to walk faster.'],
   '土踏まずなら、痛くない。<br>軽くたたくと、つま先をトントン。': ['발바닥 가운데 오목한 곳이면 안 아파요.<br>가볍게 두드리면 발끝을 톡톡.', 'It won’t hurt under the arch.<br>Tap to knock your toe on the ground.'],
   // 結果の画像
-  '待ち合わせに、': ['약속 시간에', 'Made it'], '間に合った。': ['늦지 않았다.', 'on time.'], '小石は、靴に入ったまま。': ['돌멩이는 아직 신발 속에.', 'The pebble is still in there.'],
-  '{0}歩で、': ['{0}걸음 만에', n => `${st(n)},`], '靴を脱いだ。': ['신발을 벗었다.', 'shoe off.'], '待ち合わせまで、': ['약속 장소까지', 'Still to go:'], 'あと{0}歩。': ['{0}걸음 남았다.', n => `${st(n)}.`],
+  '待ち合わせに、': ['약속 장소에', 'I made it'], '着いた。': ['도착했다.', 'there.'], '痛かったのは、{0}回。': ['아팠던 건 {0}번.', n => `It hurt ${n === 1 ? 'once' : n + ' times'}.`], '一度も痛くなかった。': ['한 번도 안 아팠다.', 'It never hurt.'],
   '靴に小石が入ったまま30歩あるいて、{0}で待ち合わせに着いた。': ['신발에 돌멩이가 든 채로 30걸음을 걸어 {0} 만에 약속 장소에 도착했다.', 'I walked 30 steps with a pebble in my shoe and got there in {0}.'],
-  '靴に小石が入ったまま歩いて、{0}歩で靴を脱いだ。待ち合わせまで、あと{1}歩だった。': ['신발에 돌멩이가 든 채로 걷다가 {0}걸음 만에 신발을 벗었다. 약속 장소까지 {1}걸음 남았는데.', (n, m) => `I walked with a pebble in my shoe and took it off after ${st(n)}. Only ${m} to go.`],
   '自己ベスト更新。': ['최고 기록 경신.', 'New personal best.'], '自己ベストは、{0}。': ['최고 기록은 {0}.', 'Your best is {0}.'],
-  '<b>{0}</b>待ち合わせに、間に合った。': ['<b>{0}</b>약속 시간에 늦지 않았다.', '<b>{0}</b>You made it on time.'],
-  '<b>{0}歩</b>靴を脱いだ。待ち合わせまで、あと{1}歩。': ['<b>{0}걸음</b>신발을 벗었다. 약속 장소까지 {1}걸음 남았다.', (n, m) => `<b>${st(n)}</b>You took the shoe off with ${m} to go.`]
+  '<b>{0}</b>待ち合わせに着いた。': ['<b>{0}</b>약속 장소에 도착했다. ', '<b>{0}</b>You made it there. ']
 }, {title: ['신발 속 돌멩이', 'Pebble in My Shoe']}); }

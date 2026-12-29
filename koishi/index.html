@@ -43,8 +43,8 @@ const $ = i => document.getElementById(i), box = $('box'), cv = $('c'), cl = (v,
 const rec = window.TG ? TG.game('koishi', {title: L`靴の中の小石`, tags: TGL.tags('신발속돌멩이', 'PebbleInMyShoe'), order: 'low', rank: s => Math.max(1, Math.round(s*10)), unrank: r => r/10, format: s => s == null ? '―' : L`${s.toFixed(1)}秒`}) : null;   // 記録は、待ち合わせに着くまでの秒数
 if (rec) $('share').textContent = L`Xにシェア`; else $('rank').hidden = true;
 const snd = KoishiSnd(), buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
-// 難しさ。g=小石にかかる重力 max=靴を傾けられる角度 stand=片足で立っていられる秒数 sway=ふらつき ouch=これ以上はみ出すと痛い(cm) pains=がまんできる回数 land=着地のゆれ
-const LV = {g: 260, max: .56, stand: 18, sway: .15, ouch: .19, pains: 3, land: 14,
+// 難しさ。g=小石にかかる重力 max=靴を傾けられる角度 stand=片足で立っていられる秒数 sway=ふらつき ouch=これ以上はみ出すと痛い(cm) rest=痛くて立ち止まる秒数 land=着地のゆれ
+const LV = {g: 260, max: .56, stand: 18, sway: .15, ouch: .19, rest: 1.6, land: 14,
   goal: 30, loose: .18, tight: .11, beat: 1.15, dash: .45, slow: 1.4, rough: .6, kick: 6.5, toss: 8, side: 5, push: .5, lean: .25, drag: 9, grow: .4, trip: .6, grass: 6, slope: .13, cant: .75, wall: 1.3, edge: -1.2};   // goal=待ち合わせまでの歩数 beat,dash,slow=一歩の秒数（ふつう、前にいっぱい傾けた早足、後ろに傾けたとき） rough=早足でよけいに跳ねる割合 kick,toss,side=一歩ごとに小石が跳ねる、前後に、横に動く強さ push,lean=歩きながら傾けたときの効き（lean は前に傾けたとき） slope=下り坂 cant=道の左右の傾き（数歩ごとに向きが変わる） wall,edge=土踏まずの奥の壁ぎわで痛くなる強さと、そのはじまり drag,grass=布の上での転がりにくさ（歩くとき、片足立ちのとき） loose,tight=歩くときに許すはみ出し（はじめ、おわり） grow=進むほどきつくなる割合 trip=段差でよけいに跳ねる割合
 let nth = 0;
 let gl, pb, lum, S, ptr = null, last = 0, muted = false, slow = 16, late = 0, qual = 1;
@@ -77,7 +77,7 @@ function walk(dt, B) {
   if (gap > lim - .10 && S.tw <= 0 && q > .5) { S.tw = .8; st.hurt = .35; S.shake = .8; snd.peb(.8); buzz([12, 20, 12]); } S.tw -= dt;   // もう少しで痛い
   if (q >= 1) { S.ph_ = 0; S.n++; count(); S.trip = S.n >= S.next; if (S.trip) { S.next = S.n + 4 + (rnd(0, 4) | 0); } if (left() <= 0) return arrive(); if (S.n >= S.cn) { S.cs = -S.cs; S.ct = S.cs*rnd(.6, 1); S.cn = S.n + 2 + (rnd(0, 3) | 0); if (!S.cw) { S.cw = 1; note(L`道が傾いている。<br>低いほうへ転がるので、逆に傾けて支える。`, 3.4); } } if (S.n >= 10 && !S.hn) { S.hn = 1; note(L`下り坂。`); } if (S.trip && !(S.nt > 0)) note(L`段差。`, 1.1); }
 }
-function arrive() { snd.good(); buzz([10, 40, 20]); S.won = true; lose(); }
+function arrive() { snd.good(); buzz([10, 40, 20]); S.won = true; finish(); }
 function step(dt) {
   if (S.started && S.mode !== 'off' && !S.won) { S.clk += dt; count(); }
   if (S.nt > 0 && (S.nt -= dt) <= 0) hint();
@@ -98,11 +98,11 @@ function step(dt) {
     if (over - room > LV.ouch) hurt(over);
     else if (S.t > 1.25) { S.mode = 'walk'; S.t = 0; S.ph_ = 0; S.pace = 0; S.n++; count(); if (left() <= 0) arrive(); else if (!S.wh) { S.wh = 1; note(L`痛くない。このまま歩く。<br>前に傾けると、早足になる。`, 4.2); } }
   }
-  if (m === 'walk') walk(dt, B); else if (m === 'play' && B.on) { const f = Math.exp(-dt*LV.grass); B.v[0] *= f; B.v[1] *= f; }
+  if (m === 'walk') walk(dt, B); else if ((m === 'play' || m === 'pain') && B.on) { const f = Math.exp(-dt*LV.grass); B.v[0] *= f; B.v[1] *= f; }
   if (m === 'pain') { // 踏んだ瞬間に痛くて、かかとが跳ね上がる
     hold = S.t < .32; const q = Math.exp(-(((S.t - .10)/.13)**2)); st.lift = S.t < .32 ? S.l0*(1 - .5*q) : mix(S.l0, 1, ss(.32, .75, S.t)); st.hurt = Math.exp(-S.t*2.4); st.dark = .55*q; if (S.t > .45) S.close += (0 - S.close)*ease(dt, 4);
-    if (S.t >= .32 && !S.pop) { S.pop = true; if (B.p[1] > 16.5) B.v[1] -= rnd(12, 22); B.v[2] += rnd(12, 20); B.v[0] += rnd(-9, 9); B.v[1] += rnd(-10, 6); }
-    if (S.t > 1.1) { S.pop = false; S.air = 0; S.t = 0; if (S.won) arrive(); else if (S.pains >= LV.pains) lose(); else { S.mode = 'play'; if (!S.told) { S.told = 1; S.hint = 2; note(L`土踏まずなら、痛くない。<br>軽くたたくと、つま先をトントン。`, 4.5); } } } } else st.hurt *= Math.exp(-dt*3);
+    if (S.t >= .32 && !S.pop) { S.pop = true; B.v[2] += rnd(12, 20); B.v[0] = (rnd(.2, 1.5) - B.p[0])*LV.grass; B.v[1] = (rnd(4.4, 6) - B.p[1])*LV.grass; }   // 足を引いたはずみで、小石はかかとのほうへ戻る。また運びなおし
+    if (S.t > (S.won ? 1.1 : LV.rest)) { S.pop = false; S.air = 0; S.t = 0; if (S.won) arrive(); else { S.mode = 'play'; if (!S.told) { S.told = 1; S.hint = 2; note(L`土踏まずなら、痛くない。<br>軽くたたくと、つま先をトントン。`, 4.5); } } } } else st.hurt *= Math.exp(-dt*3);
   if (m === 'off') { S.up += (ss(.0, 1.5, S.t)*17 - S.up)*ease(dt, 7); st.lift += (1 - st.lift)*ease(dt, 6); S.close += (0 - S.close)*ease(dt, 4); } st.up = S.up;
   S.cv += ((m === 'walk' ? S.ct : 0) - S.cv)*ease(dt, 2.5);
   // 小石
@@ -122,24 +122,23 @@ function step(dt) {
   st.fov = mix(.93, .84, c); st.near = mix(3.2, .15, c); const D = Math.hypot(P[0] - st.cam[0], P[1] - st.cam[1], P[2] - st.cam[2]); st.focus += ((m === 'off' ? Math.max(D, 9) : D) - st.focus)*ease(dt, 7); st.blur = mix(1.5, 1.25, c);
   st.pp = P; st.pr = B.m; st.pe = light(); const e = cl(.62/(.055 + (st.pe[0] + st.pe[1] + st.pe[2])/3), 1.2, 6); S.eye += (mix(2.5, e, c) - S.eye)*ease(dt, m === 'walk' ? 1.5 : 4); st.exp = S.eye;
 }
-// 結果の画像に使う場面：最後に踏んで痛かったところ。間に合ったときは、着く直前の一歩
+// 結果の画像に使う場面：最後に踏んで痛かったところ。痛くなければ、着く直前の一歩
 const pic = document.createElement('canvas'); pic.width = 418; pic.height = 675;
 function shoot() { const k = S.mode === 'pain' && S.t > .42 ? 'p' + S.pains : S.mode === 'walk' && left() === 1 && S.ph_ > .2 ? 'w' : ''; if (!k || S.shot === k) return; S.shot = k; const w = cv.width, h = cv.height, z = Math.min(w/418, h/675); pic.getContext('2d').drawImage(cv, (w - 418*z)/2, (h - 675*z)*.5, 418*z, 675*z, 0, 0, 418, 675); }
 function card() {
   const c = document.createElement('canvas'), g = c.getContext('2d'), F = '"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",sans-serif'; c.width = 1200; c.height = 675; g.fillStyle = '#131517'; g.fillRect(0, 0, 1200, 675); g.drawImage(pic, 0, 0);
   const t = (s, y, px, w, col = '#f4f1ea') => { let q = px; do g.font = `${w} ${q}px ${F}`; while (g.measureText(s).width > 662 && --q > 20); g.fillStyle = col; g.fillText(s, 478, y); };
-  if (S.won) { t(sec(S.clk), 238, 150, 700); t(L`待ち合わせに、`, 352, 64, 600); t(L`間に合った。`, 434, 64, 600); t(L`小石は、靴に入ったまま。`, 520, 40, 500, '#ddd9cf'); }
-  else { t(L`${S.n}歩で、`, 208, 120, 700); t(L`靴を脱いだ。`, 338, 100, 700); t(L`待ち合わせまで、`, 440, 48, 500, '#ddd9cf'); t(L`あと${left()}歩。`, 508, 56, 600, '#ddd9cf'); }
+  t(sec(S.clk), 238, 150, 700); t(L`待ち合わせに、`, 352, 64, 600); t(L`着いた。`, 434, 64, 600); t(ouch(), 520, 40, 500, '#ddd9cf');
   t(L`靴の中の小石`, 624, 32, 600, '#c9c6bd'); return c;
 }
-const line = () => S.won ? L`靴に小石が入ったまま30歩あるいて、${sec(S.clk)}で待ち合わせに着いた。` : L`靴に小石が入ったまま歩いて、${S.n}歩で靴を脱いだ。待ち合わせまで、あと${left()}歩だった。`;
+const ouch = () => S.pains ? L`痛かったのは、${S.pains}回。` : L`一度も痛くなかった。`, line = () => L`靴に小石が入ったまま30歩あるいて、${sec(S.clk)}で待ち合わせに着いた。` + (TGL.lang === 'ja' ? '' : ' ') + ouch();
 $('rank').onclick = () => rec && TG.ui.ranking(rec);
 if (rec && TG.ui.next) TG.ui.next(rec, $('end'));
 $('share').onclick = () => { const c = card(); if (rec) return rec.share(line(), {image: c}); $('pic').querySelector('img').src = c.toDataURL('image/jpeg', .93); $('pic').classList.add('on'); };
 $('shut').onclick = () => $('pic').classList.remove('on');
-function lose() { S.mode = 'off'; S.t = 0; $('left').textContent = ''; const s = S; ptr = null; hint(); setTimeout(() => { if (s !== S) return;
-  const q = rec ? rec.finish(S.won ? S.clk : null) : {}, best = q.isNew && !q.firstRecord ? L`自己ベスト更新。` : q.best != null && !q.isNew ? L`自己ベストは、${sec(q.best)}。` : '';
-  $('txt').innerHTML = (S.won ? L`<b>${sec(S.clk)}</b>待ち合わせに、間に合った。` : L`<b>${S.n}歩</b>靴を脱いだ。待ち合わせまで、あと${left()}歩。`) + `<br>${best}`; $('end').classList.add('on'); }, 2300); }
+function finish() { S.mode = 'off'; S.t = 0; $('left').textContent = ''; const s = S; ptr = null; hint(); setTimeout(() => { if (s !== S) return;
+  const q = rec ? rec.finish(S.clk) : {}, best = q.isNew && !q.firstRecord ? L`自己ベスト更新。` : q.best != null && !q.isNew ? L`自己ベストは、${sec(q.best)}。` : '';
+  $('txt').innerHTML = L`<b>${sec(S.clk)}</b>待ち合わせに着いた。` + ouch() + `<br>${best}`; $('end').classList.add('on'); }, 2300); }
 const begin = () => { if (!S.started) { S.started = true; if (rec) rec.start(); } };
 // 指：置いたところから動かしたぶんだけ、靴が傾く
 let o = null; cv.addEventListener('pointerdown', e => { e.preventDefault(); snd.start(); if (ptr !== null || !gl || (S.mode !== 'play' && S.mode !== 'walk')) return; ptr = e.pointerId; try { cv.setPointerCapture(ptr); } catch (_) {} o = [e.clientX, e.clientY, performance.now(), 0]; });
