@@ -225,8 +225,10 @@ button[disabled]{cursor:not-allowed}.sub button[disabled],.sp[disabled]{filter:g
   <div id="say" aria-live="polite"></div>
 </div>
 <script src="../lib/tg-record.js" data-home="off"></script>
+<script src="../lib/tg-lang.js"></script>
+<script src="lang.js"></script>
 <script src="../lib/tg-room.js?v=2"></script>
-<script src="rules.js?v=21"></script>
+<script src="rules.js?v=22"></script>
 <script>
 {
 const $=i=>document.getElementById(i),J=JK,H=J.HANDS,rnd=Math.random;
@@ -315,15 +317,15 @@ const both=k=>{const f=M.rnd(k);return i=>(f(0,i)+f(1,i))%1};
 /* カードの見出しと色。p は持ち主 */
 /* 呼び名。full は名前そのまま、nm はカードに入る長さ。2人が同じ名前なら「相手」と呼ぶ。名前がなければ「自分」 */
 const cut=t=>{const a=[...t];return a.length>5?a.slice(0,4).join('')+'…':t};
-const full=p=>{const me=myName()||'自分';return p?(M.name===me?'相手':M.name):me};
-const nm=p=>{const a=cut(myName()||'自分'),b=M.mode==='cpu'?J.RIVALS[M.id].call:cut(M.name);return p?(a===b?'相手':b):a};
+const full=p=>{const me=myName()||$L`自分`;return p?(M.name===me?$L`相手`:M.name):me};
+const nm=p=>{const a=cut(myName()||$L`自分`),b=M.mode==='cpu'?J.RIVALS[M.id].call:cut(M.name);return p?(a===b?$L`相手`:b):a};
 const say=(c,p=0)=>`<div>${J.say(c.r,c.h,p,[0,1].map(q=>`<bdi>${esc(nm(q))}</bdi>`),c.said)}</div>`; // bdi は名前のとちゅうで折り返さないための印
-const label=(c,p)=>{const k=J.RULES[c.r].kind;return k==='field'?'場':esc(nm(k==='gain'?p:1-p))+(k==='gain'?'が得':'が損')};
+const label=(c,p)=>{const k=J.RULES[c.r].kind;return k==='field'?$L`場`:k==='gain'?$L`${esc(nm(p))}が得`:$L`${esc(nm(1-p))}が損`};
 const tint=(c,p)=>J.RULES[c.r].kind==='field'?'field':p?'bad':'';
 /* 絵は img/c/名前.webp。手が書かれるカードは、手ごとに 名前_手.webp */
-const NC={rev:'ひっくり返し',dice:'サイコロ',under:'シーソー',bomb:'ばくだん',sudden:'優勝カップ',swap:'いれかえ',lose:'負けるが勝ち',ban:'ぐるぐる巻き',wash:'丸洗い',lock:'氷づけ',more:'おかわり',undo:'タイムマシン',call:'予告ホームラン',sock:'くさい靴下',rob:'どろぼう猫'};
+const NC={rev:$L`ひっくり返し`,dice:$L`サイコロ`,under:$L`シーソー`,bomb:$L`ばくだん`,sudden:$L`優勝カップ`,swap:$L`いれかえ`,lose:$L`負けるが勝ち`,ban:$L`ぐるぐる巻き`,wash:$L`丸洗い`,lock:$L`氷づけ`,more:$L`おかわり`,undo:$L`タイムマシン`,call:$L`予告ホームラン`,sock:$L`くさい靴下`,rob:$L`どろぼう猫`};
 const pic=c=>`img/c/${c.r}${c.r==='ban'?'_'+c.h:''}.webp`,art=c=>`<img src="${pic(c)}" alt="" draggable="false">`;
-const face=(c,p)=>`<b>${label(c,p)}</b><span class="ar">${art(c)}</span><span class="nc">${NC[c.r]}</span><span class="tx">${say(c,p)}</span>${c.u?`<i class="${label(c,p).length>4?'lo':''}">${c.u===1?'効果中':c.u===4?'とられた':'使った'}</i>`:''}`;
+const face=(c,p)=>`<b>${label(c,p)}</b><span class="ar">${art(c)}</span><span class="nc">${NC[c.r]}</span><span class="tx">${say(c,p)}</span>${c.u?`<i class="${label(c,p).length>4?'lo':''}">${c.u===1?$L`効果中`:c.u===4?$L`とられた`:$L`使った`}</i>`:''}`;
 const shine=el=>{el.classList.remove('sh');void el.offsetWidth;el.classList.add('sh')};
 /* 裏から表へめくる */
 async function flip(el,ms=170){el.classList.add('bk');se('flip');await anim(el,[{transform:'scaleX(1)'},{transform:'scaleX(.03)'}],{duration:ms,easing:'ease-in'});el.classList.remove('bk');await anim(el,[{transform:'scaleX(.03)'},{transform:'scaleX(1)'}],{duration:ms,easing:'ease-out'});shine(el)}
@@ -332,67 +334,67 @@ const iced=p=>J.active(st).some(n=>n.p===p&&n.r==='lock');
 function wall(){
   $('wall').hidden=false;$('big').hidden=true;$('app').classList.remove('rw','rl');
   const F=J.fields(st);$('opp').className=F.length?F.length>1?'on mul':'on':'';$('app').classList.toggle('fd',!!F.length);
-  $('opp').innerHTML='<b>場</b>'+(F.length>1?F.map(f=>`<div class="f">${art(f)}<span>${say(f)}</span></div>`).join(''):F.length?`${art(F[0])}<span>${say(F[0])}</span>`:'ふつうのじゃんけん');
+  $('opp').innerHTML=$L`<b>場</b>`+(F.length>1?F.map(f=>`<div class="f">${art(f)}<span>${say(f)}</span></div>`).join(''):F.length?`${art(F[0])}<span>${say(F[0])}</span>`:$L`ふつうのじゃんけん`);
   for(const p of[0,1])$('w'+p).querySelector('.g').innerHTML=st.deck[p].map(c=>`<div class="cd ${tint(c,p)} u${c.u}${!c.u&&iced(p)?' fz':''}">${face(c,p)}</div>`).join('');
 }
 function matchup(h){ // その手で、相手のどの手に勝ち、どの手に負けるか
   const W=[],L=[];
-  for(const b of J.legal(st,1)){const j=J.judge(st,h,b,0),k=J.judge(st,h,b,.99);if(j.w>=0)(j.w?L:W).push([b,j.why.some(n=>n.r==='swap')?'交換':j.d[j.w]===k.d[k.w]?j.d[j.w]:`+${j.d[j.w]}〜${k.d[k.w]}`])}
-  const line=(c,t,a,std)=>{const same=a.every(x=>x[1]===a[0][1]),pt=v=>typeof v==='string'?v:v===1?'':v?(v<0?'−':'+')+Math.abs(v):'±0',s=(same&&a.length?a.map(x=>H[x[0]]).join('・')+pt(a[0][1]):a.map(x=>H[x[0]]+pt(x[1])).join('・'))||'なし';return `<div class="${c}"><b>${t}</b><span class="${s===H[std]?'':'ch'}">${s}</span></div>`};
-  return line('w','勝',W,(h+1)%3)+line('l','負',L,(h+2)%3);
+  for(const b of J.legal(st,1)){const j=J.judge(st,h,b,0),k=J.judge(st,h,b,.99);if(j.w>=0)(j.w?L:W).push([b,j.why.some(n=>n.r==='swap')?$L`交換`:j.d[j.w]===k.d[k.w]?j.d[j.w]:`+${j.d[j.w]}〜${k.d[k.w]}`])}
+  const line=(c,t,a,std)=>{const same=a.every(x=>x[1]===a[0][1]),pt=v=>typeof v==='string'?v:v===1?'':v?(v<0?'−':'+')+Math.abs(v):'±0',s=(same&&a.length?a.map(x=>H[x[0]]).join('・')+pt(a[0][1]):a.map(x=>H[x[0]]+pt(x[1])).join('・'))||$L`なし`;return `<div class="${c}"><b>${t}</b><span class="${s===H[std]?'':'ch'}">${s}</span></div>`};
+  return line('w',$L`勝`,W,(h+1)%3)+line('l',$L`負`,L,(h+2)%3);
 }
 function tray(){
   const ok=J.legal(st,0);
   $('hands').hidden=false;$('opp').hidden=false;$('res').hidden=true;$('cap').hidden=false;$('pair').hidden=true;
-  $('cap').firstChild.textContent=J.over(st)?'カードなしの、一発勝負':'どの手を出す？';
-  $('dn').textContent=st.round>=st.n||st.deck[0].every(c=>c.u)?'もう出せない':iced(0)?'負けても、出せない':'負けたら、1枚出せる';
+  $('cap').firstChild.textContent=J.over(st)?$L`カードなしの、一発勝負`:$L`どの手を出す？`;
+  $('dn').textContent=st.round>=st.n||st.deck[0].every(c=>c.u)?$L`もう出せない`:iced(0)?$L`負けても、出せない`:$L`負けたら、1枚出せる`;
   $('hands').innerHTML=[0,1,2].map(h=>{const no=!ok.includes(h);
-    return `<button class="hd" data-h="${h}" ${no?'disabled':''} aria-label="${H[h]}を出す">${glove('me',FR[h][3])}<span class="nm">${H[h]}</span>${no?'<span class="ng">禁止</span>':''}<div class="mt">${matchup(h)}</div></button>`}).join('');
+    return `<button class="hd" data-h="${h}" ${no?'disabled':''} aria-label="${$L`${H[h]}を出す`}">${glove('me',FR[h][3])}<span class="nm">${H[h]}</span>${no?$L`<span class="ng">禁止</span>`:''}<div class="mt">${matchup(h)}</div></button>`}).join('');
 }
 /* 負けた人 l がデッキから出す。返すのは J.acts の数（J.SIZE は出さない）、相手がいなくなったら null */
 let chose=null;
 /* 予告ホームラン。i 番めのカードを出すとき、つぎに出す手を先に決める */
 function tell(i){
   const P=$('pair'),was=P.innerHTML,cap=$('cap').firstChild.textContent;se('up');
-  $('cap').firstChild.textContent='どの手を予告する？';
-  P.innerHTML=[0,1,2].map(h=>`<button class="hd tl" data-c="${i+4*h}" aria-label="${H[h]}を予告する">${glove('me',FR[h][3])}<span class="nm">${H[h]}</span></button>`).join('')+'<button id="tb">もどる</button>';
+  $('cap').firstChild.textContent=$L`どの手を予告する？`;
+  P.innerHTML=[0,1,2].map(h=>`<button class="hd tl" data-c="${i+4*h}" aria-label="${$L`${H[h]}を予告する`}">${glove('me',FR[h][3])}<span class="nm">${H[h]}</span></button>`).join('')+$L`<button id="tb">もどる</button>`;
   for(const b of P.querySelectorAll('.tl'))b.onclick=()=>chose&&chose(+b.dataset.c);
   $('tb').onclick=()=>{if(chose){P.innerHTML=was;$('cap').firstChild.textContent=cap}};
 }
 async function choose(l,S){
   const m=M;$('app').classList.add('ch'+l);$('hands').hidden=true;$('pair').hidden=false;$('pair').className=l?'':'go';$('cap').hidden=false;
-  $('cap').firstChild.textContent=l?`${m.name}が、選んでいる`:'負けた。どれを出す？';
-  $('pair').innerHTML=S.deck[l].map((c,i)=>`<button class="cd ${tint(c,l)} u${c.u}" data-c="${i}" data-r="${c.r}" ${l||c.u?'disabled':''}>${face(c,l)}</button>`).join('')+(l?'':`<button id="skip" data-c="${J.SIZE}">出さずに、とっておく</button>`);
+  $('cap').firstChild.textContent=l?$L`${m.name}が、選んでいる`:$L`負けた。どれを出す？`;
+  $('pair').innerHTML=S.deck[l].map((c,i)=>`<button class="cd ${tint(c,l)} u${c.u}" data-c="${i}" data-r="${c.r}" ${l||c.u?'disabled':''}>${face(c,l)}</button>`).join('')+(l?'':`<button id="skip" data-c="${J.SIZE}">${$L`出さずに、とっておく`}</button>`);
   $('tray').style.transform='';anim($('tray'),[{transform:'translateY(100%)'},{transform:'none'}],{duration:230,easing:'cubic-bezier(.2,.9,.3,1)'});
   let i;
   if(l){const w=m.wait(st.round,S);await wait(700);i=await w;if(M===m&&!J.acts(S,1).includes(i))return null}
   else{
-    i=await new Promise(ok=>{chose=ok;if(m.mode!=='cpu'){let left=20;clearInterval(clock);clock=setInterval(()=>{left--;if(left<=8)speak(`あと${left}秒`);if(left<=0)ok(J.SIZE)},1000)}});
+    i=await new Promise(ok=>{chose=ok;if(m.mode!=='cpu'){let left=20;clearInterval(clock);clock=setInterval(()=>{left--;if(left<=8)speak($L`あと${left}秒`);if(left<=0)ok(J.SIZE)},1000)}});
     chose=null;clearInterval(clock);speak('');m.told(st.round,i)}
   if(M!==m)return i;
   [...$('pair').children].forEach(b=>{const k=+b.dataset.c;b.disabled=true;b.classList.add(k===i||l&&k===(i&3)?'sel':'no')});se('up');await wait(l&&i!==J.SIZE?650:250);
   return i;
 }
-function head(s=st.s){$('s0').textContent=s[0];$('s1').textContent=s[1];$('rd').textContent=st.round>st.n?'延長':st.round+'戦目'}
+function head(s=st.s){$('s0').textContent=s[0];$('s1').textContent=s[1];$('rd').textContent=st.round>st.n?$L`延長`:$L`${st.round}戦目`}
 const speak=t=>{$('say2').innerHTML=t?`<span>${esc(t)}</span>`:''};
 
 function turn(){ // 手を選ぶ場面
   busy=false;$('arena').hidden=true;head();tray();$('tray').style.transform='';
   const near=!J.over(st)&&J.fields(st).some(f=>f.r==='sudden')?st.run.indexOf(1):-1,both1=near>=0&&st.run[1-near]===1,told=J.active(st).find(n=>n.r==='call');
-  if(near>=0)speak(both1?'つぎに勝ったほうが、優勝':`${full(near)}は、つぎに勝つと優勝`);
-  else if(!st.d&&told)speak(`${full(told.p)}の予告は「${H[told.h]}」`);
-  else if(st.d)speak(!J.over(st)&&st.d===J.DRAWS-1?'つぎもあいこなら、この戦は引き分け':'あいこ。もう一回');
-  else speak(st.n>J.LAST&&!J.over(st)?(st.round===st.n?'最終戦':`全部で${st.n}戦`):M.rumor?'うわさ：'+M.rumor:st.round===st.n?'最終戦':'');
+  if(near>=0)speak(both1?$L`つぎに勝ったほうが、優勝`:$L`${full(near)}は、つぎに勝つと優勝`);
+  else if(!st.d&&told)speak($L`${full(told.p)}の予告は「${H[told.h]}」`);
+  else if(st.d)speak(!J.over(st)&&st.d===J.DRAWS-1?$L`つぎもあいこなら、この戦は引き分け`:$L`あいこ。もう一回`);
+  else speak(st.n>J.LAST&&!J.over(st)?(st.round===st.n?$L`最終戦`:$L`全部で${st.n}戦`):M.rumor?$L`うわさ：${M.rumor}`:st.round===st.n?$L`最終戦`:'');
   if(M.mode==='cpu'){sv.m={v:VER,st,id:M.id};save();const s=st;setTimeout(()=>{if(st===s&&!busy)J.plan(s)},450)}
   else{let left=20;clearInterval(clock);const say=$('say2').textContent;
-    clock=setInterval(()=>{left--;if(left<=10&&left>=0){speak(`あと${left}秒`+(say?`　${say}`:''));if(left<=5)se('tick')}
+    clock=setInterval(()=>{left--;if(left<=10&&left>=0){speak($L`あと${left}秒`+(say?`　${say}`:''));if(left<=5)se('tick')}
       if(left<=0){const a=J.legal(st,0);throwHand(a[Math.floor(rnd()*a.length)])}},1000)}
 }
 
 async function throwHand(h){
   if(busy)return;busy=true;clearInterval(clock);
   const m=M;
-  if(M.mode!=='cpu'){[...$('hands').children].forEach((b,i)=>b.classList.toggle(i===h?'on':'un',true));speak(`${full(1)}を待っている`)}
+  if(M.mode!=='cpu'){[...$('hands').children].forEach((b,i)=>b.classList.toggle(i===h?'on':'un',true));speak($L`${full(1)}を待っている`)}
   const n=nth++,b=await M.hand(h,n);
   if(M!==m)return;
   if(b===null||!J.legal(st,1).includes(b))return gone();
@@ -410,23 +412,23 @@ async function throwHand(h){
     if(last){await wait(115);for(let i=1;i<4;i++){pose(g0,'me',FR[h][i]);pose(g1,M.glove,FR[b][i]);await wait(38)}se('pon');shake(5);anim($('fla'),[{opacity:.85},{opacity:0}],{duration:260});burst('drop',$('app').clientWidth/2,$('app').clientHeight/2,26)}
     await Promise.all(a);if(calm)await wait(260)};
   const re=J.over(st)&&st.d>0;
-  await word(re?'あい':'じゃん');await word(re?'こで':'けん');await word(re?'しょ':'ぽん',1);
+  await word(re?$L`あい`:$L`じゃん`);await word(re?$L`こで`:$L`けん`);await word(re?$L`しょ`:$L`ぽん`,1);
   await wait(330);
 
   const j=J.judge(st,h,b,both('d'+n)(0)),has=k=>j.why.some(x=>x.r===k),aft=st.s.map((x,p)=>Math.max(0,x+j.d[p]));
-  const why=(j.w>=0&&j.pts>1&&!has('swap')?`<span>+${j.pts}勝</span>`:'')+j.why.map(n=>`<span class="r ${tint(n,n.by)}">${art(n)}${say(n,n.by)}</span>`).join('');
+  const why=(j.w>=0&&j.pts>1&&!has('swap')?`<span>${$L`+${j.pts}勝`}</span>`:'')+j.why.map(n=>`<span class="r ${tint(n,n.by)}">${art(n)}${say(n,n.by)}</span>`).join('');
   /* いれかえは、2つの数字がすれちがう */
   const cross=async()=>{const A=$('s0'),B=$('s1'),d=mid(B)[0]-mid(A)[0],t=st.s.map((x,p)=>aft[1-p]);head(t);se('field');shake(6);
     await Promise.all([[A,d,-1],[B,-d,1]].map(([e,x,y])=>anim(e,[{transform:'none'},{transform:`translate(${x/2}px,${y*26}px) scale(1.7)`},{transform:`translate(${x}px,0)`}],{duration:620,easing:'ease-in-out'})));head(aft);burst('spark',...mid(A),12,.6);burst('spark',...mid(B),12,.6)};
   const pop=()=>J.over(st)?0:has('swap')?cross():tally(st.s,aft,[$('app').clientWidth/2,$('app').clientHeight*(j.w?.28:.74)]);
   if(M.mode==='cpu'&&!J.over(st))J.learn(sv.me,st,h);
   if(j.w<0){
-    call.textContent='あいこ';$('arena').className='e';se('draw');$('say').textContent=`2人とも${H[h]}。あいこ`;
+    call.textContent=$L`あいこ`;$('arena').className='e';se('draw');$('say').textContent=$L`2人とも${H[h]}。あいこ`;
     if(J.over(st)){st={...st,d:1};await wait(620);await leave();return turn()}
     const S=J.draw(st,h,b,j),end=S.round>st.round;
-    if(end)call.textContent='引き分け';
-    if(has('bomb')){call.textContent='ドカン';se('boom');shake(14);burst('spark',$('app').clientWidth/2,$('app').clientHeight/2,70,1.6);burst('conf',$('app').clientWidth/2,$('app').clientHeight/2,30,1.3)}
-    $('why').innerHTML=(end?'<span>つぎの戦へ</span>':'')+why;pop();
+    if(end)call.textContent=$L`引き分け`;
+    if(has('bomb')){call.textContent=$L`ドカン`;se('boom');shake(14);burst('spark',$('app').clientWidth/2,$('app').clientHeight/2,70,1.6);burst('conf',$('app').clientWidth/2,$('app').clientHeight/2,30,1.3)}
+    $('why').innerHTML=(end?$L`<span>つぎの戦へ</span>`:'')+why;pop();
     await wait(why?1700:end?1200:620);await leave();if(M!==m)return;
     if(end)return next(S);
     st=S;if(j.fire.length)wall();return turn();
@@ -435,20 +437,20 @@ async function throwHand(h){
   $(win?'g0':'g1').style.zIndex=2;$(win?'g1':'g0').style.zIndex=1;
   anim($(win?'g0':'g1'),[{transform:'none'},{transform:'translateY(-9%) scale(1.07)'},{transform:'translateY(-4%) scale(1.03)'}],{duration:300,fill:'forwards'});
   anim($(win?'g1':'g0'),[{transform:'none'},{transform:'translateY(14%) rotate(-7deg)'},{transform:'translateY(18%) rotate(5deg)'},{transform:'translateY(24%) rotate(-3deg)'}],{duration:420,fill:'forwards'});
-  call.className=$('arena').className=win?'w':'l';call.textContent=win?'勝ち':'負け';se('hit');se(win?'win':'lose');shake(9);
+  call.className=$('arena').className=win?'w':'l';call.textContent=win?$L`勝ち`:$L`負け`;se('hit');se(win?'win':'lose');shake(9);
   anim(call,[{transform:'translateY(-50%) scale(3.2) rotate(-12deg)',opacity:0},{transform:'translateY(-50%) scale(.92) rotate(3deg)',opacity:1,offset:.6},{transform:'translateY(-50%) rotate(-3deg)'}],{duration:290,easing:'ease-in',fill:'none'});
   burst(win?'conf':'drop',$('app').clientWidth/2,$('app').clientHeight*(win?.7:.75),win?46:22,win?1.15:.8);
   $('why').innerHTML=why;
-  $('say').textContent=`${full(0)}は${H[h]}、${full(1)}は${H[b]}。${win?'勝ち':'負け'}`;
+  $('say').textContent=$L`${full(0)}は${H[h]}、${full(1)}は${H[b]}。${win?$L`勝ち`:$L`負け`}`;
   await wait(260);await pop();await wait(why?1250:450);
   let S=J.score(st,h,b,j);
   await leave();if(M!==m)return;
   const l=win?1:0;
-  if(!J.hold(S,l).length&&!J.over(S)&&S.deck[l].some(c=>!c.u)){speak(`氷づけで、${full(l)}はカードを出せない`);await wait(1100)}
+  if(!J.hold(S,l).length&&!J.over(S)&&S.deck[l].some(c=>!c.u)){speak($L`氷づけで、${full(l)}はカードを出せない`);await wait(1100)}
   if(J.hold(S,l).length){
     const i=await choose(l,S);if(M!==m)return;if(i===null)return gone();
     if(i===J.SIZE){
-      speak(`${full(l)}は、出さなかった`);await anim($('tray'),[{transform:'none'},{transform:'translateY(100vh)'}],{duration:190,easing:'ease-in'});$('tray').style.transform='translateY(100vh)';$('pair').hidden=true;$('hands').hidden=false;$('app').classList.remove('ch0','ch1');await wait(l?700:200);
+      speak($L`${full(l)}は、出さなかった`);await anim($('tray'),[{transform:'none'},{transform:'translateY(100vh)'}],{duration:190,easing:'ease-in'});$('tray').style.transform='translateY(100vh)';$('pair').hidden=true;$('hands').hidden=false;$('app').classList.remove('ch0','ch1');await wait(l?700:200);
     }else{
       const N=J.play(S,i,l,both('c'+S.round)(0));
       await anim($('tray'),[{transform:'none'},{transform:'translateY(100vh)'}],{duration:170,easing:'ease-in'});$('tray').style.transform='translateY(100vh)';$('pair').hidden=true;$('hands').hidden=false;$('app').classList.remove('ch0','ch1');
@@ -461,22 +463,22 @@ async function throwHand(h){
 async function reveal(S,N,k,l){
   const c=S.deck[l][k],kd=J.RULES[c.r].kind,cutin=$('cut'),fly=$('fly'),W=$('app').clientWidth/2,Hh=$('app').clientHeight/2,slot=()=>$('w'+l).querySelector('.g').children[k];
   fly.className='cd bk '+tint(c,l);fly.innerHTML=face(c,l);
-  speak(`${full(l)}が出した`);se('peel');cutin.hidden=false;anim(cutin,[{backgroundColor:'#0000',opacity:.2},{opacity:1}],{duration:200});
+  speak($L`${full(l)}が出した`);se('peel');cutin.hidden=false;anim(cutin,[{backgroundColor:'#0000',opacity:.2},{opacity:1}],{duration:200});
   await anim(fly,[{transform:`translateY(${l?-Hh*1.6:Hh*1.6}px) scale(.4) rotate(-22deg)`},{transform:'none'}],{duration:300,easing:'cubic-bezier(.2,.9,.3,1)'});
   await flip(fly,120);se(kd);burst(c.r==='wash'?'foam':kd==='harm'?'drop':kd==='field'?'spark':'conf',W,Hh,34,1.1);
   await anim(fly,[{transform:'scale(1)'},{transform:'scale(1.09) rotate(-1.5deg)'},{transform:'scale(1.03) rotate(1deg)'}],{duration:260});await wait(c.r==='call'?500:1000);
-  if(c.r==='call'){const d={...N.deck[l][k],u:0};se('win');fly.innerHTML=face(d,l);shine(fly);speak(`${full(l)}の予告は「${H[d.h]}」`);burst('conf',W,Hh,40,1.2);await wait(1200)}
+  if(c.r==='call'){const d={...N.deck[l][k],u:0};se('win');fly.innerHTML=face(d,l);shine(fly);speak($L`${full(l)}の予告は「${H[d.h]}」`);burst('conf',W,Hh,40,1.2);await wait(1200)}
   const F=mid(fly),B=mid(c.r==='more'?$('rd'):kd==='field'?$('opp'):slot());
   await anim(fly,[{transform:'scale(1.03) rotate(1deg)'},{transform:`translate(${B[0]-F[0]}px,${B[1]-F[1]}px) scale(.42)`}],{duration:230,easing:'ease-in'});
   cutin.hidden=true;se('slap');shake(6);
   const x=S.deck[1-l].findIndex((q,i)=>q.u!==N.deck[1-l][i].u&&N.deck[1-l][i].u===4),E=x>=0&&$('w'+(1-l)).querySelector('.g').children[x];
   if(E){ /* どろぼう猫。相手のカードが、こちらのデッキへ飛んでくる */
-    speak(`${full(l)}が「${NC[S.deck[1-l][x].r]}」をうばった`);const e=mid(E);E.style.zIndex=9;await anim(E,[{transform:'none'},{transform:'scale(1.15) rotate(-6deg)',offset:.3},{transform:`translate(${B[0]-e[0]}px,${B[1]-e[1]}px)`}],{duration:620,easing:'ease-in-out'})}
+    speak($L`${full(l)}が「${NC[S.deck[1-l][x].r]}」をうばった`);const e=mid(E);E.style.zIndex=9;await anim(E,[{transform:'none'},{transform:'scale(1.15) rotate(-6deg)',offset:.3},{transform:`translate(${B[0]-e[0]}px,${B[1]-e[1]}px)`}],{duration:620,easing:'ease-in-out'})}
   st={...st,n:N.n,deck:N.deck};wall();burst('spark',...B,20,.7);shine(slot());
-  if(c.r==='more'){speak(`全部で${N.n}戦になった`);await anim($('rd'),[{transform:'scale(1)'},{transform:'scale(1.5)'},{transform:'scale(1)'}],{duration:300})}
-  if(c.r==='rob'&&!E)speak('うばうカードが、もうない');
-  if(c.r==='undo')speak('2戦前の勝ち数にもどった');
-  if(c.r==='sock')speak(`${full(1-l)}が、くさい靴下をはいた`);
+  if(c.r==='more'){speak($L`全部で${N.n}戦になった`);await anim($('rd'),[{transform:'scale(1)'},{transform:'scale(1.5)'},{transform:'scale(1)'}],{duration:300})}
+  if(c.r==='rob'&&!E)speak($L`うばうカードが、もうない`);
+  if(c.r==='undo')speak($L`2戦前の勝ち数にもどった`);
+  if(c.r==='sock')speak($L`${full(1-l)}が、くさい靴下をはいた`);
   if(S.s.join()!==N.s.join())await tally(S.s,N.s,B);
   await wait(['more','rob','undo','sock'].includes(c.r)?1000:400);
 }
@@ -487,12 +489,12 @@ async function leave(){const o={duration:190,easing:'ease-in',fill:'forwards'};
 }
 async function next(S){
   const w=J.winner(S),m=M;
-  if(w>=0){if(S.champ>=0){$('tray').style.transform='translateY(100vh)';await banner(`先に2回勝った！<br>${esc(full(w))}が、優勝`,'all',1500);if(M!==m)return}st=S;return finish(w)}
+  if(w>=0){if(S.champ>=0){$('tray').style.transform='translateY(100vh)';await banner(`${$L`先に2回勝った！`}<br>${$L`${esc(full(w))}が、優勝`}`,'all',1500);if(M!==m)return}st=S;return finish(w)}
   if(J.over(S)){st=S;$('tray').style.transform='translateY(100vh)';
-    await banner('同点！ カードをぜんぶはずして、ただのじゃんけんで決着','all',1700);se('peel')}
+    await banner($L`同点！ カードをぜんぶはずして、ただのじゃんけんで決着`,'all',1700);se('peel')}
   if(M!==m)return;
   const off=S.deck.map((D,p)=>D.some((c,i)=>c.r==='sock'&&c.u===2&&st.deck[p][i].u===1)?full(1-p):0).filter(Boolean);
-  if(off.length&&!J.over(S)){st={...st,deck:S.deck};wall();$('tray').style.transform='translateY(100vh)';se('peel');speak(`${off[0]}は勝って、くさい靴下がぬげた`);await wait(1100);if(M!==m)return}
+  if(off.length&&!J.over(S)){st={...st,deck:S.deck};wall();$('tray').style.transform='translateY(100vh)';se('peel');speak($L`${off[0]}は勝って、くさい靴下がぬげた`);await wait(1100);if(M!==m)return}
   st=S;wall();turn();
   anim($('tray'),[{transform:'translateY(100%)'},{transform:'none'}],{duration:230,easing:'cubic-bezier(.2,.9,.3,1)'});
 }
@@ -502,14 +504,14 @@ async function banner(t,c,ms){const b=$('ban');b.innerHTML=`<div class="pp ${c}"
 /* ---------- シェア ---------- */
 /* 相手の名前は、コンピューターのときだけ出す。友だちや知らない人の名前は出さない */
 const XI='<svg viewBox="0 0 24 24" role="img" aria-label="X"><path d="M18.24 2.25h3.31l-7.23 8.26 8.5 11.24h-6.65l-5.21-6.82-5.97 6.82H1.68l7.73-8.84L1.25 2.25h6.83l4.71 6.23zm-1.16 17.52h1.83L7.08 4.13H5.12z"/></svg>';
-const REC=window.TG&&TG.game&&ONLINE?TG.game('janken',{title:'連戦じゃんけん',auto:false}):null;
-const foeName=m=>m.mode==='cpu'?m.name:m.mode==='link'?'友だち':'レート戦の相手';
-const scoreText=won=>st.champ>=0?(won?'カップで優勝':'カップを取られて負け'):`${st.s[0]}対${st.s[1]}で${won?'勝ち':'負け'}`;
-const shareText=(won,m)=>{const f=foeName(m),r=`${st.s[0]}対${st.s[1]}`;return '連戦じゃんけんで、'+(won?(st.champ>=0?`優勝カップを取って、${f}に勝った。`:`${f}に${r}で勝った。`)+'洗いもの、よろしく。':(st.champ>=0?`${f}に優勝カップを取られて負けた。`:`${f}に${r}で負けた。`)+'きょうの洗いもの当番は、私です。')};
+const REC=window.TG&&TG.game&&ONLINE?TG.game('janken',{title:$L`連戦じゃんけん`,tags:TGL.tags('연속가위바위보','RockPaperStreak'),auto:false}):null;
+const foeName=m=>m.mode==='cpu'?m.name:m.mode==='link'?$L`友だち`:$L`レート戦の相手`;
+const scoreText=won=>st.champ>=0?(won?$L`カップで優勝`:$L`カップを取られて負け`):$L`${st.s[0]}対${st.s[1]}で${won?$L`勝ち`:$L`負け`}`;
+const shareText=(won,m)=>{const f=foeName(m),r=$L`${st.s[0]}対${st.s[1]}`;return won?(st.champ>=0?$L`連戦じゃんけんで、優勝カップを取って、${f}に勝った。洗いもの、よろしく。`:$L`連戦じゃんけんで、${f}に${r}で勝った。洗いもの、よろしく。`):(st.champ>=0?$L`連戦じゃんけんで、${f}に優勝カップを取られて負けた。きょうの洗いもの当番は、私です。`:$L`連戦じゃんけんで、${f}に${r}で負けた。きょうの洗いもの当番は、私です。`)};
 const load=u=>new Promise(ok=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=u});
 /* 使った3枚を大きく見せる絵（1200×675） */
 async function shareArt(won,m){
-  const D=st.deck[0],text=scoreText(won),by=`使ったデッキ。相手は${foeName(m)}`;
+  const D=st.deck[0],text=scoreText(won),by=$L`使ったデッキ。相手は${foeName(m)}`;
   await Promise.race([document.fonts.load('40px "Yusei Magic"',text+by+'勝ち！負けた連戦じゃんけんtgarashigames.com/janken'+D.map(c=>NC[c.r]).join('')).catch(()=>{}),wait(4000)]);
   const I=await Promise.all([...D.map(c=>load(pic(c))),load(`img/c/${won?'win':'lost'}.webp`)]);
   const cv=document.createElement('canvas');cv.width=1200;cv.height=675;const c=cv.getContext('2d'),PEN='"Yusei Magic","Hiragino Maru Gothic ProN",sans-serif';
@@ -519,36 +521,36 @@ async function shareArt(won,m){
   c.textAlign='center';c.textBaseline='middle';
   fill(330,330,900,won?'#ffd84a':'#7f9fc2',won?'#ee8f0a':'#2f4460');c.fillRect(0,0,1200,675);rays(330,360,30,'#ffffff24',1300);
   if(I[3])c.drawImage(I[3],20,110,620,620);
-  line(won?'勝ち！':'負けた',330,88,104,560,won?'#fff':'#bfe0ff');
+  line(won?$L`勝ち！`:$L`負けた`,330,88,104,560,won?'#fff':'#bfe0ff');
   D.forEach((d,i)=>{const w=224,h=318;c.save();c.translate(694+i*186,300+Math.abs(i-1)*16);c.rotate((i-1)*.12);
     c.shadowColor='#0008';c.shadowBlur=22;c.shadowOffsetY=9;c.fillStyle='#fbf8ee';c.beginPath();c.roundRect(-w/2,-h/2,w,h,17);c.fill();c.shadowColor='transparent';
     const f=J.RULES[d.r].kind==='field';c.save();c.beginPath();c.roundRect(-w/2+9,-h/2+9,w-18,h-18,11);c.clip();fill(0,-20,210,f?'#925fe0':'#3b8ff0',f?'#5a30a2':'#1b5fbd');c.fillRect(-w/2,-h/2,w,h);rays(0,0,20,'#ffffff24',260);
     if(I[i])c.drawImage(I[i],-w/2+4,-h/2+22,w-8,w-8);c.fillStyle=f?'#5a30a2':'#1b5fbd';c.fillRect(-w/2,h/2-62,w,60);c.restore();line(NC[d.r],0,h/2-34,34,w-30,'#fff',0);c.restore()});
   line(text,880,540,66,590);line(by,880,86,31,590,'#fff',.22);
-  c.fillStyle='#20242b';c.fillRect(0,611,1200,64);c.textAlign='left';line('連戦じゃんけん',34,645,37,500,'#ffd21f',0);c.textAlign='right';line('tgarashigames.com/janken',1166,645,29,560,'#fff',0);
+  c.fillStyle='#20242b';c.fillRect(0,611,1200,64);c.textAlign='left';line($L`連戦じゃんけん`,34,645,37,500,'#ffd21f',0);c.textAlign='right';line('tgarashigames.com/janken',1166,645,29,560,'#fff',0);
   return cv;
 }
 
 /* ---------- 決着 ---------- */
-const meter=r=>{const n=J.nextRank(r),lo=J.RANKS.filter(x=>r>=x[0]).pop()[0];return n?{p:Math.max(3,(r-Math.max(lo,n[0]-150))/(n[0]-Math.max(lo,n[0]-150))*100),t:`${n[1]}まで、あと${n[0]-r}`}:{p:100,t:'最高位'}};
+const meter=r=>{const n=J.nextRank(r),lo=J.RANKS.filter(x=>r>=x[0]).pop()[0];return n?{p:Math.max(3,(r-Math.max(lo,n[0]-150))/(n[0]-Math.max(lo,n[0]-150))*100),t:$L`${n[1]}まで、あと${n[0]-r}`}:{p:100,t:$L`最高位`}};
 function gone(){finish(0,true)}
 async function finish(w,left){
-  const XB=REC&&!left?`<button class="x" id="xs">${XI}シェア</button>`:'';
+  const XB=REC&&!left?`<button class="x" id="xs">${$L`${XI}シェア`}</button>`:'';
   const won=w===0,m=M;clearInterval(clock);busy=true;
-  if(!left)head();$('rd').textContent='決着';
+  if(!left)head();$('rd').textContent=$L`決着`;
   $('wall').hidden=true;$('big').hidden=false;$('big').firstChild.src=`img/c/${won?'win':'lost'}.webp`;$('app').classList.add(won?'rw':'rl');
   anim($('big').firstChild,[{transform:'translateY(60%) scale(.7)'},{transform:'translateY(-5%) scale(1.04)',offset:.7},{transform:'none'}],{duration:520,easing:'cubic-bezier(.2,.9,.3,1)'});
   $('arena').hidden=true;$('opp').hidden=true;$('hands').hidden=true;$('pair').hidden=true;$('cut').hidden=true;$('app').classList.remove('ch0','ch1','fd');chose=null;$('cap').hidden=true;$('res').hidden=false;$('tray').style.transform='';
-  speak(left?`${full(1)}がいなくなった`:won?'まいった。スポンジ、貸して。':'じゃあ、洗いものよろしく。');
+  speak(left?$L`${full(1)}がいなくなった`:won?$L`まいった。スポンジ、貸して。`:$L`じゃあ、洗いものよろしく。`);
   let more='',foot='';
   if(m.mode==='cpu'){const c=sv.cpu[m.id]=sv.cpu[m.id]||[0,0];c[won?0:1]++;sv.m=null;save();
-    more=`<div class="sm">${esc(m.name)}とは、${c[0]}勝${c[1]}敗</div>`;foot=`<button class="sp" id="again">もう一戦</button><div class="row">${XB}<button id="b1">相手をかえる</button><button id="b2">トップへ</button></div>`}
+    more=`<div class="sm">${$L`${esc(m.name)}とは、${c[0]}勝${c[1]}敗`}</div>`;foot=`<button class="sp" id="again">${$L`もう一戦`}</button><div class="row">${XB}<button id="b1">${$L`相手をかえる`}</button><button id="b2">${$L`トップへ`}</button></div>`}
   else if(m.mode==='link'){m.score[w]++;
-    more=`<div class="sm">${esc(m.name)}とは、${m.score[0]}勝${m.score[1]}敗</div>`;foot=(left?'':'<button class="sp" id="again">もう一戦</button>')+`<div class="row">${XB}<button id="b2">トップへ</button></div>`}
+    more=`<div class="sm">${$L`${esc(m.name)}とは、${m.score[0]}勝${m.score[1]}敗`}</div>`;foot=(left?'':$L`<button class="sp" id="again">もう一戦</button>`)+`<div class="row">${XB}<button id="b2">${$L`トップへ`}</button></div>`}
   else{const a=meter(m.rate);
-    more=`<div class="rt"><span>レート</span><b id="rn">${m.rate}</b><em id="re"></em></div><div class="mr"><i id="mb" style="width:${a.p}%"></i></div><div class="sm" id="rs">結果を記録しています</div>`;
-    foot='<button class="sp" id="again">つぎの相手をさがす</button>'+`<div class="row">${XB}<button id="b2">トップへ</button></div>`}
-  $('res').innerHTML=`<div class="pp sheet"><h2>${left?'不戦勝':st.champ>=0?(won?'カップを取って、優勝':'カップを取られて、負け'):`${st.s[0]}対${st.s[1]}で、${won?'勝ち':'負け'}`}</h2><p>洗いもの当番は、${esc(full(won?1:0))}。</p>${more}</div>${foot}`;
+    more=`<div class="rt"><span>${$L`レート`}</span><b id="rn">${m.rate}</b><em id="re"></em></div><div class="mr"><i id="mb" style="width:${a.p}%"></i></div><div class="sm" id="rs">${$L`結果を記録しています`}</div>`;
+    foot=$L`<button class="sp" id="again">つぎの相手をさがす</button>`+`<div class="row">${XB}<button id="b2">${$L`トップへ`}</button></div>`}
+  $('res').innerHTML=`<div class="pp sheet"><h2>${left?$L`不戦勝`:st.champ>=0?(won?$L`カップを取って、優勝`:$L`カップを取られて、負け`):$L`${st.s[0]}対${st.s[1]}で、${won?$L`勝ち`:$L`負け`}`}</h2><p>${$L`洗いもの当番は、${esc(full(won?1:0))}。`}</p>${more}</div>${foot}`;
   if($('xs')){const pic=shareArt(won,m);$('xs').onclick=async()=>REC.share(shareText(won,m),{image:await pic})}
   const quit=f=>()=>{if(m.room)m.room.close();M=null;f()};
   $('b2').onclick=quit(home);if($('b1'))$('b1').onclick=quit(cpuList);
@@ -563,10 +565,10 @@ async function finish(w,left){
     if(!$('rn'))return;
     const d=to-m.rate,b=meter(to),up=J.rank(to)!==J.rank(m.rate);
     $('re').className=won?'up':'dn';$('re').textContent=(d<0?'−':'+')+Math.abs(d);
-    $('rs').textContent=up?(won?`${J.rank(to)}に昇級！`:`${J.rank(to)}に降級`):`いま${J.rank(to)}。${b.t}`;
+    $('rs').textContent=up?(won?$L`${J.rank(to)}に昇級！`:$L`${J.rank(to)}に降級`):$L`いま${J.rank(to)}。${b.t}`;
     $('mb').style.width=(up&&won?100:b.p)+'%';$('r0').textContent=`${to} ${J.rank(to)}`;
     for(let i=1;i<=20;i++){await wait(35);if(!$('rn'))return;$('rn').textContent=Math.round(m.rate+d*i/20)}
-  }catch(e){if($('rs'))$('rs').textContent='結果を記録できませんでした。電波のよい所で、もう一度ひらいてください。'}
+  }catch(e){if($('rs'))$('rs').textContent=$L`結果を記録できませんでした。電波のよい所で、もう一度ひらいてください。`}
 }
 
 /* ---------- 対戦のはじめ ---------- */
@@ -578,7 +580,7 @@ async function begin(m,s){
     if(b)s=J.start(T,a,b);else{st=s;$('home').hidden=true;return gone()}
   }
   const deal=st!==s&&!s.d&&s.round===1;st=s;$('home').hidden=true;
-  $('n0').textContent=myName()||'自分';$('n1').textContent=m.name;for(const p of[0,1])$('w'+p).firstChild.textContent=full(p)+'のデッキ';$('r1').textContent=m.foeRate?`${m.foeRate} ${J.rank(m.foeRate)}`:'';$('r1p').hidden=!m.foeRate;
+  $('n0').textContent=myName()||$L`自分`;$('n1').textContent=m.name;for(const p of[0,1])$('w'+p).firstChild.textContent=$L`${full(p)}のデッキ`;$('r1').textContent=m.foeRate?`${m.foeRate} ${J.rank(m.foeRate)}`:'';$('r1p').hidden=!m.foeRate;
   $('r0').textContent=m.rate?`${m.rate} ${J.rank(m.rate)}`:'';$('r0p').hidden=!m.rate;
   if(window.tgEvent)tgEvent('game_start',{game_id:'janken',mode:m.mode});
   wall();turn();
@@ -587,15 +589,15 @@ async function begin(m,s){
 /* 15枚から3枚選ぶ。返すのは番号3つ */
 function deckPick(T,m){
   return new Promise(ok=>{
-    const on=new Set(),KD=[['field','場'],['gain',esc(nm(0))+'が得'],['harm',esc(nm(1))+'が損']];
-    show(`<div class="hh"><span class="tp">${esc(m.name)}と勝負。3枚選ぶ</span>${m.mode==='cpu'?back:'<span class="tp" id="pt"></span>'}</div><div id="pk">${KD.map(([k,t],n)=>`<div class="kd k${n} c${n}">${t}</div>`+T.map((c,i)=>J.RULES[c.r].kind===k?`<button class="cd c${n} ${tint(c,0)}" data-i="${i}" aria-pressed="false"><span class="ar">${art(c)}</span><span class="nc">${NC[c.r]}</span><span class="tx">${say(c)}</span></button>`:'').join('')).join('')}</div><div id="pf"><span class="sl"></span><span class="sl"></span><span class="sl"></span><button class="sp" id="pg" disabled></button></div>`);
+    const on=new Set(),KD=[['field',$L`場`],['gain',$L`${esc(nm(0))}が得`],['harm',$L`${esc(nm(1))}が損`]];
+    show(`<div class="hh"><span class="tp">${$L`${esc(m.name)}と勝負。3枚選ぶ`}</span>${m.mode==='cpu'?back:'<span class="tp" id="pt"></span>'}</div><div id="pk">${KD.map(([k,t],n)=>`<div class="kd k${n} c${n}">${t}</div>`+T.map((c,i)=>J.RULES[c.r].kind===k?`<button class="cd c${n} ${tint(c,0)}" data-i="${i}" aria-pressed="false"><span class="ar">${art(c)}</span><span class="nc">${NC[c.r]}</span><span class="tx">${say(c)}</span></button>`:'').join('')).join('')}</div><div id="pf"><span class="sl"></span><span class="sl"></span><span class="sl"></span><button class="sp" id="pg" disabled></button></div>`);
     $('home').classList.add('pk');
-    const go=$('pg'),k=seek,draw=()=>{const n=J.SIZE-on.size;go.disabled=n>0;go.textContent=n?`あと${n}枚`:'勝負する';[...document.querySelectorAll('#pf .sl')].forEach((e,q)=>{const c=T[[...on][q]];e.className='sl'+(c?' cd '+tint(c,0):'');e.innerHTML=c?`<span class="ar">${art(c)}</span>`:''});$('pk').classList.toggle('full',!n)};draw();
-    const done=()=>{clearInterval(clock);const L=[...on].sort((a,b)=>a-b);$('pk').style.pointerEvents='none';go.disabled=true;go.textContent=m.mode==='cpu'?'勝負':`${nm(1)}を待っている`;ok(L)};
+    const go=$('pg'),k=seek,draw=()=>{const n=J.SIZE-on.size;go.disabled=n>0;go.textContent=n?$L`あと${n}枚`:$L`勝負する`;[...document.querySelectorAll('#pf .sl')].forEach((e,q)=>{const c=T[[...on][q]];e.className='sl'+(c?' cd '+tint(c,0):'');e.innerHTML=c?`<span class="ar">${art(c)}</span>`:''});$('pk').classList.toggle('full',!n)};draw();
+    const done=()=>{clearInterval(clock);const L=[...on].sort((a,b)=>a-b);$('pk').style.pointerEvents='none';go.disabled=true;go.textContent=m.mode==='cpu'?$L`勝負`:$L`${nm(1)}を待っている`;ok(L)};
     $('pk').onclick=e=>{const b=e.target.closest('.cd');if(!b)return;const i=+b.dataset.i;const had=on.size;if(!on.delete(i)&&on.size<J.SIZE)on.add(i);se(on.size<had?'down1':'up');if(on.has(i))shine(b);b.classList.toggle('sel',on.has(i));b.setAttribute('aria-pressed',on.has(i));draw()};
     go.onclick=done;
     if($('bk'))$('bk').onclick=()=>{M=null;cpuList()};
-    else{let left=60;const tick=()=>{if(k!==seek||M!==m)return clearInterval(clock);$('pt').textContent=`あと${left}秒`;if(left--<=0){while(on.size<J.SIZE)on.add(Math.floor(rnd()*T.length));done()}};clearInterval(clock);clock=setInterval(tick,1000);tick()}
+    else{let left=60;const tick=()=>{if(k!==seek||M!==m)return clearInterval(clock);$('pt').textContent=$L`あと${left}秒`;if(left--<=0){while(on.size<J.SIZE)on.add(Math.floor(rnd()*T.length));done()}};clearInterval(clock);clock=setInterval(tick,1000);tick()}
   });
 }
 function cpu(id,s){
@@ -609,23 +611,23 @@ function cpu(id,s){
 function shared(seed,role){return round=>(p,h)=>{let x=2166136261;for(const c of `${seed}/${round}/${p^role}/${h}`)x=Math.imul(x^c.charCodeAt(0),16777619);x^=x>>>15;x=Math.imul(x,2246822507);x^=x>>>13;x=Math.imul(x,3266489909);return((x^x>>>16)>>>0)/4294967296}}
 function versus(mode,room,extra={}){
   const f=room.foe,g=ids[[...f.uid].reduce((a,c)=>a+c.charCodeAt(0),0)%ids.length];
-  const m={mode,room,name:String(f.name||'相手').slice(0,10),glove:g,score:[0,0],game:0,rnd:shared(room.seed+'.0',room.role),
+  const m={mode,room,name:String(f.name||$L`相手`).slice(0,10),glove:g,score:[0,0],game:0,rnd:shared(room.seed+'.0',room.role),
     hand:async(h,n)=>{try{const o=await room.swap(`g${m.game}t${n}`,h,45000);return o!==null&&/^[012]$/.test(o)?+o:null}catch(e){return null}},
     told(k,i){room.send(`g${m.game}p${k}`,i).catch(()=>{})},wait:async k=>{const o=await room.wait(`g${m.game}p${k}`,45000);return /^([0-9]|10)$/.test(o)?+o:null},
     async deck(T,a){try{const o=await room.swap(`g${m.game}deck`,a.join('.'),90000),b=String(o).split('.').map(Number);return b.length===J.SIZE&&new Set(b).size===J.SIZE&&b.every(i=>T[i])?b:null}catch(e){return null}},...extra};
   return m;
 }
 async function rematch(m){
-  $('again').disabled=true;$('again').textContent=`${full(1)}の返事を待っている`;
+  $('again').disabled=true;$('again').textContent=$L`${full(1)}の返事を待っている`;
   const g=m.game+1;try{await m.room.send('go'+g,'1')}catch(e){}
-  if(await m.room.wait('go'+g,60000)===null||M!==m){if($('again')&&M===m)$('again').textContent=`${full(1)}は、もういないみたい`;return}
+  if(await m.room.wait('go'+g,60000)===null||M!==m){if($('again')&&M===m)$('again').textContent=$L`${full(1)}は、もういないみたい`;return}
   m.game=g;m.rnd=shared(m.room.seed+'.'+g,m.room.role);begin(m);
 }
 
 /* ---------- はじめの画面 ---------- */
 let R=null,seek=0;
 /* 古い画面をひらいたままの相手とは、ルールが合わない */
-const VER=21,OLD='どちらかの画面が古いままです。2人とも読み込みなおしてから、新しいリンクで始めてください。'; // 遊び方を変えたら VER と、上の ?v= を上げる
+const VER=21,OLD=$L`どちらかの画面が古いままです。2人とも読み込みなおしてから、新しいリンクで始めてください。`; // 遊び方を変えたら VER と、上の ?v= を上げる
 const fits=room=>room.foe.v===VER||(room.close(),false);
 const net=async()=>{await fresh();return R=R||await TGRoom.open('janken')};
 /* スマホに残った古い画面のままつながないよう、サイトの版を見て、古ければ読み込みなおす */
@@ -636,30 +638,30 @@ async function fresh(){
   if(v>VER&&sessionStorage.jkv!==String(v)){sessionStorage.jkv=v;location.reload();await new Promise(()=>{})}
   seen=1}
 const show=h=>{seek++;$('home').classList.remove('pk');$('home').hidden=false;$('home').innerHTML=h;$('home').scrollTop=0};
-const oops=e=>({none:'その部屋は見つかりません。',full:'この部屋には、もう2人入っています。LINEなどの中で一度開いたなら、そちらの画面で続けるか、新しいリンクを送ってもらってください。',used:'その部屋の勝負は、もう終わっています。',old:OLD,away:'相手が画面にもどりませんでした。'})[e&&e.message]||`つながりませんでした。電波を確かめて、もう一度押してください。（${esc(String(e&&(e.code||e.message)||'').slice(0,60))}）`;
+const oops=e=>({none:$L`その部屋は見つかりません。`,full:$L`この部屋には、もう2人入っています。LINEなどの中で一度開いたなら、そちらの画面で続けるか、新しいリンクを送ってもらってください。`,used:$L`その部屋の勝負は、もう終わっています。`,old:OLD,away:$L`相手が画面にもどりませんでした。`})[e&&e.message]||$L`つながりませんでした。電波を確かめて、もう一度押してください。（${esc(String(e&&(e.code||e.message)||'').slice(0,60))}）`;
 function home(){
   const off=ONLINE?'':'disabled',won=ids.filter(i=>(sv.cpu[i]||[0])[0]).length;
-  show(`<div class="pp poster"><h1>連戦じゃんけん</h1><p>5戦して、勝ちの多いほうが勝ち。<br>3枚のデッキから、負けた人が1枚出せる。</p></div>
+  show(`<div class="pp poster"><h1>${$L`連戦じゃんけん`}</h1><p>${$L`5戦して、勝ちの多いほうが勝ち。`}<br>${$L`3枚のデッキから、負けた人が1枚出せる。`}</p></div>
   <div id="deco">${[['ban',1,-26],['rob',0,-13],['sudden',0,0],['lose',0,13],['call',0,26]].map(([r,h,a],i)=>`<div class="cd ${['bad','bad','field','',''][i]}" style="transform:translate(${a*2.9}px,${Math.abs(a)**1.5*.17}px) rotate(${a*.62}deg);z-index:${i<3?i:4-i}"><span class="ar">${art({r,h})}</span><span class="nc">${NC[r]}</span></div>`).join('')}</div>
-  <div id="modes"><button class="sp" id="m2" ${off}>レート戦<small>${ONLINE?'知らない人と自動で対戦':'サイトに出すと遊べます'}</small></button>
-  <div class="sub"><button id="m0">コンピューター<small>${won}/${ids.length}人に勝った</small></button><button id="m1" ${off}>友だちと<small>${ONLINE?'リンクを送って対戦':'サイトに出すと遊べます'}</small></button></div>
-  <div class="row"><button id="snd" aria-pressed="${!!sv.snd}">音 ${sv.snd?'あり':'なし'}</button><button id="nb">名前</button>${ONLINE?'<a href="../">ほかのゲーム</a>':''}${REC?`<button class="x" id="xh">${XI}シェア</button>`:''}</div></div>`);
-  if($('xh'))$('xh').onclick=()=>REC.share('連戦じゃんけん。5戦して、勝ちの多いほうが勝ち。負けた人はカードを出せるので、最後までひっくり返る。');
-  $('m0').onclick=cpuIn;if($('nb'))$('nb').onclick=()=>ask('名前','決める',home,0,'名前を決める');$('m1').onclick=linkMake;$('m2').onclick=rankSeek;
+  <div id="modes"><button class="sp" id="m2" ${off}>${$L`レート戦`}<small>${ONLINE?$L`知らない人と自動で対戦`:$L`サイトに出すと遊べます`}</small></button>
+  <div class="sub"><button id="m0">${$L`コンピューター`}<small>${$L`${won}/${ids.length}人に勝った`}</small></button><button id="m1" ${off}>${$L`友だちと`}<small>${ONLINE?$L`リンクを送って対戦`:$L`サイトに出すと遊べます`}</small></button></div>
+  <div class="row"><button id="snd" aria-pressed="${!!sv.snd}">${sv.snd?$L`音 あり`:$L`音 なし`}</button><button id="nb">${$L`名前`}</button>${ONLINE?$L`<a href="../">ほかのゲーム</a>`:''}${REC?`<button class="x" id="xh">${$L`${XI}シェア`}</button>`:''}</div></div>`);
+  if($('xh'))$('xh').onclick=()=>REC.share($L`連戦じゃんけん。5戦して、勝ちの多いほうが勝ち。負けた人はカードを出せるので、最後までひっくり返る。`);
+  $('m0').onclick=cpuIn;if($('nb'))$('nb').onclick=()=>ask($L`名前`,$L`決める`,home,0,$L`名前を決める`);$('m1').onclick=linkMake;$('m2').onclick=rankSeek;
   $('snd').onclick=()=>{sv.snd=sv.snd?0:1;save();home()};
 }
-const back='<button id="bk">もどる</button>';
+const back=$L`<button id="bk">もどる</button>`;
 /* コンピューター戦も、はじめに名前を聞く。決めずに遊んでもよい */
 let anon=false;
-function cpuIn(){if(myName()||anon)cpuList();else ask('コンピューター','だれと勝負するか選ぶ',cpuList,()=>{anon=true;cpuList()})}
+function cpuIn(){if(myName()||anon)cpuList();else ask($L`コンピューター`,$L`だれと勝負するか選ぶ`,cpuList,()=>{anon=true;cpuList()})}
 function cpuList(){
-  show(`<div class="hh"><span class="tp">だれと勝負する？</span>${back}</div><div id="cpu">${ids.map(i=>{const r=J.RIVALS[i],c=sv.cpu[i];return `<button class="pp" data-i="${i}"><b>${r.name}</b><small>${['','弱い','ふつう','強い'][r.lv]}。${r.rumor}</small>${glove(i,6)}${c&&c[0]?'<span class="ok">勝</span>':''}</button>`}).join('')}</div>`);
+  show(`<div class="hh"><span class="tp">${$L`だれと勝負する？`}</span>${back}</div><div id="cpu">${ids.map(i=>{const r=J.RIVALS[i],c=sv.cpu[i];return `<button class="pp" data-i="${i}"><b>${r.name}</b><small>${$L`${['',$L`弱い`,$L`ふつう`,$L`強い`][r.lv]}。${r.rumor}`}</small>${glove(i,6)}${c&&c[0]?$L`<span class="ok">勝</span>`:''}</button>`}).join('')}</div>`);
   $('bk').onclick=home;$('cpu').onclick=e=>{const b=e.target.closest('[data-i]');if(b)cpu(b.dataset.i)};
 }
 /* 名前を聞く小さな紙。決まっていれば、そのまま進む */
-function ask(title,btn,go,skip,head='名前は？',say=''){
-  duel(title,{head,say,foot:`<form id="nf"><label for="nm">画面に出す名前（10文字まで）</label><input id="nm" maxlength="10" autocomplete="off" value="${esc(myName())}"><p class="sm" id="ne"></p><button class="sp">${btn}</button>${skip?'<button type="button" id="sk">名前を決めずに遊ぶ</button>':''}</form>`});if(skip)$('sk').onclick=skip;
-  $('nf').onsubmit=e=>{e.preventDefault();if(setName($('nm').value))go();else $('ne').textContent='この名前は使えません。ほかの名前にしてください。'};
+function ask(title,btn,go,skip,head=$L`名前は？`,say=''){
+  duel(title,{head,say,foot:`<form id="nf"><label for="nm">${$L`画面に出す名前（10文字まで）`}</label><input id="nm" maxlength="10" autocomplete="off" value="${esc(myName())}"><p class="sm" id="ne"></p><button class="sp">${btn}</button>${skip?$L`<button type="button" id="sk">名前を決めずに遊ぶ</button>`:''}</form>`});if(skip)$('sk').onclick=skip;
+  $('nf').onsubmit=e=>{e.preventDefault();if(setName($('nm').value))go();else $('ne').textContent=$L`この名前は使えません。ほかの名前にしてください。`};
 }
 /* 対戦の前の画面。foe（{name,glove}）が決まるまでは、相手を影と「？」で見せる */
 function duel(title,{head,say='',foot='',foe}){
@@ -667,14 +669,14 @@ function duel(title,{head,say='',foot='',foe}){
   $('bk').onclick=home;return seek}
 /* うまくいかなかったとき。retry がなければ、ほかの遊び方をすすめる */
 function fail(title,head,e,retry){
-  duel(title,{head,say:oops(e),foot:`${retry?'<button class="sp" id="rt">もう一度</button>':''}<div class="sub"><button id="f1">友だちと<small>新しいリンクを作る</small></button><button id="f0">コンピューター<small>すぐに遊べる</small></button></div>`});
+  duel(title,{head,say:oops(e),foot:`${retry?$L`<button class="sp" id="rt">もう一度</button>`:''}<div class="sub"><button id="f1">${$L`友だちと`}<small>${$L`新しいリンクを作る`}</small></button><button id="f0">${$L`コンピューター`}<small>${$L`すぐに遊べる`}</small></button></div>`});
   if(retry)$('rt').onclick=retry;$('f1').onclick=()=>{bare();linkMake()};$('f0').onclick=()=>{bare();cpuIn()}}
 const note=(title,h)=>{show(`<div class="hh"><span class="tp">${title}</span>${back}</div><div class="pp sheet">${h}</div>`);$('bk').onclick=home;return seek};
-const LK='友だちと対戦';
+const LK=$L`友だちと対戦`;
 async function linkMake(){
-  if(!myName())return ask(LK,'リンクを作る',linkMake);
-  const k=duel(LK,{head:'リンクを作っている'});let room;
-  try{room=await(await net()).create({name:myName(),v:VER})}catch(e){if(k===seek)fail(LK,'つながらない',e,linkMake);return}
+  if(!myName())return ask(LK,$L`リンクを作る`,linkMake);
+  const k=duel(LK,{head:$L`リンクを作っている`});let room;
+  try{room=await(await net()).create({name:myName(),v:VER})}catch(e){if(k===seek)fail(LK,$L`つながらない`,e,linkMake);return}
   if(k!==seek)return room.close();
   linkWait(room);
 }
@@ -682,21 +684,21 @@ async function linkMake(){
 async function linkWait(room){
   const url=location.origin+location.pathname+'?r='+room.id,sh=!!navigator.share;
   sv.host=room.id;save();history.replaceState(null,'',url);
-  const k=duel(LK,{head:'友だちを待っている',say:'友だちがリンクをひらいたら、この画面にもどると始まります。',foot:`<p class="url">${esc(url)}</p><button class="sp" id="sh">${sh?'リンクを送る':'リンクをコピー'}</button><div class="sub${sh?'':' one'}">${sh?'<button id="cp">コピー<small>リンクを貼って送る</small></button>':''}<button class="x" id="xr">${XI}で相手を募集<small>先着1人と対戦</small></button></div>`});
-  const copy=async b=>{const t=b.innerHTML;try{await navigator.clipboard.writeText(url);b.textContent='コピーしました';setTimeout(()=>b.innerHTML=t,2000)}catch(e){document.querySelector('.url').classList.add('sh')}};
+  const k=duel(LK,{head:$L`友だちを待っている`,say:$L`友だちがリンクをひらいたら、この画面にもどると始まります。`,foot:`<p class="url">${esc(url)}</p><button class="sp" id="sh">${sh?$L`リンクを送る`:$L`リンクをコピー`}</button><div class="sub${sh?'':' one'}">${sh?$L`<button id="cp">コピー<small>リンクを貼って送る</small></button>`:''}<button class="x" id="xr">${$L`${XI}で相手を募集`}<small>${$L`先着1人と対戦`}</small></button></div>`});
+  const copy=async b=>{const t=b.innerHTML;try{await navigator.clipboard.writeText(url);b.textContent=$L`コピーしました`;setTimeout(()=>b.innerHTML=t,2000)}catch(e){document.querySelector('.url').classList.add('sh')}};
   $('bk').onclick=()=>{room.close();bare();home()};
-  $('sh').onclick=async()=>{if(!sh)return copy($('sh'));try{await navigator.share({text:`${myName()}からの挑戦状。連戦じゃんけんで勝負。負けたら洗いもの当番。\n${url}`})}catch(e){}};
+  $('sh').onclick=async()=>{if(!sh)return copy($('sh'));try{await navigator.share({text:$L`${myName()}からの挑戦状。連戦じゃんけんで勝負。負けたら洗いもの当番。\n${url}`})}catch(e){}};
   if(sh)$('cp').onclick=()=>copy($('cp'));
-  $('xr').onclick=()=>open('https://x.com/intent/post?text='+encodeURIComponent('連戦じゃんけんの相手を募集。先着1人。負けたら洗いもの当番。\n#連戦じゃんけん #とうがらしGAMES')+'&url='+encodeURIComponent(url),'_blank','noopener');
+  $('xr').onclick=()=>open('https://x.com/intent/post?text='+encodeURIComponent($L`連戦じゃんけんの相手を募集。先着1人。負けたら洗いもの当番。\n#連戦じゃんけん #とうがらしGAMES`)+'&url='+encodeURIComponent(url),'_blank','noopener');
   await room.ready;if(k!==seek)return room.close();
-  try{await meet(room)}catch(e){if(room.k===seek)fail(LK,'始められない',e)}
+  try{await meet(room)}catch(e){if(room.k===seek)fail(LK,$L`始められない`,e)}
 }
 const bare=()=>{sv.host='';save();history.replaceState(null,'',location.pathname)};
 /* 2人とも画面をひらいているのを確かめてから始める */
 async function meet(room){
   room.k=seek;
   if(!fits(room))throw Error('old');
-  const foe=versus('link',room),k=room.k=duel(LK,{foe,head:'相手が決まった',say:`${esc(foe.name)}がこのゲームの画面にもどると、始まります。`});
+  const foe=versus('link',room),k=room.k=duel(LK,{foe,head:$L`相手が決まった`,say:$L`${esc(foe.name)}がこのゲームの画面にもどると、始まります。`});
   if(!calm)anim(document.querySelector('.du .d1'),[{transform:'translateY(100%)'},{transform:'translateY(-6%)',offset:.7},{transform:'none'}],{duration:420,easing:'cubic-bezier(.2,.9,.3,1)'});
   await room.send('in','1').catch(()=>{});
   const ok=await room.wait('in',300000);
@@ -705,33 +707,33 @@ async function meet(room){
   bare();begin(foe);
 }
 function linkJoin(id){
-  const go=async()=>{const k=duel(LK,{head:'部屋に入っている'});let room;
+  const go=async()=>{const k=duel(LK,{head:$L`部屋に入っている`});let room;
     try{room=await(await net()).join(id,{name:myName(),v:VER});if(k!==seek)return room.close();if(room.used)throw Error('used');
       if(!room.role&&!room.foe)return linkWait(room);
       await room.ready;if(k!==seek)return room.close();await meet(room)}
-    catch(e){if((room&&room.k||k)===seek)fail(LK,'入れなかった',e,/^(none|full|used|old)$/.test(e&&e.message)?0:go)}};
-  if(sv.host===id&&myName())go();else ask('連戦じゃんけん','受けて立つ',go,0,'勝負を申しこまれた','5戦して、勝ちの多いほうが勝ち。負けた人は、カードを1枚出せる。');
+    catch(e){if((room&&room.k||k)===seek)fail(LK,$L`入れなかった`,e,/^(none|full|used|old)$/.test(e&&e.message)?0:go)}};
+  if(sv.host===id&&myName())go();else ask($L`連戦じゃんけん`,$L`受けて立つ`,go,0,$L`勝負を申しこまれた`,$L`5戦して、勝ちの多いほうが勝ち。負けた人は、カードを1枚出せる。`);
 }
 async function rankSeek(){
-  if(!myName())return ask('レート戦','相手をさがす',rankSeek);
-  let k=duel('レート戦',{head:'つないでいる'}),me,top=[];
-  try{const N=await net();me=await N.rating({name:myName()});top=await N.top(10)}catch(e){if(k===seek)fail('レート戦','つながらない',e,rankSeek);return}
+  if(!myName())return ask($L`レート戦`,$L`相手をさがす`,rankSeek);
+  let k=duel($L`レート戦`,{head:$L`つないでいる`}),me,top=[];
+  try{const N=await net();me=await N.rating({name:myName()});top=await N.top(10)}catch(e){if(k===seek)fail($L`レート戦`,$L`つながらない`,e,rankSeek);return}
   if(k!==seek)return;
   const a=meter(me.rate);
-  k=note('レート戦',`<div>${esc(myName())}　${me.w}勝${me.l}敗</div><div class="rt"><span>レート</span><b>${me.rate}</b><span>${J.rank(me.rate)}</span></div><div class="mr"><i style="width:${a.p}%"></i></div><div class="sm">${a.t}</div><button class="sp" id="go">相手をさがす</button><p class="sm" id="sm">とちゅうで閉じると、負けになります。</p><ol class="top">${top.map(t=>`<li><span>${esc(t.name)}</span><b>${+t.rate}</b></li>`).join('')}</ol>`);
+  k=note($L`レート戦`,`<div>${$L`${esc(myName())}　${me.w}勝${me.l}敗`}</div><div class="rt"><span>${$L`レート`}</span><b>${me.rate}</b><span>${J.rank(me.rate)}</span></div><div class="mr"><i style="width:${a.p}%"></i></div><div class="sm">${a.t}</div><button class="sp" id="go">${$L`相手をさがす`}</button><p class="sm" id="sm">${$L`とちゅうで閉じると、負けになります。`}</p><ol class="top">${top.map(t=>`<li><span>${esc(t.name)}</span><b>${+t.rate}</b></li>`).join('')}</ol>`);
   $('go').onclick=async()=>{
-    $('go').disabled=true;$('go').textContent='さがしている';let n=0;const t=setInterval(()=>{if(k!==seek)return clearInterval(t);n++;$('go').textContent=`さがしている ${n}秒`;if(n===30)$('sm').innerHTML='いまは人が少ないようです。<button id="wt" type="button">コンピューターと遊ぶ</button>',$('wt').onclick=cpuList},1000);
+    $('go').disabled=true;$('go').textContent=$L`さがしている`;let n=0;const t=setInterval(()=>{if(k!==seek)return clearInterval(t);n++;$('go').textContent=$L`さがしている ${n}秒`;if(n===30)$('sm').innerHTML=$L`いまは人が少ないようです。<button id="wt" type="button">コンピューターと遊ぶ</button>`,$('wt').onclick=cpuList},1000);
     try{
       const room=await R.match({name:myName(),rate:me.rate,v:VER},me.rate,{stop:()=>k!==seek});clearInterval(t);
-      if(!room)return;await room.ready;if(!fits(room)){if(k===seek)fail('レート戦','始められない',Error('old'));return}
+      if(!room)return;await room.ready;if(!fits(room)){if(k===seek)fail($L`レート戦`,$L`始められない`,Error('old'));return}
       const his=Math.max(100,Math.min(4000,+room.foe.rate||J.FIRST)),loss=-J.delta(me.rate,his,false),gain=J.delta(me.rate,his,true);
       await room.stake(loss);begin(versus('rank',room,{rate:me.rate,foeRate:his,gain}));
-    }catch(e){clearInterval(t);if(k===seek)fail('レート戦','つながらない',e,rankSeek)}
+    }catch(e){clearInterval(t);if(k===seek)fail($L`レート戦`,$L`つながらない`,e,rankSeek)}
   };
 }
 $('pair').addEventListener('click',e=>{const b=e.target.closest('.cd');if(b&&!b.disabled&&chose){const i=+b.dataset.c;if(b.dataset.r==='call')tell(i);else chose(i)}});
 $('hands').addEventListener('click',e=>{const b=e.target.closest('.hd');if(b&&!b.disabled)throwHand(+b.dataset.h)});
-$('w0').addEventListener('click',e=>{if(!busy&&!J.over(st)&&e.target.closest('.u0'))speak(st.round===st.n?'最終戦のあとは、カードを出せない':'カードは、じゃんけんに負けたときに出せる')});
+$('w0').addEventListener('click',e=>{if(!busy&&!J.over(st)&&e.target.closest('.u0'))speak(st.round===st.n?$L`最終戦のあとは、カードを出せない`:$L`カードは、じゃんけんに負けたときに出せる`)});
 addEventListener('keydown',e=>{const h='123'.indexOf(e.key);if(h<0||e.repeat||!$('home').hidden||$('hands').hidden)return;const b=$('hands').children[h];if(b&&!b.disabled)throwHand(h)});
 const q=new URLSearchParams(location.search).get('r');
 /* コンピューター戦は、とちゅうで閉じても、つづきから */

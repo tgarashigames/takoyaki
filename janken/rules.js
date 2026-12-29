@@ -8,7 +8,7 @@
    さいごまで同点なら、カードをぜんぶはずして、ただのじゃんけんで決める。 */
 (function (root) {
   'use strict';
-  const HANDS = ['グー', 'チョキ', 'パー'], LAST = 5, DRAWS = 3, SIZE = 3;
+  const HANDS = [$L`グー`, $L`チョキ`, $L`パー`], LAST = 5, DRAWS = 3, SIZE = 3;
 
   /* ---------- カード ----------
      1つずつ [名前, 種類, 文, 中身]。種類: field=場 gain=得 harm=損
@@ -21,31 +21,31 @@
      do(S,p)     出したときに1回だけ起きること。S は写しなので書きかえてよい。p=出した人
      flip あべこべで、勝つと2勝 dice 勝つと1〜3勝 boom あいこで2人とも0勝。1回爆発したら消える sudden 先に2回勝つと優勝。場に出ているあいだの勝ちを run に数える（入った勝ち数ではなく、勝った回数で数える） trade 勝つと勝ち数を交換 lock 負けてもカードを出せない call 出すときに手を1つ予告し、次に勝つとき、その手なら3勝、ちがう手でも2勝（told は予告したあとの文） */
   const LIST = [
-    ['rev', 'field', '勝ち負けがあべこべ。勝つと2勝', { flip: 1 }],
-    ['dice', 'field', '勝つと、1〜3勝入る', { dice: 1 }],
-    ['bomb', 'field', '次のあいこで、2人とも0勝', { life: 'fire', boom: 1 }],
-    ['sudden', 'field', '先に2回勝てば、優勝', { sudden: 1 }],
-    ['more', 'field', '1戦ふえる', { life: 'now', do: S => { S.n++; } }],
+    ['rev', 'field', $L`勝ち負けがあべこべ。勝つと2勝`, { flip: 1 }],
+    ['dice', 'field', $L`勝つと、1〜3勝入る`, { dice: 1 }],
+    ['bomb', 'field', $L`次のあいこで、2人とも0勝`, { life: 'fire', boom: 1 }],
+    ['sudden', 'field', $L`先に2回勝てば、優勝`, { sudden: 1 }],
+    ['more', 'field', $L`1戦ふえる`, { life: 'now', do: S => { S.n++; } }],
 
-    ['under', 'gain', '次のあいこは、Mの勝ち', { life: 'fire', out: (c, h, w) => (w === 0 ? 1 : undefined) }],
-    ['swap', 'gain', '次にMが勝つと、勝ち数を交換', { life: 'fire', trade: 1 }],
-    ['lose', 'gain', '次にMが負けると、+2勝', { life: 'fire', ex: w => (w < 0 ? 2 : 0) }],
-    ['undo', 'gain', '勝ち数を、2戦前にもどす', { life: 'now', do: S => { S.s = S.past[0].slice(); } }],
-    ['call', 'gain', '次に勝つと2勝。予告した手なら3勝', { life: 'fire', call: 1, told: 'Mは次に勝つと2勝。Xなら3勝' }],
+    ['under', 'gain', $L`次のあいこは、Mの勝ち`, { life: 'fire', out: (c, h, w) => (w === 0 ? 1 : undefined) }],
+    ['swap', 'gain', $L`次にMが勝つと、勝ち数を交換`, { life: 'fire', trade: 1 }],
+    ['lose', 'gain', $L`次にMが負けると、+2勝`, { life: 'fire', ex: w => (w < 0 ? 2 : 0) }],
+    ['undo', 'gain', $L`勝ち数を、2戦前にもどす`, { life: 'now', do: S => { S.s = S.past[0].slice(); } }],
+    ['call', 'gain', $L`次に勝つと2勝。予告した手なら3勝`, { life: 'fire', call: 1, told: $L`Mは次に勝つと2勝。Xなら3勝` }],
 
-    ['ban', 'harm', 'Oは負けるまで、Xを出せない', { life: 'loss', ban: (h, k) => k === h }],
-    ['wash', 'harm', '場とOの効果を消し、1枚ごとに+1勝', { life: 'now', do: (S, p) => { let n = 0; S.deck = S.deck.map((D, q) => D.map(c => (c.u === 1 && (q !== p || RULES[c.r].kind === 'field') ? (n++, { ...c, u: 2 }) : c))); S.s[p] += Math.min(2, n); } }],
-    ['lock', 'harm', 'Oは次に負けても、カードを出せない', { lock: 1 }],
-    ['sock', 'harm', 'Oは勝つまで、負けるたびに−1勝', { life: 'cure', ex: w => (w < 0 ? -1 : 0) }],
-    ['rob', 'harm', 'Oのカードを、ランダムで1枚うばう', { life: 'now', luck: 1, do: (S, p, i, x) => {
+    ['ban', 'harm', $L`Oは負けるまで、Xを出せない`, { life: 'loss', ban: (h, k) => k === h }],
+    ['wash', 'harm', $L`場とOの効果を消し、1枚ごとに+1勝`, { life: 'now', do: (S, p) => { let n = 0; S.deck = S.deck.map((D, q) => D.map(c => (c.u === 1 && (q !== p || RULES[c.r].kind === 'field') ? (n++, { ...c, u: 2 }) : c))); S.s[p] += Math.min(2, n); } }],
+    ['lock', 'harm', $L`Oは次に負けても、カードを出せない`, { lock: 1 }],
+    ['sock', 'harm', $L`Oは勝つまで、負けるたびに−1勝`, { life: 'cure', ex: w => (w < 0 ? -1 : 0) }],
+    ['rob', 'harm', $L`Oのカードを、ランダムで1枚うばう`, { life: 'now', luck: 1, do: (S, p, i, x) => {
       const L = left(S, 1 - p), k = L[Math.floor(x * L.length)]; if (k === undefined) return;
       const got = S.deck[1 - p][k]; S.deck = S.deck.map((D, q) => D.map((c, x) => (q === p ? (x === i ? got : c) : x === k ? { ...c, u: 4 } : c)));
     } }]
   ];
   const RULES = {}, left = (S, p) => S.deck[p].map((c, i) => (c.u ? -1 : i)).filter(i => i >= 0); // left は、まだ出していないカードの番号
   for (const [id, kind, t, o] of LIST) RULES[id] = { kind, t, life: 'ever', ...o };
-  /* p は出した人。N は [あなたの呼び名, 相手の呼び名]。名前の中の X や M まで置きかえないよう、1回で見る */
-  const say = (r, h, p = 0, N = ['自分', '相手'], said) => (said ? RULES[r].told : RULES[r].t).replace(/[XLWMO]/g, k => (k === 'M' ? N[p] : k === 'O' ? N[1 - p] : HANDS[(h + { X: 0, L: 1, W: 2 }[k]) % 3]));
+  /* p は出した人。N は [あなたの呼び名, 相手の呼び名]。名前の中の X や M まで置きかえないよう、1回で見る。韓国語と英語の文では {X} {M} のように書く（lang.js） */
+  const say = (r, h, p = 0, N = [$L`自分`, $L`相手`], said) => (said ? RULES[r].told : RULES[r].t).replace(TGL.lang === 'ja' ? /[XLWMO]/g : /\{[XLWMO]\}/g, m => { const k = m.replace(/[{}]/g, ''); return k === 'M' ? N[p] : k === 'O' ? N[1 - p] : HANDS[(h + { X: 0, L: 1, W: 2 }[k]) % 3]; });
   const beats = (a, b) => (b - a + 3) % 3 === 1;
   const over = st => st.round > st.n || st.champ >= 0;
   const tied = st => st.round > st.n && st.champ < 0;
@@ -203,16 +203,16 @@
   /* 強さの目安。相手どうしの対戦で、デッキに入れたときに上がる勝率（%） */
   const POWER = { lose: 4, undo: 4, swap: 4, call: 3, ban: 4, sock: 0, under: 0, sudden: 0, wash: 0, bomb: -1, dice: -2, rob: -2, rev: -2, lock: -3, more: -4 };
   const RIVALS = {
-    minami: { lv: 1, like: 'gain', name: '新人の南', call: '南', w: .62, rumor: '迷うと、ついグーを出す。', quirk: (st, B) => only(B, h => h === 0) },
-    sato: { lv: 2, like: 'harm', name: '経理の佐藤', call: '佐藤', w: .75, rumor: '負けたときに、いちばん得な手を選びがち。', quirk: (st, B, t) => {
+    minami: { lv: 1, like: 'gain', name: $L`新人の南`, call: $L`南`, w: .62, rumor: $L`迷うと、ついグーを出す。`, quirk: (st, B) => only(B, h => h === 0) },
+    sato: { lv: 2, like: 'harm', name: $L`経理の佐藤`, call: $L`佐藤`, w: .75, rumor: $L`負けたときに、いちばん得な手を選びがち。`, quirk: (st, B, t) => {
       const lose = B.map((b, j) => { const c = t.A.map((a, i) => [judge(st, a, b).w, t.cell[i][j]]).filter(q => q[0] === 0); return c.length ? 1 - Math.max(...c.map(q => q[1])) : 1; });
       return soft(lose, 40); } },
-    tadokoro: { lv: 1, like: 'gain', name: '係長の田所', call: '田所', w: .7, rumor: '勝った手は続ける。負けた手は変える。', quirk: (st, B) => (st.last[1] < 0 ? B.map(() => 1) : only(B, h => (h === st.last[1]) === won(st, 1))) },
-    gen: { lv: 1, like: 'harm', name: '警備の源', call: '源', w: .7, rumor: 'あなたが前の戦で出した手に、勝ちにくる。', quirk: (st, B) => (st.last[0] < 0 ? B.map(() => 1) : only(B, h => winsOver(st, st.last[0]).includes(h))) },
-    kurokawa: { lv: 2, like: 'field', name: '部長の黒川', call: '黒川', w: .7, rumor: 'いちばん大きく勝てる手に、飛びつく。', quirk: (st, B) => soft(B.map(b => Math.max(...[0, 1, 2].map(a => { const j = judge(st, a, b); return j.w !== 1 ? 0 : j.d[1]; }))), 6) },
-    matsu: { lv: 3, name: '清掃の松', call: '松', w: .5, rumor: 'あなたのくせを、おぼえている。', quirk: (st, B, t, me) => {
+    tadokoro: { lv: 1, like: 'gain', name: $L`係長の田所`, call: $L`田所`, w: .7, rumor: $L`勝った手は続ける。負けた手は変える。`, quirk: (st, B) => (st.last[1] < 0 ? B.map(() => 1) : only(B, h => (h === st.last[1]) === won(st, 1))) },
+    gen: { lv: 1, like: 'harm', name: $L`警備の源`, call: $L`源`, w: .7, rumor: $L`あなたが前の戦で出した手に、勝ちにくる。`, quirk: (st, B) => (st.last[0] < 0 ? B.map(() => 1) : only(B, h => winsOver(st, st.last[0]).includes(h))) },
+    kurokawa: { lv: 2, like: 'field', name: $L`部長の黒川`, call: $L`黒川`, w: .7, rumor: $L`いちばん大きく勝てる手に、飛びつく。`, quirk: (st, B) => soft(B.map(b => Math.max(...[0, 1, 2].map(a => { const j = judge(st, a, b); return j.w !== 1 ? 0 : j.d[1]; }))), 6) },
+    matsu: { lv: 3, name: $L`清掃の松`, call: $L`松`, w: .5, rumor: $L`あなたのくせを、おぼえている。`, quirk: (st, B, t, me) => {
       const p = guess(st, t.A, me); return soft(B.map((b, j) => 1 - t.A.reduce((s, a, i) => s + p[i] * t.cell[i][j], 0)), 25); } },
-    kaicho: { lv: 3, name: '会長の大門', call: '大門', w: 0, rumor: 'うわさが、ひとつもない。', quirk: (st, B) => B.map(() => 1) }
+    kaicho: { lv: 3, name: $L`会長の大門`, call: $L`大門`, w: 0, rumor: $L`うわさが、ひとつもない。`, quirk: (st, B) => B.map(() => 1) }
   };
   /* あなたのくせ: 前の戦の手と勝ち負けごとに、次に出した手を数えたもの */
   const habitKey = st => (st.last[0] < 0 ? 'first' : st.last[0] + (won(st, 0) ? 'w' : 'l'));
@@ -239,7 +239,7 @@
   const SPAN = 1200;
   const expect = (me, op) => 1 / (1 + Math.pow(10, (op - me) / SPAN));
   const delta = (me, op, won) => { const d = Math.round(48 * ((won ? 1 : 0) - expect(me, op))); return d || (won ? 1 : -1); };
-  const FIRST = 1200, RANKS = [[0, '見習い'], [1150, '四級'], [1300, '三級'], [1420, '二級'], [1540, '一級'], [1700, '師範'], [1850, '名人']];
+  const FIRST = 1200, RANKS = [[0, $L`見習い`], [1150, $L`四級`], [1300, $L`三級`], [1420, $L`二級`], [1540, $L`一級`], [1700, $L`師範`], [1850, $L`名人`]];
   const rank = r => RANKS.filter(x => r >= x[0]).pop()[1];
   const nextRank = r => RANKS.find(x => x[0] > r) || null;
 
