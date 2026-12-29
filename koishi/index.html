@@ -45,7 +45,7 @@ if (rec) $('share').textContent = L`Xにシェア`; else $('rank').hidden = true
 const snd = KoishiSnd(), buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
 // 難しさ。g=小石にかかる重力 max=靴を傾けられる角度 stand=片足で立っていられる秒数 sway=ふらつき ouch=これ以上はみ出すと痛い(cm) pains=がまんできる回数 land=着地のゆれ
 const LV = {g: 260, max: .56, stand: 18, sway: .15, ouch: .19, pains: 3, land: 14,
-  goal: 30, loose: .18, tight: .11, beat: 1.15, dash: .45, slow: 1.4, rough: .6, kick: 6.5, toss: 8, side: 5, push: .5, lean: .25, drag: 9, grow: .4, trip: .6, grass: 6, slope: .13, cant: .75, wall: 1.1, edge: -1.3};   // goal=待ち合わせまでの歩数 beat,dash,slow=一歩の秒数（ふつう、前にいっぱい傾けた早足、後ろに傾けたとき） rough=早足でよけいに跳ねる割合 kick,toss,side=一歩ごとに小石が跳ねる、前後に、横に動く強さ push,lean=歩きながら傾けたときの効き（lean は前に傾けたとき） slope=下り坂 cant=道の左右の傾き（数歩ごとに向きが変わる） wall,edge=土踏まずの奥の壁ぎわで痛くなる強さと、そのはじまり drag,grass=布の上での転がりにくさ（歩くとき、片足立ちのとき） loose,tight=歩くときに許すはみ出し（はじめ、おわり） grow=進むほどきつくなる割合 trip=段差でよけいに跳ねる割合
+  goal: 30, loose: .18, tight: .11, beat: 1.15, dash: .45, slow: 1.4, rough: .6, kick: 6.5, toss: 8, side: 5, push: .5, lean: .25, drag: 9, grow: .4, trip: .6, grass: 6, slope: .13, cant: .75, wall: 1.3, edge: -1.2};   // goal=待ち合わせまでの歩数 beat,dash,slow=一歩の秒数（ふつう、前にいっぱい傾けた早足、後ろに傾けたとき） rough=早足でよけいに跳ねる割合 kick,toss,side=一歩ごとに小石が跳ねる、前後に、横に動く強さ push,lean=歩きながら傾けたときの効き（lean は前に傾けたとき） slope=下り坂 cant=道の左右の傾き（数歩ごとに向きが変わる） wall,edge=土踏まずの奥の壁ぎわで痛くなる強さと、そのはじまり drag,grass=布の上での転がりにくさ（歩くとき、片足立ちのとき） loose,tight=歩くときに許すはみ出し（はじめ、おわり） grow=進むほどきつくなる割合 trip=段差でよけいに跳ねる割合
 let nth = 0;
 let gl, pb, lum, S, ptr = null, last = 0, muted = false, slow = 16, late = 0, qual = 1;
 const st = {time: 0, lift: 0, up: 0, dent: 0, pp: [0, 0, 0], pr: null, pe: [0, 0, 0], cam: [0, 0, 0], look: [0, 0, 0], roll: 0, fov: 1, near: 3, focus: 12, blur: 1, exp: 1, dark: 0, hurt: 0, toShoe: v => tilt(v, S.r, S.p)};
@@ -61,7 +61,8 @@ function light() { // 小石に当たる、まわりの明るさ
   const B = pb.B, i = cl(Math.round((B.p[0] + 6)/.25), 0, 48), j = cl(Math.round((B.p[1] + 1.5)/.25), 0, 120), k = (j*49 + i)*3, a = st.lift*2, n = a < 1 ? 0 : 1, f = a - n, q = (g, c) => (g[k + c]/255)**2*2; return [0, 1, 2].map(c => mix(q(lum[n], c), q(lum[Math.min(n + 1, 2)], c), f)*1.7*(1 + S.up*.09)); }
 // 土踏まずのすきまで、足の裏にも床にもうまらずに小石が見える場所を探す
 function spot(P) { let best = -9, o = [P[0], P[1] - 4]; for (let x = -3; x <= 1; x += .25) for (let y = P[1] - 4.6; y <= P[1] + 3.4; y += .4) { const d = Math.hypot(x - P[0], y - P[1]); if (d < 2.2 || d > 4.8 || pb.side(x, y) > -.35) continue; let m = 9; for (let i = 0; i <= 8; i++) { const t = i/8, u = x + (P[0] - x)*t*.8, v = y + (P[1] - y)*t*.8; m = Math.min(m, pb.sole(u, v) - pb.floor(u, v)); } const q = Math.min(m, 1.1) + d*.07 + (y < P[1] ? .12 : 0) - (S.sp ? Math.hypot(x - S.sp[0], y - S.sp[1])*.08 : 0); if (q > best) { best = q; o = [x, y]; } } return o; }
-function hurt(over) { S.mode = 'pain'; S.t = 0; S.pains++; S.shake = 1.6; snd.ouch(); buzz([50, 40, 90]); pb.B.v.fill(0); pb.B.w.fill(0); S.over = over; S.l0 = st.lift; ptr = null; S.gr = S.gp = 0; S.held = false; hint(); }
+// 足を下ろしたら一歩。痛かった一歩も数える。それが30歩めなら、そこで着いたことにする
+function hurt(over) { S.mode = 'pain'; S.t = 0; S.pains++; S.n++; S.trip = false; count(); if (left() <= 0) S.won = true; S.shake = 1.6; snd.ouch(); buzz([50, 40, 90]); pb.B.v.fill(0); pb.B.w.fill(0); S.over = over; S.l0 = st.lift; ptr = null; S.gr = S.gp = 0; S.held = false; hint(); }
 // 歩く：かかとが少し浮いているあいだだけ、小石が動く。着地のたびに跳ねて、少しずつずれる
 // 前に傾けるほど早足になる。そのぶん小石は強く跳ねて、つま先のほうへずれていく
 const hill = () => S.n >= 10 && S.n < 18;
@@ -74,11 +75,11 @@ function walk(dt, B) {
   const gap = pb.press(true) - Math.tan(st.lift*.2443)*(22.5 - B.p[1]) + LV.wall*ss(LV.edge, LV.edge - .75, B.p[0]) + .4*ss(8.4, 7.2, B.p[1]) + .4*ss(14.2, 15.6, B.p[1]), lim = mix(LV.loose, LV.tight, Math.min(S.n/LV.goal, 1.5)); if (gap > lim) return hurt(gap);
   // 土踏まずの奥、前、後ろのはしに寄せておくだけでは、はさまって痛い（上の gap）
   if (gap > lim - .10 && S.tw <= 0 && q > .5) { S.tw = .8; st.hurt = .35; S.shake = .8; snd.peb(.8); buzz([12, 20, 12]); } S.tw -= dt;   // もう少しで痛い
-  if (q >= 1) { S.ph_ = 0; S.n++; count(); S.trip = S.n >= S.next; if (S.trip) { S.next = S.n + 4 + (rnd(0, 4) | 0); } if (left() <= 0) return arrive(); if (S.n >= S.cn) { S.cs = -S.cs; S.ct = S.cs*rnd(.6, 1); S.cn = S.n + 2 + (rnd(0, 3) | 0); if (!S.cw) { S.cw = 1; note(L`道が傾いている。<br>低いほうへ転がるので、逆に傾けて支える。`, 3.4); } } if (S.n === 10) note(L`下り坂。`); if (S.trip && !(S.nt > 0)) note('段差。', 1.1); }
+  if (q >= 1) { S.ph_ = 0; S.n++; count(); S.trip = S.n >= S.next; if (S.trip) { S.next = S.n + 4 + (rnd(0, 4) | 0); } if (left() <= 0) return arrive(); if (S.n >= S.cn) { S.cs = -S.cs; S.ct = S.cs*rnd(.6, 1); S.cn = S.n + 2 + (rnd(0, 3) | 0); if (!S.cw) { S.cw = 1; note(L`道が傾いている。<br>低いほうへ転がるので、逆に傾けて支える。`, 3.4); } } if (S.n >= 10 && !S.hn) { S.hn = 1; note(L`下り坂。`); } if (S.trip && !(S.nt > 0)) note(L`段差。`, 1.1); }
 }
 function arrive() { snd.good(); buzz([10, 40, 20]); S.won = true; lose(); }
 function step(dt) {
-  if (S.started && S.mode !== 'off') { S.clk += dt; count(); }
+  if (S.started && S.mode !== 'off' && !S.won) { S.clk += dt; count(); }
   if (S.nt > 0 && (S.nt -= dt) <= 0) hint();
   st.time += dt; S.t += dt; const B = pb.B, m = S.mode; let hold = false;
   if (m === 'in') { st.lift += (ss(.5, 1.9, S.t) - st.lift)*ease(dt, 9); if (S.t > 2.1) { S.mode = 'play'; S.t = 0; if (S.hint < 1) { S.hint = 1; hint(L`靴に、小石が入った。<br>指を動かすと、靴が傾く。<br>離すと、踏む。`); } } }
@@ -95,13 +96,13 @@ function step(dt) {
     if (!S.land && S.t > .60) { S.land = true; snd.down(); buzz(14); S.shake = .6; if (B.on) { B.v[2] += LV.land; B.v[0] += rnd(-2, 2); } }
     const over = pb.press(true), room = Math.tan(st.lift*.2443)*(22.5 - B.p[1]); 
     if (over - room > LV.ouch) hurt(over);
-    else if (S.t > 1.25) { S.mode = 'walk'; S.t = 0; S.ph_ = 0; S.pace = 0; if (!S.pains) S.n++; count(); if (left() <= 0) arrive(); else if (!S.wh) { S.wh = 1; note(L`痛くない。このまま歩く。<br>前に傾けると、早足になる。`, 4.2); } }
+    else if (S.t > 1.25) { S.mode = 'walk'; S.t = 0; S.ph_ = 0; S.pace = 0; S.n++; count(); if (left() <= 0) arrive(); else if (!S.wh) { S.wh = 1; note(L`痛くない。このまま歩く。<br>前に傾けると、早足になる。`, 4.2); } }
   }
   if (m === 'walk') walk(dt, B); else if (m === 'play' && B.on) { const f = Math.exp(-dt*LV.grass); B.v[0] *= f; B.v[1] *= f; }
   if (m === 'pain') { // 踏んだ瞬間に痛くて、かかとが跳ね上がる
     hold = S.t < .32; const q = Math.exp(-(((S.t - .10)/.13)**2)); st.lift = S.t < .32 ? S.l0*(1 - .5*q) : mix(S.l0, 1, ss(.32, .75, S.t)); st.hurt = Math.exp(-S.t*2.4); st.dark = .55*q; if (S.t > .45) S.close += (0 - S.close)*ease(dt, 4);
     if (S.t >= .32 && !S.pop) { S.pop = true; if (B.p[1] > 16.5) B.v[1] -= rnd(12, 22); B.v[2] += rnd(12, 20); B.v[0] += rnd(-9, 9); B.v[1] += rnd(-10, 6); }
-    if (S.t > 1.1) { S.pop = false; S.air = 0; S.t = 0; if (S.pains >= LV.pains) lose(); else { S.mode = 'play'; if (!S.told) { S.told = 1; S.hint = 2; note(L`土踏まずなら、痛くない。<br>軽くたたくと、つま先をトントン。`, 4.5); } } } } else st.hurt *= Math.exp(-dt*3);
+    if (S.t > 1.1) { S.pop = false; S.air = 0; S.t = 0; if (S.won) arrive(); else if (S.pains >= LV.pains) lose(); else { S.mode = 'play'; if (!S.told) { S.told = 1; S.hint = 2; note(L`土踏まずなら、痛くない。<br>軽くたたくと、つま先をトントン。`, 4.5); } } } } else st.hurt *= Math.exp(-dt*3);
   if (m === 'off') { S.up += (ss(.0, 1.5, S.t)*17 - S.up)*ease(dt, 7); st.lift += (1 - st.lift)*ease(dt, 6); S.close += (0 - S.close)*ease(dt, 4); } st.up = S.up;
   S.cv += ((m === 'walk' ? S.ct : 0) - S.cv)*ease(dt, 2.5);
   // 小石
