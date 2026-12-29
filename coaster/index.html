@@ -166,7 +166,7 @@ function resize(){
  K=Math.max(.62,Math.min(1.25,Math.min(H/780,W/420)));
  /* 12月19日：縦画面でも横画面くらい引いて、先のレールが見えるように（画面の幅に約70m入る大きさまで小さくする） */
  K=Math.min(K,Math.max(.5,W/700));GY=H-Math.max(56,H*.11);CEIL=Math.max(64,H*.1);M=10*K;TU=Math.max(K*1.2,Math.min(1.06,K*1.9));
- SAT=Math.max(0,back.offsetTop-10);if(window.TGPlaces)TGPlaces.clearCache();
+ SAT=Math.max(0,snd.offsetTop-10);if(window.TGPlaces)TGPlaces.clearCache();
 }
 resize();addEventListener('resize',()=>{const oldGY=GY;resize();if(G.state==='intro')resetWorld();else shiftY(GY-oldGY);if(G.state==='side')sideLayout()});
 
