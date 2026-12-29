@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>椅子の上の服（手で積む版）</title>
+<meta name="claude:search" content="服を1着ずつ自分の手で椅子に積み、放っておくゲームの試作。下じきになった服ほど、だるさを生む。ほっとくあいだに昨日の自分が服をのせ、ねこも乗ってくる。5着落ちたら母が片づけに来る。A cozy illustrated stacking and idle game about clothes on a chair.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:light;--sumi:#22303c;--kami:#fff;--shu:#d8432b;--kabe:#8fbab4}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#22303c}
+body{color:var(--sumi);font:500 15px/1.5 "Zen Maru Gothic","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#box{position:fixed;inset:0;margin:auto;max-width:480px;display:flex;flex-direction:column;touch-action:none}
+#cv{flex:1;min-height:0;width:100%;display:block;touch-action:none}
+#top{position:absolute;left:14px;right:14px;top:10px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}
+#top>div{background:#fffaf0;border:2.5px solid #2a2433;border-radius:12px;padding:3px 10px 5px}#top b{font-size:25px;font-weight:900;line-height:1.15;font-variant-numeric:tabular-nums}#top small{display:block;font-size:13px;font-weight:700}
+#top>div:last-child{text-align:right}
+#tray{background:var(--kami);padding:8px 10px calc(10px + env(safe-area-inset-bottom,0px));flex:none}
+#msg{min-height:22px;font-size:13.5px;font-weight:700;padding:0 4px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#te{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#te button{height:88px;border:0;border-radius:12px;background:#e4efed;touch-action:none;cursor:grab;font:700 13px/1 inherit;font-family:inherit;color:inherit;padding:2px 0 6px;display:flex;flex-direction:column;align-items:center;justify-content:space-between}
+#te button:disabled{opacity:.35}#te canvas{width:100%;height:62px;object-fit:contain;pointer-events:none}
+.row{display:flex;gap:8px;margin-top:8px}.row button,.p button{flex:1;min-height:48px;border:0;border-radius:12px;font:700 15px/1.25 inherit;font-family:inherit;background:var(--sumi);color:#fff;cursor:pointer}
+.row .go,.p .go{background:var(--shu)}button:focus-visible{outline:3px solid var(--shu);outline-offset:2px}
+.p{position:absolute;inset:0;background:#16222dd9;display:flex;align-items:flex-end;z-index:3}
+.p>div{background:#fff;border-radius:18px 18px 0 0;width:100%;max-height:88%;overflow:auto;padding:18px 16px calc(16px + env(safe-area-inset-bottom,0px));display:grid;gap:9px}
+.p h2{margin:0;font-size:21px;font-weight:900;line-height:1.35}.p p{margin:0}
+.p .iw{display:grid;grid-template-columns:1fr auto;text-align:left;background:#e4efed;color:var(--sumi);padding:8px 12px;gap:0 10px;font-size:15px}.iw small{font-weight:500;font-size:13px}.iw span{grid-row:1/3;grid-column:2;align-self:center;font-variant-numeric:tabular-nums}.iw:disabled{opacity:.45}
+#mr{display:flex;align-items:center}#msg{flex:1}#snd{width:44px;height:36px;margin:-7px -4px -2px 0;border:0;background:none;color:inherit;flex:none}
+</style></head><body><div id="box">
+<canvas id="cv" role="img" aria-label="椅子と、積んだ服"></canvas>
+<div id="top"><div><small>だるさ</small><b id="dar">0</b><small id="inc"></small></div><div><small id="day"></small><b id="cm">0cm</b><small id="ochi"></small></div></div>
+<div id="tray"><div id="mr"><div id="msg" role="status"></div><button id="snd" type="button"></button></div><div id="te"></div><div class="row"><button id="iw" type="button">言いわけ</button><button id="ho" class="go" type="button">1日、ほっとく</button></div></div>
+<div id="p" class="p" hidden><div></div></div>
+</div>
+<script src="yama.js"></script><script src="e.js"></script><script src="game.js"></script></body></html>
