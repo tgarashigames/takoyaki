@@ -1,9 +1,9 @@
-# サーバーまわりの小さなプログラム（動画の切り出しと、ランキングの控え）を変えたときに試す。
+# サーバーまわりの小さなプログラム（動画の切り出し、ランキングの控え、確認用サイトの順位表）を変えたときに試す。
 name: サーバーまわりを確認
 
 on:
   pull_request:
-    paths: ['cloudflare/**', '.github/backup/**', '.github/workflows/server-check.yml', 'wrangler.jsonc']
+    paths: ['cloudflare/**', '.github/backup/**', '.github/workflows/server-check.yml', 'wrangler.jsonc', 'lib/tg-board.js']
 
 permissions:
   contents: read
