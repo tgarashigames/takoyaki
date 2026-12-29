@@ -38,7 +38,7 @@ window.TG_GAMES = [
     aru は real/ のページで貼り紙に出る「起きたこと」の一言（行ごとに分ける）。光景の中の置き場所は real/gl.js の OKI。top:true のゲーム集は、トップの並びでいちばん先に出す */
  {id:'real', kind:'collection', title:'リアル', pack:'あるあるの詰め合わせ', url:'real/', live:true, top:true, added:'2026-12-29',
   thumb:'img/og/real.jpg',
-  hook:'戻ってくるお札、靴の中の小石、こたつの奥のリモコン、消えたラップの端。本当に起きる、ちいさな困りごとのゲーム集。',
+  hook:'戻ってくるお札、靴の中の小石、こたつの奥のリモコン、消えたラップの端、顔に来る氷、落ちてくる袖。本当に起きる、ちいさな困りごとのゲーム集。',
   items:[
   {id:'koori', big:['飲み干す'], lead:'最後のひと口を、氷を落とさずに飲みきる。', title:'飲み干す', url:'koori/', added:'2026-12-30', mark:'氷', color:'#b8742a', icon:'img/icon-koori.webp', short:'最後のひと口', power:'グラスを傾ける', aru:['氷が、','全部顔に来た。'], clip:true,
    hook:'底に残った最後のひと口を、グラスを傾けて飲みきる。傾けすぎると、くっついていた氷がはがれて、全部顔に来る。何秒で飲みきれる？',

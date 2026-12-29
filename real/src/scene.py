@@ -1,8 +1,8 @@
-"""リアル：玄関から台所までを真上から見た光景を Blender で焼く。長さは cm。x=右、t=下へ（世界の y=-t）、z=上
+"""リアル：玄関から洗面所までを真上から見た光景を Blender で焼く。長さは cm。x=右、t=下へ（世界の y=-t）、z=上
 python scene.py モード 出力.exr 倍率 サンプル数 作業フォルダ [x0 t0 x1 t1]
 モード: sky=空の光 am=朝の日 pm=夕方の日 lamp=夜の灯り heat=こたつの熱 height=高さ（(z+20)/100）。うしろに _w を付けると、全部を白い紙にしたときの光
 作業フォルダには prep.py と ../../kotatsu/src/tatami.py の出力、../../koishi/src/geo.py の出力（shoe/ の中）、../../osatsu/img の front.webp と back.webp を置く。
-焼く組: sky am pm lamp を倍率1で f_*.exr、heat を .5 で f_heat.exr、sky_w am_w pm_w lamp_w を .25 で w_*.exr、height を .25 で h.exr。そのあと pack.py"""
+焼く組: sky am pm lamp を倍率1で f_*.exr、heat を .5 で（範囲は -75 0 75 300）f_heat.exr、sky_w am_w pm_w lamp_w を .25 で w_*.exr、height を .25 で h.exr。そのあと pack.py"""
 import bpy, sys, os, math, random, numpy as np
 ROOT = os.path.abspath(__file__).rsplit('/real/', 1)[0]
 from mathutils import Vector, Matrix
@@ -10,7 +10,7 @@ from mathutils.bvhtree import BVHTree
 WHITE = sys.argv[1][-2:] == '_w'
 mode, out, scale, spp, W = sys.argv[1].removesuffix('_w'), sys.argv[2], float(sys.argv[3]), int(sys.argv[4]), sys.argv[5]
 CROP = [float(a) for a in sys.argv[6:10]] or None
-WX, WT, RES = 150., 300., 2048
+WX, WT, RES = 150., 5488*150/2048, 2048   # 縦は 5488 画素
 GZ = -13.   # 玄関の床の高さ
 CZ = 8.     # 台所の天板の高さ
 bpy.ops.wm.read_factory_settings(use_empty=True); S = bpy.context.scene; random.seed(4); rng = np.random.default_rng(4)
@@ -184,7 +184,7 @@ RW, RL = 5., 17.6; bk = mat('body', Base_Color=(.018, .018, .02), Roughness=.42)
 rm = mat('remote', Roughness=.38); uv_ = node(rm, 'UVMap').outputs[0]; t_ = img(rm, ROOT+'/kotatsu/img/remote.webp', uv_); col(rm, t_.outputs[0]); bump(rm, t_.outputs[1], .5, .9); x_, y_ = RW/2-.32, RL/2-.32; raw([(-x_, -y_, 1.712), (x_, -y_, 1.712), (x_, y_, 1.712), (-x_, y_, 1.712)], [(0, 1, 2, 3)], rm, [(.064, .018), (.936, .018), (.936, .982), (.064, .982)], False, T)
 # ---------- 台所：ステンレスの天板 ----------
 kf = wood('kf', (.20, .115, .06), (.09, .045, .02), 11, True); box(0, 226, -5, 330, 7, 5, kf)
-sl = mat('steel', Metallic=1., Base_Color=(.56, .565, .56), Anisotropic=.5); n_ = noise(sl, pos(sl, (.35, 24, 1)), 1., 6, .7); bump(sl, n_, .02, .8); rough(sl, ramp(sl, noise(sl, pos(sl), .11, 3, .5, .3), [(.3, .315), (.7, .35)])); box(0, 266, -5, 330, 74, CZ+5, sl, 0, .7)
+sl = mat('steel', Metallic=1., Base_Color=(.56, .565, .56), Anisotropic=.5); n_ = noise(sl, pos(sl, (.35, 24, 1)), 1., 6, .7); bump(sl, n_, .02, .8); rough(sl, ramp(sl, noise(sl, pos(sl), .11, 3, .5, .3), [(.3, .315), (.7, .35)])); tg_ = node(sl, 'CombineXYZ', X=1.); link(sl, tg_.outputs[0], bs(sl).inputs['Tangent']); box(0, 279.5, -5, 330, 101, CZ+5, sl, 0, .7); box(0, 334, -5, 330, 14, 5, kf)
 def V_(r_, a, x): return (x, r_*math.cos(a), r_*math.sin(a))
 RT = at(-1., 257, CZ, math.radians(9)); R0, X0, X1 = 2.5, -15., 15.; fi = mat('film', Base_Color=(.62, .67, .69), Roughness=.13, Specular_IOR_Level=.75, Subsurface_Weight=.7, Subsurface_Scale=.5, Coat_Weight=1., Coat_Roughness=.05); bump(fi, noise(fi, pos(fi, (3.2, .22, .22), obj=True), 1., 5, .6), .10, .5)
 def roll(r0, r1, x0, x1, mt, n=180, wob=0.):
@@ -209,7 +209,7 @@ for i in range(110):
     x_, t_ = random.uniform(-72, 72), random.uniform(233, 298)
     if abs(x_) < 19 and 238 < t_ < 284 or math.hypot(x_+37, t_-263) < 8: continue
     q = .09+.36*random.random()**3; bpy.ops.mesh.primitive_uv_sphere_add(segments=32, ring_count=16, radius=q, location=(x_, -t_, CZ)); o = bpy.context.object; o.scale = (random.uniform(.9, 1.3), random.uniform(.9, 1.2), .42); put(o, wa, True)
-exec(open(__file__.replace('scene.py', 'shoe.py')).read())
+for f_ in ('shoe.py', 'mizu.py'): exec(open(__file__.replace('scene.py', f_)).read())
 
 # ---------- 光 ----------
 w = bpy.data.worlds.new('w'); S.world = w; w.use_nodes = True; bg = w.node_tree.nodes['Background']; bg.inputs[1].default_value = 0.
@@ -218,7 +218,7 @@ def area(x, t, z, sx, sy, e, c, tgt=None, spread=math.pi):
 SUN = {'am': ((.80, .50, .74), (1., .86, .66), 34.), 'pm': ((-.90, .22, .43), (1., .50, .20), 30.)}   # 日の来る向き（x, 世界の y, z）
 def gobo(L, holes):   # 日ざしの窓：床に落ちる四角い光を決めて、そのぶんだけ穴をあけた板を日の向きに置く。穴には桟がある
     dk = mat('dark', Base_Color=(0, 0, 0), Roughness=1., Specular_IOR_Level=0.); Z = 120.; L = np.array(L)/L[2]; g = .5
-    xs, ys = np.arange(-240, 240, g), np.arange(-420, 120, g); X, Y = np.meshgrid(xs, ys, indexing='ij'); op = np.zeros(X.shape, bool)
+    xs, ys = np.arange(-240, 240, g), np.arange(-470, 120, g); X, Y = np.meshgrid(xs, ys, indexing='ij'); op = np.zeros(X.shape, bool)
     for (x0, t0, x1, t1, zf, nx, ny, skew) in holes:
         U = X-(t0+t1)/2*0+skew*(-Y-(t0+t1)/2); u_ = (U-x0)/(x1-x0); v_ = (-Y-t0)/(t1-t0); i = (u_ > 0) & (u_ < 1) & (v_ > 0) & (v_ < 1); b = 1.5
         i &= ((u_*nx) % 1*(x1-x0)/nx > b) & ((v_*ny) % 1*(t1-t0)/ny > b); op |= i
@@ -230,12 +230,12 @@ def gobo(L, holes):   # 日ざしの窓：床に落ちる四角い光を決め�
     big_ = raw([(-3000, -3000, Z+1), (3000, -3000, Z+1), (3000, 3000, Z+1), (-3000, 3000, Z+1)], [(0, 1, 2, 3)], dk); big_.hide_render = True
 if mode == 'sky':
     bg.inputs[0].default_value = (.80, .90, 1.0, 1); bg.inputs[1].default_value = .16
-    area(115, -70, 110, 150, 120, 78e3*3, (.86, .93, 1.), (10, 40)); area(-190, 120, 120, 130, 170, 78e3*3.2, (.84, .92, 1.), (0, 130)); area(180, 250, 110, 120, 110, 78e3*2.4, (.88, .95, 1.), (0, 230))
+    area(115, -70, 110, 150, 120, 78e3*3, (.86, .93, 1.), (10, 40)); area(-190, 120, 120, 130, 170, 78e3*3.2, (.84, .92, 1.), (0, 130)); area(180, 250, 110, 120, 110, 78e3*2.4, (.88, .95, 1.), (0, 230)); area(-170, 385, 110, 100, 110, 78e3*2.2, (.88, .95, 1.), (0, 368))
 elif mode in SUN:
     L, c, e = SUN[mode]; l = bpy.data.lights.new('s', 'SUN'); l.energy = e; l.angle = math.radians(.9); l.color = c; o = bpy.data.objects.new('s', l); S.collection.objects.link(o); o.rotation_euler = Vector(L).to_track_quat('Z', 'Y').to_euler()
-    gobo(L, [(-24, 6, 50, 84, 0, 3, 4, .22), (-36, 97, 30, 121, 0, 4, 1, .22), (-46, 136, 40, 204, 0, 4, 2, .22), (-20, 236, 60, 292, 0, 3, 2, .22)] if mode == 'am' else [(-60, 14, 30, 78, 0, 4, 3, -.30), (-38, 98, 62, 124, 0, 4, 1, -.3), (-70, 176, 26, 218, 0, 4, 2, -.30), (-40, 240, 34, 296, 0, 3, 3, -.30)])
+    gobo(L, [(-24, 6, 50, 84, 0, 3, 4, .22), (-36, 97, 30, 121, 0, 4, 1, .22), (-46, 136, 40, 204, 0, 4, 2, .22), (-20, 236, 60, 292, 0, 3, 2, .22), (-34, 299, 40, 326, 0, 3, 1, .22), (-22, 352, 44, 396, 0, 3, 2, .22)] if mode == 'am' else [(-60, 14, 30, 78, 0, 4, 3, -.30), (-38, 98, 62, 124, 0, 4, 1, -.3), (-70, 176, 26, 218, 0, 4, 2, -.30), (-40, 240, 34, 296, 0, 3, 3, -.30), (-40, 302, 30, 326, 0, 3, 1, -.30), (-52, 346, 18, 390, 0, 3, 2, -.30)])
 elif mode == 'lamp':
-    area(34, 150, 250, 46, 46, 62e3*5.2, (1., .72, .42)).visible_glossy = False; area(-60, 150, 200, 20, 20, 62e3*.5, (1., .72, .42), (10, 170)); area(-30, 24, 200, 18, 18, 62e3*2.6, (1., .66, .34), (0, 40)); area(-105, 300, 150, 90, 90, 62e3*.8, (1., .84, .62), (0, 262)); bg.inputs[0].default_value = (.18, .28, .62, 1); bg.inputs[1].default_value = .018
+    area(34, 150, 250, 46, 46, 62e3*5.2, (1., .72, .42)).visible_glossy = False; area(-60, 150, 200, 20, 20, 62e3*.5, (1., .72, .42), (10, 170)); area(-30, 24, 200, 18, 18, 62e3*2.6, (1., .66, .34), (0, 40)); area(-105, 300, 150, 90, 90, 62e3*.8, (1., .84, .62), (0, 262)); area(46, 352, 190, 24, 24, 62e3*2.0, (1., .80, .55), (0, 366)).visible_glossy = False; bg.inputs[0].default_value = (.18, .28, .62, 1); bg.inputs[1].default_value = .018
 elif mode == 'heat':
     for x_, t_ in ((3, 205), (9, 207), (15, 205)): l = bpy.data.lights.new('h', 'POINT'); l.energy = 5200; l.color = (1., .10, .02); l.shadow_soft_size = .8; o = bpy.data.objects.new('h', l); S.collection.objects.link(o); o.location = (x_, -t_, 3.2)
 # ---------- カメラ：真上から、遠近なしで ----------
