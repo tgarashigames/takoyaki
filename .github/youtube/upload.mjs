@@ -6,6 +6,7 @@
 import { pathToFileURL } from 'node:url';
 
 const API = 'https://www.googleapis.com/youtube/v3';
+const CHANNEL = 'UC3qL6yvL6W8fbk2gBosHPVA'; // とうがらしGAMES🌶️。ほかのチャンネルにつながったら止める
 const HOSTS = ['buffer-media-uploads.s3.amazonaws.com', 'tgarashigames.com'];
 
 /** 入力を確かめて、YouTube に渡す形にする。おかしければ止める。 */
@@ -32,13 +33,17 @@ async function call(url, opt = {}, token) {
   const r = await fetch(url, { ...opt, headers: { ...opt.headers, ...(token && { authorization: `Bearer ${token}` }) } });
   if (!r.ok) {
     const e = await r.json().catch(() => ({}));
-    throw Error(`${r.status} ${e.error_description || e.error?.message || e.error || ''}`);
+    throw Error(`${r.status} ${typeof e.error === 'string' ? e.error : ''} ${e.error_description || e.error?.message || ''}`);
   }
   return r;
 }
 
 async function login(env) {
   for (const k of ['YT_CLIENT_ID', 'YT_CLIENT_SECRET', 'YT_REFRESH_TOKEN']) if (!env[k]) throw Error(`${k} がまだない`);
+  // 貼り間違いに気づけるように、形だけ見る（中身は書かない）
+  if (!env.YT_CLIENT_ID.trim().endsWith('.apps.googleusercontent.com')) throw Error('YT_CLIENT_ID の形が違う');
+  if (!env.YT_CLIENT_SECRET.trim().startsWith('GOCSPX-')) throw Error('YT_CLIENT_SECRET の形が違う');
+  if (!env.YT_REFRESH_TOKEN.trim().startsWith('1//')) throw Error('YT_REFRESH_TOKEN の形が違う（Access token ではなく Refresh token を入れる）');
   const r = await call('https://oauth2.googleapis.com/token', {
     method: 'POST',
     body: new URLSearchParams({ client_id: env.YT_CLIENT_ID.trim(), client_secret: env.YT_CLIENT_SECRET.trim(), refresh_token: env.YT_REFRESH_TOKEN.trim(), grant_type: 'refresh_token' }),
@@ -48,10 +53,16 @@ async function login(env) {
 
 const get = async (path, token) => (await call(`${API}/${path}`, {}, token)).json();
 
+/** 記録はだれでも見られるので、違うチャンネルの名前や動画は書かずに止める。 */
+export function own(c) {
+  if (c.id !== CHANNEL) throw Error(/とうがらし/.test(c.snippet?.title) ? `名前は合うが、別のチャンネル（${c.id}）につながっている` : 'とうがらしGAMES🌶️ではないチャンネルにつながっている');
+  return c;
+}
+
 async function channel(token) {
   const c = (await get('channels?part=snippet,contentDetails&mine=true', token)).items?.[0];
   if (!c) throw Error('このアカウントにチャンネルがない');
-  return c;
+  return own(c);
 }
 
 async function recent(token, c, n) {
