@@ -45,7 +45,7 @@ h1{margin:0 auto 8px;font:clamp(38px,12.4vw,62px)/1.15 "Rampart One","Yusei Magi
 [hidden]{display:none!important}
 #say{position:fixed;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 </style>
-<script src="../lib/tg-record.js" data-home="tl" data-home-url="../yuenchi/"></script>
+<script src="../lib/tg-record.js" data-home="tl" data-home-sub="../yuenchi/|ゆうえんちへ"></script>
 <script src="line.js"></script>
 </head>
 <body>
@@ -183,7 +183,6 @@ const WETTALK=['傘、忘れた','そっち入れて','ぬれても乗る','靴�
  requestAnimationFrame(frame)}
 addEventListener('resize',size);document.addEventListener('visibilitychange',()=>{last=0;hold.clear()});
 size();
-addEventListener('DOMContentLoaded',()=>{const h=TG.home.el;if(h){h.textContent='ゆうえんちへ';h.setAttribute('aria-label','ゆうやけ遊園地へ戻る');TG.home.place()}});
 if(location.hostname==='localhost')window.__g={get S(){return S},get G(){return G},get OX(){return OX},get OY(){return OY}}; /* 動作確認用 */
 requestAnimationFrame(frame);
 }

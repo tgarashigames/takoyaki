@@ -44,7 +44,7 @@ button:disabled{opacity:.6;cursor:default}
 ruby{ruby-align:center}rt{font-size:.56em;line-height:1.1;letter-spacing:0;font-weight:400;opacity:.85;user-select:none;-webkit-user-select:none}.card p,.page p{line-height:1.95}#say{line-height:1.95}
 #view{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
 #top{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:start;gap:8px;padding:12px 16px;pointer-events:none}
-#top h2{font-size:18px;font-weight:500;margin:8px 0 0;text-shadow:0 1px 8px #000}
+#top h2{font-size:18px;font-weight:500;margin:8px 0 0 44px;text-shadow:0 1px 8px #000}
 #top div{display:flex;gap:8px}#top button{pointer-events:auto}
 #top button{padding-inline:12px}#hint.nudge{border-color:var(--gold);color:var(--gold);animation:nudge 2.4s ease-in-out infinite}@keyframes nudge{50%{opacity:.55}}
 #bottom{position:fixed;left:0;right:0;bottom:0;padding:26px 16px 30px;background:linear-gradient(transparent,rgba(8,9,20,.9) 34%);pointer-events:none}
@@ -86,7 +86,7 @@ ruby{ruby-align:center}rt{font-size:.56em;line-height:1.1;letter-spacing:0;font-
 .col{display:grid;gap:10px;margin-top:12px}.col>*{width:100%}a.btn{display:grid;place-items:center;text-decoration:none;color:var(--ink);background:var(--glass);border:1px solid rgba(233,183,101,.45);border-radius:4px;min-height:44px;padding:6px 16px}.site{margin:14px 0 0!important}.site a,.link{color:var(--dim);background:none;border:0;font:inherit;font-size:15px;min-height:44px;display:inline-grid;place-items:center;text-decoration:underline;text-underline-offset:4px;padding:0 12px}#menuB{display:grid;place-items:center;padding:0;width:44px}#top>div{display:flex;gap:8px}
 </style>
 <div id="load" role="status"><div><i></i><p id="loadT">読み込んでいます</p><b><s id="loadB"></s></b></div></div>
-<script src="../lib/tg-record.js" data-home="off"></script>
+<script src="../lib/tg-record.js" data-home="tl" data-home-play="#title[hidden]"></script>
 <div id="title" class="veil"><div>
 <h1>影だけの美術館</h1>
 <p>展示品は消え、影だけが残った。<br>ランプを動かし、影に形を返して外へ出よう。</p>
@@ -355,6 +355,7 @@ let hum=null;const bgm=(()=>{const CUES={title:{at:0,end:78.6,vol:.62,cut:16000,
   /* silence, and it stays silent until the next cue */
   rest(){cue=null;if(!AC)return;cutOff(.8);ramp(hum.gain,1,1)},stop(d=.03){cue=null;if(!AC)return;cutOff(d);ramp(hum.gain,0,d)},wake(){if(cue){const c=cue;cue=null;api.play(c)}}};return api})();
 document.addEventListener('visibilitychange',()=>{if(AC)document.hidden?AC.suspend():AC.resume()});
+addEventListener('pagehide',()=>{if(playing&&!busy&&!film)save()});
 window.addEventListener('pointerdown',()=>{if(AC&&AC.state!=='running'&&!document.hidden)AC.resume()},true);
 function tone(f,t=0,d=2,v=.2,type='sine'){if(!AC)return;const o=AC.createOscillator(),g=AC.createGain(),s=AC.currentTime+t;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(v,s+.01);g.gain.exponentialRampToValueAtTime(.0001,s+d);o.connect(g).connect(out);o.start(s);o.stop(s+d+.1)}
 /* recordings (CC0), each already standing in the hall. t: seconds from now, v: loudness, at: start inside the sound, r: rate */

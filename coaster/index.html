@@ -33,12 +33,13 @@ body{font:16px/1.4 "Dela Gothic One","Hiragino Kaku Gothic StdN","Noto Sans JP",
 .b:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
 .b:focus-visible{outline:4px solid var(--red);outline-offset:2px}
 #snd{top:calc(10px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));font-size:12px;min-height:36px;padding:0 11px}
-#back{top:calc(10px + env(safe-area-inset-top));left:calc(10px + env(safe-area-inset-left));font-size:13px;min-height:36px;padding:0 12px}
+#back{bottom:calc(12px + env(safe-area-inset-bottom));left:calc(10px + env(safe-area-inset-left));font-size:13px;min-height:36px;padding:0 12px}
 #book{top:calc(10px + env(safe-area-inset-top));right:calc(98px + env(safe-area-inset-right));font-size:12px;min-height:36px;padding:0 11px;background:var(--yel)}
 #bar{position:fixed;left:50%;transform:translateX(-50%);width:min(100%,410px);bottom:calc(12px + env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr 1fr;gap:9px 8px;padding:0 10px}
 #bar .b{position:static;padding:0 6px}
 #again{background:var(--red);color:#fff;grid-column:1/-1;font-size:20px;min-height:52px}
 #cp{background:#0f0f14;color:#fff}
+@media (max-width:359px){#book{right:calc(82px + env(safe-area-inset-right));padding:0 8px}#back{bottom:calc(58px + env(safe-area-inset-bottom))}}
 @media (max-height:699px){#bar{grid-template-columns:repeat(4,1fr);gap:8px 6px}#bar .b{font-size:12px;padding:0 2px}#bar #again{font-size:19px}}
 @media (orientation:landscape) and (max-height:559px){#bar{width:min(100%,780px);grid-template-columns:1.3fr 1fr 1fr 1fr 1fr}#again{grid-column:auto;font-size:16px;min-height:42px}#bar .b{font-size:13px}#bar #again{font-size:16px}}
 #bookD{width:min(calc(100% - 20px),440px);max-height:min(86%,760px);overflow:auto;padding:0 14px 16px;color:var(--ink);background:var(--pap);border:4px solid var(--ink);border-radius:18px;overscroll-behavior:contain}
@@ -63,7 +64,7 @@ body{font:16px/1.4 "Dela Gothic One","Hiragino Kaku Gothic StdN","Noto Sans JP",
 [hidden]{display:none!important}
 #say{position:fixed;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 </style>
-<script src="../lib/tg-record.js" data-home="off"></script>
+<script src="../lib/tg-record.js" data-home="tl" data-home-mini="-88,10"></script>
 <script src="places.js?v=1225"></script>
 <script src="riders.js?v=1226"></script>
 <script src="ride3d.js?v=1226"></script>
@@ -441,14 +442,14 @@ const LINES=[
  [IT_SKIP,6.3,'en','では、いってらっしゃい！']
 ];
 function intro(short){
- resetWorld();G.state='intro';G.t=0;paused=false;bar.hidden=true;back.hidden=false;$('book').hidden=false;R=null;bgmOff();
+ resetWorld();G.state='intro';G.t=0;paused=false;bar.hidden=true;back.hidden=false;TG.home.show();$('book').hidden=false;R=null;bgmOff();
  G.short=!!short;G.it=short?IT_AGAIN:0;G.againLine=short?pick(AGAIN):'';camX=short?-Math.min(64*K,W*.16):-W*.6;
  say.textContent=short?'もう一回。まもなく出発':'つぎたしコースター。オープニング中。タップでとばせます';
  last=performance.now();
 }
 function skipIntro(){if(G.it<IT_SKIP)G.it=IT_SKIP}
 function depart(){
- G.state='play';back.hidden=true;$('book').hidden=true;bgmOn();
+ G.state='play';back.hidden=true;TG.home.hide();$('book').hidden=true;bgmOn();
  car.v=40*K;rec.start();startRumble();SFX.bell();SFX.go();
  G.tr={t:'出発進行！',p:0,n:0,col:YEL,age:0};
  say.textContent='出発。指でなぞってレールを描き足そう';
@@ -632,7 +633,7 @@ function result(){
  const score=base+bonusPts;
  const r=rec.finish(score);
  R={dist,top,fun,avg,inT,fear,spd,avgTen,base,bonus:bonusPts,score,title:rankOf(score),best:r&&r.best,isNew:r&&r.isNew,age:0,ck:ST.ck||'end'};
- bar.hidden=false;back.hidden=false;
+ bar.hidden=false;TG.home.show();
  say.textContent=`${PL.nameAt(dist)}まで来た。${ST.cause}。園長「${CAUSE[R.ck].say}」距離${dist}メートル、平均時速${avg}キロ、恐怖${avgTen}ポイントで基本点${base}点。技ボーナス${bonusPts}点。合計${score}点。${R.title}。`;
 }
 $('again').addEventListener('click',()=>intro(true));
@@ -1158,7 +1159,7 @@ function recAt(t){/* 記録の中から時刻tの位置（なめらかに） */
 const playEnd=()=>{for(let i=REC.length-1;i>=0;i--)if(!REC[i].c)return REC[i].t;return 0};
 function openSide(keep){
  if(REC.length<10){toast('記録が短すぎて動画にできません');return}
- G.state='side';bar.hidden=true;rbar.hidden=true;rstop.hidden=true;sbar.hidden=false;back.hidden=true;
+ G.state='side';bar.hidden=true;rbar.hidden=true;rstop.hidden=true;sbar.hidden=false;back.hidden=true;TG.home.hide();
  SV.T=REC[REC.length-1].t;SV.dur=Math.min(30,SV.T);
  let mn=1e9,mx=-1e9;for(const p of FULL){mn=Math.min(mn,p.x);mx=Math.max(mx,p.x)}for(const p of REC){mn=Math.min(mn,p.x);mx=Math.max(mx,p.x)}
  SV.minX=mn;SV.maxX=mx;
@@ -1272,14 +1273,14 @@ async function shareVid(){if(!RD.blob)return;const ext=RD.blob.type.includes('mp
  toast(ext==='webm'?'動画を保存しました（Xにはmp4が必要なことがあります）':'動画を保存しました。Xの画面で動画を添えてね')}
 function saveVid(){if(!RD.blob)return;const ext=RD.blob.type.includes('mp4')?'mp4':'webm',a=document.createElement('a');a.href=URL.createObjectURL(RD.blob);a.download=`tsugitashi-coaster.${ext}`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},5000)}
 $('rv').addEventListener('click',()=>openSide(false));
-$('sback').addEventListener('click',()=>{G.state='result';sbar.hidden=true;bar.hidden=false;back.hidden=false});
+$('sback').addEventListener('click',()=>{G.state='result';sbar.hidden=true;bar.hidden=false;TG.home.show()});
 $('go3d').addEventListener('click',()=>{ac();startRide()});
 rstop.addEventListener('click',()=>endRide(true));
 $('rshare').addEventListener('click',shareVid);
 $('rsave').addEventListener('click',saveVid);
 $('ragain').addEventListener('click',()=>{ac();startRide()});
 $('rsel').addEventListener('click',()=>{rbar.hidden=true;openSide(true)});
-$('rback').addEventListener('click',()=>{rbar.hidden=true;G.state='result';bar.hidden=false;back.hidden=false});
+$('rback').addEventListener('click',()=>{rbar.hidden=true;G.state='result';bar.hidden=false;TG.home.show()});
 ['pointerdown','pointerup','touchstart'].forEach(t=>{sbar.addEventListener(t,e=>e.stopPropagation());rbar.addEventListener(t,e=>e.stopPropagation());rstop.addEventListener(t,e=>e.stopPropagation())});
 
 intro(false);
