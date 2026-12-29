@@ -37,11 +37,11 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
 <div id="box"><canvas id="c" aria-label="靴の中。かかとを上げた足の下に、小石がひとつある"></canvas>
 <div id="hint" class="t" role="status"></div><div id="end" class="t" role="status"><div id="txt"></div><button id="share">シェア</button><button id="rank">ランキング</button><button id="again">もう一度</button></div>
 <div id="left"></div><button id="mute">音を消す</button><div id="pic" role="dialog" aria-label="結果の画像"><img alt="結果の画像"><p>画像を長押しすると保存できます。</p><button id="shut">閉じる</button></div><div id="err">この端末では表示できませんでした。</div></div>
-<script src="../lib/tg-record.js" data-home="tl"></script><script src="peb.js"></script><script src="gl.js"></script><script src="snd.js"></script>
+<script src="../lib/tg-record.js" data-home="tl"></script><script src="../lib/tg-lang.js"></script><script src="lang.js"></script><script src="peb.js"></script><script src="gl.js"></script><script src="snd.js"></script>
 <script>{
-const $ = i => document.getElementById(i), box = $('box'), cv = $('c'), cl = (v, a, b) => Math.min(b, Math.max(a, v)), ss = (a, b, x) => { x = cl((x - a)/(b - a), 0, 1); return x*x*(3 - 2*x); }, rnd = (a, b) => a + (b - a)*Math.random(), ease = (dt, k) => 1 - Math.exp(-dt*k), mix = (a, b, t) => a + (b - a)*t;
-const rec = window.TG ? TG.game('koishi', {title: '靴の中の小石', order: 'low', rank: s => Math.max(1, Math.round(s*10)), unrank: r => r/10, format: s => s == null ? '―' : s.toFixed(1) + '秒'}) : null;   // 記録は、待ち合わせに着くまでの秒数
-if (rec) $('share').textContent = 'Xにシェア'; else $('rank').hidden = true;
+const $ = i => document.getElementById(i), box = $('box'), cv = $('c'), cl = (v, a, b) => Math.min(b, Math.max(a, v)), ss = (a, b, x) => { x = cl((x - a)/(b - a), 0, 1); return x*x*(3 - 2*x); }, rnd = (a, b) => a + (b - a)*Math.random(), ease = (dt, k) => 1 - Math.exp(-dt*k), mix = (a, b, t) => a + (b - a)*t, L = TGL.t;
+const rec = window.TG ? TG.game('koishi', {title: L`靴の中の小石`, tags: TGL.tags('신발속돌멩이', 'PebbleInMyShoe'), order: 'low', rank: s => Math.max(1, Math.round(s*10)), unrank: r => r/10, format: s => s == null ? '―' : L`${s.toFixed(1)}秒`}) : null;   // 記録は、待ち合わせに着くまでの秒数
+if (rec) $('share').textContent = L`Xにシェア`; else $('rank').hidden = true;
 const snd = KoishiSnd(), buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
 // 難しさ。g=小石にかかる重力 max=靴を傾けられる角度 stand=片足で立っていられる秒数 sway=ふらつき ouch=これ以上はみ出すと痛い(cm) pains=がまんできる回数 land=着地のゆれ
 const LV = {g: 260, max: .56, stand: 18, sway: .15, ouch: .19, pains: 3, land: 14,
@@ -51,7 +51,7 @@ let gl, pb, lum, S, ptr = null, last = 0, muted = false, slow = 16, late = 0, qu
 const st = {time: 0, lift: 0, up: 0, dent: 0, pp: [0, 0, 0], pr: null, pe: [0, 0, 0], cam: [0, 0, 0], look: [0, 0, 0], roll: 0, fov: 1, near: 3, focus: 12, blur: 1, exp: 1, dark: 0, hurt: 0, toShoe: v => tilt(v, S.r, S.p)};
 const tilt = (v, r, p) => { const c = Math.cos(p), s = Math.sin(p), y = v[1]*c - v[2]*s, z = v[1]*s + v[2]*c, C = Math.cos(r), D = Math.sin(r); return [v[0]*C - z*D, y, v[0]*D + z*C]; };
 function reset() { nth++; S = {n: 0, next: 5 + (rnd(0, 3) | 0), trip: false, ph_: 0, shown: 0, wh: 0, pace: 0, won: false, ct: 0, cv: 0, cn: 3, cs: Math.random() < .5 ? -1 : 1, tw: 0, mode: 'in', t: 0, r: 0, p: 0, gr: 0, gp: 0, vr: 0, vp: 0, air: 0, steps: 0, pains: 0, clk: 0, held: false, hint: 0, close: 0, tap: 0, shake: 0, up: 0, eye: 1, ph: rnd(0, 9)}; pb.put(rnd(.2, 1.5), rnd(4.6, 5.6)); Object.assign(st, {lift: 0, up: 0, dent: 0, dark: 1, hurt: 0}); $('end').classList.remove('on'); hint(); count(); }
-const left = () => LV.goal - S.n, sec = v => v.toFixed(1) + '秒', count = () => { const h = `待ち合わせまで、あと${left()}歩` + (S.started ? `　${sec(S.clk)}` : ''); if (h !== S.lt) $('left').textContent = S.lt = h; };
+const left = () => LV.goal - S.n, sec = v => L`${v.toFixed(1)}秒`, count = () => { const h = L`待ち合わせまで、あと${left()}歩` + (S.started ? `　${sec(S.clk)}` : ''); if (h !== S.lt) $('left').textContent = S.lt = h; };
 const note = (h, sec = 2.6) => { hint(h); S.nt = sec; };   // 少しだけ出す言葉
 const hint = h => { $('hint').classList.toggle('on', !!h); if (h) $('hint').innerHTML = h; };
 function stepDown() { if (S.mode !== 'play') return; S.mode = 'down'; S.t = 0; S.steps++; S.land = false; S.held = false; ptr = null; hint(); if (S.hint === 1.5) S.hint = 2; }
@@ -74,17 +74,17 @@ function walk(dt, B) {
   const gap = pb.press(true) - Math.tan(st.lift*.2443)*(22.5 - B.p[1]) + LV.wall*ss(LV.edge, LV.edge - .75, B.p[0]) + .4*ss(8.4, 7.2, B.p[1]) + .4*ss(14.2, 15.6, B.p[1]), lim = mix(LV.loose, LV.tight, Math.min(S.n/LV.goal, 1.5)); if (gap > lim) return hurt(gap);
   // 土踏まずの奥、前、後ろのはしに寄せておくだけでは、はさまって痛い（上の gap）
   if (gap > lim - .10 && S.tw <= 0 && q > .5) { S.tw = .8; st.hurt = .35; S.shake = .8; snd.peb(.8); buzz([12, 20, 12]); } S.tw -= dt;   // もう少しで痛い
-  if (q >= 1) { S.ph_ = 0; S.n++; count(); S.trip = S.n >= S.next; if (S.trip) { S.next = S.n + 4 + (rnd(0, 4) | 0); } if (left() <= 0) return arrive(); if (S.n >= S.cn) { S.cs = -S.cs; S.ct = S.cs*rnd(.6, 1); S.cn = S.n + 2 + (rnd(0, 3) | 0); if (!S.cw) { S.cw = 1; note('道が傾いている。<br>低いほうへ転がるので、逆に傾けて支える。', 3.4); } } if (S.n === 10) note('下り坂。'); if (S.trip && !(S.nt > 0)) note('段差。', 1.1); }
+  if (q >= 1) { S.ph_ = 0; S.n++; count(); S.trip = S.n >= S.next; if (S.trip) { S.next = S.n + 4 + (rnd(0, 4) | 0); } if (left() <= 0) return arrive(); if (S.n >= S.cn) { S.cs = -S.cs; S.ct = S.cs*rnd(.6, 1); S.cn = S.n + 2 + (rnd(0, 3) | 0); if (!S.cw) { S.cw = 1; note(L`道が傾いている。<br>低いほうへ転がるので、逆に傾けて支える。`, 3.4); } } if (S.n === 10) note(L`下り坂。`); if (S.trip && !(S.nt > 0)) note('段差。', 1.1); }
 }
 function arrive() { snd.good(); buzz([10, 40, 20]); S.won = true; lose(); }
 function step(dt) {
   if (S.started && S.mode !== 'off') { S.clk += dt; count(); }
   if (S.nt > 0 && (S.nt -= dt) <= 0) hint();
   st.time += dt; S.t += dt; const B = pb.B, m = S.mode; let hold = false;
-  if (m === 'in') { st.lift += (ss(.5, 1.9, S.t) - st.lift)*ease(dt, 9); if (S.t > 2.1) { S.mode = 'play'; S.t = 0; if (S.hint < 1) { S.hint = 1; hint('靴に、小石が入った。<br>指を動かすと、靴が傾く。<br>離すと、踏む。'); } } }
+  if (m === 'in') { st.lift += (ss(.5, 1.9, S.t) - st.lift)*ease(dt, 9); if (S.t > 2.1) { S.mode = 'play'; S.t = 0; if (S.hint < 1) { S.hint = 1; hint(L`靴に、小石が入った。<br>指を動かすと、靴が傾く。<br>離すと、踏む。`); } } }
   if (m === 'play') {
     st.lift += (1 - st.lift)*ease(dt, 8); if (S.started) { S.air += dt; if (S.air > LV.stand) stepDown(); }
-    if (S.hint === 1 && S.moved > .6) { S.hint = 1.5; hint('軽くたたくと、つま先をトントン。'); S.ht = st.time; } if (S.hint === 1.5 && st.time - S.ht > 4) { S.hint = 2; hint(); }
+    if (S.hint === 1 && S.moved > .6) { S.hint = 1.5; hint(L`軽くたたくと、つま先をトントン。`); S.ht = st.time; } if (S.hint === 1.5 && st.time - S.ht > 4) { S.hint = 2; hint(); }
   }
   // 片足で立っているので、だんだんふらつく
   const w = m === 'play' ? LV.sway*ss(4, LV.stand, S.air) + .010 : 0, t = st.time + S.ph, sr = w*(Math.sin(t*2.1) + .6*Math.sin(t*3.7 + 1)), sp = w*.7*(Math.sin(t*1.7 + 2) + .6*Math.sin(t*4.3));
@@ -95,13 +95,13 @@ function step(dt) {
     if (!S.land && S.t > .60) { S.land = true; snd.down(); buzz(14); S.shake = .6; if (B.on) { B.v[2] += LV.land; B.v[0] += rnd(-2, 2); } }
     const over = pb.press(true), room = Math.tan(st.lift*.2443)*(22.5 - B.p[1]); 
     if (over - room > LV.ouch) hurt(over);
-    else if (S.t > 1.25) { S.mode = 'walk'; S.t = 0; S.ph_ = 0; S.pace = 0; if (!S.pains) S.n++; count(); if (left() <= 0) arrive(); else if (!S.wh) { S.wh = 1; note('痛くない。このまま歩く。<br>前に傾けると、早足になる。', 4.2); } }
+    else if (S.t > 1.25) { S.mode = 'walk'; S.t = 0; S.ph_ = 0; S.pace = 0; if (!S.pains) S.n++; count(); if (left() <= 0) arrive(); else if (!S.wh) { S.wh = 1; note(L`痛くない。このまま歩く。<br>前に傾けると、早足になる。`, 4.2); } }
   }
   if (m === 'walk') walk(dt, B); else if (m === 'play' && B.on) { const f = Math.exp(-dt*LV.grass); B.v[0] *= f; B.v[1] *= f; }
   if (m === 'pain') { // 踏んだ瞬間に痛くて、かかとが跳ね上がる
     hold = S.t < .32; const q = Math.exp(-(((S.t - .10)/.13)**2)); st.lift = S.t < .32 ? S.l0*(1 - .5*q) : mix(S.l0, 1, ss(.32, .75, S.t)); st.hurt = Math.exp(-S.t*2.4); st.dark = .55*q; if (S.t > .45) S.close += (0 - S.close)*ease(dt, 4);
     if (S.t >= .32 && !S.pop) { S.pop = true; if (B.p[1] > 16.5) B.v[1] -= rnd(12, 22); B.v[2] += rnd(12, 20); B.v[0] += rnd(-9, 9); B.v[1] += rnd(-10, 6); }
-    if (S.t > 1.1) { S.pop = false; S.air = 0; S.t = 0; if (S.pains >= LV.pains) lose(); else { S.mode = 'play'; if (!S.told) { S.told = 1; S.hint = 2; note('土踏まずなら、痛くない。<br>軽くたたくと、つま先をトントン。', 4.5); } } } } else st.hurt *= Math.exp(-dt*3);
+    if (S.t > 1.1) { S.pop = false; S.air = 0; S.t = 0; if (S.pains >= LV.pains) lose(); else { S.mode = 'play'; if (!S.told) { S.told = 1; S.hint = 2; note(L`土踏まずなら、痛くない。<br>軽くたたくと、つま先をトントン。`, 4.5); } } } } else st.hurt *= Math.exp(-dt*3);
   if (m === 'off') { S.up += (ss(.0, 1.5, S.t)*17 - S.up)*ease(dt, 7); st.lift += (1 - st.lift)*ease(dt, 6); S.close += (0 - S.close)*ease(dt, 4); } st.up = S.up;
   S.cv += ((m === 'walk' ? S.ct : 0) - S.cv)*ease(dt, 2.5);
   // 小石
@@ -127,18 +127,18 @@ function shoot() { const k = S.mode === 'pain' && S.t > .42 ? 'p' + S.pains : S.
 function card() {
   const c = document.createElement('canvas'), g = c.getContext('2d'), F = '"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",sans-serif'; c.width = 1200; c.height = 675; g.fillStyle = '#131517'; g.fillRect(0, 0, 1200, 675); g.drawImage(pic, 0, 0);
   const t = (s, y, px, w, col = '#f4f1ea') => { let q = px; do g.font = `${w} ${q}px ${F}`; while (g.measureText(s).width > 662 && --q > 20); g.fillStyle = col; g.fillText(s, 478, y); };
-  if (S.won) { t(sec(S.clk), 238, 150, 700); t('待ち合わせに、', 352, 64, 600); t('間に合った。', 434, 64, 600); t('小石は、靴に入ったまま。', 520, 40, 500, '#ddd9cf'); }
-  else { t(`${S.n}歩で、`, 208, 120, 700); t('靴を脱いだ。', 338, 100, 700); t('待ち合わせまで、', 440, 48, 500, '#ddd9cf'); t(`あと${left()}歩。`, 508, 56, 600, '#ddd9cf'); }
-  t('靴の中の小石', 624, 32, 600, '#c9c6bd'); return c;
+  if (S.won) { t(sec(S.clk), 238, 150, 700); t(L`待ち合わせに、`, 352, 64, 600); t(L`間に合った。`, 434, 64, 600); t(L`小石は、靴に入ったまま。`, 520, 40, 500, '#ddd9cf'); }
+  else { t(L`${S.n}歩で、`, 208, 120, 700); t(L`靴を脱いだ。`, 338, 100, 700); t(L`待ち合わせまで、`, 440, 48, 500, '#ddd9cf'); t(L`あと${left()}歩。`, 508, 56, 600, '#ddd9cf'); }
+  t(L`靴の中の小石`, 624, 32, 600, '#c9c6bd'); return c;
 }
-const line = () => S.won ? `靴に小石が入ったまま30歩あるいて、${sec(S.clk)}で待ち合わせに着いた。` : `靴に小石が入ったまま歩いて、${S.n}歩で靴を脱いだ。待ち合わせまで、あと${left()}歩だった。`;
+const line = () => S.won ? L`靴に小石が入ったまま30歩あるいて、${sec(S.clk)}で待ち合わせに着いた。` : L`靴に小石が入ったまま歩いて、${S.n}歩で靴を脱いだ。待ち合わせまで、あと${left()}歩だった。`;
 $('rank').onclick = () => rec && TG.ui.ranking(rec);
 if (rec && TG.ui.next) TG.ui.next(rec, $('end'));
 $('share').onclick = () => { const c = card(); if (rec) return rec.share(line(), {image: c}); $('pic').querySelector('img').src = c.toDataURL('image/jpeg', .93); $('pic').classList.add('on'); };
 $('shut').onclick = () => $('pic').classList.remove('on');
 function lose() { S.mode = 'off'; S.t = 0; $('left').textContent = ''; const s = S; ptr = null; hint(); setTimeout(() => { if (s !== S) return;
-  const q = rec ? rec.finish(S.won ? S.clk : null) : {}, best = q.isNew && !q.firstRecord ? '自己ベスト更新。' : q.best != null && !q.isNew ? `自己ベストは、${sec(q.best)}。` : '';
-  $('txt').innerHTML = (S.won ? `<b>${sec(S.clk)}</b>待ち合わせに、間に合った。` : `<b>${S.n}歩</b>靴を脱いだ。待ち合わせまで、あと${left()}歩。`) + `<br>${best}`; $('end').classList.add('on'); }, 2300); }
+  const q = rec ? rec.finish(S.won ? S.clk : null) : {}, best = q.isNew && !q.firstRecord ? L`自己ベスト更新。` : q.best != null && !q.isNew ? L`自己ベストは、${sec(q.best)}。` : '';
+  $('txt').innerHTML = (S.won ? L`<b>${sec(S.clk)}</b>待ち合わせに、間に合った。` : L`<b>${S.n}歩</b>靴を脱いだ。待ち合わせまで、あと${left()}歩。`) + `<br>${best}`; $('end').classList.add('on'); }, 2300); }
 const begin = () => { if (!S.started) { S.started = true; if (rec) rec.start(); } };
 // 指：置いたところから動かしたぶんだけ、靴が傾く
 let o = null; cv.addEventListener('pointerdown', e => { e.preventDefault(); snd.start(); if (ptr !== null || !gl || (S.mode !== 'play' && S.mode !== 'walk')) return; ptr = e.pointerId; try { cv.setPointerCapture(ptr); } catch (_) {} o = [e.clientX, e.clientY, performance.now(), 0]; });
@@ -147,7 +147,7 @@ const up = e => { if (e.pointerId !== ptr) return; ptr = null; if (S.mode === 'w
 ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(n => cv.addEventListener(n, up)); cv.addEventListener('contextmenu', e => e.preventDefault());
 function frame(now) { const raw = now - last, dt = cl(raw/1000, .001, .034); last = now; if (raw < 200) { slow += (raw - slow)*.05; if (slow > 24 && qual > .45 && ++late > 30) { late = 0; slow = 16; qual *= .82; fit(); } else if (slow <= 24) late = 0; } step(dt); if (!document.hidden) { gl.draw(st); shoot(); } requestAnimationFrame(frame); }
 function fit() { const b = box.getBoundingClientRect(); if (b.width < 2) return; gl.resize(b.width, b.height, Math.min(window.devicePixelRatio || 1, 2)*qual); }
-$('again').onclick = reset; $('mute').onclick = () => { muted = !muted; snd.mute(muted); $('mute').textContent = muted ? '音を出す' : '音を消す'; };
+$('again').onclick = reset; $('mute').onclick = () => { muted = !muted; snd.mute(muted); $('mute').textContent = muted ? L`音を出す` : L`音を消す`; };
 const img = u => new Promise((ok, ng) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ng(Error(u)); i.src = u; }), A = window.KOISHI || {shape: 'img/shape.json', knit: 'img/knit.webp', sole: 'img/sole.webp', mesh: 'img/mesh.webp'};
 Promise.all([typeof A.shape === 'string' ? fetch(A.shape).then(r => r.json()) : A.shape, ...['knit', 'sole', 'mesh'].map(n => img(A[n]))]).then(([m, knit, sole, mesh]) => {
   const b = Uint8Array.from(atob(m.bin), c => c.charCodeAt(0)).buffer, T = (k, C) => new C(b, m.b[k][0], m.b[k][1]); lum = [0, 1, 2].map(i => T('gl' + i, Uint8Array)); pb = Pebble({h: T('gh', Int16Array), d: T('gd', Int16Array), s: T('gs', Int16Array)}); gl = KoishiGL(cv, m, b, {knit, sole, mesh}, pb.mesh); if (!gl) throw Error('webgl2'); reset(); fit(); new ResizeObserver(fit).observe(box); box.classList.add('on');

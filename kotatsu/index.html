@@ -43,13 +43,13 @@ button:focus-visible{outline:2px solid currentColor}
 </style></head><body>
 <div id="box"><canvas id="c" aria-label="赤い光のこたつの中に足が伸びていて、奥にリモコンがある"></canvas>
 <div id="end" role="status"><div id="txt"></div><button id="share">シェア</button><button id="again">もう一度</button><button id="rank" hidden>ランキング</button></div><button id="mute">音を消す</button><div id="pic" role="dialog" aria-label="結果の画像"><img alt="結果の画像"><p>画像を長押しすると保存できます。</p><button id="shut">閉じる</button></div><div id="err">この端末では表示できませんでした。</div></div>
-<script src="../lib/tg-record.js" data-home="tl"></script><script src="leg.js"></script><script src="gl.js"></script><script src="snd.js"></script>
+<script src="../lib/tg-record.js" data-home="tl"></script><script src="../lib/tg-lang.js"></script><script src="lang.js"></script><script src="leg.js"></script><script src="gl.js"></script><script src="snd.js"></script>
 <script>{
-const $ = i => document.getElementById(i), box = $('box'), cv = $('c');
+const $ = i => document.getElementById(i), box = $('box'), cv = $('c'), L = TGL.t;
 const cl = (v, a, b) => Math.min(b, Math.max(a, v)), ss = (a, b, x) => { x = cl((x - a)/(b - a), 0, 1); return x*x*(3 - 2*x); }, rnd = (a, b) => a + (b - a)*Math.random(), ease = (dt, k) => 1 - Math.exp(-dt*k);
-const rec = window.TG ? TG.game('kotatsu', {title: 'こたつ', order: 'low', rank: s => Math.max(1, Math.round(s*10)), unrank: r => r/10, format: s => s == null ? '―' : s.toFixed(1) + '秒'}) : null;
+const rec = window.TG ? TG.game('kotatsu', {title: L`こたつ`, tags: TGL.tags('코타츠', 'Kotatsu'), order: 'low', rank: s => Math.max(1, Math.round(s*10)), unrank: r => r/10, format: s => s == null ? '―' : L`${s.toFixed(1)}秒`}) : null;
 if (rec && TG.ui.next) TG.ui.next(rec, $('end'));
-if (rec) { $('share').textContent = 'Xにシェア'; $('rank').hidden = false; $('rank').onclick = () => TG.ui.ranking(rec); }
+if (rec) { $('share').textContent = L`Xにシェア`; $('rank').hidden = false; $('rank').onclick = () => TG.ui.ranking(rec); }
 const snd = KotatsuSnd(), buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
 // 難しさ。grip=指の力 creep=足の指が表面で滑る割合 fast=これより速いと指が離れる(cm/s) reach=腰が前へ出られる限界 stretch=伸ばすと足がつる速さ work=引く疲れ haul=座布団を引く疲れ heal=休むと戻る速さ tire=休んでも戻らない疲れの割合
 const LV = {grip: 520, creep: .7, fast: 27, reach: -10, rest: -40, squirt: 1, stretch: .24, work: .09, haul: .34, heal: .15, tire: .36};
@@ -175,9 +175,9 @@ function step(dt) {
   }
   st.rx = r.x; st.ry = r.y; st.ra = r.a; build(dt);
 }
-const sec = () => Math.max(1, Math.round(S.clk*10))/10, tm = s => `${s.toFixed(1)}<small>秒</small>`;   // タイムは0.1秒きざみ
-const yatto = () => nth === 1 ? '一発で。' : `${nth}回目で、やっと。`, kai = () => `${nth}回目`;   // 何回目の挑戦か
-const say = s => s.toFixed(1) + '秒';
+const sec = () => Math.max(1, Math.round(S.clk*10))/10, tm = s => `${s.toFixed(1)}<small>${L`秒`}</small>`;   // タイムは0.1秒きざみ
+const yatto = () => nth === 1 ? L`一発で。` : L`${nth}回目で、やっと。`;   // 何回目の挑戦か
+const say = s => L`${s.toFixed(1)}秒`;
 // 結果の画像に使う場面を写しておく。いちばん遠くで触れた瞬間か、足がつったところ
 const pic = document.createElement('canvas'); pic.width = 418; pic.height = 675;
 function shoot() {
@@ -187,18 +187,18 @@ function shoot() {
 function card() {
   const c = document.createElement('canvas'), g = c.getContext('2d'), F = '"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",sans-serif', x = 478; c.width = 1200; c.height = 675; g.fillStyle = '#17120e'; g.fillRect(0, 0, 1200, 675); g.drawImage(pic, 0, 0);
   const t = (s, y, px, w, col = '#f6efe2') => { let q = px; do g.font = `${w} ${q}px ${F}`; while (g.measureText(s).width > 662 && --q > 20); g.fillStyle = col; g.fillText(s, x, y); };
-  if (S.mode === 'win') { t(say(sec()) + 'かけて、', 188, 104, 700); t(`${Math.round(S.from)}cm先の`, 316, 84, 600); t('リモコンを取った。', 420, 84, 600); t(yatto(), 508, 36, 400, '#d9ccb6'); }
-  else { t('足がつった。', 208, 120, 700); t('リモコンまで、', 338, 76, 600); t(`あと${left()}cm。`, 440, 84, 600); t(`${kai()}の挑戦`, 520, 36, 400, '#d9ccb6'); }
-  t('こたつ', 624, 32, 600, '#d9ccb6'); return c;
+  if (S.mode === 'win') { t(L`${say(sec())}かけて、`, 188, 104, 700); t(L`${Math.round(S.from)}cm先の`, 316, 84, 600); t(TGL.t(['リモコンを取った。'], Math.round(S.from)), 420, 84, 600); t(yatto(), 508, 36, 400, '#d9ccb6'); }
+  else { t(L`足がつった。`, 208, 120, 700); t(L`リモコンまで、`, 338, 76, 600); t(L`あと${left()}cm。`, 440, 84, 600); t(L`${nth}回目の挑戦`, 520, 36, 400, '#d9ccb6'); }
+  t(L`こたつ`, 624, 32, 600, '#d9ccb6'); return c;
 }
 const left = () => Math.max(1, Math.round(S.r.y));
-const line = () => S.mode === 'win' ? `${say(sec())}かけて、${Math.round(S.from)}cm先のリモコンを、足の指で取った。${yatto()}` : `足がつった。リモコンまで、あと${left()}cm。`;
+const line = () => S.mode === 'win' ? L`${say(sec())}かけて、${Math.round(S.from)}cm先のリモコンを、足の指で取った。${yatto()}` : L`足がつった。リモコンまで、あと${left()}cm。`;
 $('share').onclick = () => { const c = card(); if (rec) return rec.share(line(), {image: c}); $('pic').querySelector('img').src = c.toDataURL('image/jpeg', .93); $('pic').classList.add('on'); };
 $('shut').onclick = () => $('pic').classList.remove('on');
 function finish(h, ms) { ptr = S.goal = null; const s = S, t = S.mode === 'win' ? sec() : null; if (rec) t === null ? rec.finish(null) : setTimeout(() => rec.finish(t), 1100);   // 取れた場面を見せてから、ランキングを出す
    setTimeout(() => { if (s === S) { $('txt').innerHTML = h; box.classList.add('end'); } }, ms); }
-function lose() { S.mode = 'lose'; S.end = 0; S.lost = [S.toe[0], S.toe[1]]; snd.lose(); buzz([40, 60, 90]); finish(`<b>足がつった。</b>リモコンまで、あと${left()}cm。<br>${kai()}の挑戦。`, 1500); }
-function win() { S.mode = 'win'; S.end = 0; snd.win(); buzz([10, 40, 20]); finish(`<b>${tm(sec())}</b>かけて、${Math.round(S.from)}cm先のリモコンを取った。<br>${yatto()}`, 1900); }
+function lose() { S.mode = 'lose'; S.end = 0; S.lost = [S.toe[0], S.toe[1]]; snd.lose(); buzz([40, 60, 90]); finish(L`<b>足がつった。</b>リモコンまで、あと${left()}cm。<br>${nth}回目の挑戦。`, 1500); }
+function win() { S.mode = 'win'; S.end = 0; snd.win(); buzz([10, 40, 20]); finish(L`<b>${tm(sec())}</b>かけて、${Math.round(S.from)}cm先のリモコンを取った。<br>${yatto()}`, 1900); }
 
 // 指は足の甲を持つつもり。つま先は指より少し奥に出る
 function goal(e) { const b = cv.getBoundingClientRect(), p = gl.floorAt((e.clientX - b.left)/b.width*2 - 1, 1 - (e.clientY - b.top - b.height*.062)/b.height*2); return [cl(p[0], -24, 24), cl(p[1], 1, 100)]; }
@@ -215,7 +215,7 @@ function frame(now) {
   if (S.mode !== 'play' && S.end > 12) last = 0; else requestAnimationFrame(frame);
 }
 function fit() { const b = box.getBoundingClientRect(); if (b.width < 2 || !gl) return; gl.resize(b.width, b.height, Math.min(window.devicePixelRatio || 1, 2.5)*qual); if (st.m) gl.draw(st); wake(); }
-$('again').onclick = reset; $('mute').onclick = () => { muted = !muted; snd.mute(muted); $('mute').textContent = muted ? '音を出す' : '音を消す'; };
+$('again').onclick = reset; $('mute').onclick = () => { muted = !muted; snd.mute(muted); $('mute').textContent = muted ? L`音を出す` : L`音を消す`; };
 const img = u => new Promise((ok, ng) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ng(Error(u)); i.src = u; }), A = 'img/';
 Promise.all([fetch(A + 'shape.json').then(r => r.json()), ...['floor', 'foot', 'remote', 'env'].map(n => img(A + n + '.webp'))]).then(([m, floor, foot, remote, env]) => {
   const b = Uint8Array.from(atob(m.bin), c => c.charCodeAt(0)).buffer; gl = KotatsuGL(cv, m, b, {floor, foot, remote, env}); if (!gl) throw Error('webgl2'); reset(); new ResizeObserver(fit).observe(box); fit(); box.classList.add('on');

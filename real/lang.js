@@ -1,0 +1,13 @@
+// リアル：韓国語・英語（使い方は lib/tg-lang.js）。ゲームを足したら、題名（title）と起きたこと（aru をつなげた文）もここに足す
+TGL.add({
+  'お札が戻ってくる': ['지폐가 자꾸 돌아온다', 'The Bill Comes Back'], 'お札を、受けとってくれない。': ['지폐를 안 받아 준다.', 'It won’t take my money.'],
+  '靴の中の小石': ['신발 속 돌멩이', 'Pebble in My Shoe'], '靴に、小石が入った。': ['신발에 뭐가 들어갔다.', 'There’s something in my shoe.'],
+  'こたつ': ['코타츠', 'Kotatsu'], 'リモコンに、足しか届かない。': ['리모컨에 발만 닿는다.', 'Only my foot can reach the remote.'],
+  'ラップの端、どこ': ['랩 끝, 어디?', 'Where’s the End of the Wrap?'], 'ラップの端が、消えた。': ['랩 끝이 사라졌다.', 'The end of the wrap is gone.'],
+  '遊ぶ': ['하기', 'Play'], '{0} {1}で遊ぶ': ['{0} {1} 하기', '{0} Play {1}'], '{0}時{1}分': ['{0}시 {1}분', (h, m) => `${h}:${String(m).padStart(2, '0')}`],
+  'リアル　本当に起きる、ちいさな困りごとのゲーム集': ['리얼. 진짜로 일어나는 사소한 곤란함을 모은 게임집', 'Real: games about small troubles that really happen'],
+  '目覚まし時計。回すと、部屋の光の時刻が変わる': ['알람 시계. 돌리면 방에 비치는 빛의 시각이 바뀐다', 'Alarm clock. Turn it to change the time of day in the room'],
+  'どれも無料・登録なしで、スマホでもパソコンでもすぐ遊べます。くわしい遊び方は': ['모두 무료이고 가입도 필요 없어요. 휴대폰이나 컴퓨터로 바로 할 수 있어요. 자세한 방법은 ', 'All free, no sign-up, on your phone or computer. More in '],
+  'ゲームの遊び方': ['게임 방법(일본어)', 'How to play (Japanese)'], 'にあります。': ['에 있어요.', '.'],
+  'ほかのゲームを見る': ['다른 게임 보기', 'See more games'], '運営者情報': ['운영자 정보', 'About'], 'プライバシーポリシー': ['개인정보 처리방침', 'Privacy policy'], 'お問い合わせ': ['문의', 'Contact'], '遊び方': ['게임 방법', 'How to play'], '更新履歴': ['업데이트', 'Updates']
+}, {title: ['리얼', 'Real']});

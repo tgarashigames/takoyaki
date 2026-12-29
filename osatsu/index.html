@@ -43,11 +43,11 @@ body .tg-toast{border:0;border-radius:4px;background:#ece7dc;box-shadow:0 8px 30
 </style></head><body>
 <div id="box"><canvas id="c" aria-label="夜の自販機の差し込み口に、手に持ったお札を向けている"></canvas>
 <div id="clk"></div><div id="msg" role="status"></div><div id="end" role="status"><div id="txt"></div><button id="again">もう一度</button><button id="share" hidden>Xにシェア</button><button id="rank" hidden>ランキング</button></div><button id="mute">音を消す</button><div id="err">この端末では表示できませんでした。</div></div>
-<script src="../lib/tg-record.js" data-home="tl"></script><script src="gl.js"></script><script src="snd.js"></script>
+<script src="../lib/tg-record.js" data-home="tl"></script><script src="../lib/tg-lang.js"></script><script src="lang.js"></script><script src="gl.js"></script><script src="snd.js"></script>
 <script>{
-const $ = i => document.getElementById(i), box = $('box'), cv = $('c'), msg = $('msg');
+const $ = i => document.getElementById(i), box = $('box'), cv = $('c'), msg = $('msg'), J = TGL.t;
 const cl = (v, a, b) => Math.min(b, Math.max(a, v)), rnd = (a, b) => a + (b - a)*Math.random(), ease = (dt, k) => 1 - Math.exp(-dt*k);
-const rec = window.TG ? TG.game('osatsu', {title: 'お札が戻ってくる', order: 'low', rank: s => Math.max(1, Math.round(s*100)), unrank: r => r/100, format: s => s == null ? '―' : s.toFixed(2) + '秒'}) : null;   // 0.01秒きざみのタイム
+const rec = window.TG ? TG.game('osatsu', {title: J`お札が戻ってくる`, tags: TGL.tags('지폐가자꾸돌아온다', 'TheBillComesBack'), order: 'low', rank: s => Math.max(1, Math.round(s*100)), unrank: r => r/100, format: s => s == null ? '―' : J`${s.toFixed(2)}秒`}) : null;   // 0.01秒きざみのタイム
 if (rec && TG.ui.next) TG.ui.next(rec, $('end'));
 if (rec) { $('share').hidden = $('rank').hidden = false; $('rank').onclick = () => TG.ui.ranking(rec); }
 const snd = OsatsuSnd(), buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
@@ -70,10 +70,11 @@ const say = (h, ms = 0) => { clearTimeout(sayT); if (h) msg.innerHTML = h; msg.c
 function reset() {
   const q = deal();
   S = {mode: 'in', t: 0, clk: 0, run: false, back: 0, why: '', q, n: 0, v: 0, fv: 0, vy: 0, told: {}, idle: 0, jam: false};
-  gl.crumple(Math.random); Object.assign(st, {lit: 0, lamp: .7, hide: false}); led(0); hud(); next(); ptr = null; box.classList.remove('end'); say('お札を5枚、まっすぐ入れる。<br>折れた角は、指でめくって戻す。', 6000); wake();
+  gl.crumple(Math.random); Object.assign(st, {lit: 0, lamp: .7, hide: false}); led(0); hud(); next(); ptr = null; box.classList.remove('end'); say(J`お札を5枚、まっすぐ入れる。<br>折れた角は、指でめくって戻す。`, 6000); wake();
 }
 const led = n => { st.dig = n ? [n >= 100 ? n/100 | 0 : -1, (n/10 | 0)%10, 0] : [-1, -1, 0]; };
-const hud = () => { $('clk').textContent = !S.run ? '' : `${Math.min(S.n + 1, 5)}枚目　${S.clk.toFixed(2)}秒`; };
+const modotta = () => S.back ? J`${S.back}回、戻ってきた。` : J`一度も戻ってこなかった。`;
+const hud = () => { $('clk').textContent = !S.run ? '' : J`${Math.min(S.n + 1, 5)}枚目　${S.clk.toFixed(2)}秒`; };
 function next() { // 次の1枚を手に持つ
   const b = S.q[S.n], s = b.s; S.mode = 'in'; S.t = 0; S.jam = false; S.b = b; Object.assign(st, {x: b.x*s, y: -20, ang: b.tilt*s, hide: false, flop: -.6});
   const f = c => c ? {c, th: c > 1.5 ? 2.95 : 2.5, rest: c > 1.5 ? 2.95 : 2.5} : {c: 0, th: 0, rest: 0}; st.cr = f(b.r); st.cl = f(b.l);
@@ -92,8 +93,8 @@ function shove(dx, dy, a, b) { // 指でつまんだ所 (a,b) を動かす。お
   const q = at(H(), R()); st.x += p[0] + dx - q[0]; st.y += p[1] + dy - q[1];
   // 差し込み口の左右のわく。少しのずれは、すべって入る。大きくずれると、角が当たる
   for (const [c, sg] of corners()) { const k = R(), cx = st.x + k[0]*sg*W/2, cy = st.y + k[1]*sg*W/2, o = sg*cx - GX; if (cy <= GY || o <= 0) continue;
-    if (o < .95 || cy > GY + .7) st.x -= sg*o; else { st.y -= cy - GY; S.bump = (S.bump || 0) + cy - GY; if (S.bump > 3) { S.bump = 0; bend(c, 1.1); once('edge', '角が、わくに当たって折れた。'); } } }
-  if (st.y > GY) { if (S.vy > LV.fast) { S.bump = 0; bend(Math.random() < .5 ? st.cr : st.cl, 1.2); st.y = GY - 1.6; ptr = null; once('fast', '強く突いて、先が折れた。'); return; } st.ang *= Math.exp(-d*.10); }
+    if (o < .95 || cy > GY + .7) st.x -= sg*o; else { st.y -= cy - GY; S.bump = (S.bump || 0) + cy - GY; if (S.bump > 3) { S.bump = 0; bend(c, 1.1); once('edge', J`角が、わくに当たって折れた。`); } } }
+  if (st.y > GY) { if (S.vy > LV.fast) { S.bump = 0; bend(Math.random() < .5 ? st.cr : st.cl, 1.2); st.y = GY - 1.6; ptr = null; once('fast', J`強く突いて、先が折れた。`); return; } st.ang *= Math.exp(-d*.10); }
   st.y = cl(st.y, -14, ROLL + .02); st.x = cl(st.x, -4.5, 4.5);
 }
 function bend(c, k) { c.c = Math.max(c.c, k); c.rest = c.th = Math.max(c.rest, 1.7); snd.bend(); buzz([12, 20, 12]); }
@@ -106,13 +107,13 @@ function stop(wait) { if (!S.why && S.n < 4) gl.crumple(Math.random);   // お�
 function spit() { S.mode = 'eject'; S.t = 0; S.v = 0; S.back++; snd.no(); buzz([20, 40, 20]); }
 function home() { // 先だけくわえたまま、手前に出て止まる
   S.mode = 'free'; S.jam = true; snd.motor(0); snd.clunk(.4); st.lamp = .7; st.dig = S.shown;
-  if (S.why === 'late') say(S.told.late ? '入った、と思った。' : '入った、と思った。<br>くたびれた札ほど、まっすぐ入れる。', 2400), S.told.late = 1; else say({skew: '斜めに入った。', corner: '角が折れている。'}[S.why], 2200);
+  if (S.why === 'late') say(S.told.late ? J`入った、と思った。` : J`入った、と思った。<br>くたびれた札ほど、まっすぐ入れる。`, 2400), S.told.late = 1; else say({skew: J`斜めに入った。`, corner: J`角が折れている。`}[S.why], 2200);
 }
 function accept() {
   S.n++; led(S.n*70); snd.coin(); buzz([10, 30, 20]); st.lamp = .7; if (S.n < 5) { hud(); return next(); }
   S.mode = 'win'; S.t = 0; S.run = false; st.hide = true; st.lamp = 1; snd.ok(); $('clk').textContent = ''; const s = S, t = S.time = Math.round(S.clk*100)/100;
   setTimeout(() => s === S && snd.can(), 1300);
-  setTimeout(() => { if (s !== S) return; const r = rec ? rec.finish(t) : {}; $('txt').innerHTML = `<b>${t.toFixed(2)}<small>秒</small></b>${S.back ? S.back + '回、戻ってきた。' : '一度も戻ってこなかった。'}<br>${r.isNew && !r.firstRecord ? '自己ベスト更新。' : r.best != null && !r.isNew ? `自己ベストは${r.best.toFixed(2)}秒。` : '5枚とも、入った。'}`; box.classList.add('end'); }, 1900);
+  setTimeout(() => { if (s !== S) return; const r = rec ? rec.finish(t) : {}; $('txt').innerHTML = `<b>${t.toFixed(2)}<small>${J`秒`}</small></b>${modotta()}<br>${r.isNew && !r.firstRecord ? J`自己ベスト更新。` : r.best != null && !r.isNew ? J`自己ベストは${r.best.toFixed(2)}秒。` : J`5枚とも、入った。`}`; box.classList.add('end'); }, 1900);
 }
 // 結果の画像に使う場面。戻ってきたところ。一度も戻らなければ、入れるところ
 const pic = document.createElement('canvas'); pic.width = 500; pic.height = 675;
@@ -123,9 +124,9 @@ function shoot() {
 function card() {
   const c = document.createElement('canvas'), g = c.getContext('2d'), F = '"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",sans-serif'; c.width = 1200; c.height = 675; g.fillStyle = '#121316'; g.fillRect(0, 0, 1200, 675); g.drawImage(pic, 0, 0);
   const t = (s, y, px, w, col = '#f4f0e8') => { let q = px; do g.font = `${w} ${q}px ${F}`; while (g.measureText(s).width > 590 && --q > 20); g.fillStyle = col; g.fillText(s, 556, y); };
-  t('お札5枚を、', 176, 64, 600); t(S.time.toFixed(2) + '秒', 318, 132, 700); t('で入れきった。', 416, 64, 600); t(S.back ? `${S.back}回、戻ってきた。` : '一度も戻ってこなかった。', 506, 38, 400, '#c9c4b8'); t('お札が戻ってくる', 620, 32, 600, '#c9c4b8'); return c;
+  t(J`お札5枚を、`, 176, 64, 600); t(J`${S.time.toFixed(2)}秒`, 318, 132, 700); t(J`で入れきった。`, 416, 64, 600); t(modotta(), 506, 38, 400, '#c9c4b8'); t(J`お札が戻ってくる`, 620, 32, 600, '#c9c4b8'); return c;
 }
-$('share').onclick = () => rec && rec.share(`自販機にお札5枚を入れきるまで、${S.time.toFixed(2)}秒。${S.back ? S.back + '回、戻ってきた。' : '一度も戻ってこなかった。'}`, {image: card()});
+$('share').onclick = () => rec && rec.share(J`自販機にお札5枚を入れきるまで、${S.time.toFixed(2)}秒。${modotta()}`, {image: card()});
 
 function pos(e) { const b = cv.getBoundingClientRect(); return gl.ground((e.clientX - b.left)/b.width*2 - 1, 1 - (e.clientY - b.top)/b.height*2); }
 cv.addEventListener('pointerdown', e => {
@@ -165,7 +166,7 @@ function frame(now) {
   step(dt); if (!document.hidden) { gl.draw(st); shoot(); } if (S.mode === 'win' && S.t > 5) last = 0; else requestAnimationFrame(frame);
 }
 function fit() { const b = box.getBoundingClientRect(); if (b.width < 2 || !gl) return; gl.resize(b.width, b.height, Math.min(window.devicePixelRatio || 1, 2.5)*qual); gl.draw(st); wake(); }
-$('again').onclick = reset; $('mute').onclick = () => { muted = !muted; snd.mute(muted); $('mute').textContent = muted ? '音を出す' : '音を消す'; };
+$('again').onclick = reset; $('mute').onclick = () => { muted = !muted; snd.mute(muted); $('mute').textContent = muted ? J`音を出す` : J`音を消す`; };
 const img = u => new Promise((ok, ng) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ng(Error(u)); i.src = u; });
 if (!gl) $('err').style.display = 'grid';
 else Promise.all(['idle', 'lit', 'front', 'back'].map(n => img(`img/${n}.webp`))).then(a => { gl.images(a); reset(); new ResizeObserver(fit).observe(box); fit(); box.classList.add('on'); }).catch(e => { console.error(e); $('err').style.display = 'grid'; });
