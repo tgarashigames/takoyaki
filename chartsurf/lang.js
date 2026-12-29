@@ -1,6 +1,6 @@
 // チャートサーフィン：韓国語・英語（使い方は lib/tg-lang.js）。億は、韓国語は억、英語は M（100万ドル）にする
 TGL.add({
-  '{0}。{1}。': ['{0}. {1}.', '{0}. {1}.'], '億': ['억', 'M'], 'チャートサーフィン': ['차트 서핑', 'Chart Surfing'], 'チャート': ['차트', 'CHART'], 'サーフィン': ['서핑', 'SURFING'],
+  '。': ['. ', '. '], '{0}。{1}。': ['{0}. {1}.', '{0}. {1}.'], '億': ['억', 'M'], 'チャートサーフィン': ['차트 서핑', 'Chart Surfing'], 'チャート': ['차트', 'CHART'], 'サーフィン': ['서핑', 'SURFING'],
   'チャートサーフィン。左のボタンかスペースキーでジャンプ、長押しで高く跳ぶ。右のボタンか右矢印キーで、株を買う、持っているときは売る。谷で買って山で売り、30秒の利益を競う。': ['차트 서핑. 왼쪽 버튼이나 스페이스 키로 점프, 길게 누르면 높이 뛴다. 오른쪽 버튼이나 오른쪽 화살표 키로 주식을 사고, 갖고 있을 때는 판다. 저점에 사서 고점에 팔아 30초 동안의 수익을 겨룬다.', 'Chart Surfing. Left button or Space to jump, hold to jump higher. Right button or right arrow to buy, and to sell when you own stock. Buy in the valleys, sell on the peaks, and make as much as you can in 30 seconds.'],
   // 悪材料
   '不祥事': ['스캔들', 'Scandal'], '減益': ['이익 감소', 'Profits down'], '赤字': ['적자', 'In the red'], '炎上': ['SNS 논란', 'Backlash'], '社長が逃げた': ['사장이 도망갔다', 'CEO ran away'], 'リコール': ['리콜', 'Recall'], '下方修正': ['실적 하향', 'Outlook cut'], '粉飾の疑い': ['분식회계 의혹', 'Cooked books'],
