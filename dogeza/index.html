@@ -749,7 +749,7 @@ function result(){
   // 段位とお宝
   const pw=min(W-24,420),px=cx-pw/2,y=H*.66,sl=ez(clamp((G.q-.35)/.25));if(sl>0){c.save();c.globalAlpha=sl;c.translate(0,(1-sl)*20);
     const tk=cho.toku-G.gain+G.gain*clamp((G.q-.55)/.6),r=rankOf(tk),A=RANK[r],B=RANK[r+1],hw=G.item?pw*.56:pw;
-    R(px,y,hw-(G.item?4:0),74,PAP,3.4,10);T($L`段位`,px+12,y+17,13,RED,{a:'left',w:0});T(A[1],px+44,y+17,17,INK,{a:'left',w:0,mw:hw-(TGL.lang==='en'?142:116)});T($L`徳 +${G.gain}`,px+hw-14,y+17,15,RED,{a:'right',w:0});
+    R(px,y,hw-(G.item?4:0),74,PAP,3.4,10);T($L`段位`,px+12,y+17,13,RED,{a:'left',w:0});T(A[1],px+44,y+17,17,INK,{a:'left',w:0,mw:hw-116});T($L`徳 +${G.gain}`,px+hw-14,y+17,15,RED,{a:'right',w:0});
     R(px+12,y+32,hw-28,13,'#e2d5ea',2.4,7);const f=B?clamp((tk-A[0])/(B[0]-A[0])):1;if(f>.03)R(px+13.5,y+33.5,(hw-31)*f,10,lg(y+33,y+44,'#ffd84a','#ff9a1f'),0,5);
     T(B?$L`あと${ceil(B[0]-tk)}で${B[1]}`:$L`これより上はいない`,px+hw/2-2,y+60,13,'#6a4a78',{w:0,mw:hw-24});
     if(G.item){const x=px+hw,iw=pw-hw,I=ITEM[G.item.k];R(x,y,iw,74,G.item.nw?'#fff3b0':PAP,3.4,10);at(x+34,y+44,I[2],.62);T(G.item.nw?$L`新しいお宝`:$L`お宝`,x+iw/2,y+14,13,RED,{w:0});T(I[0],x+62,y+46,14,INK,{a:'left',w:0,mw:iw-70})}
