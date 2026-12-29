@@ -6,7 +6,7 @@
 import { pathToFileURL } from 'node:url';
 
 const API = 'https://www.googleapis.com/youtube/v3';
-const CHANNEL = 'UChjaoxZcGVVw0aqgclSEx4A'; // とうがらしGAMES🌶️。ほかのチャンネルにつながったら止める
+const CHANNEL = 'UC3qL6yvL6W8fbk2gBosHPVA'; // とうがらしGAMES🌶️。ほかのチャンネルにつながったら止める
 const HOSTS = ['buffer-media-uploads.s3.amazonaws.com', 'tgarashigames.com'];
 
 /** 入力を確かめて、YouTube に渡す形にする。おかしければ止める。 */

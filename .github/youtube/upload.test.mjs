@@ -21,5 +21,5 @@ for (const [name, bad] of Object.entries({
 
 test('違うチャンネルなら、名前を出さずに止める', () => {
   assert.throws(() => own({ id: 'UCother', snippet: { title: '別の名前' } }), e => !e.message.includes('別の名前'));
-  assert.ok(own({ id: 'UChjaoxZcGVVw0aqgclSEx4A' }));
+  assert.ok(own({ id: 'UC3qL6yvL6W8fbk2gBosHPVA' }));
 });
