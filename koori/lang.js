@@ -1,6 +1,6 @@
-// 氷が全部顔に来る：韓国語・英語（使い方は lib/tg-lang.js）
+// 飲み干す：韓国語・英語（使い方は lib/tg-lang.js）
 TGL.add({
-  '氷が全部顔に来る': ['얼음이 전부 얼굴로', 'All the Ice, Right in the Face'],
+  '飲み干す': ['원샷', 'Bottoms Up'],
   '口をつけたグラスの中。底に、氷がくっついている': ['입을 댄 유리잔 안. 바닥에 얼음이 붙어 있다', 'Inside a glass at your lips. The ice is stuck to the bottom'],
   'シェア': ['공유', 'Share'], 'ランキング': ['랭킹', 'Ranking'], '結果の画像': ['결과 이미지', 'Result picture'], '画像を長押しすると保存できます。': ['이미지를 길게 누르면 저장할 수 있어요.', 'Press and hold the picture to save it.'],
   '{0}秒': ['{0}초', '{0}s'], 'あと{0}mL': ['{0}mL 남음', '{0} mL left'],
@@ -16,4 +16,4 @@ TGL.add({
   'あと{0}mLで、': ['{0}mL 남기고', '{0} mL to go.'], '氷が全部、': ['얼음이 전부', 'All the ice,'], '顔に来た。': ['얼굴로 왔다.', 'in my face.'], '最後のひと口まで、': ['마지막 한 모금까지', 'Down to'], '飲みきった。': ['다 마셨다.', 'the last sip.'], '氷は、まだ底にいる。': ['얼음은 아직 바닥에 있다.', 'The ice stayed put.'],
   'あと{0}mLを飲もうとしたら、氷が全部顔に来た。': ['{0}mL 남은 걸 마시려다 얼음이 전부 얼굴로 왔다.', 'I went for the last {0} mL and all the ice hit me in the face.'],
   '氷を落とさずに、最後のひと口まで{0}秒で飲みきった。': ['얼음을 떨어뜨리지 않고 마지막 한 모금까지 {0}초 만에 다 마셨다.', 'I drank it to the last sip in {0}s without the ice coming down.']
-}, {title: ['얼음이 전부 얼굴로', 'All the Ice, Right in the Face']});
+}, {title: ['원샷', 'Bottoms Up']});

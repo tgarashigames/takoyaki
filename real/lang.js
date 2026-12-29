@@ -1,6 +1,6 @@
 // リアル：韓国語・英語（使い方は lib/tg-lang.js）。ゲームを足したら、題名（title）と起きたこと（aru をつなげた文）もここに足す
 TGL.add({
-  '氷が全部顔に来る': ['얼음이 전부 얼굴로', 'All the Ice, Right in the Face'], '氷が、全部顔に来た。': ['얼음이 전부 얼굴로 왔다.', 'All the ice hit me in the face.'], '最後のひと口を、氷を落とさずに飲みきる。': ['얼음을 떨어뜨리지 않고 마지막 한 모금까지 마시기.', 'Drink the last sip without the ice coming down.'],
+  '飲み干す': ['원샷', 'Bottoms Up'], '氷が、全部顔に来た。': ['얼음이 전부 얼굴로 왔다.', 'All the ice hit me in the face.'], '最後のひと口を、氷を落とさずに飲みきる。': ['얼음을 떨어뜨리지 않고 마지막 한 모금까지 마시기.', 'Drink the last sip without the ice coming down.'],
   'お札が戻ってくる': ['지폐가 자꾸 돌아온다', 'The Bill Comes Back'], 'お札を、受けとってくれない。': ['지폐를 안 받아 준다.', 'It won’t take my money.'],
   '靴の中の小石': ['신발 속 돌멩이', 'Pebble in My Shoe'], '靴に、小石が入った。': ['신발에 뭐가 들어갔다.', 'There’s something in my shoe.'],
   'こたつ': ['코타츠', 'Kotatsu'], 'リモコンに、足しか届かない。': ['리모컨에 발만 닿는다.', 'Only my foot can reach the remote.'],
