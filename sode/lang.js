@@ -13,5 +13,9 @@ TGL.add({
   '手を上げると、水が袖へ流れてくる。<br>先に、水を切る。': ['손을 들면 물이 소매로 흘러내린다.<br>먼저 물기를 뺀다.', 'Raise a wet hand and water runs to your sleeve.<br>Let it drip first.'],
   '泡、あと{0}%': ['거품 {0}% 남음', '{0}% foam left'], '{0}秒': ['{0}초', '{0} s'], '秒': ['초', ' s'],
   'じわっ。': ['축축.', 'Soaked.'], '泡は、あと{0}%だった。': ['거품은 {0}% 남아 있었다.', '{0}% of the foam to go.'], '{0}回目の挑戦。': ['{0}번째 도전.', 'Attempt {0}.'],
-  '袖は、無事。': ['소매는 무사하다.', 'Sleeves: dry.'], 'タオルが、ない。': ['수건이 없다.', 'There is no towel.']
+  '袖は、無事。': ['소매는 무사하다.', 'Sleeves: dry.'], '自己ベスト更新。': ['최고 기록 갱신.', 'New personal best.'], '自己ベストは{0}秒。': ['최고 기록은 {0}초.', 'Personal best: {0} s.'],
+  '袖をぬらさずに、': ['소매를 적시지 않고', 'Hands washed in'], 'で洗いきった。': ['만에 손을 다 씻었다.', 'with dry sleeves.'], '手を洗っていたら、': ['손을 씻는데', 'I was washing my hands.'], '袖がぬれた。': ['소매가 젖었다.', 'My sleeve got wet.'],
+  '袖をぬらさずに、{0}秒で手を洗いきった。': ['소매를 적시지 않고 {0}초 만에 손을 다 씻었다.', 'Washed my hands in {0} s without getting my sleeves wet.'],
+  '手を洗っていたら、袖がぬれた。泡は、あと{0}%だった。': ['손을 씻는데 소매가 젖었다. 거품은 {0}% 남아 있었다.', 'I was washing my hands and my sleeve got wet. {0}% of the foam to go.'],
+  'タオルが、ない。': ['수건이 없다.', 'There is no towel.']
 }, {title: ['소매가 자꾸 내려온다', 'My Sleeves Keep Sliding Down']});
