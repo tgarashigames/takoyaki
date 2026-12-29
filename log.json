@@ -1,9 +1,5 @@
 {
- "pending": {
-  "id": "k-1231",
-  "slot": "2026-12-31 07:00",
-  "at": "2026-12-30T22:00:00.000Z"
- },
+ "pending": null,
  "posts": [
   {
    "id": "k-01d",
@@ -494,6 +490,20 @@
    "media": null,
    "hook": "今年の目標なんだったか思い出せないので、達成したことにします",
    "qt": null
+  },
+  {
+   "id": "k-1231",
+   "bufferId": "6b336f01f01cea63a0e78023",
+   "slot": "2026-12-31 07:00",
+   "at": "2026-12-30T22:00:00.000Z",
+   "link": null,
+   "text": "今年の謝罪は今年のうちに\n\n練習用に、空から土下座するゲーム置いときます\n\ntgarashigames.com/dogeza/\n\n#個人開発 #個人開発者と繋がりたい",
+   "pattern": "ふざけ",
+   "audience": "new",
+   "game": "dogeza",
+   "media": "img/play/dogeza.mp4",
+   "hook": "今年の謝罪は今年のうちに",
+   "qt": "今年の分の謝罪も、もう受け付けてます"
   }
  ],
  "failed": [],
