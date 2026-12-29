@@ -16,3 +16,4 @@ TGL.add({
   '雨が降ります。傘のぶん、列がのびます': ['비가 옵니다. 우산만큼 줄이 길어집니다', 'Rain. Umbrellas make the line longer'], 'やみました': ['그쳤습니다', 'It stopped'], '{0}が運行開始。札が1本増えた': ['{0} 운행 시작. 팻말이 하나 늘었다', '{0} is open. One more sign'], '団体さま{0}名、{1}へ': ['단체 손님 {0}명, {1}로', 'Group of {0} to the {1}'], '{0}人、列をはなれた': ['{0}명이 줄에서 나갔다', '{0} left the line'],
   'もう帰る！': ['집에 갈래!', 'I’m leaving!'], '傘、忘れた': ['우산 깜빡했다', 'Forgot my umbrella'], 'そっち入れて': ['같이 쓰자', 'Share yours?'], 'ぬれても乗る': ['젖어도 탈 거야', 'Wet or not, I’m riding'], '靴がだめ': ['신발 망했다', 'My shoes are ruined'], 'なんで並んでる？': ['왜 줄 서 있지?', 'Why am I in line?']
 }, {title: ['줄 끝은 여기', 'End of the Line']}); }
+if (window.TGL && TGL.lang === 'en') document.head.insertAdjacentHTML('beforeend', '<style>h1{font-size:min(10.6vw,54px)}</style>'); // 英語は字の幅が広いので小さくする

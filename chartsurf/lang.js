@@ -32,3 +32,4 @@ TGL.add({
   '称号': ['칭호', 'Title'], '落ちなければ {0}「{1}」だった…': ['안 빠졌으면 {0} ‘{1}’였는데…', 'Without the fall: {0}, {1}…'], '「{0}」まで あと {1}': ['‘{0}’까지 {1}', '{1} more for “{0}”'], 'これより上の称号はない': ['이보다 높은 칭호는 없다', 'There is no higher title'],
   '{0}回': ['{0}번', '{0}'], '売り買い（{0}勝）': ['매매 ({0}승)', 'Trades ({0} won)'], 'いちばんのもうけ': ['최고 수익', 'Best trade'], '{0}連勝': ['{0}연승', '{0} in a row'], '最高': ['최고', 'Best streak'], 'ベスト {0}': ['최고 {0}', 'Best {0}']
 }, {title: ['차트 서핑', 'Chart Surfing']});
+if (window.TGL && TGL.lang !== 'ja') document.head.insertAdjacentHTML('beforeend', '<style>#snd{font-size:10px;padding:0 4px;max-width:64px;white-space:nowrap}</style>'); // 音のボタンが「‹」にかからない幅にする

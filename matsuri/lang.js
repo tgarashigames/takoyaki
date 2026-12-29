@@ -48,3 +48,4 @@ if (TGL.lang !== 'ja') {
   /* お知らせは日本語の更新履歴から出すので、しまっておく */
   news.previousElementSibling.hidden = news.hidden = true;
 }
+if (window.TGL && TGL.lang === 'en') document.head.insertAdjacentHTML('beforeend', '<style>.ya h2{font-size:min(14vw,84px)}.lead{font-size:clamp(15px,4.3vw,22px)}.msg{font-size:clamp(15px,4.4vw,21px)}</style>'); // 英語は字の幅が広いので小さくする
