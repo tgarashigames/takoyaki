@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { plan } from './upload.mjs';
+import { own, plan } from './upload.mjs';
 
 const now = Date.parse('2027-01-01T00:00:00Z');
 const ok = { VIDEO_URL: 'https://buffer-media-uploads.s3.amazonaws.com/a/b', TITLE: '題名', DESCRIPTION: '1行目\\n2行目', PUBLISH_AT: '2027-01-01T19:18:00+09:00' };
@@ -18,3 +18,8 @@ for (const [name, bad] of Object.entries({
   '時差なし': { PUBLISH_AT: '2027-01-01T19:18:00' },
   '過ぎた日時': { PUBLISH_AT: '2026-12-31T19:18:00+09:00' },
 })) test(`${name}は断る`, () => assert.throws(() => plan({ ...ok, ...bad }, now)));
+
+test('違うチャンネルなら、名前を出さずに止める', () => {
+  assert.throws(() => own({ id: 'UCother', snippet: { title: '別の名前' } }), e => !e.message.includes('別の名前'));
+  assert.ok(own({ id: 'UChjaoxZcGVVw0aqgclSEx4A' }));
+});

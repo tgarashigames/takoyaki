@@ -6,6 +6,7 @@
 import { pathToFileURL } from 'node:url';
 
 const API = 'https://www.googleapis.com/youtube/v3';
+const CHANNEL = 'UChjaoxZcGVVw0aqgclSEx4A'; // とうがらしGAMES🌶️。ほかのチャンネルにつながったら止める
 const HOSTS = ['buffer-media-uploads.s3.amazonaws.com', 'tgarashigames.com'];
 
 /** 入力を確かめて、YouTube に渡す形にする。おかしければ止める。 */
@@ -48,10 +49,16 @@ async function login(env) {
 
 const get = async (path, token) => (await call(`${API}/${path}`, {}, token)).json();
 
+/** 記録はだれでも見られるので、違うチャンネルの名前や動画は書かずに止める。 */
+export function own(c) {
+  if (c.id !== CHANNEL) throw Error('とうがらしGAMES🌶️ではないチャンネルにつながっている');
+  return c;
+}
+
 async function channel(token) {
   const c = (await get('channels?part=snippet,contentDetails&mine=true', token)).items?.[0];
   if (!c) throw Error('このアカウントにチャンネルがない');
-  return c;
+  return own(c);
 }
 
 async function recent(token, c, n) {
