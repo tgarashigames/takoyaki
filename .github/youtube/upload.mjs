@@ -33,13 +33,17 @@ async function call(url, opt = {}, token) {
   const r = await fetch(url, { ...opt, headers: { ...opt.headers, ...(token && { authorization: `Bearer ${token}` }) } });
   if (!r.ok) {
     const e = await r.json().catch(() => ({}));
-    throw Error(`${r.status} ${e.error_description || e.error?.message || e.error || ''}`);
+    throw Error(`${r.status} ${typeof e.error === 'string' ? e.error : ''} ${e.error_description || e.error?.message || ''}`);
   }
   return r;
 }
 
 async function login(env) {
   for (const k of ['YT_CLIENT_ID', 'YT_CLIENT_SECRET', 'YT_REFRESH_TOKEN']) if (!env[k]) throw Error(`${k} がまだない`);
+  // 貼り間違いに気づけるように、形だけ見る（中身は書かない）
+  if (!env.YT_CLIENT_ID.trim().endsWith('.apps.googleusercontent.com')) throw Error('YT_CLIENT_ID の形が違う');
+  if (!env.YT_CLIENT_SECRET.trim().startsWith('GOCSPX-')) throw Error('YT_CLIENT_SECRET の形が違う');
+  if (!env.YT_REFRESH_TOKEN.trim().startsWith('1//')) throw Error('YT_REFRESH_TOKEN の形が違う（Access token ではなく Refresh token を入れる）');
   const r = await call('https://oauth2.googleapis.com/token', {
     method: 'POST',
     body: new URLSearchParams({ client_id: env.YT_CLIENT_ID.trim(), client_secret: env.YT_CLIENT_SECRET.trim(), refresh_token: env.YT_REFRESH_TOKEN.trim(), grant_type: 'refresh_token' }),
