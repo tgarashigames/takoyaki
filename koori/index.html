@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<script async src="/lib/tg-ga.js"></script>
+<title>氷が全部顔に来る</title>
+<meta name="claude:search" content="スマホで遊ぶ、本物みたいな見た目のゲーム。グラスを傾けて、底に残った冷たいお茶を最後のひと口まで飲む。残りが少ないほど急に傾けないと流れてこないが、傾けすぎると底にくっついた氷がはがれて、全部顔に落ちてくる。Realistic drinking game: tip the glass for the last sip before all the ice slides into your face.">
+<meta name="description" content="氷が全部顔に来る は、グラスを傾けて、底に残った最後のひと口を飲みきる無料のブラウザゲーム。傾けすぎると、氷が全部顔に落ちてくる。登録なしですぐ遊べる。">
+<meta property="og:title" content="氷が全部顔に来る｜とうがらしGAMES">
+<meta property="og:description" content="最後のひと口を飲みたいだけなのに、氷が全部、顔に来る。落とさずに飲みきれる？">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://tgarashigames.com/koori/">
+<meta property="og:site_name" content="とうがらしGAMES">
+<meta property="og:image" content="https://tgarashigames.com/img/og/koori.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@tgarashigames">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#1a100b">
+<style>
+html,body{margin:0;height:100%;background:#1a100b;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Noto Sans KR","Yu Gothic",sans-serif;color:#fbf6ee}
+#box{position:fixed;inset:0;margin:auto;max-width:62vh;max-width:62dvh;overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+.t{position:absolute;left:0;right:0;bottom:0;padding:120px 20px max(24px,calc(env(safe-area-inset-bottom) + 14px));text-align:center;font-size:16px;line-height:1.75;font-weight:500;text-wrap:balance;background:linear-gradient(#160d0800,#160d08d0 58%);opacity:0;visibility:hidden;transition:opacity .6s,visibility .6s;pointer-events:none}
+.t.on{opacity:1;visibility:visible}
+#end b{display:block;font-weight:300;font-size:38px;line-height:1.35;margin-bottom:4px}
+:where(#box) button{border:0;background:none;color:inherit;font:500 15px/1 inherit;font-family:inherit;min-height:44px;padding:0 16px;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px;pointer-events:auto}
+#left{position:absolute;left:0;right:0;text-align:center;top:max(62px,calc(env(safe-area-inset-top) + 58px));font-size:15px;line-height:1.4;font-weight:600;font-variant-numeric:tabular-nums;text-shadow:0 1px 6px #0009,0 0 2px #000a;pointer-events:none}
+#mute{position:absolute;right:0;top:max(2px,env(safe-area-inset-top));font-size:13px;text-decoration:none;text-shadow:0 1px 5px #000,0 0 3px #000,0 0 2px #000}
+:where(#box) button:focus-visible{outline:2px solid currentColor}
+#pic{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#160d08f2;font-size:14px;text-align:center}
+#pic.on{display:flex}
+#pic img{width:100%;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
+#pic p{margin:8px 20px 0}
+#err{position:absolute;inset:0;display:none;place-items:center;font-size:15px;padding:30px;text-align:center}
+</style></head><body>
+<div id="box"><canvas id="c" aria-label="口をつけたグラスの中。底に、氷がくっついている"></canvas>
+<div id="hint" class="t"><div id="msg" role="status"></div><button id="tilt" hidden>スマホを傾けて飲む</button></div><div id="end" class="t" role="status"><div id="txt"></div><button id="share">シェア</button><button id="rank">ランキング</button><button id="again">もう一度</button></div>
+<div id="left"></div><button id="mute">音を消す</button><div id="pic" role="dialog" aria-label="結果の画像"><img alt="結果の画像"><p>画像を長押しすると保存できます。</p><button id="shut">閉じる</button></div><div id="err">この端末では表示できませんでした。</div></div>
+<script src="../lib/tg-record.js" data-home="tl"></script><script src="../lib/tg-lang.js"></script><script src="lang.js"></script><script src="ice.js"></script><script src="gl.js"></script><script src="snd.js"></script>
+<script>{
+const $ = i => document.getElementById(i), box = $('box'), cv = $('c'), cl = (v, a, b) => Math.min(b, Math.max(a, v)), ss = (a, b, x) => { x = cl((x - a)/(b - a), 0, 1); return x*x*(3 - 2*x); }, ease = (dt, k) => 1 - Math.exp(-dt*k), L = TGL.t, DEG = 180/Math.PI;
+const rec = window.TG ? TG.game('koori', {title: L`氷が全部顔に来る`, tags: TGL.tags('얼음이전부얼굴로', 'AllTheIce'), order: 'low', rank: s => Math.max(1, Math.round(s*10)), unrank: r => r/10, format: s => s == null ? '―' : L`${s.toFixed(1)}秒`}) : null;   // 記録は、飲みきるまでの秒数
+if (rec) { $('share').textContent = L`Xにシェア`; if (TG.ui.next) TG.ui.next(rec, $('end')); } else $('rank').hidden = true;
+$('rank').onclick = () => rec && TG.ui.ranking(rec);
+// 難しさ。角度は度。V=残りの量(mL) first,last=流れはじめる角度（はじめ、最後の一滴） bend=残りが減ったときの急になり方 flow=流れる速さ soft=いっぱいに流れるまでの余分な角度 melt=とけて増える量(mL/秒)
+// safe=これより傾けると氷がはがれていく wear=はがれる速さ jerk=急に傾けたときの効き luck=毎回の氷のくっつき方の差 heal,mend=この角度より戻すとくっつき直す、その速さ age=時間がたつほど弱くなる速さ steps=ミシッとずれる所 shake=手のふるえ
+const LV = {V: 45, first: -6, last: 39.5, bend: .42, flow: 15, soft: 8, melt: .10, safe: 21, wear: .18, jerk: .09, luck: .16, heal: 6, mend: .13, age: .006, steps: [.2, .42, .6, .76, .9], shake: .5, fall: 420, face: -2.7, rest: -38/DEG, max: 58/DEG};
+const ic = Koori(LV), snd = KooriSnd(), buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
+const st = {cam: [0, 1.5, -6.2], shake: [0, 0, 0], phi: LV.rest, lean: 0, time: 0, flow: 0, wet: 0, exp: .8, frost: 0, cold: 1, dark: 1};
+let gl, S, G, ptr = null, o = null, last = 0, muted = false, slow = 16, late = 0, qual = 1, sens = false, told = 0;
+const ml = v => (v < 9.95 ? v.toFixed(1) : Math.round(v)), rest = () => S.V + S.film, count = () => { const h = G.mode === 'play' ? L`あと${ml(Math.max(rest(), .1))}mL` + (G.on ? '　' + L`${G.clk.toFixed(1)}秒` : '') : ''; if (h !== G.lt) $('left').textContent = G.lt = h; };
+const hint = h => { $('hint').classList.toggle('on', !!h); if (h) $('msg').innerHTML = h; }, note = (h, s = 3) => { hint(h); G.nt = s; };
+function reset() { S = ic.reset(); G = {mode: 'play', t: 0, clk: 0, on: false, want: LV.rest, phi: LV.rest, lean: 0, wl: 0, kick: 0}; Object.assign(st, {wet: 0, frost: 0, dark: 1, exp: .8}); $('end').classList.remove('on'); ptr = null; $('tilt').hidden = !canTilt; hint(sens ? L`画面を顔に向けたまま、スマホを起こして、<br>そのまま顔の上まで傾ける。` : L`指を上へ動かすと、グラスが傾く。<br>最後のひと口まで、飲みきる。`); count(); }
+const begin = () => { if (G.on) return; G.on = S.on = true; $('tilt').hidden = true; G.nt = 1.6; if (rec) rec.start(); };
+function finish(won) { G.mode = won ? 'won' : 'hit'; G.t = 0; G.won = won; G.left = Math.max(rest(), .1); ptr = null; G.nt = 0; hint(); count(); snd.end(); }
+function result() { const s = G.clk, q = rec ? rec.finish(G.won ? +s.toFixed(1) : null) : {}, best = q.isNew && !q.firstRecord ? L`自己ベスト更新。` : q.best != null && !q.isNew ? L`自己ベストは、${L`${q.best.toFixed(1)}秒`}。` : ''; $('txt').innerHTML = (G.won ? L`<b>${s.toFixed(1)}秒</b>最後のひと口まで、飲みきった。<br>氷は、まだ底にいる。` : L`<b>あと${ml(G.left)}mL</b>氷が全部、顔に来た。`) + (best && '<br>' + best); $('end').classList.add('on'); }
+function step(dt0) {
+  let dt = dt0; G.t += dt; st.time += dt; if (G.nt > 0 && (G.nt -= dt) <= 0) hint();
+  if (G.mode === 'play') { if (G.on) { G.clk += dt; } }
+  // 手：グラスは急には動かない。長く持っていると、少しふるえる
+  const want = G.mode === 'won' ? LV.rest : G.want, sp = (sens ? 11 : 8), tr = G.on && G.mode === 'play' ? LV.shake*(1 + Math.min(G.clk/20, 1.5))/DEG : 0, d = cl((want - G.phi)*ease(dt, G.mode === 'won' ? 2.4 : sp), -2.6*dt, 2.6*dt); if (G.mode !== 'hit') G.phi += d;
+  const phi = G.phi + tr*(Math.sin(st.time*5.1) + .6*Math.sin(st.time*8.7 + 1))*.6; if (S.free && !S.hits) dt *= .5;   // はがれてから顔に届くまでは、ゆっくり
+  ic.step(dt, phi); st.phi = phi; G.lean += (G.wl - G.lean)*ease(dt, 6); st.lean = G.lean; st.flow += (cl(S.sip/9, 0, 1) - st.flow)*ease(dt, 7);
+  for (const e of S.ev) { if (e[0] === 'creak') { snd.creak(e[1]); buzz(e[1] > .7 ? [18, 20, 30] : 12); G.kick = .25 + .3*e[1]; if (!told) { told = 1; note(L`氷が、ずれた。<br>グラスを下ろすと、少しくっつき直す。`, 4); } } else if (e[0] === 'seat') { snd.seat(e[1]); G.kick = .15; } else if (e[0] === 'clink') snd.clink(e[1]); else if (e[0] === 'go') { snd.go(); buzz(30); if (G.mode === 'play') finish(false); } else if (e[0] === 'face') { snd.face(e[1], e[2]); G.kick = e[2] === 1 ? 2.2 : 1; buzz(e[2] === 1 ? [90, 30, 60] : 25); if (e[2] === 1) { st.dark = .45; G.hit = st.time; } } }
+  if (G.mode === 'play') { snd.drink(S.sip, S.V < 2); if (!S.free) snd.strain(cl(S.load || 0, 0, 2)*.5); if (!G.near && S.V < 6) { G.near = 1; if (told !== 2) { told = 2; note(L`最後の、ひと口。`, 2.2); } } if (G.on && S.V < .03 && S.film < .12) finish(true); count(); }
+  if (G.hit) { const t = st.time - G.hit; st.wet += (.9 - st.wet)*ease(dt, 14); st.frost += (.9 - st.frost)*ease(dt, 2.2); st.exp += (.47 - st.exp)*ease(dt, 5); if (!G.end && t > 1.7) { G.end = 1; shoot(true); result(); } }
+  if (G.mode === 'won' && !G.end && G.t > 1.9) { G.end = 1; shoot(true); result(); }
+  if (!G.hit) st.exp = .84 - .24*ss(-.4, .5, phi);
+  st.dark *= Math.exp(-dt*(G.hit ? 9 : 3.5)); G.kick *= Math.exp(-dt*9); st.shake[0] = Math.sin(st.time*71)*G.kick*.022; st.shake[1] = Math.sin(st.time*83 + 1)*G.kick*.03;
+}
+// 結果の画像
+const pic = document.createElement('canvas'); pic.width = 418; pic.height = 675; let snap = false; const shoot = () => { snap = true; };
+function grab() { snap = false; const w = cv.width, h = cv.height, z = Math.min(w/418, h/675); pic.getContext('2d').drawImage(cv, (w - 418*z)/2, (h - 675*z)*.5, 418*z, 675*z, 0, 0, 418, 675); }
+function card() { const c = document.createElement('canvas'), g = c.getContext('2d'), F = getComputedStyle(document.body).fontFamily; c.width = 1200; c.height = 675; g.fillStyle = '#24150d'; g.fillRect(0, 0, 1200, 675); g.drawImage(pic, 0, 0);
+  const t = (s, y, px, w, col = '#fbf6ee') => { let q = px; do g.font = `${w} ${q}px ${F}`; while (g.measureText(s).width > 662 && --q > 20); g.fillStyle = col; g.fillText(s, 478, y); };
+  if (G.won) { t(L`${G.clk.toFixed(1)}秒`, 230, 150, 700); t(L`最後のひと口まで、`, 350, 64, 600); t(L`飲みきった。`, 434, 64, 600); t(L`氷は、まだ底にいる。`, 520, 38, 500, '#dccfbf'); } else { t(L`あと${ml(G.left)}mLで、`, 200, 84, 600, '#f0b45a'); t(L`氷が全部、`, 340, 118, 700); t(L`顔に来た。`, 480, 118, 700); }
+  t(L`氷が全部顔に来る`, 612, 32, 600, '#c9b9a6'); return c; }
+const line = () => G.won ? L`氷を落とさずに、最後のひと口まで${G.clk.toFixed(1)}秒で飲みきった。` : L`あと${ml(G.left)}mLを飲もうとしたら、氷が全部顔に来た。`;
+$('share').onclick = () => { const c = card(); if (rec) return rec.share(line(), {image: c}); $('pic').querySelector('img').src = c.toDataURL('image/jpeg', .93); $('pic').classList.add('on'); };
+$('shut').onclick = () => $('pic').classList.remove('on');
+// 指：上へ動かしたぶんだけ、グラスが傾く。離すと、下ろす
+cv.addEventListener('pointerdown', e => { e.preventDefault(); snd.start(); if (ptr !== null || !gl || G.mode !== 'play' || sens) return; ptr = e.pointerId; try { cv.setPointerCapture(ptr); } catch (_) {} o = [e.clientX, e.clientY, G.phi]; });
+cv.addEventListener('pointermove', e => { if (e.pointerId !== ptr || G.mode !== 'play') return; const h = cv.clientHeight*.46, dy = (o[1] - e.clientY)/h; if (Math.abs(dy) > .02) begin(); G.want = cl(o[2] + dy*(LV.max - LV.rest), LV.rest, LV.max); G.wl = cl((e.clientX - o[0])/cv.clientWidth, -1, 1)*.22; });
+['pointerup', 'pointercancel', 'lostpointercapture'].forEach(n => cv.addEventListener(n, e => { if (e.pointerId !== ptr) return; ptr = null; if (G.mode === 'play') { G.want = LV.rest; G.wl = 0; } })); cv.addEventListener('contextmenu', e => e.preventDefault());
+// 傾き：画面を顔に向けたままスマホを傾けると、その角度がそのままグラスの角度になる
+let canTilt = 'DeviceOrientationEvent' in window && matchMedia('(pointer: coarse)').matches, seen = 0, perm = null;
+const tilted = e => { if (e.beta == null) return; seen++; if (!sens || G.mode !== 'play') return; const up = Math.cos(e.beta/DEG)*Math.cos((e.gamma || 0)/DEG), a = -Math.asin(cl(up, -1, 1)); G.want = cl(a, LV.rest, LV.max); if (a > -14/DEG) begin(); };
+if (canTilt && window.claude && claude.use) claude.use('permissions').then(async p => { perm = p; try { if (p && await p.state('motion') === 'unavailable') { canTilt = false; $('tilt').hidden = true; } } catch (e) {} });
+$('tilt').onclick = async () => { snd.start(); if (sens) { sens = false; $('tilt').textContent = L`スマホを傾けて飲む`; return reset(); } try { const D = DeviceOrientationEvent; if (D.requestPermission && !perm) { if (await D.requestPermission() !== 'granted') throw 0; } else if (perm) { const q = D.requestPermission ? D.requestPermission().catch(() => 'no') : null; await perm.request(['motion']); if (q) { const r = await q; if (r !== 'granted' && await D.requestPermission() !== 'granted') throw 0; } } seen = 0; addEventListener('deviceorientation', tilted); await new Promise(r => setTimeout(r, 1000)); if (!seen) throw 0; sens = true; $('tilt').textContent = L`指で飲む`; reset(); } catch (e) { canTilt = false; $('tilt').hidden = true; hint(L`ここでは傾きを使えません。<br>指を上へ動かすと、グラスが傾く。`); } };
+function draw() { gl.draw(st, ic); if (snap) grab(); }
+function frame(now) { const raw = now - last, dt = cl(raw/1000, .001, .034); last = now; if (raw < 200) { slow += (raw - slow)*.05; if (slow > 23 && qual > .4 && ++late > 24) { late = 0; slow = 16; qual *= .82; fit(); } else if (slow <= 23) late = 0; } step(dt); if (!document.hidden) draw(); requestAnimationFrame(frame); }
+function fit() { const b = box.getBoundingClientRect(); if (b.width > 2) gl.resize(b.width, b.height, Math.min(devicePixelRatio || 1, 1.6)*qual); }
+$('again').onclick = reset; $('mute').onclick = () => { muted = !muted; snd.mute(muted); $('mute').textContent = muted ? L`音を出す` : L`音を消す`; };
+cv.addEventListener('webglcontextlost', e => { e.preventDefault(); location.reload(); });
+try { gl = KooriGL(cv); if (!gl) throw Error('webgl2'); reset(); fit(); new ResizeObserver(fit).observe(box);
+  if (window.__test) window.__k = {st, ic, LV, step, draw, reset, card, line, begin, get G() { return G; }, get S() { return S; }}; else requestAnimationFrame(t => { last = t; frame(t); });
+} catch (e) { console.error(e); $('err').style.display = 'grid'; }
+}</script></body></html>
