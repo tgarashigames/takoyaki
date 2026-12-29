@@ -34,17 +34,24 @@ window.TG_GAMES = [
    {id:'coaster', big:['つぎたし','コースター'], title:'つぎたしコースター', url:'coaster/', added:'2026-12-18', icon:'img/icon-coaster.webp', short:'指でレール', power:'レールを描く', clip:true,
     hook:'走るコースターの先に、指でレールを描き足す。遊園地を出て、海、雪山、宇宙まで。止めたら落ちる。', color:'#ef3b2d'}]},
 
- {id:'osatsu', big:['お札が','戻ってくる'], lead:'くたびれたお札を、自販機に入れきる。', title:'お札が戻ってくる', url:'osatsu/', live:true, added:'2026-12-29', mark:'札', color:'#7a5a4a', icon:'img/icon-osatsu.webp', short:'自販機と粘りくらべ', clip:true,
-  hook:'しわくちゃのお札を5枚、自販機にまっすぐ入れる。角が折れていても、ななめでも、ウィーンと戻ってくる。何秒で入れきれる？',
-  tags:['スピード','ギリギリ']},
-
- {id:'koishi', big:['靴の中の','小石'], lead:'靴に入った小石を、脱がずにずらして歩く。', title:'靴の中の小石', url:'koishi/', live:true, added:'2026-12-29', mark:'石', color:'#3f6484', icon:'img/icon-koishi.webp', short:'脱がずに歩く', clip:true,
-  hook:'靴に小石が入った。脱がずに土踏まずへずらして、待ち合わせまでの30歩を急ぐ。はみ出すと、痛い。',
-  tags:['傾ける','ギリギリ']},
-
- {id:'kotatsu', big:['こたつ'], lead:'こたつの中のリモコンを、足だけで取る。', title:'こたつ', url:'kotatsu/', live:true, added:'2026-12-25', mark:'足', color:'#b5451f', icon:'img/icon-kotatsu.webp', short:'足でリモコン', clip:true,
-  hook:'赤い光のこたつの中で、座布団の上のリモコンを足だけでたぐり寄せる。欲ばって伸ばすと、足がつる。',
-  tags:['たぐり寄せる','ギリギリ']},
+ /* ふだんの暮らしで本当に起きる、ちいさな困りごとのゲーム集。items に1つ足すと、real/ のページにもトップにも出る。
+    aru は real/ のページで貼り紙に出る「起きたこと」の一言（行ごとに分ける）。光景の中の置き場所は real/gl.js の OKI。top:true のゲーム集は、トップの並びでいちばん先に出す */
+ {id:'real', kind:'collection', title:'リアル', pack:'あるあるの詰め合わせ', url:'real/', live:true, top:true, added:'2026-12-29',
+  thumb:'img/og/real.jpg',
+  hook:'戻ってくるお札、靴の中の小石、こたつの奥のリモコン、消えたラップの端。本当に起きる、ちいさな困りごとのゲーム集。',
+  items:[
+  {id:'osatsu', big:['お札が','戻ってくる'], lead:'くたびれたお札を、自販機に入れきる。', title:'お札が戻ってくる', url:'osatsu/', added:'2026-12-29', mark:'札', color:'#7a5a4a', icon:'img/icon-osatsu.webp', short:'自販機と粘りくらべ', power:'お札を入れる', aru:['お札を、','受けとってくれない。'], clip:true,
+   hook:'しわくちゃのお札を5枚、自販機にまっすぐ入れる。角が折れていても、ななめでも、ウィーンと戻ってくる。何秒で入れきれる？',
+   tags:['スピード','ギリギリ']},
+  {id:'koishi', big:['靴の中の','小石'], lead:'靴に入った小石を、脱がずにずらして歩く。', title:'靴の中の小石', url:'koishi/', added:'2026-12-29', mark:'石', color:'#3f6484', icon:'img/icon-koishi.webp', short:'脱がずに歩く', power:'脱がずに歩く', aru:['靴に、','小石が入った。'], clip:true,
+    hook:'靴に小石が入った。脱がずに土踏まずへずらして、待ち合わせまでの30歩を急ぐ。はみ出すと、痛い。',
+    tags:['傾ける','ギリギリ']},
+  {id:'kotatsu', big:['こたつ'], lead:'こたつの中のリモコンを、足だけで取る。', title:'こたつ', url:'kotatsu/', added:'2026-12-25', mark:'足', color:'#b5451f', icon:'img/icon-kotatsu.webp', short:'足でリモコン', power:'足だけで取る', aru:['リモコンに、','足しか届かない。'], clip:true,
+    hook:'赤い光のこたつの中で、座布団の上のリモコンを足だけでたぐり寄せる。欲ばって伸ばすと、足がつる。',
+    tags:['たぐり寄せる','ギリギリ']},
+  {id:'wrap', big:['ラップの端、','どこ'], lead:'消えたラップの端を、指でこすって探す。', title:'ラップの端、どこ', url:'wrap/', added:'2026-12-24', mark:'端', color:'#7d8ea3', icon:'img/icon-wrap.webp', short:'端をさがす', power:'端をさがす', aru:['ラップの端が、','消えた。'], clip:true,
+    hook:'消えたラップの端を、指でこすって探す。見つけたら、裂けないようにゆっくりはがす。',
+    tags:['さがす','こする']}]},
 
  {id:'janken', big:['連戦','じゃんけん'], lead:'5戦つづけて、じゃんけん。負けた人は、カードを1枚出せる。', title:'連戦じゃんけん', url:'janken/', live:true, added:'2026-12-25', mark:'拳', color:'#d8433f', icon:'img/icon-janken.webp', short:'2人でも遊べる', clip:true,
   hook:'5戦つづけて、じゃんけん。15枚から3枚を選び、負けるたびに1枚出して逆転をねらう。コンピューター、友だち、知らない人と遊べる。',
@@ -61,10 +68,6 @@ window.TG_GAMES = [
  {id:'batsu', big:['閉じろ！','ニセ広告'], title:'閉じろ！ニセ広告', url:'batsu/', live:true, added:'2026-12-16', mark:'×', color:'#3a86c8', icon:'img/icon-batsu.webp', short:'×を押すだけ', clip:true,
   hook:'おばけになったニセ広告の×を押して、閉じつづける。ほかを押すと増えて、埋もれたら終わり。',
   tags:['タップ','反射']},
-
- {id:'wrap', big:['ラップの端、','どこ'], lead:'消えたラップの端を、指でこすって探す。', title:'ラップの端、どこ', url:'wrap/', live:true, added:'2026-12-24', mark:'端', color:'#7d8ea3', icon:'img/icon-wrap.webp', short:'端をさがす', clip:true,
-  hook:'消えたラップの端を、指でこすって探す。見つけたら、裂けないようにゆっくりはがす。',
-  tags:['さがす','こする']},
 
  {id:'chartsurf', big:['チャート','サーフィン'], lead:'株価の波に乗って30秒。谷で買って、山で売る。', title:'チャートサーフィン', url:'chartsurf/', live:true, added:'2026-12-21', mark:'株', color:'#ff4d6d', icon:'img/icon-chartsurf.webp', short:'30秒で株', clip:true,
   hook:'株価のグラフに乗って走る30秒。ボタンは「ジャンプ」と「買う／売る」の2つだけ。谷で買って山で売る。穴に落ちたら持ち株は紙くず。',

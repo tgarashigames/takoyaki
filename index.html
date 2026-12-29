@@ -5,7 +5,7 @@
 <script async src="/lib/tg-ga.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>とうがらしGAMES｜ブラウザですぐ遊べるミニゲーム</title>
-<meta name="description" content="とうがらしGAMESは、スマホやパソコンのブラウザで、登録なし・無料ですぐ遊べるミニゲームのサイトです。脳トレの詰め合わせ「祭りばやし」、お絵かきゲームの詰め合わせ「ゆうやけ遊園地」、3Dの脱出ゲーム集「真夜中の非常口」などを公開しています。">
+<meta name="description" content="とうがらしGAMESは、スマホやパソコンのブラウザで、登録なし・無料ですぐ遊べるミニゲームのサイトです。脳トレの詰め合わせ「祭りばやし」、お絵かきゲームの詰め合わせ「ゆうやけ遊園地」、3Dの脱出ゲーム集「真夜中の非常口」、本当に起きる困りごとを集めた「リアル」などを公開しています。">
 <meta property="og:title" content="とうがらしGAMES">
 <meta property="og:description" content="ブラウザですぐ遊べる、ちょっと辛口のミニゲーム。">
 <meta property="og:type" content="website">
@@ -138,8 +138,8 @@ section.blk{position:relative;padding:58px 0 0}
 .batsu svg{width:100%;height:100%;display:block;overflow:visible}
 
 /* 気分でえらぶ：ゲーム集を横に送って選ぶ。札を押しても切り替わる */
-.tabs{display:flex;gap:8px;margin-top:16px}
-.tabs button{flex:1;min-height:48px;padding:0 4px;border:3px solid var(--kuro);background:none;color:var(--kuro);font:17px/1 var(--fude);letter-spacing:-.02em;white-space:nowrap}
+.tabs{display:flex;gap:6px;margin-top:16px}
+.tabs button{flex:1;min-height:48px;padding:0;border:3px solid var(--kuro);background:none;color:var(--kuro);font:clamp(13px,4.2vw,17px)/1 var(--fude);letter-spacing:-.02em;white-space:nowrap}
 .tabs .now{background:var(--kuro);color:var(--shiro)}
 .worlds{position:relative;display:flex;gap:10px;margin:14px calc(var(--m)*-1) 0;padding:0 var(--m);overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 var(--m);scrollbar-width:none}
 .worlds::-webkit-scrollbar{display:none}
@@ -147,6 +147,7 @@ section.blk{position:relative;padding:58px 0 0}
 .world::before{content:"";position:absolute;inset:0;background:linear-gradient(rgba(13,8,7,.12),rgba(13,8,7,.8) 46%,rgba(13,8,7,.9))}
 .world[data-w=yuenchi]::before{background:linear-gradient(rgba(74,33,120,0) 6%,rgba(74,33,120,.93) 50%,#3a1a62)}
 .world[data-w=dasshutsu]{background:radial-gradient(90% 46% at 40% 12%,#4f8a6c,transparent),linear-gradient(#2f4a3e 62%,#1c2e26 62%)}.world[data-w=dasshutsu]::before{content:none}
+.world[data-w=real]{background:#3a2c20 url(real/img/card.webp) 50% 0/100% auto no-repeat}.world[data-w=real]::before{background:linear-gradient(rgba(13,8,7,0) 26%,rgba(20,12,8,.84) 47%,rgba(20,12,8,.93))}.world[data-w=real] i{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%)}.world[data-w=real] b{margin-top:54%}
 .world>*{position:relative}
 .world i{align-self:flex-start;height:40px;display:flex;align-items:center;padding:0 12px 2px;background:var(--shiro);color:var(--kuro);font:18px/1.2 var(--fude);transform:rotate(-2deg)}
 .world .lamp{height:44px;padding:0 14px 0 0;gap:12px;background:#f3fff6;border:3px solid var(--kuro);color:#0b7d47;font:800 18px/1 "Shippori Mincho B1",serif;letter-spacing:.06em;transform:none;box-shadow:0 0 26px rgba(120,255,180,.5)}
@@ -213,7 +214,7 @@ body.burn main,body.burn .today{animation:shake .5s linear 2}
  :root{--m:32px}
  #feed{height:640px}.sl{flex-basis:440px}.sl .mv{clip-path:polygon(0 0,100% 0,100% calc(100% - 84px),0 100%)}
  .pop{gap:26px}.bags{grid-template-columns:repeat(5,minmax(0,1fr))}.pk .nm{font-size:14.5px}
- .tabs{display:none}.worlds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;overflow:visible}.world{padding:44px 24px 40px}
+ .tabs{display:none}.worlds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;overflow:visible}.world{padding:44px 24px 40px}
  .rail{height:220px}.two{grid-template-columns:1fr 1fr}.two .blk+.blk{padding-top:22px}
 }
 @media (max-width:350px){.pk .nm{font-size:13.5px}.plate button{width:34px}}
@@ -307,7 +308,7 @@ if(!still&&(force||!seen))play();
  </div>
  <svg class="rail" data-dir="1" aria-hidden="true"></svg>
  <div class="wrap">
- <section class="blk"><h2>気分でえらぶ</h2><p class="sub">ひとつの遊びでそろえた、3つの詰め合わせ</p>
+ <section class="blk"><h2>気分でえらぶ</h2><p class="sub">ひとつの遊びでそろえた、4つの詰め合わせ</p>
   <div class="tabs" id="tabs"></div><div class="worlds" id="worlds" tabindex="-1"></div></section>
  </div>
  <div class="wrap">
@@ -354,9 +355,10 @@ const recs=(jget('tg-records')||{}).games||{};
 const all=(window.TG_GAMES||[]).filter(g=>g.live||COMING);
 /* 脱出ゲームは1回が長いので、「すぐ始まる」の台紙やゲーム集とは分けて、専用の欄に並べる */
 const esca=all.find(g=>g.id==='dasshutsu')||{items:[]};
-const colls=all.filter(g=>g.kind==='collection'&&g!==esca),minis=all.filter(g=>g.kind!=='collection');
+const colls=all.filter(g=>g.kind==='collection'&&g!==esca),minis=all.filter(g=>g.kind!=='collection'),tops=colls.filter(g=>g.top),rest=colls.filter(g=>!g.top);
 /* ゲーム集の中のゲームも、1本ずつ同じ大きさで並べる */
-const games=[...minis.filter(g=>g.live),...[esca,...colls.slice().reverse()].flatMap(g=>g.items||[]).map(g=>({live:true,...g})),...minis.filter(g=>!g.live)];
+const inside=l=>l.flatMap(g=>g.items||[]).map(g=>({live:true,...g}));
+const games=[...inside(tops),...minis.filter(g=>g.live),...inside([esca,...rest.slice().reverse()]),...minis.filter(g=>!g.live)];
 const by=id=>games.find(g=>g.id===id);
 const isEsc=g=>esca.items.some(x=>x.id===g.id);
 
@@ -411,12 +413,13 @@ $('bags').innerHTML=games.filter(g=>!isEsc(g)).map(g=>{const b=mine(g),
  return `<li class="bag"><span class="str"></span>${g.live?`<a href="${esc(link(g.url))}"${ext} data-g="${esc(g.id)}" data-w="board">${pk}</a>`:`<a>${pk}</a>`}</li>`}).join('');
 
 /* ---------- 気分でえらぶ：ゲーム集は、それぞれひとつの遊びでそろえてある。tab が札、big がそのテーマ。中のゲームは power（無ければゲーム名）と写真で出す ---------- */
-const WORLD={dasshutsu:{tab:'脱出',big:['ぜんぶ、','脱出。'],txt:'じっくり解く、3Dの謎解き。',go:'扉の並ぶ廊下へ'},
+const WORLD={real:{tab:'リアル',big:['ぜんぶ、','あるある。'],txt:'本当に起きる、ちいさな困りごと。',go:'リアルを見に行く'},
+ dasshutsu:{tab:'脱出',big:['ぜんぶ、','脱出。'],txt:'じっくり解く、3Dの謎解き。',go:'扉の並ぶ廊下へ'},
  matsuri:{tab:'脳トレ',big:['ぜんぶ、','脳トレ。'],txt:'屋台ごとに、使う頭がちがう。',go:'祭りばやしへ行く'},
  yuenchi:{tab:'お絵かき',big:['ぜんぶ、','お絵かき。'],txt:'指で描いたものが、そのまま動き出す。',go:'ゆうやけ遊園地へ行く'}};
 const LAMP='<svg viewBox="0 0 200 150" aria-hidden="true"><path d="M118 14h64v122h-64z" fill="#f3fff6"/><g class="run" fill="none" stroke="#f3fff6" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"><circle cx="78" cy="30" r="12" fill="#f3fff6" stroke="none"/><path d="M69 54 58 86" stroke-width="19"/><path d="M70 54 92 66 106 54M66 52 44 58 34 76"/><path d="M59 88 82 100 78 128M57 88 44 112 18 114"/></g></svg>';
-{const list=[...(esca.id?[esca]:[]),...colls],W=g=>WORLD[g.id]||{tab:g.title,big:[g.title],txt:g.hook,go:'見に行く'},box=$('worlds');
- box.innerHTML=list.map(g=>{const w=W(g);return `<div class="world" data-w="${esc(g.id)}"${g===esca?'':` style="background-image:url('${esc(g.thumb)}')"`}>${g===esca?`<i class="lamp">${LAMP}${esc(g.title)}</i>`:`<i>${esc(g.title)}</i>`}<b>${w.big.map(t=>`<span>${esc(t)}</span>`).join('')}</b><p>${esc(w.txt)}</p><ul>${(g.items||[]).map(x=>`<li><a href="${esc(link(x.url))}"${ext} data-g="${esc(x.id)}" data-w="world"><img src="${esc(shot(x))}" alt="" width="480" height="542" loading="lazy"><strong>${esc(x.power||x.title)}</strong>${esc(x.power?x.title:(x.facts||[])[0]||x.short||'')}</a></li>`).join('')}</ul><a class="all" href="${esc(link(g.url))}"${ext} data-g="${esc(g.id)}" data-w="world"><u>${esc(w.go)}</u></a></div>`}).join('');
+{const list=[...tops,...(esca.id?[esca]:[]),...rest],W=g=>WORLD[g.id]||{tab:g.title,big:[g.title],txt:g.hook,go:'見に行く'},box=$('worlds');
+ box.innerHTML=list.map(g=>{const w=W(g);return `<div class="world" data-w="${esc(g.id)}"${g===esca||g.id==='real'?'':` style="background-image:url('${esc(g.thumb)}')"`}>${g===esca?`<i class="lamp">${LAMP}${esc(g.title)}</i>`:`<i>${esc(g.title)}</i>`}<b>${w.big.map(t=>`<span>${esc(t)}</span>`).join('')}</b><p>${esc(w.txt)}</p><ul>${(g.items||[]).map(x=>`<li><a href="${esc(link(x.url))}"${ext} data-g="${esc(x.id)}" data-w="world"><img src="${esc(shot(x))}" alt="" width="480" height="542" loading="lazy"><strong>${esc(x.power||x.title)}</strong>${esc(x.power?x.title:(x.facts||[])[0]||x.short||'')}</a></li>`).join('')}</ul><a class="all" href="${esc(link(g.url))}"${ext} data-g="${esc(g.id)}" data-w="world"><u>${esc(w.go)}</u></a></div>`}).join('');
  $('tabs').innerHTML=list.map((g,i)=>`<button type="button"${i?'':' class="now"'} aria-pressed="${!i}">${esc(W(g).tab)}</button>`).join('');
  const tb=[...$('tabs').children],cd=[...box.children],at=c=>c.offsetLeft-cd[0].offsetLeft;
  tb.forEach((b,i)=>b.onclick=()=>box.scrollTo({left:at(cd[i]),behavior:still?'auto':'smooth'}));
