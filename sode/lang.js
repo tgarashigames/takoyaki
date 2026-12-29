@@ -5,7 +5,7 @@ TGL.add({
   '手の上で指を動かして、泡を落とす。': ['손 위를 문질러 거품을 씻어 낸다.', 'Rub over the hands to rinse the foam off.'],
   '手は、もう泡だらけ。<br>袖は、さわれない。': ['손은 이미 거품투성이.<br>소매는 만질 수 없다.', 'Hands already soapy.<br>You can’t touch your sleeves.'],
   '落ちてきた。<br>腕を、下のあごへ引っぱる。': ['내려왔다.<br>팔을 아래로, 턱 쪽으로 당긴다.', 'It’s sliding.<br>Pull that arm down to your chin.'],
-  'あごではさんだ。<br>そのまま、腕を前へ引く。': ['턱으로 물었다.<br>그대로 팔을 앞으로 뺀다.', 'Got it with your chin.<br>Now push the arm away.'],
+  'あごではさんだ。<br>そのまま、指を上へ。': ['턱으로 물었다.<br>그대로 손가락을 위로.', 'Got it with your chin.<br>Now slide your finger up.'],
   '反対のひじで押さえた。<br>少しだけ上がる。': ['반대쪽 팔꿈치로 눌렀다.<br>조금만 올라간다.', 'Pinned with the other elbow.<br>It only goes up a little.'],
   '反対の腕のひじに押しつけても、上がる。<br>水は流れないが、少しだけ。': ['반대쪽 팔꿈치에 눌러도 올라간다.<br>물은 안 흐르지만, 조금만.', 'The other elbow works too.<br>No drips, but only a little lift.'],
   '袖口が、のびてきた。': ['소매 끝이 늘어났다.', 'The cuffs are stretching out.'],

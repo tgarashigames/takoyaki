@@ -101,7 +101,7 @@ function lift(a, dt) {
   const t = el || p[1] < -.56 ? 1 : cl(y/LV.pull, 0, 1); a.up += (t - a.up)*ease(dt, 13);
   const q = mixP(restPose(s), (el ? elbPose : chinPose)(s, a.c), sm(a.up)); a.W = V.mix(a.W, q.W, ease(dt, 17)); a.D = V.nz(V.mix(a.D, q.D, ease(dt, 17))); a.Y = V.mix(a.Y, q.Y, ease(dt, 17));
   if (a.up > .88 && a.cd <= 0) { const c = gl.at(cuff(a)); if (Math.hypot(c[0] - (el ? A[0]*.8 : 0), c[1] - A[1]) < .32) {
-    a.hook = {k: el, c: a.c, y: p[1], max: el ? Math.min(LV.chin, a.c + LV.elbow) : Math.max(Math.min(LV.chin, a.c + LV.reach), a.c), s: 0}; a.sq = 1; a.cd = .5; S.n++; snd.clamp(!el); buzz(el ? 14 : 24); if (el) { const o = S.a[s < 0 ? 1 : 0]; o.d -= LV.knock; snd.slip(.6); once('el', J`反対のひじで押さえた。<br>少しだけ上がる。`); } else once('ch', J`あごではさんだ。<br>そのまま、腕を前へ引く。`);
+    a.hook = {k: el, c: a.c, y: p[1], max: el ? Math.min(LV.chin, a.c + LV.elbow) : Math.max(Math.min(LV.chin, a.c + LV.reach), a.c), s: 0}; a.sq = 1; a.cd = .5; S.n++; snd.clamp(!el); buzz(el ? 14 : 24); if (el) { const o = S.a[s < 0 ? 1 : 0]; o.d -= LV.knock; snd.slip(.6); once('el', J`反対のひじで押さえた。<br>少しだけ上がる。`); } else once('ch', J`あごではさんだ。<br>そのまま、指を上へ。`);
   } }
 }
 function drops(a, dt) { // しずく。手が上を向くと、袖のほうへ流れる
