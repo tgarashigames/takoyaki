@@ -48,6 +48,7 @@ body .tg-toast{border:0;border-radius:4px;background:#ece7dc;box-shadow:0 8px 30
 const $ = i => document.getElementById(i), box = $('box'), cv = $('c'), msg = $('msg');
 const cl = (v, a, b) => Math.min(b, Math.max(a, v)), rnd = (a, b) => a + (b - a)*Math.random(), ease = (dt, k) => 1 - Math.exp(-dt*k);
 const rec = window.TG ? TG.game('osatsu', {title: 'お札が戻ってくる', order: 'low', rank: s => Math.max(1, Math.round(s*100)), unrank: r => r/100, format: s => s == null ? '―' : s.toFixed(2) + '秒'}) : null;   // 0.01秒きざみのタイム
+if (rec && TG.ui.next) TG.ui.next(rec, $('end'));
 if (rec) { $('share').hidden = $('rank').hidden = false; $('rank').onclick = () => TG.ui.ranking(rec); }
 const snd = OsatsuSnd(), buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
 /* 5枚を入れきるまでの秒数を競う。折れていなければ、基本は通る。戻ってくるのは、角が折れているときと、斜めに入ったとき。運はなし。
