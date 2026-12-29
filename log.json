@@ -1,9 +1,5 @@
 {
- "pending": {
-  "id": "w1-15",
-  "slot": "2026-12-31 11:00",
-  "at": "2026-12-31T02:00:00.000Z"
- },
+ "pending": null,
  "posts": [
   {
    "id": "k-01d",
@@ -508,6 +504,20 @@
    "media": "img/play/dogeza.mp4",
    "hook": "今年の謝罪は今年のうちに",
    "qt": "今年の分の謝罪も、もう受け付けてます"
+  },
+  {
+   "id": "w1-15",
+   "bufferId": "6b33deaa816c717eb730115d",
+   "slot": "2026-12-31 11:00",
+   "at": "2026-12-31T02:00:00.000Z",
+   "link": null,
+   "text": "コミケの写真見てるだけで足が痛い",
+   "pattern": "季節",
+   "audience": "new",
+   "game": null,
+   "media": null,
+   "hook": "コミケの写真見てるだけで足が痛い",
+   "qt": null
   }
  ],
  "failed": [],
