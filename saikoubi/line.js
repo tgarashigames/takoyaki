@@ -15,7 +15,7 @@ class Plaza{
   /* 開園を待っている人たち。札を引っぱると、いっせいに並ぶ */
   for(let i=0;i<OPENING;i++){const p=this.spawn(this.rides[0],w*(.07+.5*((i*.618)%1)));p.y=118+(i/OPENING)*105+this.r()*12;p.early=true}}
  emit(k,o){this.ev.push(Object.assign({k},o))}
- open(i){const w=this.w,g=[{x:w*.2,y:8,k:'coaster',name:'コースター'},{x:w*.8,y:8,k:'wheel',name:'観覧車'},{x:w*.5,y:8,k:'ghost',name:'おばけ屋敷'}][i];
+ open(i){const w=this.w,g=[{x:w*.2,y:8,k:'coaster',name:$L`コースター`},{x:w*.8,y:8,k:'wheel',name:$L`観覧車`},{x:w*.5,y:8,k:'ghost',name:$L`おばけ屋敷`}][i];
   this.fence=this.fence.filter(f=>f.i!==i);
   const q=Object.assign(g,{i,pts:[],q:[],crowd:[],go:4+i,every:5,seats:7});for(let j=0;j<9;j++)q.pts.push([q.x,q.y+j*STEP]);this.rides.push(q);this.emit('open',{ride:q});}
  cap(q){return max(0,floor(((q.pts.length-1)*STEP-HEAD)/this.room)+1)}

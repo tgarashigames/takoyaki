@@ -29,11 +29,11 @@ button{position:absolute;border:0;background:none;color:#1d1a17;font:500 15px/1 
 #end{position:absolute;left:0;right:0;bottom:max(12px,env(safe-area-inset-bottom));display:flex;justify-content:center;gap:4px;visibility:hidden}
 .end #end{visibility:visible}
 #end button{position:static;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px}
-#clk{position:absolute;left:16px;top:max(4px,env(safe-area-inset-top));height:44px;line-height:44px;color:#e9e4da;font-size:13px;opacity:.85;font-variant-numeric:tabular-nums;pointer-events:none}
+#clk{position:absolute;left:54px;top:max(4px,env(safe-area-inset-top));height:44px;line-height:44px;color:#e9e4da;font-size:13px;opacity:.85;font-variant-numeric:tabular-nums;pointer-events:none}
 dialog.tg-dlg{border:0;border-radius:4px;background:#efece6;color:#1d1a17;font-family:inherit;box-shadow:0 20px 60px #000a}
 dialog.tg-dlg button,dialog.tg-dlg input{border:1px solid #1d1a1766;border-radius:3px}
 dialog.tg-dlg li.me,dialog.tg-dlg .tg-place{background:#d8d3c8}dialog.tg-dlg .tg-box{border:0;background:#e2ded5;border-radius:3px}
-body .tg-home{border:0!important;background:none!important;color:#e9e4da!important;opacity:.85;min-height:44px!important;padding:0 8px;top:max(4px,env(safe-area-inset-top))!important}body .tg-home[data-hide]{opacity:0}
+body .tg-home{border:0!important;background:none!important;color:#e9e4da!important;opacity:.85;min-height:44px!important;padding:0 8px;top:max(4px,env(safe-area-inset-top))!important}body .tg-home[data-open]{background:#141018!important;opacity:1}
 body .tg-toast{border:0;border-radius:4px;background:#efece6;box-shadow:0 8px 30px #0008}
 #mute{right:4px;top:max(4px,env(safe-area-inset-top));color:#e9e4da;font-size:13px;opacity:.75}
 #give{left:50%;transform:translateX(-50%);top:max(4px,env(safe-area-inset-top));color:#e9e4da;font-size:13px;opacity:0;visibility:hidden;transition:opacity .8s,visibility .8s}#give.on{opacity:.85;visibility:visible}
@@ -44,7 +44,7 @@ button:focus-visible{outline:2px solid #1d1a17}
 </style></head><body>
 <div id="box"><canvas id="c" aria-label="台所に置かれたラップのロール"></canvas>
 <div id="msg" role="status"></div><div id="end"><button id="again">もう一度</button><button id="share">Xにシェア</button><button id="rank">ランキング</button></div><div id="clk"></div><button id="give">あきらめる</button><button id="mute">音を消す</button><div id="err">この端末では表示できませんでした。</div></div>
-<script src="../lib/tg-record.js" data-home="tl"></script><script src="gl.js"></script><script src="snd.js"></script>
+<script src="../lib/tg-record.js" data-home="tl"></script><script src="../lib/tg-lang.js"></script><script src="gl.js"></script><script src="snd.js"></script>
 <script>{
 const $ = i => document.getElementById(i), box = $('box'), cv = $('c'), msg = $('msg');
 const R = 2.4, C = 2*Math.PI*R, XL = -11, XR = 3.7, PT = .15, GOAL = 9.6, HZ = 4.95, N = 64;
@@ -55,8 +55,8 @@ const xi = x => cl(Math.round((x - XL)/(XR - XL)*63), 0, 63), ix = i => XL + (XR
 const st = {edge: new Float32Array(N*4), theta: 0, base: 0, S: 0, sheet: false, time: 0, speed: 0, tens: 0, rub: 0, touch: [0, 0, 0, 1], hand: {x: 0, z: HZ}, dist: 0, sag: 0, xg: 0, eg: 0, drop: 0, fade: 1, dark: 1, vis: 1};
 // 難しさ。vis=端の見えやすさ gain=1こすりでめくれる量 tick=にせの折れ目の手ごたえ lim=裂けない速さ(cm/s) stick=貼りつく所でどれだけ遅くするか
 const LV = {vis: .32, gain: .20, tick: .42, lim: 5.6, stick: .56};
-// ことば。日本語・韓国語・それ以外は英語（?lang=ko のように書くと選べる）。n=裂いた回数 t=秒
-const LANG = (l => /^ja/.test(l) ? 'ja' : /^ko/.test(l) ? 'ko' : 'en')((new URLSearchParams(location.search).get('lang') || navigator.language || 'ja').toLowerCase());
+// ことば。言語の選び方は lib/tg-lang.js（日本語・韓国語・それ以外は英語）。n=裂いた回数 t=秒
+const LANG = TGL.lang;
 const W = {
   ja: {title: 'ラップの端、どこ', tags: null, s: '秒', start: '指でこすって、ラップの端をさがす。', pull: 'ゆっくり、手前へ。', found: 'あった。端をつまんで、手前へ。', rip: '裂けた。端は、また消えた。', hint: 'いちばん強く引っかかる所を、下から上へ。',
     got: n => n ? n + '回裂いて、やっと取れた。' : '1回も裂かずに、取れた。', isBest: '自己ベスト更新。', best: t => `自己ベストは${t}秒。`, first: t => `端が見つかるまで、${t}秒。`,
@@ -78,7 +78,6 @@ const W = {
     give: 'Give up', again: 'Try again', share: 'Share on X', rank: 'Ranking', mute: 'Sound off', unmute: 'Sound on', copied: 'Text copied.', copiedB: 'Copied', fail: 'Couldn’t share.', failB: 'Couldn’t share', err: 'This device can’t show the game.'}
 }[LANG];
 if (LANG !== 'ja') { box.lang = LANG; ['give', 'again', 'share', 'rank', 'mute', 'err'].forEach(k => { $(k).textContent = W[k]; }); }
-if (window.TG && TG.setLang) TG.setLang(LANG);
 const rec = window.TG ? TG.game('wrap', {title: W.title, tags: W.tags, order: 'low', rank: s => Math.max(1, Math.round(s*10)), unrank: r => r/10, format: s => s.toFixed(1) + W.s}) : null;
 if (rec && TG.ui.next) TG.ui.next(rec, $('end'));
 let giveOn = false, lost = false; // あきらめて終わった
