@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<script async src="/lib/tg-ga.js"></script>
+<title>椅子の上の服</title>
+<meta name="claude:search" content="スマホで遊ぶ放置ゲーム（クリッカー）。椅子にかけた服を片づけずに放っておくと、部屋、町、宇宙まで服で埋まる。言いわけを増やすと速く育ち、見ていないあいだは2倍育つ。Realistic idle clicker about the pile of clothes on a chair.">
+<meta name="description" content="椅子の上の服 は、椅子にかけた服を片づけずに放っておく、無料の放置ゲーム。言いわけを増やすほど、部屋も町も服で埋まる。片づけたら負け。">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#2b2019">
+<style>
+/* 上は写真、下は服の内がわに縫ってある白い洗濯表示 */
+:root{color-scheme:light;--ink:#1b1c20;--nuno:#f1f1ef;--ito:#a92a22;--usui:#6b6d73;--sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#2b2019}
+body{color:var(--ink);font:15px/1.5 "Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Noto Sans KR","Apple SD Gothic Neo","Yu Gothic",sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;touch-action:manipulation;cursor:pointer}
+button:focus-visible{outline:2px solid var(--ito);outline-offset:-2px}
+[hidden]{display:none!important}
+#box{position:fixed;inset:0;margin:auto;max-width:520px;display:flex;flex-direction:column;overflow:hidden}
+#pic{position:relative;flex:1 1 56%;overflow:hidden;background:#2b2019;touch-action:manipulation;cursor:pointer}
+#pic>.ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 58%;opacity:0;transition:opacity .22s;pointer-events:none}
+#pic>.ph.on{opacity:1}#pic>.ph.far{transition:opacity 1.1s}
+#pic>.ph.far.on{animation:hiku 2.6s cubic-bezier(.16,.8,.3,1)}@keyframes hiku{from{transform:scale(1.35)}}
+#pic::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(#000a,#0003 26%,#0000 40%,#0000 74%,#0009)}
+#num{position:absolute;z-index:2;left:0;right:0;top:calc(14px + var(--st));text-align:center;color:#fff;pointer-events:none;text-shadow:0 1px 10px #000b}
+#num b{display:block;font-weight:600;font-size:clamp(28px,8.6vw,40px);line-height:1.15;font-variant-numeric:tabular-nums;padding:0 52px;white-space:nowrap}
+#num span{font-size:14px}
+.mada #num{top:calc(60px + var(--st))}.mada #kita{top:calc(136px + var(--st))}
+:lang(en) #num b{font-size:clamp(22px,6.6vw,32px);padding:0 46px}:lang(ko) #num b{font-size:clamp(26px,7.6vw,38px)}
+#cap{position:absolute;z-index:2;left:16px;right:16px;bottom:18px;text-align:center;color:#fff;font-size:16px;pointer-events:none;text-shadow:0 1px 8px #000;text-wrap:balance;transition:opacity .5s}
+#mute{position:absolute;z-index:4;right:6px;top:calc(8px + var(--st));width:44px;height:44px;color:#fff;opacity:.85;display:grid;place-items:center}
+.fuku{position:absolute;z-index:1;width:34%;max-width:170px;pointer-events:none;filter:drop-shadow(0 8px 10px #0007)}
+.plus{position:absolute;z-index:2;color:#fff;font-weight:600;font-size:17px;pointer-events:none;text-shadow:0 1px 6px #000}
+/* 洗濯表示 */
+#tag{position:relative;z-index:3;flex:0 0 46%;min-height:0;display:flex;flex-direction:column;background:repeating-linear-gradient(90deg,#0000 0 2px,#00000006 2px 3px),var(--nuno);box-shadow:0 -6px 18px #0006}
+#tag::before{content:"";position:absolute;left:0;right:0;top:4px;border-top:2px dashed var(--ito);opacity:.75;pointer-events:none}
+#tabs{display:flex;padding:9px 8px 0}
+#tabs button{flex:1;min-height:44px;font-size:14px;color:var(--usui)}
+#tabs button[aria-selected=true]{color:var(--ink);font-weight:600;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:7px}
+#bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 14px 4px;border-bottom:1px solid #1b1c2030;font-size:14px}
+#bar b{font-size:18px;font-variant-numeric:tabular-nums}
+#many{min-height:40px;padding:0 10px;text-decoration:underline;text-underline-offset:4px;white-space:nowrap}
+#list{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-bottom:calc(12px + var(--sb));-webkit-overflow-scrolling:touch}
+.ex{display:grid;grid-template-columns:1fr auto;gap:0 12px;align-items:center;width:100%;min-height:58px;padding:7px 14px;text-align:left;border-bottom:1px solid #1b1c201f;color:#85878c}
+.ex.ok{color:var(--ink)}.ex.ok:active{background:#1b1c2014}
+.ex strong{font-weight:600;font-size:15.5px;line-height:1.3;text-wrap:pretty;word-break:auto-phrase}
+.ex small{font-size:12.5px;grid-column:1}
+.ex i{font-style:normal;grid-row:1/3;grid-column:2;text-align:right;font-size:22px;font-weight:600;font-variant-numeric:tabular-nums;min-width:34px}
+.ex.new i{font-size:13px;font-weight:400}
+.nani{padding:12px 14px;border-bottom:1px solid #1b1c201f;display:flex;justify-content:space-between;gap:12px}.nani span{color:var(--usui);font-size:13px;white-space:nowrap}
+.p{padding:12px 16px 0;margin:0}.p b{font-size:18px}
+.big{display:block;width:calc(100% - 32px);min-height:50px;margin:12px 16px 0;border:1.5px solid var(--ink);border-radius:3px;font-weight:600}
+.big.go{background:var(--ito);border-color:var(--ito);color:#fff}.big:active{transform:translateY(1px)}
+/* 来客の知らせ */
+#kita{position:absolute;z-index:6;left:10px;right:10px;top:calc(92px + var(--st));padding:11px 13px 12px;border-radius:14px;background:#f7f7f7f2;box-shadow:0 10px 30px #0008;animation:kuru .35s cubic-bezier(.2,1.2,.4,1)}@keyframes kuru{from{transform:translateY(-30px);opacity:0}}
+#kita small{color:var(--usui);font-size:13px}#kita p{margin:0 0 9px;font-size:16px;font-weight:600;line-height:1.4}
+#kita div{display:flex;gap:8px}#kita div button{flex:1;min-height:46px;border-radius:9px;background:#e2e3e6;font-weight:600;font-size:14.5px;line-height:1.25;padding:4px 8px}
+/* おかえり、結果 */
+.sheet{position:absolute;inset:0;z-index:8;background:#14100df5;color:#fff;display:flex;flex-direction:column;align-items:center;overflow-y:auto;padding:calc(58px + var(--st)) 18px calc(18px + var(--sb))}
+.sheet>*{width:100%;max-width:380px;flex:none}
+.sheet>:first-child{margin-top:auto}.sheet>:last-child{margin-bottom:auto}
+.sheet h2{margin:0;font-size:24px;font-weight:600;text-align:center;line-height:1.4}
+.sheet p{margin:8px 0 0;text-align:center}
+.sheet .n{font-size:32px;font-weight:600;font-variant-numeric:tabular-nums}
+.sheet .big{width:100%;margin:14px 0 0;border-color:#fff}.sheet .big.go{border-color:var(--ito)}
+.row{display:flex;gap:10px}
+#label{margin-top:12px;border-radius:2px;display:block;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
+@media (max-height:700px){#tag{flex-basis:47%}.ex{min-height:54px;padding:5px 14px}.sheet{padding-top:calc(52px + var(--st))}}
+@media (prefers-reduced-motion:reduce){#pic>.ph.far.on,#kita{animation:none}}
+</style>
+<script src="../lib/tg-record.js" data-home="tl"></script><script src="../lib/tg-lang.js"></script><script src="lang.js"></script><script src="data.js"></script>
+</head><body>
+<div id="box" class="mada">
+ <div id="pic" role="button" tabindex="0" aria-label="服を椅子に投げる"><img class="ph" alt=""><img class="ph" alt="">
+  <div id="num"><b>0着</b><span></span></div><div id="cap" role="status"></div>
+  <button id="mute" type="button"></button>
+  <div id="kita" role="dialog" hidden></div></div>
+ <div id="tag"><div id="tabs" role="tablist"><button role="tab" aria-selected="true">言いわけ</button><button role="tab" aria-selected="false">出てきた物</button><button role="tab" aria-selected="false">片づける</button></div>
+  <div id="bar"><span></span><button id="many" type="button"></button></div><div id="list"></div></div>
+ <div id="sheet" class="sheet" hidden></div>
+</div>
+<script src="game.js"></script>
+</body></html>
