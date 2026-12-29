@@ -55,7 +55,7 @@ const get = async (path, token) => (await call(`${API}/${path}`, {}, token)).jso
 
 /** 記録はだれでも見られるので、違うチャンネルの名前や動画は書かずに止める。 */
 export function own(c) {
-  if (c.id !== CHANNEL) throw Error('とうがらしGAMES🌶️ではないチャンネルにつながっている');
+  if (c.id !== CHANNEL) throw Error(/とうがらし/.test(c.snippet?.title) ? `名前は合うが、別のチャンネル（${c.id}）につながっている` : 'とうがらしGAMES🌶️ではないチャンネルにつながっている');
   return c;
 }
 
