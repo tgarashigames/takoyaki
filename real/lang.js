@@ -4,7 +4,7 @@ TGL.add({
   '靴の中の小石': ['신발 속 돌멩이', 'Pebble in My Shoe'], '靴に、小石が入った。': ['신발에 뭐가 들어갔다.', 'There’s something in my shoe.'],
   'こたつ': ['코타츠', 'Kotatsu'], 'リモコンに、足しか届かない。': ['리모컨에 발만 닿는다.', 'Only my foot can reach the remote.'],
   'ラップの端、どこ': ['랩 끝, 어디?', 'Where’s the End of the Wrap?'], 'ラップの端が、消えた。': ['랩 끝이 사라졌다.', 'The end of the wrap is gone.'],
-  '袖が落ちてくる': ['소매가 자꾸 내려온다', 'My Sleeves Keep Sliding Down'], '手を洗っていたら、袖が落ちてきた。': ['손을 씻는데 소매가 내려왔다.', 'My sleeves slid down while I was washing my hands.'],
+  '袖が落ちてくる': ['소매가 자꾸 내려온다', 'My Sleeves Keep Sliding Down'], '手を洗っていたら、袖が落ちてきた。': ['손을 씻는데 소매가 내려왔다.', 'My sleeves slid down while I was washing my hands.'], '手を洗う途中で落ちてくる袖を、あごで上げる。': ['손을 씻다가 내려오는 소매를 턱으로 올리기.', 'Push your sliding sleeves back up with your chin.'],
   '遊ぶ': ['하기', 'Play'], '{0} {1}で遊ぶ': ['{0} {1} 하기', '{0} Play {1}'], '{0}時{1}分': ['{0}시 {1}분', (h, m) => `${h}:${String(m).padStart(2, '0')}`],
   'リアル　本当に起きる、ちいさな困りごとのゲーム集': ['리얼. 진짜로 일어나는 사소한 곤란함을 모은 게임집', 'Real: games about small troubles that really happen'],
   '目覚まし時計。回すと、部屋の光の時刻が変わる': ['알람 시계. 돌리면 방에 비치는 빛의 시각이 바뀐다', 'Alarm clock. Turn it to change the time of day in the room'],
