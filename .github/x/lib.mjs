@@ -69,10 +69,21 @@ export function introOk(day, only, posts, asks, log, cfg) {
   return done + held < max;
 }
 
+/** 作ったものを見せて、貼って、教えて、と呼びかける文か（「誰も教えてくれない」は入れない） */
+export const isCall = t => /見せて(?!る|た|も)|貼って|置いて(って|いって)|宣伝して|教えて(?!く|る|も)/.test(t);
+/** 読んだ人への問いかけで終わる行がある文か。呼びかけも含む */
+export const isQuestion = t => isCall(t) || /(？|\?|ですか|ますか|てんの|なの|いいの)$/m.test(t);
+
+/** 呼びかけと問いかけが続かないか。ほかの同じ型の投稿（予約ずみも含む）から、決めた時間だけ離す */
+export function talkOk(p, at, log, cfg) {
+  const near = (test, hours) => hours && test(p.text) && log.posts.some(o => test(o.text || '') && Math.abs(new Date(o.at) - at) < hours * 3600e3);
+  return !near(isCall, cfg.rules?.callGapHours) && !near(isQuestion, cfg.rules?.questionGapHours);
+}
+
 /** 次に出す投稿。only（日付か、日付と時刻の指定）が合うものを先に出し、合わないものは出さない。ゲームの紹介は、1日の本数を超えたら飛ばす。 */
 export function pickNext(posts, log, slot, asks, cfg) {
   const used = new Set([...log.posts.map(p => p.id), ...log.failed.map(f => f.id)]);
-  const left = posts.filter(p => !used.has(p.id) && (!p.game || introOk(slot.day, p.only, posts, asks, log, cfg)));
+  const left = posts.filter(p => !used.has(p.id) && (!p.game || introOk(slot.day, p.only, posts, asks, log, cfg)) && talkOk(p, slot.at, log, cfg));
   return left.find(p => p.only === slot.key) || left.find(p => p.only === slot.day) || left.find(p => !p.only) || null;
 }
 
@@ -134,7 +145,7 @@ export function schedulePage(posts, log, scheduled, now, cfg, asks = []) {
     if (taken.has(slot.key) || !isFree(slot.at, times, cfg)) continue;
     const item = pickNext(posts, plan, slot, asks, cfg);
     if (!item) break;
-    plan.posts.push({ ...item, slot: slot.key });
+    plan.posts.push({ ...item, slot: slot.key, at: slot.at });
     times.push(slot.at);
     rows.push({ at: slot.at, text: item.text, media: item.media, quoted: null });
     later.push({ id: item.id, at: slot.at, link: '予定', text: item.text, game: item.game, qt: item.game && !isVideo(item.media) ? null : item.qt });

@@ -20,7 +20,7 @@ window.TG_GAMES = [
    {id:'kingyo', big:['金魚','すくい'], title:'金魚すくい', url:'kingyo/', added:'2026-12-15', icon:'img/icon-kingyo.webp', short:'切りかえの脳トレ', power:'切りかえ', clip:true,
     hook:'ころころ変わるお題に、頭を切りかえてすくう45秒。字の色にだまされるな。', color:'#2f6fd0'},
    {id:'shateki', big:['射的'], title:'射的', url:'shateki/', added:'2026-12-15', icon:'img/icon-shateki.webp', short:'記憶の脳トレ', power:'記憶', clip:true,
-    hook:'光った順番を覚えて、コルクで撃ち落とす。', color:'#2f8a5a'},
+    lead:'花火が光った一瞬だけ、棚が見える。', hook:'停電した射的屋。当てると花火が上がり、光った一瞬だけ棚が見える。覚えて、暗やみで撃つ。', color:'#2f8a5a'},
    {id:'smartball', title:'スマートボール', url:'smartball/', added:'2026-12-15', icon:'img/icon-smartball.webp', short:'先読みの脳トレ', power:'先読み',
     hook:'転がる玉は、どの穴に落ちる？ 転がる前に読み切る60秒。', color:'#2f5f8a'}]},
 
@@ -39,7 +39,7 @@ window.TG_GAMES = [
     aru は real/ のページで貼り紙に出る「起きたこと」の一言（行ごとに分ける）。光景の中の置き場所は real/gl.js の OKI。top:true のゲーム集は、トップの並びでいちばん先に出す */
  {id:'real', kind:'collection', title:'リアル', pack:'あるあるの詰め合わせ', url:'real/', live:true, top:true, added:'2026-12-29',
   thumb:'img/og/real.jpg',
-  hook:'戻ってくるお札、靴の中の小石、こたつの奥のリモコン、消えたラップの端。本当に起きる、ちいさな困りごとのゲーム集。',
+  hook:'戻ってくるお札、靴の中の小石、こたつの奥のリモコン、消えたラップの端、顔に来る氷、落ちてくる袖。本当に起きる、ちいさな困りごとのゲーム集。',
   items:[
   {id:'koori', big:['飲み干す'], lead:'最後のひと口を、氷を落とさずに飲みきる。', title:'飲み干す', url:'koori/', added:'2026-12-30', mark:'氷', color:'#b8742a', icon:'img/icon-koori.webp', short:'最後のひと口', power:'グラスを傾ける', aru:['氷が、','全部顔に来た。'], clip:true,
    hook:'底に残った最後のひと口を、グラスを傾けて飲みきる。傾けすぎると、くっついていた氷がはがれて、全部顔に来る。何秒で飲みきれる？',
@@ -55,7 +55,10 @@ window.TG_GAMES = [
     tags:['たぐり寄せる','ギリギリ']},
   {id:'wrap', big:['ラップの端、','どこ'], lead:'消えたラップの端を、指でこすって探す。', title:'ラップの端、どこ', url:'wrap/', added:'2026-12-24', mark:'端', color:'#7d8ea3', icon:'img/icon-wrap.webp', short:'端をさがす', power:'端をさがす', aru:['ラップの端が、','消えた。'], clip:true,
     hook:'消えたラップの端を、指でこすって探す。見つけたら、裂けないようにゆっくりはがす。',
-    tags:['さがす','こする']}]},
+    tags:['さがす','こする']},
+  {id:'sode', big:['袖が','落ちてくる'], lead:'手を洗う途中で落ちてくる袖を、あごで上げる。', title:'袖が落ちてくる', url:'sode/', added:'2026-12-30', mark:'袖', color:'#6d8a92', icon:'img/icon-sode.webp', short:'あごで袖を上げる', power:'あごで上げる', aru:['手を洗っていたら、','袖が落ちてきた。'], clip:true,
+   hook:'泡だらけの手を洗っていると、袖が落ちてくる。さわれないので、あごとひじで上げ直す。手を上げると、水が袖へ流れてくる。',
+   tags:['こする','ギリギリ']}]},
 
  {id:'janken', big:['連戦','じゃんけん'], lead:'5戦つづけて、じゃんけん。負けた人は、カードを1枚出せる。', title:'連戦じゃんけん', url:'janken/', live:true, added:'2026-12-25', mark:'拳', color:'#d8433f', icon:'img/icon-janken.webp', short:'2人でも遊べる', clip:true,
   hook:'5戦つづけて、じゃんけん。15枚から3枚を選び、負けるたびに1枚出して逆転をねらう。コンピューター、友だち、知らない人と遊べる。',

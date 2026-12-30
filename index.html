@@ -405,7 +405,7 @@ function drawTop(p){const f=$('feed'),pl=$('plate'),rank=p.ids.filter(by),pool=[
 
 /* ---------- 台紙 ---------- */
 const num=n=>Math.round(n).toLocaleString('ja-JP');
-const SAVE={takoyaki:['tako-save',$L`円`],kingyo:['kingyo-save',$L`点`],shateki:['shateki-save',$L`点`],smartball:['smartball-save',$L`点`]},UNIT={batsu:$L`点`,coaster:$L`点`,chartsurf:$L`億`,wrap:$L`秒`,kotatsu:$L`秒`};
+const SAVE={takoyaki:['tako-save',$L`円`],kingyo:['kingyo-save',$L`点`],smartball:['smartball-save',$L`点`]},UNIT={batsu:$L`点`,coaster:$L`点`,chartsurf:$L`億`,wrap:$L`秒`,kotatsu:$L`秒`,shateki:$L`発`};
 function mine(g){const s=SAVE[g.id];if(s){const b=+((jget(s[0])||{}).best)||0;return b?$L`ベスト${num(b)}${s[1]}`:''}
  const r=recs[g.id];if(!r||!r.plays)return'';return UNIT[g.id]&&r.best>0?$L`ベスト${num(r.best)}${UNIT[g.id]}`:$L`${r.plays}回遊んだ`}
 const newest=games.filter(g=>g.live).map(g=>g.added||'').sort().pop(),fresh=newest&&(now-new Date(newest+'T00:00:00+09:00'))<14*864e5;
