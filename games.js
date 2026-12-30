@@ -19,7 +19,7 @@ window.TG_GAMES = [
    {id:'kingyo', big:['金魚','すくい'], title:'金魚すくい', url:'kingyo/', added:'2026-12-15', icon:'img/icon-kingyo.webp', short:'切りかえの脳トレ', power:'切りかえ', clip:true,
     hook:'ころころ変わるお題に、頭を切りかえてすくう45秒。字の色にだまされるな。', color:'#2f6fd0'},
    {id:'shateki', big:['射的'], title:'射的', url:'shateki/', added:'2026-12-15', icon:'img/icon-shateki.webp', short:'記憶の脳トレ', power:'記憶', clip:true,
-    hook:'光った順番を覚えて、コルクで撃ち落とす。', color:'#2f8a5a'},
+    lead:'花火が光った一瞬だけ、棚が見える。', hook:'停電した射的屋。当てると花火が上がり、光った一瞬だけ棚が見える。覚えて、暗やみで撃つ。', color:'#2f8a5a'},
    {id:'smartball', title:'スマートボール', url:'smartball/', added:'2026-12-15', icon:'img/icon-smartball.webp', short:'先読みの脳トレ', power:'先読み',
     hook:'転がる玉は、どの穴に落ちる？ 転がる前に読み切る60秒。', color:'#2f5f8a'}]},
 
