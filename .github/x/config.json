@@ -10,5 +10,5 @@
   "leadMinutes": 20,
   "lookaheadDays": 3,
   "mediaBase": "https://tgarashigames.com/",
-  "rules": { "newShare": 0.7, "maxUrlPostsPer35": 8, "maxHashtags": 2, "mediaReuseGap": 5 }
+  "rules": { "newShare": 0.7, "maxUrlPostsPer35": 8, "maxHashtags": 2, "mediaReuseGap": 5, "callGapHours": 240, "questionGapHours": 44 }
 }
