@@ -330,6 +330,16 @@ test('ゲームの紹介には動画がいる。動画のないゲームの投�
   assert.deepEqual(L.quotable([], log).map(p => p.qt), [null, 'x', 'x']);
 });
 
+test('呼びかけと問いかけは、続けて出さない', () => {
+  assert.ok(L.isCall('今年作ったやつ見せて。動かなくてもいい') && L.isCall('ここに貼ってっていいよ'));
+  assert.ok(!L.isCall('いつ完成なのか誰も教えてくれない') && !L.isCall('家族に見せてる人いる？'));
+  const cfg = { rules: { callGapHours: 240, questionGapHours: 44 } };
+  const slot = { key: '2027-01-02 11:00', day: '2027-01-02', at: Date.parse('2027-01-02T02:00:00Z') };
+  const posts = [{ id: 'a', text: '作ったやつ見せて' }, { id: 'b', text: 'どう？\n\n#個人開発' }, { id: 'c', text: 'できました' }];
+  const log = h => ({ posts: [{ id: 'z', text: '名前だけ教えて', at: new Date(slot.at - h * 3600e3).toISOString() }], quotes: [], failed: [] });
+  assert.deepEqual([5, 50, 250].map(h => L.pickNext(posts, log(h), slot, [], cfg).id), ['c', 'b', 'a']);
+});
+
 test('引用が断られても、ふだんの投稿は予約する', async () => {
   const w = await world({ posts: many(20).map(p => ({ ...p, qt: 'ひとこと' })), fail: { quote: true } });
   await w.run('2026-12-28T03:23');
