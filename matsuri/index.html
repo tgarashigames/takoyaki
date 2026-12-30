@@ -111,6 +111,7 @@ h1,h2,h3,p{margin:0}
 .fs button:active svg{transform:translateY(-6px) rotate(-6deg)}
 .mt{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;width:100%;max-width:360px}
 .mt button{aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#2c6a47 0 17%,#fff8e6 18% 37%,#2c6a47 38% 57%,#fff8e6 58% 77%,#2c6a47 78%);transition:transform .1s}
+.mt.kd button{aspect-ratio:3/4;border-radius:9px;background:#5a2c22;border-bottom:5px solid #c33124;padding:5px 3px 0;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}.mt.kd img{max-width:100%;max-height:100%;object-fit:contain}.mt.kd .yami{background:#0b0708;border-color:#3a120e}.mt.kd .yami img{visibility:hidden}
 .mt button.on{transform:scale(1.12);background:radial-gradient(circle,var(--aka) 0 17%,#ffc33d 18% 37%,var(--aka) 38% 57%,#ffc33d 58% 77%,var(--aka) 78%);box-shadow:0 0 20px #ff9a3c}
 .sm2{width:100%;max-width:330px;height:212px;touch-action:manipulation;cursor:pointer}
 .sm2:focus:not(:focus-visible){outline:none}
@@ -305,7 +306,7 @@ details summary{cursor:pointer;color:var(--momo);font-size:14px;margin-top:8px}
  <div class="tx">
   <p class="kan">射的</p>
   <h2>記憶</h2>
-  <p class="w">光った順番をおぼえて、同じ順に撃ち落とす。</p>
+  <p class="w">花火が光る一瞬だけ見える棚を、おぼえて撃つ。</p>
   <div class="oto"><button class="ins" type="button" data-part="odaiko" aria-pressed="false" aria-label="大太鼓を鳴らす"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M14 97L30 72M86 97L70 72M10 97H90" stroke="#2a1510" stroke-width="10" stroke-linecap="round"/><path d="M14 97L30 72M86 97L70 72M10 97H90" stroke="#8a4a22" stroke-width="5" stroke-linecap="round"/><circle cx="50" cy="47" r="44" fill="#8f3417" stroke="#2a1510" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="50" cy="47" r="35" fill="#fbf0d6" stroke="#2a1510" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="50" cy="47" r="39.6" fill="none" stroke="#f2bf45" stroke-width="4" stroke-linecap="round" stroke-dasharray=".1 10.27"/><g transform="translate(50 47)"><path transform="rotate(0)" d="M0-19A19 19 0 0 1 17.5 7A16 16 0 0 0 7.6-7.2A7.4 7.4 0 1 1 0-19Z" fill="#2a1510"/><path transform="rotate(120)" d="M0-19A19 19 0 0 1 17.5 7A16 16 0 0 0 7.6-7.2A7.4 7.4 0 1 1 0-19Z" fill="#2a1510"/><path transform="rotate(240)" d="M0-19A19 19 0 0 1 17.5 7A16 16 0 0 0 7.6-7.2A7.4 7.4 0 1 1 0-19Z" fill="#2a1510"/></g></svg></button><p><b>お囃子では、大太鼓の役</b>ドン、ドドン。出番をおぼえておいて、ここぞで打つ音です。</p></div>
   <div class="act"><a class="btn" href="shateki/">射的で遊ぶ</a><a href="guide-shateki.html">遊び方と攻略</a></div>
  </div>
@@ -935,14 +936,14 @@ setup('kingyo','字の色に、だまされないで',ui=>lay(ui,[0,1,2,3]),asyn
   if((i===w)===not)return false}
  return true},'おみごとどす。本番は泳いで逃げますえ','字の色につられましたなあ');}
 
-/* 記憶：光った順に押す */
-{const make=ui=>{ui.bd.innerHTML='<div class="mt">'+[1,2,3,4].map(n=>`<button type="button" aria-label="的${n}"></button>`).join('')+'</div>';return[...ui.bd.querySelectorAll('button')]};
-const flash=async(b,ms)=>{b.classList.add('on');await wait(ms);b.classList.remove('on')};
-setup('shateki','光った順番を、おぼえて押す',make,async ui=>{const bs=make(ui),seq=[];while(seq.length<5){const x=Math.random()*4|0;if(x!==seq[seq.length-1])seq.push(x)}
- ui.say.textContent='見とって！';await wait(450);for(const x of seq){await flash(bs[x],380);await wait(140)}
- ui.say.textContent='はい、同じ順番で';
- for(let n=0;n<seq.length;n++){const i=await new Promise(r=>bs.forEach((b,j)=>b.onclick=()=>r(j)));flash(bs[i],160);if(i!==seq[n])return false;ui.say.textContent=`${n+1}／${seq.length}`}
- return true},'よう覚えとったね！ 本番は棚が回るけんね','惜しか！ もう1回見らんね');}
+/* 記憶：一瞬だけ見えた景品の場所を、隠れてから当てる */
+{const P=[['neko_ki','ねこ'],['usagi_aka','うさぎ'],['robo_ao','ロボット'],['ame_aka','キャンディ'],['car_ki','くるま'],['box_ao','キャラメル']];
+const make=(ui,o)=>{ui.bd.innerHTML='<div class="mt kd">'+o.map((p,i)=>`<button type="button" aria-label="場所${i+1}"><img src="shateki/img/${p[0]}.webp" alt=""></button>`).join('')+'</div>';return[...ui.bd.querySelectorAll('button')]};
+setup('shateki','一瞬だけ見える場所を、おぼえる',ui=>make(ui,P.slice(0,4)),async ui=>{let was='';
+ for(let n=0;n<3;n++){const o=shuf(P.slice()).slice(0,4),bs=make(ui,o);ui.q.textContent='見とって！';ui.say.textContent=`${n+1}／3`;await wait(1300-n*250);
+  bs.forEach(b=>b.classList.add('yami'));let k;do k=Math.random()*4|0;while(o[k][1]===was);was=o[k][1];ui.q.textContent=`「${o[k][1]}」は、どこ？`;
+  const i=await new Promise(r=>bs.forEach((b,j)=>b.onclick=()=>r(j)));bs.forEach(b=>b.classList.remove('yami'));await wait(450);if(i!==k)return false}
+ return true},'よう覚えとったね！ 本番は花火が光る間だけばい','惜しか！ もう1回見らんね');}
 
 /* 先読み：玉が落ちる穴を、転がる前に当てる */
 {const X=c=>42+c*61.5,Y=r=>62+r*42,HY=190;
