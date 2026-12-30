@@ -30,8 +30,14 @@ const LIVE=location.hostname==='tgarashigames.com',COL='mg_bottleout',num=v=>v.t
 async function lastOut(){const q=await TGX.backend.top(COL,1,false);return q.length?q[0].score:0}
 const carve=v=>{number=v};let number=0;
 if(LIVE&&TGX)lastOut().then(v=>{before=v;carve(v)}).catch(()=>{});
-async function finish(){if(S.done)return;S.done=true;rec?.finish(S.secs);const s=S;if(LIVE&&TGX){try{const wait=new Promise((_,n)=>setTimeout(n,4000));mine=await Promise.race([(async()=>{const v=await lastOut()+1;await TGX.backend.add(COL,'脱出',v,false);return v})(),wait])}catch(e){mine=null}}if(s!==S)return;
- $('eh').textContent=mine?`${num(mine)}本目の瓶から、出ました`:'瓶から、出ました';$('et').textContent=`${Math.floor(S.secs/60)}分${Math.floor(S.secs%60)}秒`;$('ec').hidden=!mine;$('share').hidden=!rec;$('end').hidden=false}
+async function finish(){if(S.done)return;S.done=true;rec?.finish(S.secs);const s=S;
+ /* 番号は lib/tg-escape.js が受け持つ（本番だけ数える。同じ端末の2回目は同じ番号）。数え方は今までどおり mg_bottleout */
+ const no=()=>Promise.reject(new Error('no backend'));
+ const esc=window.TGEscape?TGEscape.start('bottle',{bump:TGX?async()=>{const v=await lastOut()+1;await TGX.backend.add(COL,'脱出',v,false);return v}:no,peek:TGX?async()=>await lastOut()+1:no}):null;
+ const put=()=>{if(s!==S)return;mine=esc&&esc.state==='ok'&&!esc.preview?esc.n:null;$('eh').textContent=mine?`${num(mine)}本目の瓶から、出ました`:'瓶から、出ました';$('ec').hidden=!mine};
+ put();esc&&esc.on(put);
+ $('et').textContent=`${Math.floor(S.secs/60)}分${Math.floor(S.secs%60)}秒`;$('share').hidden=!rec;$('end').hidden=false;
+ if(esc){$('escImg').hidden=false;TGEscape.paint($('escImg'),esc,{secs:S.secs})}}
 $('share').onclick=()=>{let c=null;try{/* the picture to keep: one of them on the palm, wherever the view is now */const E=S.end,was=E?.u;if(E)E.u=0;render();if(E)E.u=was;c=document.createElement('canvas');c.width=1200;c.height=675;const g=c.getContext('2d'),k=Math.max(1200/cv.width,675/cv.height),dh=cv.height*k,top=w/h<1?-(rD[3]/h*dh-675)*.38:(675-dh)/2;g.drawImage(cv,(1200-cv.width*k)/2,Math.min(0,Math.max(675-dh,top)),cv.width*k,dh);const q=g.createLinearGradient(0,330,0,675);q.addColorStop(0,'rgba(10,8,12,0)');q.addColorStop(1,'rgba(10,8,12,.8)');g.fillStyle=q;g.fillRect(0,0,1200,675);g.fillStyle='#fff6e6';g.textAlign='center';g.font='700 62px "Shippori Mincho",serif';g.fillText($('eh').textContent,600,560);g.font='500 30px "Shippori Mincho",serif';g.fillText('瓶の中の、この部屋｜とうがらしGAMES',600,622)}catch(e){c=null}
  rec?.share(mine?`あなたは、${num(mine)}本目の瓶から出ました。`:'瓶の中から、出ました。',c&&{image:c})};
 
