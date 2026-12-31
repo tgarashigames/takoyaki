@@ -43,7 +43,7 @@ button:focus-visible{outline:2px solid currentColor}
 </style></head><body>
 <div id="box"><canvas id="c" aria-label="赤い光のこたつの中に足が伸びていて、奥にリモコンがある"></canvas>
 <div id="end" role="status"><div id="txt"></div><button id="share">シェア</button><button id="again">もう一度</button><button id="rank" hidden>ランキング</button></div><button id="mute">音を消す</button><div id="pic" role="dialog" aria-label="結果の画像"><img alt="結果の画像"><p>画像を長押しすると保存できます。</p><button id="shut">閉じる</button></div><div id="err">この端末では表示できませんでした。</div></div>
-<script src="../lib/tg-record.js" data-home="tl"></script><script src="../lib/tg-lang.js"></script><script src="lang.js"></script><script src="leg.js"></script><script src="gl.js"></script><script src="snd.js"></script>
+<script src="../lib/tg-record.js" data-rank="10,56" data-home="tl"></script><script src="../lib/tg-lang.js"></script><script src="lang.js"></script><script src="leg.js"></script><script src="gl.js"></script><script src="snd.js"></script>
 <script>{
 const $ = i => document.getElementById(i), box = $('box'), cv = $('c'), L = TGL.t;
 const cl = (v, a, b) => Math.min(b, Math.max(a, v)), ss = (a, b, x) => { x = cl((x - a)/(b - a), 0, 1); return x*x*(3 - 2*x); }, rnd = (a, b) => a + (b - a)*Math.random(), ease = (dt, k) => 1 - Math.exp(-dt*k);

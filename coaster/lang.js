@@ -4,7 +4,7 @@
 TGL.add({
   'つぎたしコースター': ['이어 붙이는 코스터', 'Add-On Coaster'], 'つぎたし': ['이어 붙이는', 'ADD-ON'], 'コースター': ['코스터', 'COASTER'],
   'つぎたしコースター。画面を指でなぞってレールを描き足し、ジェットコースターを走らせつづける。': ['이어 붙이는 코스터. 화면을 손가락으로 그어 레일을 이어 붙이며 롤러코스터를 계속 달리게 한다.', 'Add-On Coaster. Drag your finger to draw more track and keep the roller coaster running.'],
-  '遊園地から、宇宙まで。': ['놀이공원에서 우주까지.', 'From the park to outer space.'], 'タップで出発': ['탭해서 출발', 'Tap to depart'],
+  '遊園地から、宇宙まで。': ['놀이공원에서 우주까지.', 'From the park to outer space.'], 'タップで出発': ['탭해서 출발', 'Tap to go'],
   '‹ 遊園地': ['‹ 놀이공원', '‹ Park'], '落とし物帳': ['분실물 수첩', 'Lost & found'], '3D乗車動画': ['3D 탑승 영상', '3D ride video'], 'とじる': ['닫기', 'Close'], 'もどる': ['뒤로', 'Back'], '止める': ['멈추기', 'Stop'],
   '点': ['점', ' pts'], '点（': ['점 (', ' pts ('], '{0}点': ['{0}점', '{0} pts'], '自己ベスト {0}点': ['최고 기록 {0}점', 'Your best: {0} pts'],
 
