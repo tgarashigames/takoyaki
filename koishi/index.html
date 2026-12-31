@@ -64,8 +64,9 @@ const hint = h => { $('hint').classList.toggle('on', !!h); if (h) $('hint').inne
 const tl = $('tilt'), [tLine, tDot, tWord, tFoot] = tl.children, feet = tFoot.querySelectorAll('svg > use'), GOAL = [-.55, 11], TAP = [.7, 1.2, 1.7], WALK = [6.5, 7.15, 7.8], WORD = [L`トントン`, L`傾ける`, L`離すと、歩く`];
 function demo(dt) {
   if (S.demo == null) { S.demo = shown ? -1 : 0; S.p0 = [...pb.B.p]; } if (S.demo < 0) return; const B = pb.B, [x0, y0, z0] = S.p0, h0 = z0 - pb.floor(x0, y0);
-  if (ptr !== null || S.started) { if (S.demo > .8) st.dark = .9; S.saw = S.demo > 2.2; S.demo = -1; shown = true; S.dr = S.dp = S.tap = 0; S.dl = 1; st.lift = 1; B.p = [...S.p0]; B.v.fill(0); B.w.fill(0); tl.classList.remove('on'); return; }
-  const was = S.demo; S.demo += dt; const q = S.demo; if (q > 8.9) { S.demo = 0; B.p = [...S.p0]; S.dl = 1; return; } tl.classList.add('on');
+  if (ptr !== null || S.started || S.demo > 8.9) { // 1回見せ終わるか、さわったら、本番へ
+    if (S.demo > .8) st.dark = .9; S.saw = S.demo > 2.2; S.demo = -1; shown = true; S.dr = S.dp = S.tap = 0; S.dl = 1; st.lift = 1; B.p = [...S.p0]; B.v.fill(0); B.w.fill(0); tl.classList.remove('on'); return; }
+  const was = S.demo; S.demo += dt; const q = S.demo; tl.classList.add('on');
   // 1 トントン。小石が奥へ跳ねる
   let x = x0, y = y0, up = 0, pulse = 0; for (const t of TAP) { if (was < t && q >= t) { S.tap = .30; S.knock = true; } const k = cl((q - t - .14)/.34, 0, 1); y += (10.4 - y0)/3*ss(0, 1, k); up += Math.sin(k*Math.PI)*.4; pulse = Math.max(pulse, q >= t ? Math.exp(-(q - t)*7) : 0); }
   // 2 傾ける。右、左、前。小石もそちらへ転がる
