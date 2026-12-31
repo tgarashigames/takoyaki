@@ -517,9 +517,12 @@ const KIT={R,ending:()=>ending(),THREE,V,M,add,sfx,step:footfall,scrape,music:(n
  chrome(v){$('top').hidden=!v;$('tools').style.visibility=v?'':'hidden'},
  finish(){save();playing=false;lapPut(ch,secs);$('et'+ch).textContent=$L`かかった時間　${Math.floor(secs/60)}分${Math.floor(secs%60)}秒`;$('end'+ch).hidden=false;$({2:'next3',3:'next4',4:'next5',5:'toOne'}[ch]).focus()}};
 const settled=()=>Promise.race([new Promise(r=>lk.onTex(r)),nap(9000)]);
-async function enter(n,d){audio();const b=['next','next3','next4','next5'].map($);b.forEach(x=>x.disabled=true);try{if(!rooms[n])rooms[n]=(await import(`./ch${n}.js`)).default(KIT);await settled()}catch(e){console.error(e);b[n-2].textContent=$L`読み込めませんでした。もう一度`;b.forEach(x=>x.disabled=false);return false}bgm.play(n,6);
+async function enter(n,d){audio();lapEnter(n);const b=['next','next3','next4','next5'].map($);b.forEach(x=>x.disabled=true);try{if(!rooms[n])rooms[n]=(await import(`./ch${n}.js`)).default(KIT);await settled()}catch(e){console.error(e);b[n-2].textContent=$L`読み込めませんでした。もう一度`;b.forEach(x=>x.disabled=false);return false}bgm.play(n,6);
  b.forEach(x=>x.disabled=false);ch=n;C2=rooms[n];secs=d?.secs||0;KIT.reset();R.toneMappingExposure=1.0;$('room').textContent=NAME[n],yomi($('room'));for(const i of['title','end','end2','end3','end4','end5'])$(i).hidden=true;$('bottom').hidden=false;KIT.chrome(true);playing=true;busy=false;C2.start(d?.c2);layout();slide();save();cv.focus();return true}
 const enter2=d=>enter(2,d);
+/* 遊んでいる部屋の秒を、ときどきと画面を離れるときに残す（つづきからで足すため） */
+const lapRun=()=>{const o=lapGet();if(ch>=1&&ch<=5&&!(o[ch]>0)&&secs>=1){o.r={n:ch,s:Math.round(secs)};lapSet(o)}};
+addEventListener('pagehide',lapRun);document.addEventListener('visibilitychange',()=>{if(document.hidden)lapRun()});setInterval(()=>{if(playing)lapRun()},5000);
 $('rank5').onclick=()=>{if(rec&&TG.ui)TG.ui.ranking(rec)};$('share5').onclick=async e=>{const b=e.currentTarget;if(!rec){b.textContent=$L`できなかった`;return}const n=escK&&escK.state==='ok'&&!escK.preview?escK.n:0;const r=await rec.share(n?$L`影だけの美術館：${n.toLocaleString('ja-JP')}人目の脱出！`:$L`影だけの美術館から、脱出した。`,escK&&escK.state!=='wait'?{image:$('escImg')}:null);b.textContent={shared:$L`シェアした！`,copied:$L`コピーした！`,fail:$L`できなかった`}[r]||$L`Xにシェア`};
 
 /* ---------- input ---------- */
@@ -576,13 +579,16 @@ try{if(localStorage.getItem('shadow-museum-mute')){sound=false;hear()}}catch(e){
 $('menuB').onclick=()=>{if(film)return;$('mnote').textContent=$L`タイトルに戻ると、次は今の部屋の最初から始まります。`;$('menu').hidden=false;$('mclose').focus()};$('mclose').onclick=()=>{$('menu').hidden=true;cv.focus()};
 /* the title is the page as it first opens; what has been done so far is already kept */
 for(const e of document.querySelectorAll('[data-go]')){if(e.dataset.go==='site'&&SITE)e.href='../';e.addEventListener('click',()=>{if(playing&&!busy&&!film)save();if(AC)AC.suspend();if(e.dataset.go==='title')location.reload()})}
-function begin(fresh){audio();bgm.play(1,6);C2=null;ch=1;for(const i of['end3','end4','end5'])$(i).hidden=true;$('room').textContent=$L`彫刻の間`,yomi($('room'));$('end2').hidden=true;busy=false;guard.visible=false;KIT.pocket(true);$('tools').style.visibility='';if(fresh){st=0;secs=0;hintLv=0;seen=['list'];turn=3;lev=false;th=Math.PI;headY=.55;touched=0;stare=false;for(const e of eyes)e.scale.y=.0016;D.fill(0);D.forEach((_,i)=>$('d'+i).textContent=0);T.set(.9,2.1,2.9);R.toneMappingExposure=1.0}sync();slide();$('title').hidden=$('end').hidden=true;$('top').hidden=$('bottom').hidden=false;playing=true;layout();say(LINES[st]);save();cv.focus()}
+function begin(fresh){audio();lapEnter(1);bgm.play(1,6);C2=null;ch=1;for(const i of['end3','end4','end5'])$(i).hidden=true;$('room').textContent=$L`彫刻の間`,yomi($('room'));$('end2').hidden=true;busy=false;guard.visible=false;KIT.pocket(true);$('tools').style.visibility='';if(fresh){st=0;secs=0;hintLv=0;seen=['list'];turn=3;lev=false;th=Math.PI;headY=.55;touched=0;stare=false;for(const e of eyes)e.scale.y=.0016;D.fill(0);D.forEach((_,i)=>$('d'+i).textContent=0);T.set(.9,2.1,2.9);R.toneMappingExposure=1.0}sync();slide();$('title').hidden=$('end').hidden=true;$('top').hidden=$('bottom').hidden=false;playing=true;layout();say(LINES[st]);save();cv.focus()}
 const restore=o=>{st=o.st;secs=o.secs||0;seen=o.seen||[];turn=o.turn??3;lev=o.lev??true;th=o.th??(st?0:Math.PI);if(!seen.includes('list'))seen.unshift('list');if((st>5||st===5&&lev)&&!seen.includes('note'))seen.push('note')};
 /* while the game is being tried out every room opens at its beginning; set to false for the finished one, which goes on where it was left */
 
 /* ランキングは第一室から第五室までの合計の時間。部屋ごとの時間を残し、5つそろった結末で記録する */
 const LAP='shadow-museum-lap';function lapGet(){try{return JSON.parse(localStorage.getItem(LAP)||'{}')||{}}catch(e){return{}}}
-function lapPut(n,v){const o=lapGet();o[n]=Math.max(1,Math.round(v));try{localStorage.setItem(LAP,JSON.stringify(o))}catch(e){}}
+/* o[部屋]＝その周回で最初にクリアしたときの秒（やめる前に使った秒 o.c<部屋> も足す）、o.r＝いま遊んでいる部屋と秒 */
+function lapSet(o){try{localStorage.setItem(LAP,JSON.stringify(o))}catch(e){}}
+function lapPut(n,v){const o=lapGet();if(o[n]>0)return;o[n]=Math.max(1,Math.round(v+(o['c'+n]||0)));delete o['c'+n];delete o.r;lapSet(o)}
+function lapEnter(n){try{const o=lapGet();if(o.r&&o.r.n===n&&!(o[n]>0))o['c'+n]=(o['c'+n]||0)+(o.r.s|0);delete o.r;lapSet(o)}catch(e){}}
 function lapSum(){const o=lapGet();let t=0;for(let i=1;i<=5;i++){if(!(o[i]>0))return null;t+=o[i]}return t}
 try{if(!localStorage.getItem('shadow-museum-rank1')){const a=JSON.parse(localStorage.getItem('tg-records')||'null');if(a&&a.games&&a.games.kage){a.games.kage.best=null;a.games.kage.posted=null;localStorage.setItem('tg-records',JSON.stringify(a))}localStorage.setItem('shadow-museum-rank1','1')}}catch(e){}
 const rec=window.TG?TG.game('kage',{title:$L`影だけの美術館`,tags:TGL.tags('그림자만남은미술관','TheMuseumOfShadows'),order:'low',rank:s=>Math.max(1,Math.round(s)),unrank:s=>s,format:s=>$L`${Math.floor(s/60)}分${Math.floor(s%60)}秒`}):null;
