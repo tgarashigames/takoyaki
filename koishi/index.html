@@ -32,8 +32,6 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
 #tilt b{position:absolute;left:-15px;top:-15px;box-sizing:border-box;width:30px;height:30px;border-radius:50%;border:2px solid #f4f1ea;background:#f4f1ea40;box-shadow:0 0 8px #0009}
 #tilt span{position:absolute;top:24px;left:-90px;width:180px;text-align:center;line-height:1.2}
 #tilt svg{position:absolute;left:-30px;top:-74px;width:60px;height:92px;fill:#f4f1ea;filter:drop-shadow(0 0 4px #000a)}
-#spot{position:absolute;left:0;top:0;width:100px;height:100px;margin:-50px;border-radius:50%;pointer-events:none;opacity:0;transition:opacity .5s;background:radial-gradient(#fff3c800 35%,#fff3c860 68%,#fff3c800 72%)}
-#spot.on{opacity:1}
 #mute{position:absolute;right:2px;top:max(4px,env(safe-area-inset-top));font-size:13px;opacity:.8;text-decoration:none;text-shadow:0 1px 6px #000,0 0 2px #000}
 :where(#box) button:focus-visible{outline:2px solid currentColor}
 #pic{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#0b0c0df2;font-size:14px;text-align:center}
@@ -44,7 +42,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
 </style></head><body>
 <div id="box"><canvas id="c" aria-label="靴の中。かかとを上げた足の下に、小石がひとつある"></canvas>
 <div id="hint" class="t" role="status"></div><div id="end" class="t" role="status"><div id="txt"></div><button id="share">シェア</button><button id="rank">ランキング</button><button id="again">もう一度</button></div>
-<div id="spot" aria-hidden="true"></div><div id="tilt" aria-hidden="true"><i></i><b></b><span></span><svg viewBox="0 0 60 92"><defs><g id="fp"><ellipse cx="0" cy="-7" rx="6.5" ry="9"/><ellipse cx="0" cy="10" rx="4.6" ry="5.5"/></g></defs><use href="#fp" x="19" y="70"/><use href="#fp" x="41" y="48"/><use href="#fp" x="19" y="24"/></svg></div><div id="left"></div><button id="mute">音を消す</button><div id="pic" role="dialog" aria-label="結果の画像"><img alt="結果の画像"><p>画像を長押しすると保存できます。</p><button id="shut">閉じる</button></div><div id="err">この端末では表示できませんでした。</div></div>
+<div id="tilt" aria-hidden="true"><i></i><b></b><span></span><svg viewBox="0 0 60 92"><defs><g id="fp"><ellipse cx="0" cy="-7" rx="6.5" ry="9"/><ellipse cx="0" cy="10" rx="4.6" ry="5.5"/></g></defs><use href="#fp" x="19" y="70"/><use href="#fp" x="41" y="48"/><use href="#fp" x="19" y="24"/></svg></div><div id="left"></div><button id="mute">音を消す</button><div id="pic" role="dialog" aria-label="結果の画像"><img alt="結果の画像"><p>画像を長押しすると保存できます。</p><button id="shut">閉じる</button></div><div id="err">この端末では表示できませんでした。</div></div>
 <script src="../lib/tg-record.js" data-rank="10,100" data-home="tl"></script><script src="../lib/tg-lang.js"></script><script src="lang.js"></script><script src="peb.js"></script><script src="gl.js"></script><script src="snd.js"></script>
 <script>{
 const $ = i => document.getElementById(i), box = $('box'), cv = $('c'), cl = (v, a, b) => Math.min(b, Math.max(a, v)), ss = (a, b, x) => { x = cl((x - a)/(b - a), 0, 1); return x*x*(3 - 2*x); }, rnd = (a, b) => a + (b - a)*Math.random(), ease = (dt, k) => 1 - Math.exp(-dt*k), mix = (a, b, t) => a + (b - a)*t, L = TGL.t;
@@ -79,11 +77,6 @@ function demo(dt) {
   tDot.style.transform = `translate(${X}px,${Y}px) scale(${1 + (1 - on)*.7})`; tDot.style.opacity = on; tLine.style.transform = `rotate(${Math.atan2(Y, X)}rad) scaleX(${Math.hypot(X, Y)/2})`; tLine.style.opacity = on;
   tWord.style.opacity = ss(.4, .6, q)*(1 - ss(2.1, 2.2, q)) + ss(2.4, 2.6, q)*(1 - ss(5.2, 5.4, q)) + ss(5.5, 5.7, q)*(1 - ss(8.4, 8.6, q)); if (tWord.textContent !== WORD[w]) tWord.textContent = WORD[w]; feet.forEach((e, i) => { e.style.opacity = ss(WALK[i] + .35, WALK[i] + .5, q)*(1 - ss(8.4, 8.7, q)); });
 }
-// 痛くないところを、うすく光らせる。最初にうまく踏めるまでと、最初に痛かったあと
-function spotlight() {
-  const on = nth === 1 && S.mode === 'play' && (!S.wh || S.pains === 1) && (S.demo < 0 || S.demo > 2.3 && S.demo < 5.7), e = $('spot'); e.classList.toggle('on', on); if (!on) return; const P = (x, y) => gl.at([x, y, pb.floor(x, y) + .05]), W = cv.clientWidth, H = cv.clientHeight, [x, y] = GOAL, a = P(x - .8, y), b = P(x + .8, y), c = P(x, y - 2), d = P(x, y + 2); if (!a || !b || !c || !d) return;
-  e.style.transform = `matrix(${(b[0] - a[0])*W/100},${(b[1] - a[1])*H/100},${(c[0] - d[0])*W/100},${(c[1] - d[1])*H/100},${(a[0] + b[0] + c[0] + d[0])/4*W},${(a[1] + b[1] + c[1] + d[1])/4*H})`;
-}
 function stepDown() { if (S.mode !== 'play') return; S.mode = 'down'; S.t = 0; S.steps++; S.land = false; S.held = false; ptr = null; hint(); if (S.hint === 1.5) S.hint = 2; }
 function tap() { if (S.mode !== 'play' || S.tap > 0) return; S.tap = .30; S.knock = false; }
 function knock() { const B = pb.B; snd.tap(); buzz(9); S.shake = .5; if (B.on) { B.v[1] += 13 + rnd(0, 4); B.v[2] += 19; B.v[0] += rnd(-2, 2); B.w[0] -= rnd(4, 10); } }
@@ -109,7 +102,6 @@ function walk(dt, B) {
 }
 function arrive() { snd.good(); buzz([10, 40, 20]); S.won = true; finish(); }
 function step(dt) {
-  spotlight();
   if (S.started && S.mode !== 'off' && !S.won) { S.clk += dt; count(); }
   if (S.nt > 0 && (S.nt -= dt) <= 0) hint();
   st.time += dt; S.t += dt; const B = pb.B, m = S.mode; let hold = false;

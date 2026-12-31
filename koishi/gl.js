@@ -105,8 +105,6 @@ void main(){vec4 s=textureLod(uT,uv,0.);float r0=coc(s.a),mx=uRes.y*.017,a=hs(gl
     if (u.uSh) { gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, sh); gl.uniform1i(u.uSh, 1); } if (T[k] && u.uT) { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, T[k]); gl.uniform1i(u.uT, 0); } }
   const dr = m => { gl.bindVertexArray(m.v); gl.drawElements(gl.TRIANGLES, m.n, gl.UNSIGNED_SHORT, 0); };
   return {
-    // 靴の中の点が、画面のどこに見えるか（左上が 0,0、右下が 1,1）
-    at(p) { if (!VP) return null; const q = i => VP[i]*p[0] + VP[4 + i]*p[1] + VP[8 + i]*p[2] + VP[12 + i], w = q(3); return w > 0 ? [.5 + q(0)/w/2, .5 - q(1)/w/2] : null; },
     resize(w, h, d) {
       W = Math.max(2, Math.round(w*d)); H = Math.max(2, Math.round(h*d)); cv.width = W; cv.height = H; [fbM, fbR].forEach(f => f && gl.deleteFramebuffer(f)); [rc, rd].forEach(r => r && gl.deleteRenderbuffer(r)); rt && gl.deleteTexture(rt);
       const n = Math.min(4, gl.getParameter(gl.MAX_SAMPLES)); fbM = gl.createFramebuffer(); fbR = gl.createFramebuffer(); rc = gl.createRenderbuffer(); rd = gl.createRenderbuffer(); rt = gl.createTexture();
