@@ -655,7 +655,7 @@
    "why": "店側の理不尽が一言で伝わる",
    "text": "金魚すくい作ったんだけど、店の人が「赤以外ぜんぶ」とか言ってくる\n\nつい赤すくうと「ちゃいますえ！」って怒られる",
    "media": "img/play/kingyo.mp4",
-   "qt": "途中から、あかって青い字で書いてきます。性格が終わってる\n\ntgarashigames.com/kingyo/"
+   "qt": null
   },
   {
    "id": "k-48",
@@ -1615,12 +1615,6 @@
    "only": "2027-01-05 21:00",
    "text": "お札を入れても入れても戻ってくるゲームを作りました。\n\n自販機でもできます。\n\ntgarashigames.com/osatsu/\n\n#個人開発 #個人開発者と繋がりたい",
    "media": "img/play/osatsu.mp4"
-  },
-  {
-   "id": "s-21",
-   "only": "2027-01-06 13:00",
-   "text": "靴に入った小石を、脱がずにずらして歩くゲームを作りました。\n\n脱いだほうが早いです。\n\ntgarashigames.com/koishi/\n\n#個人開発 #個人開発者と繋がりたい",
-   "media": "img/play/koishi.mp4"
   },
   {
    "id": "s-12",
