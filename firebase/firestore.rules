@@ -124,6 +124,12 @@ service cloud.firestore {
           && new().rate is int && new().rate < resource.data.rate && new().rate >= resource.data.rate - 48 && new().l == resource.data.l + 1
           && room(new().room).kind == 'rank' && room(new().room).game == game && me() in [room(new().room).u0, room(new().room).u1]
           && request.time < room(new().room).at + duration.value(120, 's'))
+        // bot との対戦。部屋はなく、番号のかわりに bot-xxxxxxxx を書く。勝ちは、始まりから15秒たってから。2000より上には、人に勝たないと行けない
+        || (only(['rate', 'l', 'open', 'room', 'at']) && new().open == true && new().room.matches('bot-[a-z0-9]{8}') && new().room != resource.data.room
+          && new().rate is int && new().rate < resource.data.rate && new().rate >= resource.data.rate - 48 && new().l == resource.data.l + 1)
+        || (only(['rate', 'w', 'l', 'open', 'at']) && resource.data.open == true && new().open == false && resource.data.room.matches('bot-[a-z0-9]{8}')
+          && new().rate is int && new().rate > resource.data.rate && new().rate <= resource.data.rate + 96 && new().rate <= 2000
+          && new().w == resource.data.w + 1 && new().l == resource.data.l - 1 && request.time > resource.data.at + duration.value(15, 's'))
         || (only(['open', 'at']) && new().open == false)
         || (only(['rate', 'w', 'l', 'open', 'at']) && resource.data.open == true && new().open == false
           && new().rate is int && new().rate > resource.data.rate && new().rate <= resource.data.rate + 96
