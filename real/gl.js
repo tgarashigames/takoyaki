@@ -2,11 +2,11 @@
    光ごとに分けて撮った画像（img/）を、時刻に合わせた強さで足し合わせる。高さの画像で、スクロールしたときに物が立体にずれて見える。
    長さは cm。x=まん中から右、t=上から下。撮影は src/scene.py。新しいゲームを足すときは、撮影に物を足してから OKI に場所を書く
    
-   絵は縦に長いので2枚に分けてある（a=玄関から、b=台所の途中から）。重なりの中の SP で切りかえる。
+   絵は縦に長いので3枚に分けてある（a=玄関から、b=台所の途中から、c=洗面所の先の廊下）。SP で切りかえる。
    （OKI にないゲームは、光景の下に文字の一覧で出る） */
 (function(){
 'use strict';
-const $=id=>document.getElementById(id),ie=$('ie'),cv=$('cv'),WX=150,WT=5488*150/2048,MW=76;
+const $=id=>document.getElementById(id),ie=$('ie'),cv=$('cv'),WX=150,WT=6640*150/2048,MW=76;
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches,IMG='real/img/';
 const L=TGL.t,items=((window.TG_GAMES||[]).find(g=>g.id==='real')||{items:[]}).items.map(g=>({...g,title:L(g.title),aru:g.aru&&[L(g.aru.join(''))]}));   // ことばは lang.js
 /* hit=さわれる所 [左,上,右,下]、fuda=貼り紙のまん中 [x,t,幅,傾き,床の高さ] */
@@ -16,9 +16,10 @@ const OKI={
  kotatsu:{hit:[-31,128,31,223],fuda:[-16.5,215.3,26,-.03,1]},
  wrap:{hit:[-20,238,27,295],fuda:[8,290.5,27,.035,8]},
  koori:{hit:[-28,296,31,324],fuda:[14.5,310,29,-.03,8]},
- sode:{hit:[-31,346,31,399],fuda:[-3,394.8,39,.02,8]}};
+ sode:{hit:[-31,346,31,399],fuda:[-3,394.8,39,.02,8]},
+ zipper:{hit:[-32,410,32,483],fuda:[1,478.6,40,-.02,0]}};
 /* 絵の置き場所 [上のはしの cm, 高さの cm] */
-const KUMI={a:[0,300],b:[3686*150/2048,1802*150/2048]},SP=285;
+const KUMI={a:[0,300],b:[3686*150/2048,1802*150/2048],c:[5488*150/2048,1152*150/2048]},SP={b:285,c:5488*150/2048};
 const TOKEI={x:17.5,t:108.5,r:5.6,rot:-9*Math.PI/180};
 
 /* ---------- 時刻と光 ---------- */
@@ -85,7 +86,7 @@ function tex(src){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.
 const kuro=tex(null),pic={},wait={};
 const load=n=>wait[n]||(wait[n]=new Promise((ok,no)=>{const i=new Image();i.onload=()=>{pic[n]=tex(i);dirty=true;ok()};i.onerror=()=>{delete wait[n];no(Error(n))};i.src=IMG+n+'.webp'}));
 const PRE=()=>vis<=72&&gl.getParameter(gl.MAX_TEXTURE_SIZE)>=4096?'m_':'w_';let pre=PRE();
-const want=()=>need(light(hour())).flatMap(k=>[load(pre+k),load(pre+k+'_b'),load('l_'+k)]);
+const want=()=>need(light(hour())).flatMap(k=>[load(pre+k),load(pre+k+'_b'),load(pre+k+'_c'),load('l_'+k)]);
 
 /* ---------- 貼り紙（ラベルライターのテープ）を描く ---------- */
 const fuda=[];
@@ -115,8 +116,8 @@ function draw(){
  const common=P=>{gl.useProgram(P.P);gl.uniform4fv(P.u('R'),R);gl.uniform2fv(P.u('C'),C);gl.uniform1f(P.u('K'),K);gl.uniform1f(P.u('ex'),l.ex);gl.uniform3fv(P.u('Ls'),l.sky);gl.uniform3fv(P.u('La'),l.am);gl.uniform3fv(P.u('Lp'),l.pm);gl.uniform3fv(P.u('Ll'),l.lamp)};
  gl.disable(gl.BLEND);common(A);bind(A,'heat',4,pic.heat);bind(A,'ht',5,pic.height);gl.uniform1f(A.u('Lh'),l.heat*fd);gl.uniform1f(A.u('tw'),pre==='m_'?MW:WX);
  const S=Math.floor(h*3600%60);gl.uniform3f(A.u('now'),h/12*2*Math.PI,h%1*2*Math.PI,S/60*2*Math.PI);
- const ys=Math.min(y1,Math.max(y0,Math.round(SP*px*s)));
- for(const [n,u,v] of [['a',y0,ys],['b',ys,y1]]){if(v<=u)continue;view(u,v);gl.uniform4fv(A.u('R'),R);gl.uniform2fv(A.u('tl'),KUMI[n]);['sky','am','pm','lamp'].forEach((k,i)=>bind(A,k,i,pic[pre+k+(n==='b'?'_b':'')]));gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
+ const [yb,yc]=['b','c'].map(n=>Math.min(y1,Math.max(y0,Math.round(SP[n]*px*s))));
+ for(const [n,u,v] of [['a',y0,yb],['b',yb,yc],['c',yc,y1]]){if(v<=u)continue;view(u,v);gl.uniform4fv(A.u('R'),R);gl.uniform2fv(A.u('tl'),KUMI[n]);['sky','am','pm','lamp'].forEach((k,i)=>bind(A,k,i,pic[pre+k+(n==='a'?'':'_'+n)]));gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
  view(y0,y1);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);common(B);['sky','am','pm','lamp'].forEach((k,i)=>bind(B,k,i,pic['l_'+k]));
  for(const f of fuda){gl.uniform4f(B.u('F'),f.f[0],f.f[1],f.f[3],f.f[4]);gl.uniform2fv(B.u('S'),f.s);bind(B,'tx',4,f.t);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
 }
@@ -136,7 +137,7 @@ cv.addEventListener('webglcontextlost',e=>{e.preventDefault();on=false;ie.classL
 const tk=$('tokei');let pa=0,back=0,off0=0,ac=null,lastTick=0;
 function aria(){const h=hour();tk.setAttribute('aria-valuenow',h.toFixed(1));tk.setAttribute('aria-valuetext',L`${Math.floor(h)}時${Math.floor(h%1*60)}分`)}
 function kachi(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();const n=ac.createBufferSource(),b=ac.createBuffer(1,600,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<600;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/45);n.buffer=b;const f=ac.createBiquadFilter(),g=ac.createGain();f.type='bandpass';f.frequency.value=3400;f.Q.value=2.5;g.gain.value=.22;n.connect(f).connect(g).connect(ac.destination);n.start()}catch(e){}}
-function turn(d){off+=d;dirty=true;want();['sky','am','pm','lamp'].forEach(k=>{[pre+k,pre+k+'_b','l_'+k].forEach(n=>load(n).catch(()=>{}))});const n=Math.floor(hour()*4);if(n!==lastTick){lastTick=n;kachi()}aria()}
+function turn(d){off+=d;dirty=true;want();['sky','am','pm','lamp'].forEach(k=>{[pre+k,pre+k+'_b',pre+k+'_c','l_'+k].forEach(n=>load(n).catch(()=>{}))});const n=Math.floor(hour()*4);if(n!==lastTick){lastTick=n;kachi()}aria()}
 const hold=()=>{off=((off+12)%24+24)%24-12;off0=off;back=performance.now()+7000};
 const ang=e=>{const r=tk.getBoundingClientRect();return Math.atan2(e.clientX-r.left-r.width/2,r.top+r.height/2-e.clientY)};
 tk.addEventListener('pointerdown',e=>{if(e.button)return;drag=true;back=0;pa=ang(e);tk.setPointerCapture(e.pointerId)});
