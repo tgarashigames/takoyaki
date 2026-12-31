@@ -72,6 +72,7 @@ TGL.add({
   'もう一戦': ['한 판 더', 'Play again'], 'トップへ': ['처음으로', 'Home'], 'レート': ['레이팅', 'Rating'], '不戦勝': ['부전승', 'Win by default'],
   '洗いもの当番は、{0}。': ['설거지 당번은 {0}.', 'On dish duty: {0}.'], '{0}に降級': ['{0} 강등', 'Down to {0}'], 'いま{0}。{1}': ['지금 {0}. {1}', 'Now {0}. {1}'],
   // 対戦の前
+  '対戦相手': ['대전 상대', 'Opponents'],
   '2人に効く': ['둘 다에게', 'For both'],
   '自分が得': ['나에게 이득', 'Good for you'],
   '相手が損': ['상대가 손해', 'Bad for rival'],
@@ -92,7 +93,6 @@ TGL.add({
   '相手が戻らなかった。': ['상대가 돌아오지 않았다.', 'Your rival didn’t come back.'],
   '電波を確かめて、もう一度押せ。（{0}）': ['통신 상태를 확인하고 다시 눌러라. ({0})', 'Check your connection and tap again. ({0})'],
   '勝負を選べ': ['승부를 골라라', 'Choose a match'],
-  '見知らぬ相手と戦う': ['모르는 상대와 싸운다', 'Fight a stranger'],
   '初戦はここ': ['첫판은 여기', 'Start here'],
   '{0}人中{1}人に勝利': ['{0}명 중 {1}명에게 승리', 'Beat {1} of {0}'],
   'リンクを送って戦う': ['링크를 보내 싸운다', 'Send a link to fight'],
@@ -119,8 +119,6 @@ TGL.add({
   '途中で閉じたら負け。': ['도중에 닫으면 패배.', 'Closing mid-match is a loss.'],
   '捜索中': ['찾는 중', 'Searching'],
   '捜索中 {0}秒': ['찾는 중 {0}초', 'Searching {0}s'],
-  '人が少ない。': ['사람이 적다. ', 'Not many people around. '],
-  'コンピューターと戦う': ['컴퓨터와 싸운다', 'Fight the computer'],
   'カードは、負けたら出せる': ['카드는 지면 낼 수 있다', 'Lose a round to play a card'],
   '{0}のデッキ': ['{0}의 덱', 'Deck: {0}'], 'あと{0}枚': ['{0}장 더', 'Pick {0} more'], '勝負': ['승부', 'Fight'],
   'サイトに出すと遊べます': ['사이트에 올리면 할 수 있어요', 'Works on the live site'], 'ほかのゲーム': ['다른 게임', 'More games'], '5戦して、勝ちの多いほうが勝ち。': ['5판을 해서 많이 이긴 쪽이 승리.', 'Five rounds. Most wins takes it.'], 'レート戦': ['레이팅전', 'Ranked'], 'コンピューター': ['컴퓨터', 'Computer'], '友だちと': ['친구와', 'With a friend'], '名前': ['이름', 'Name'],
@@ -135,3 +133,4 @@ TGL.add({
   '見習い': ['견습', 'Novice'], '四級': ['4급', 'Grade 4'], '三級': ['3급', 'Grade 3'], '二級': ['2급', 'Grade 2'], '一級': ['1급', 'Grade 1'], '師範': ['사범', 'Expert'], '名人': ['명인', 'Master']
 }, {title: ['연속 가위바위보', 'Rock Paper Streak']}); }
 if (window.TGL && TGL.lang === 'en') document.head.insertAdjacentHTML('beforeend', '<style>.row{gap:6px}.row button,.row a{font-size:12px;padding:0 8px}</style>'); // 英語は字の幅が広いので小さくする
+if (window.TGL && TGL.lang !== 'ja') document.head.insertAdjacentHTML('beforeend', `<style>.top li::before{content:counter(n) "${TGL.lang === 'ko' ? '위' : '.'}"}</style>`);
