@@ -29,6 +29,8 @@ window.Pebble = (grid) => {
   mat();
   return {mesh: {p: new Float32Array(p), n: new Float32Array(n), t: new Uint16Array(t)}, B, PH, step, floor, sole, side,
     put(x, y) { B.p = [x, y, floor(x, y) + .5]; B.v.fill(0); B.w.fill(0); const q = [Math.random() - .5, Math.random() - .5, Math.random() - .5, Math.random() - .5], l = Math.hypot(...q); B.q = q.map(a => a/l); mat(); },
+    // お手本用：力を使わずに、転がしながらそこへ動かす
+    roll(x, y, h) { const dx = (x - B.p[0])/.37, dy = (y - B.p[1])/.37, [a, b, c, d] = B.q, u = -dy/2, w = dx/2, q = [a + u*d + w*c, b + w*d - u*c, c + u*b - w*a, d - u*a - w*b], l = Math.hypot(...q); B.q = q.map(v => v/l); B.p = [x, y, floor(x, y) + h]; mat(); },
     // 踏んだときの余り：＋なら足の裏に当たって痛い。土踏まずの外は、体重で足が広がるのですきまがない
     press(avg) { let hi = -9, lo = 9; for (const h of H) { const r = rot(h); hi = Math.max(hi, r[2]); lo = Math.min(lo, r[2]); } const [x, y] = B.p, arch = y > 6.8 && y < 16.2 && x < 1.2, c = sole(x, y) - floor(x, y); return (avg ? .68 : hi - lo) - (arch ? Math.min(c*PH.arch, 2) : Math.min(c, .35)); }};
 };

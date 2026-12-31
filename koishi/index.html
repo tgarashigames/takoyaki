@@ -26,11 +26,6 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
 #end b{display:block;font-weight:300;font-size:36px;line-height:1.35;margin-bottom:4px}
 :where(#box) button{border:0;background:none;color:inherit;font:500 15px/1 inherit;font-family:inherit;min-height:44px;padding:0 18px;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px;pointer-events:auto}
 #left{position:absolute;left:0;right:0;text-align:center;top:max(66px,calc(env(safe-area-inset-top) + 62px));font-size:14px;line-height:1.2;font-weight:500;font-variant-numeric:tabular-nums;text-shadow:0 1px 6px #000,0 0 2px #000;pointer-events:none}
-#tilt{position:absolute;left:50%;top:41%;width:0;height:0;pointer-events:none;opacity:0;transition:opacity .35s;font-size:14px;font-weight:500;text-shadow:0 1px 6px #000,0 0 2px #000}
-#tilt.on{opacity:1}
-#tilt i{position:absolute;left:-1px;top:-1px;width:2px;height:2px;border-radius:2px;background:#f4f1ea;transform-origin:1px 1px;box-shadow:0 0 5px #000a}
-#tilt b{position:absolute;left:-15px;top:-15px;box-sizing:border-box;width:30px;height:30px;border-radius:50%;border:2px solid #f4f1ea;background:#f4f1ea40;box-shadow:0 0 8px #0009}
-#tilt span{position:absolute;top:56px;left:-90px;width:180px;text-align:center;line-height:1.2}
 #mute{position:absolute;right:2px;top:max(4px,env(safe-area-inset-top));font-size:13px;opacity:.8;text-decoration:none;text-shadow:0 1px 6px #000,0 0 2px #000}
 :where(#box) button:focus-visible{outline:2px solid currentColor}
 #pic{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#0b0c0df2;font-size:14px;text-align:center}
@@ -41,7 +36,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
 </style></head><body>
 <div id="box"><canvas id="c" aria-label="靴の中。かかとを上げた足の下に、小石がひとつある"></canvas>
 <div id="hint" class="t" role="status"></div><div id="end" class="t" role="status"><div id="txt"></div><button id="share">シェア</button><button id="rank">ランキング</button><button id="again">もう一度</button></div>
-<div id="tilt" aria-hidden="true"><i></i><b></b><span></span></div><div id="left"></div><button id="mute">音を消す</button><div id="pic" role="dialog" aria-label="結果の画像"><img alt="結果の画像"><p>画像を長押しすると保存できます。</p><button id="shut">閉じる</button></div><div id="err">この端末では表示できませんでした。</div></div>
+<div id="left"></div><button id="mute">音を消す</button><div id="pic" role="dialog" aria-label="結果の画像"><img alt="結果の画像"><p>画像を長押しすると保存できます。</p><button id="shut">閉じる</button></div><div id="err">この端末では表示できませんでした。</div></div>
 <script src="../lib/tg-record.js" data-rank="10,100" data-home="tl"></script><script src="../lib/tg-lang.js"></script><script src="lang.js"></script><script src="peb.js"></script><script src="gl.js"></script><script src="snd.js"></script>
 <script>{
 const $ = i => document.getElementById(i), box = $('box'), cv = $('c'), cl = (v, a, b) => Math.min(b, Math.max(a, v)), ss = (a, b, x) => { x = cl((x - a)/(b - a), 0, 1); return x*x*(3 - 2*x); }, rnd = (a, b) => a + (b - a)*Math.random(), ease = (dt, k) => 1 - Math.exp(-dt*k), mix = (a, b, t) => a + (b - a)*t, L = TGL.t;
@@ -55,16 +50,24 @@ let nth = 0, shown = false;   // shown=傾けかたのお手本は、ページ�
 let gl, pb, lum, S, ptr = null, last = 0, muted = false, slow = 16, late = 0, qual = 1;
 const st = {time: 0, lift: 0, up: 0, dent: 0, pp: [0, 0, 0], pr: null, pe: [0, 0, 0], cam: [0, 0, 0], look: [0, 0, 0], roll: 0, fov: 1, near: 3, focus: 12, blur: 1, exp: 1, dark: 0, hurt: 0, toShoe: v => tilt(v, S.r, S.p)};
 const tilt = (v, r, p) => { const c = Math.cos(p), s = Math.sin(p), y = v[1]*c - v[2]*s, z = v[1]*s + v[2]*c, C = Math.cos(r), D = Math.sin(r); return [v[0]*C - z*D, y, v[0]*D + z*C]; };
-function reset() { nth++; S = {n: 0, next: 5 + (rnd(0, 3) | 0), trip: false, ph_: 0, shown: 0, wh: 0, pace: 0, won: false, ct: 0, cv: 0, cn: 3, cs: Math.random() < .5 ? -1 : 1, tw: 0, mode: 'in', t: 0, r: 0, p: 0, gr: 0, gp: 0, vr: 0, vp: 0, air: 0, steps: 0, pains: 0, clk: 0, held: false, hint: 0, close: 0, tap: 0, shake: 0, up: 0, eye: 1, ph: rnd(0, 9)}; pb.put(rnd(.2, 1.5), rnd(4.6, 5.6)); $('tilt').classList.remove('on'); Object.assign(st, {lift: 0, up: 0, dent: 0, dark: 1, hurt: 0}); $('end').classList.remove('on'); hint(); count(); }
+function reset() { nth++; S = {n: 0, next: 5 + (rnd(0, 3) | 0), trip: false, ph_: 0, shown: 0, wh: 0, pace: 0, won: false, ct: 0, cv: 0, cn: 3, cs: Math.random() < .5 ? -1 : 1, tw: 0, mode: 'in', t: 0, r: 0, p: 0, gr: 0, gp: 0, vr: 0, vp: 0, air: 0, steps: 0, pains: 0, clk: 0, held: false, hint: 0, close: 0, tap: 0, shake: 0, up: 0, eye: 1, ph: rnd(0, 9)}; pb.put(rnd(.2, 1.5), rnd(4.6, 5.6)); Object.assign(st, {lift: 0, up: 0, dent: 0, dark: 1, hurt: 0}); $('end').classList.remove('on'); hint(); count(); }
 const left = () => LV.goal - S.n, sec = v => L`${v.toFixed(1)}秒`, count = () => { const h = L`待ち合わせまで、あと${left()}歩` + (S.started ? `　${sec(S.clk)}` : ''); if (h !== S.lt) $('left').textContent = S.lt = h; };
 const note = (h, sec = 2.6) => { hint(h); S.nt = sec; };   // 少しだけ出す言葉
 const hint = h => { $('hint').classList.toggle('on', !!h); if (h) $('hint').innerHTML = h; };
-// 傾けかたのお手本。指の印が動く向きに、靴も傾いて見せる。画面にさわると消える
-const DIR = [[-1, 0, L`左に傾く`], [1, 0, L`右に傾く`], [0, 1, L`前に傾く`], [0, -1, L`後ろに傾く`]], tl = $('tilt'), [tLine, tDot, tWord] = tl.children;
+// 遊びかたのお手本。トントンで奥へ、傾けて痛くないところへ、離すと歩きだす、を靴と小石でやって見せる。画面にさわると、小石を元に戻して始まる
+const GOAL = [-.55, 11], TAP = [.7, 1.2, 1.7], WALK = [6.5, 7.15, 7.8];
 function demo(dt) {
-  if (S.demo == null) S.demo = shown ? -1 : 0; if (S.demo < 0) return; if (ptr !== null || S.started) { S.demo = -1; shown = true; S.dr = S.dp = 0; tl.classList.remove('on'); return; }
-  S.demo += dt; const T = 1.5, d = DIR[Math.floor(S.demo/T)%4], q = S.demo%T, a = ss(.15, .6, q)*(1 - ss(1.2, 1.45, q)), x = d[0]*a*38, y = -d[1]*a*38;
-  S.dr = d[0]*a*.36; S.dp = d[1]*a*.36; tl.classList.add('on'); tDot.style.transform = `translate(${x}px,${y}px)`; tLine.style.transform = `rotate(${Math.atan2(y, x)}rad) scaleX(${Math.hypot(x, y)/2})`; tWord.style.opacity = ss(.1, .4, a); if (tWord.textContent !== d[2]) tWord.textContent = d[2];
+  if (S.demo == null) { S.demo = shown ? -1 : 0; S.p0 = [...pb.B.p]; } if (S.demo < 0) return; const B = pb.B, [x0, y0, z0] = S.p0, h0 = z0 - pb.floor(x0, y0);
+  if (ptr !== null || S.started || S.demo > 8.9) { // 1回見せ終わるか、さわったら、本番へ
+    if (S.demo > .8) st.dark = .9; S.demo = -1; shown = true; S.dr = S.dp = S.tap = 0; S.dl = 1; st.lift = 1; B.p = [...S.p0]; B.v.fill(0); B.w.fill(0); return; }
+  const was = S.demo; S.demo += dt*1.25; const q = S.demo;
+  // 1 トントン。小石が奥へ跳ねる
+  let x = x0, y = y0, up = 0; for (const t of TAP) { if (was < t && q >= t) { S.tap = .30; S.knock = true; } const k = cl((q - t - .14)/.34, 0, 1); y += (10.4 - y0)/3*ss(0, 1, k); up += Math.sin(k*Math.PI)*.4; }
+  // 2 傾ける。右、左、前。小石もそちらへ転がる
+  const R = ss(2.6, 3, q)*(1 - ss(3.2, 3.6, q)), l = ss(3.4, 3.8, q)*(1 - ss(4.4, 4.7, q)), f = ss(4.5, 4.8, q)*(1 - ss(5.35, 5.6, q)), dx = R - l, dy = f; x += .5*ss(2.8, 3.4, q); x += (GOAL[0] - x)*ss(3.65, 4.4, q); y += (GOAL[1] - y)*ss(4.7, 5.2, q);
+  S.dr = dx*.34; S.dp = dy*.3; pb.roll(x, y, h0 + up);
+  // 3 離す。足が下りて、歩きだす
+  S.dl = 1 - ss(5.6, 6.1, q); for (const t of WALK) S.dl += .42*Math.sin(cl((q - t)/.45, 0, 1)*Math.PI); if (q > 8.4) st.dark = ss(8.4, 8.8, q);
 }
 function stepDown() { if (S.mode !== 'play') return; S.mode = 'down'; S.t = 0; S.steps++; S.land = false; S.held = false; ptr = null; hint(); if (S.hint === 1.5) S.hint = 2; }
 function tap() { if (S.mode !== 'play' || S.tap > 0) return; S.tap = .30; S.knock = false; }
@@ -94,10 +97,10 @@ function step(dt) {
   if (S.started && S.mode !== 'off' && !S.won) { S.clk += dt; count(); }
   if (S.nt > 0 && (S.nt -= dt) <= 0) hint();
   st.time += dt; S.t += dt; const B = pb.B, m = S.mode; let hold = false;
-  if (m === 'in') { st.lift += (ss(.5, 1.9, S.t) - st.lift)*ease(dt, 9); if (S.t > 2.1) { S.mode = 'play'; S.t = 0; if (S.hint < 1) { S.hint = 1; hint(L`靴に、小石が入った。<br>指を動かすと、靴が傾く。<br>離すと、踏む。`); } } }
+  if (m === 'in') { st.lift += (ss(.5, 1.9, S.t) - st.lift)*ease(dt, 9); if (S.t > 2.1) { S.mode = 'play'; S.t = 0; if (S.hint < 1) { S.hint = 1; hint(L`脱ぐほどじゃない。<br>痛くないところに置いて、<br>目的地まで行こう。`); } } }
   if (m === 'play') {
     demo(dt); hold = S.demo >= 0;
-    st.lift += (1 - st.lift)*ease(dt, 8); if (S.started) { S.air += dt; if (S.air > LV.stand) stepDown(); }
+    st.lift += ((S.dl ?? 1) - st.lift)*ease(dt, S.demo >= 0 ? 24 : 8); if (S.started) { S.air += dt; if (S.air > LV.stand) stepDown(); }
     if (S.hint === 1 && S.moved > .6) { S.hint = 1.5; hint(L`軽くたたくと、つま先をトントン。`); S.ht = st.time; } if (S.hint === 1.5 && st.time - S.ht > 4) { S.hint = 2; hint(); }
   }
   // 片足で立っているので、だんだんふらつく
@@ -115,7 +118,7 @@ function step(dt) {
   if (m === 'pain') { // 踏んだ瞬間に痛くて、かかとが跳ね上がる
     hold = S.t < .32; const q = Math.exp(-(((S.t - .10)/.13)**2)); st.lift = S.t < .32 ? S.l0*(1 - .5*q) : mix(S.l0, 1, ss(.32, .75, S.t)); st.hurt = Math.exp(-S.t*2.4); st.dark = .55*q; if (S.t > .45) S.close += (0 - S.close)*ease(dt, 4);
     if (S.t >= .32 && !S.pop) { S.pop = true; B.v[2] += rnd(12, 20); B.v[0] = (rnd(.2, 1.5) - B.p[0])*LV.grass; B.v[1] = (rnd(4.4, 6) - B.p[1])*LV.grass; }   // 足を引いたはずみで、小石はかかとのほうへ戻る。また運びなおし
-    if (S.t > (S.won ? 1.1 : LV.rest)) { S.pop = false; S.air = 0; S.t = 0; if (S.won) arrive(); else { S.mode = 'play'; if (!S.told) { S.told = 1; S.hint = 2; note(L`土踏まずなら、痛くない。<br>軽くたたくと、つま先をトントン。`, 4.5); } } } } else st.hurt *= Math.exp(-dt*3);
+    if (S.t > (S.won ? 1.1 : LV.rest)) { S.pop = false; S.air = 0; S.t = 0; if (S.won) arrive(); else { S.mode = 'play'; S.hint = 2; } } } else st.hurt *= Math.exp(-dt*3);
   if (m === 'off') { S.up += (ss(.0, 1.5, S.t)*17 - S.up)*ease(dt, 7); st.lift += (1 - st.lift)*ease(dt, 6); S.close += (0 - S.close)*ease(dt, 4); } st.up = S.up;
   S.cv += ((m === 'walk' ? S.ct : 0) - S.cv)*ease(dt, 2.5);
   // 小石
