@@ -115,7 +115,8 @@ service cloud.firestore {
             || (r.u1 == me() && r.r1 == 1 && (r.get('r0', -1) == 1 || (!('r0' in r) && request.time > r.at + duration.value(60, 's'))));
       }
       allow get: if true;
-      allow list: if request.query.limit <= 50;
+      // 人数だけを数える（count）ために、大きくしてある。count は1000人ごとに読み取り1回で済む
+      allow list: if request.query.limit <= 3000;
       allow create: if mine() && name() && new().keys().hasOnly(['name', 'rate', 'w', 'l', 'open', 'room', 'at'])
         && new().rate == 1200 && new().w == 0 && new().l == 0 && new().open == false && new().room == '';
       allow update: if mine() && (

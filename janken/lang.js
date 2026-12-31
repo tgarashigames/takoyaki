@@ -72,7 +72,9 @@ TGL.add({
   'もう一戦': ['한 판 더', 'Play again'], 'トップへ': ['처음으로', 'Home'], 'レート': ['레이팅', 'Rating'], '不戦勝': ['부전승', 'Win by default'],
   '洗いもの当番は、{0}。': ['설거지 당번은 {0}.', 'On dish duty: {0}.'], '{0}に降級': ['{0} 강등', 'Down to {0}'], 'いま{0}。{1}': ['지금 {0}. {1}', 'Now {0}. {1}'],
   // 対戦の前
-  '対戦相手': ['대전 상대', 'Opponents'],
+  'あなたは連戦じゃんけんが<b>世界で<em>{0}</em>番目</b>に強いです': ['당신의 연속 가위바위보 실력은<b>세계 <em>{0}</em>위</b>', 'At Rock Paper Streak, you are<b>No. <em>{0}</em></b>in the world'],
+  '1戦すると、世界で何番目に<br>強いかが出る': ['한 판 하면<br>세계 몇 위인지 나온다', 'Play one match to see<br>your world rank'],
+  '{0}人': ['{0}명', '{0}'], 'あなた': ['나', 'You'],
   '2人に効く': ['둘 다에게', 'For both'],
   '自分が得': ['나에게 이득', 'Good for you'],
   '相手が損': ['상대가 손해', 'Bad for rival'],
@@ -133,4 +135,3 @@ TGL.add({
   '見習い': ['견습', 'Novice'], '四級': ['4급', 'Grade 4'], '三級': ['3급', 'Grade 3'], '二級': ['2급', 'Grade 2'], '一級': ['1급', 'Grade 1'], '師範': ['사범', 'Expert'], '名人': ['명인', 'Master']
 }, {title: ['연속 가위바위보', 'Rock Paper Streak']}); }
 if (window.TGL && TGL.lang === 'en') document.head.insertAdjacentHTML('beforeend', '<style>.row{gap:6px}.row button,.row a{font-size:12px;padding:0 8px}</style>'); // 英語は字の幅が広いので小さくする
-if (window.TGL && TGL.lang !== 'ja') document.head.insertAdjacentHTML('beforeend', `<style>.top li::before{content:counter(n) "${TGL.lang === 'ko' ? '위' : '.'}"}</style>`);
