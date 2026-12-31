@@ -149,7 +149,7 @@ ruby{ruby-align:center}rt{font-size:.56em;line-height:1.1;letter-spacing:0;font-
 三　今夜の夜警</p></div>
 <div class="row"><button id="next5" class="main">第五室へ進む</button><button id="replay4">もう一度遊ぶ</button></div><p class="site"><button class="link" data-go="title">タイトルに戻る</button></p></div></div>
 <div id="end5" class="veil" hidden><div class="card" role="dialog" aria-label="終わり"><canvas id="escImg" width="1200" height="675" role="img" aria-label="脱出の絵" style="display:block;width:100%;height:auto;margin:0 0 16px;border-radius:4px"></canvas><h3>影だけの美術館</h3><p>今夜の夜警は、あなた。</p><p id="et5"></p>
-<div class="row"><button id="toOne" class="main">見回りを始める</button><button id="replay5">灯の間をもう一度</button></div><div class="col"><button data-go="title">タイトルに戻る</button><a class="btn" data-go="site" href="https://tgarashigames.com/">とうがらしGAMESへ戻る</a></div></div></div>
+<div class="row"><button id="toOne" class="main">見回りを始める</button><button id="replay5">灯の間をもう一度</button></div><div class="col"><button id="share5">Xにシェア</button><button data-go="title">タイトルに戻る</button><a class="btn" data-go="site" href="https://tgarashigames.com/">とうがらしGAMESへ戻る</a></div></div></div>
 
 <script type="module">
 const $=i=>document.getElementById(i);
@@ -518,6 +518,7 @@ const settled=()=>Promise.race([new Promise(r=>lk.onTex(r)),nap(9000)]);
 async function enter(n,d){audio();const b=['next','next3','next4','next5'].map($);b.forEach(x=>x.disabled=true);try{if(!rooms[n])rooms[n]=(await import(`./ch${n}.js`)).default(KIT);await settled()}catch(e){console.error(e);b[n-2].textContent='読み込めませんでした。もう一度';b.forEach(x=>x.disabled=false);return false}bgm.play(n,6);
  b.forEach(x=>x.disabled=false);ch=n;C2=rooms[n];secs=d?.secs||0;KIT.reset();R.toneMappingExposure=1.0;$('room').textContent=NAME[n],yomi($('room'));for(const i of['title','end','end2','end3','end4','end5'])$(i).hidden=true;$('bottom').hidden=false;KIT.chrome(true);playing=true;busy=false;C2.start(d?.c2);layout();slide();save();cv.focus();return true}
 const enter2=d=>enter(2,d);
+$('share5').onclick=async e=>{const b=e.currentTarget;if(!rec){b.textContent='できなかった';return}const n=escK&&escK.state==='ok'&&!escK.preview?escK.n:0;const r=await rec.share(n?`影だけの美術館：${n.toLocaleString('ja-JP')}人目の脱出！`:'影だけの美術館から、脱出した。',escK&&escK.state!=='wait'?{image:$('escImg')}:null);b.textContent={shared:'シェアした！',copied:'コピーした！',fail:'できなかった'}[r]||'Xにシェア'};
 
 /* ---------- input ---------- */
 const ray=new THREE.Raycaster(),hit=(o)=>ray.intersectObject(o,true).length>0;
