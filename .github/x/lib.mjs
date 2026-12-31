@@ -80,10 +80,10 @@ export function talkOk(p, at, log, cfg) {
   return !near(isCall, cfg.rules?.callGapHours) && !near(isQuestion, cfg.rules?.questionGapHours);
 }
 
-/** 次に出す投稿。only（日付か、日付と時刻の指定）が合うものを先に出し、合わないものは出さない。ゲームの紹介は、1日の本数を超えたら飛ばす。 */
+/** 次に出す投稿。日付と時刻まで指定した投稿は、本人が決めた順番なので、呼びかけの間隔では飛ばさない。only（日付か、日付と時刻の指定）が合うものを先に出し、合わないものは出さない。ゲームの紹介は、1日の本数を超えたら飛ばす。 */
 export function pickNext(posts, log, slot, asks, cfg) {
   const used = new Set([...log.posts.map(p => p.id), ...log.failed.map(f => f.id)]);
-  const left = posts.filter(p => !used.has(p.id) && (!p.game || introOk(slot.day, p.only, posts, asks, log, cfg)) && talkOk(p, slot.at, log, cfg));
+  const left = posts.filter(p => !used.has(p.id) && (!p.game || introOk(slot.day, p.only, posts, asks, log, cfg)) && (p.only === slot.key || talkOk(p, slot.at, log, cfg)));
   return left.find(p => p.only === slot.key) || left.find(p => p.only === slot.day) || left.find(p => !p.only) || null;
 }
 
