@@ -149,7 +149,7 @@ ruby{ruby-align:center}rt{font-size:.56em;line-height:1.1;letter-spacing:0;font-
 三　今夜の夜警</p></div>
 <div class="row"><button id="next5" class="main">第五室へ進む</button><button id="replay4">もう一度遊ぶ</button></div><p class="site"><button class="link" data-go="title">タイトルに戻る</button></p></div></div>
 <div id="end5" class="veil" hidden><div class="card" role="dialog" aria-label="終わり"><canvas id="escImg" width="1200" height="675" role="img" aria-label="脱出の絵" style="display:block;width:100%;height:auto;margin:0 0 16px;border-radius:4px"></canvas><h3>影だけの美術館</h3><p>今夜の夜警は、あなた。</p><p id="et5"></p>
-<div class="row"><button id="toOne" class="main">見回りを始める</button><button id="replay5">灯の間をもう一度</button></div><div class="col"><button data-go="title">タイトルに戻る</button><a class="btn" data-go="site" href="https://tgarashigames.com/">とうがらしGAMESへ戻る</a></div></div></div>
+<div class="row"><button id="toOne" class="main">見回りを始める</button><button id="replay5">灯の間をもう一度</button></div><div class="col"><button id="share5">Xにシェア</button><button data-go="title">タイトルに戻る</button><a class="btn" data-go="site" href="https://tgarashigames.com/">とうがらしGAMESへ戻る</a></div></div></div>
 
 <script src="../lib/tg-lang.js"></script>
 <script src="lang.js"></script>
@@ -520,6 +520,7 @@ const settled=()=>Promise.race([new Promise(r=>lk.onTex(r)),nap(9000)]);
 async function enter(n,d){audio();const b=['next','next3','next4','next5'].map($);b.forEach(x=>x.disabled=true);try{if(!rooms[n])rooms[n]=(await import(`./ch${n}.js`)).default(KIT);await settled()}catch(e){console.error(e);b[n-2].textContent=$L`読み込めませんでした。もう一度`;b.forEach(x=>x.disabled=false);return false}bgm.play(n,6);
  b.forEach(x=>x.disabled=false);ch=n;C2=rooms[n];secs=d?.secs||0;KIT.reset();R.toneMappingExposure=1.0;$('room').textContent=NAME[n],yomi($('room'));for(const i of['title','end','end2','end3','end4','end5'])$(i).hidden=true;$('bottom').hidden=false;KIT.chrome(true);playing=true;busy=false;C2.start(d?.c2);layout();slide();save();cv.focus();return true}
 const enter2=d=>enter(2,d);
+$('share5').onclick=async e=>{const b=e.currentTarget;if(!rec){b.textContent=$L`できなかった`;return}const n=escK&&escK.state==='ok'&&!escK.preview?escK.n:0;const r=await rec.share(n?$L`影だけの美術館：${n.toLocaleString('ja-JP')}人目の脱出！`:$L`影だけの美術館から、脱出した。`,escK&&escK.state!=='wait'?{image:$('escImg')}:null);b.textContent={shared:$L`シェアした！`,copied:$L`コピーした！`,fail:$L`できなかった`}[r]||$L`Xにシェア`};
 
 /* ---------- input ---------- */
 const ray=new THREE.Raycaster(),hit=(o)=>ray.intersectObject(o,true).length>0;
@@ -579,7 +580,7 @@ function begin(fresh){audio();bgm.play(1,6);C2=null;ch=1;for(const i of['end3','
 const restore=o=>{st=o.st;secs=o.secs||0;seen=o.seen||[];turn=o.turn??3;lev=o.lev??true;th=o.th??(st?0:Math.PI);if(!seen.includes('list'))seen.unshift('list');if((st>5||st===5&&lev)&&!seen.includes('note'))seen.push('note')};
 /* while the game is being tried out every room opens at its beginning; set to false for the finished one, which goes on where it was left */
 
-const rec=window.TG?TG.game('kage',{title:$L`影だけの美術館`,order:'low',auto:false,rank:s=>Math.max(1,Math.round(s)),unrank:s=>s,format:s=>$L`${Math.floor(s/60)}分${Math.floor(s%60)}秒`}):null;
+const rec=window.TG?TG.game('kage',{title:$L`影だけの美術館`,tags:TGL.tags('그림자만남은미술관','TheMuseumOfShadows'),order:'low',auto:false,rank:s=>Math.max(1,Math.round(s)),unrank:s=>s,format:s=>$L`${Math.floor(s/60)}分${Math.floor(s%60)}秒`}):null;
 const fresh=async()=>{rec?.start();begin(true);KIT.chrome(false);await opening();begin(true)};
 const go2=old?(old.ch>1?(old.c2?.done?Math.min(5,old.ch+1):old.ch):old.st===7?2:0):0,in2=go2>0,has=old&&(old.st>0||old.ch>1);
 $('start').onclick=()=>{if(in2){restore(old);st=7;enter(go2,null).then(ok=>{if(!ok)$('start').textContent=$L`読み込めませんでした。もう一度`});return}if(has)begin(true);else fresh()};$('again').onclick=()=>fresh();$('replay').onclick=()=>fresh();$('next').onclick=()=>enter2();$('replay2').onclick=()=>enter2();for(const n of[3,4,5])$('next'+n).onclick=$('replay'+n).onclick=()=>enter(n);$('toOne').onclick=()=>fresh();
