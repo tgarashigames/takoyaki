@@ -45,13 +45,13 @@ h1{margin:0 auto 8px;font:clamp(38px,12.4vw,62px)/1.15 "Rampart One","Yusei Magi
 [hidden]{display:none!important}
 #say{position:fixed;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 </style>
-<script src="../lib/tg-record.js" data-home="tl" data-home-sub="../yuenchi/|ゆうえんちへ"></script><script src="../lib/tg-lang.js"></script><script src="lang.js"></script>
+<script src="../lib/tg-record.js" data-rank="#pTitle .row" data-home="tl" data-home-sub="../yuenchi/|ゆうえんちへ"></script><script src="../lib/tg-lang.js"></script><script src="lang.js"></script>
 <script src="line.js"></script>
 </head>
 <body>
 <canvas id="view" role="img" aria-label="最後尾はこちら。最後尾の札を指で引っぱって、行列をのばす広場"></canvas>
 <button id="snd" type="button" aria-pressed="true" hidden>音 あり</button>
-<div class="panel" id="pTitle"><h1>最後尾はこちら</h1><p id="t1">上の札を引っぱると、開園します。<br>描いた線に、人が並びます。</p><button id="go" class="main" type="button">開園する</button></div>
+<div class="panel" id="pTitle"><h1>最後尾はこちら</h1><p id="t1">上の札を引っぱると、開園します。<br>描いた線に、人が並びます。</p><button id="go" class="main" type="button">開園する</button><div class="row"></div></div>
 <div class="panel" id="pEnd" hidden><p id="num"></p><p id="rank1"></p><p id="sub"></p><button id="again" class="main" type="button">もう一回</button><div class="row"><button id="share" type="button">Xにシェア</button><button id="rank" type="button">ランキング</button></div></div>
 <div id="say" aria-live="polite"></div>
 <script>

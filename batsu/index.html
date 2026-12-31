@@ -368,7 +368,7 @@ const BOSSN=[3,5,8,12,15,20,30];
 const rec=TG.game('batsu',{title:'閉じろ！ニセ広告'});
 const G={st:'title',t:0,q:0,lv:0,score:0,closed:0,combo:0,max:0,miss:0,bosses:0,bury:0,spawn:0,bossAt:12,shake:0,flash:0,stop:0,band:null,hint:1,lastX:200,lastY:400,fresh:0,hold:null,pid:null,hot:0,fire:0,quick:0,got:[],pity:0};
 let ads=[],parts=[],pops=[],ghosts=[],B=null,Z=0,hov=null;
-function go(s){G.st=s;G.q=0;if(s==='title'){cp.hidden=rk.hidden=true;bar.hidden=false}}
+function go(s){G.st=s;G.q=0;if(s==='title'){cp.hidden=true;rk.hidden=bar.hidden=false}}
 function reset(){Object.assign(G,{hot:0,fire:0,quick:0,got:[],pity:0,wantIn:0,want:0,news:0,pile:null,bump:0,yay:0,bad:0,outs:0,lv:0,score:0,closed:0,combo:0,max:0,miss:0,bosses:0,bury:0,spawn:.4,bossAt:12,band:null,hint:1,newbest:false,flash:0,fresh:0,hold:null});ads=[];parts=[];pops=[];ghosts=[];B=null;bar.hidden=true;cp.textContent='Xにシェア'}
 const stg=()=>STG[G.lv];
 function pop(s,x,y,z,f,o={}){pops.push({s,x,y,z,f,t:0,d:o.d||.8,vx:o.vx||0,vy:o.vy??-60,rot:o.rot||0,out:o.out,k:o.k});if(o.k){const same=pops.filter(p=>p.k===o.k);if(same.length>(o.n||3))pops.splice(pops.indexOf(same[0]),1)}}
