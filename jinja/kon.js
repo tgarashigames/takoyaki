@@ -16,7 +16,7 @@ const {T, W, sfx, scene, cam} = J;
 const v3 = (x, y, z) => new T.V3(x, y, z);
 const $ = id => document.getElementById(id);
 const S = () => J.S;
-const PRIZE = {omen: '狐のお面', kingyo: '金魚', kata: J.forms[JKS].name + 'の型抜き'};
+const PRIZE = {omen: $L`狐のお面`, kingyo: $L`金魚`, kata: $L`${J.forms[JKS].name}の型抜き`};
 const rnd = n => Math.random() * n | 0;
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const ease = t => t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
@@ -277,7 +277,7 @@ box.onclick = () => { if (next) { const f = next; next = null; sfx.tap(); f(); }
 async function talk(...lines) {
   $('msg').classList.remove('on');
   for (const l of lines) {
-    box.innerHTML = '<b>こん</b><span></span><i>タップでつぎへ</i>';
+    box.innerHTML = $L`<b>こん</b><span></span><i>タップでつぎへ</i>`;
     box.children[1].textContent = l;
     box.hidden = false; box.focus({preventScroll: true});
     kon.userData.nod = now;
@@ -288,7 +288,7 @@ async function talk(...lines) {
 const ask = (t, sub) => { quiz.textContent = t || ''; if (sub) { const s = document.createElement('small'); s.textContent = sub; quiz.appendChild(s); } };
 let toastT = 0;
 function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), 1500); }
-function miss(sec) { S().pen += sec; run.miss++; run.bad++; toast('化かされた！ ＋' + sec + '秒'); }
+function miss(sec) { S().pen += sec; run.miss++; run.bad++; toast($L`化かされた！ ＋${sec}秒`); }
 
 async function black(f) {
   $('cineBlk').classList.add('on'); await wait(.45);
@@ -303,7 +303,7 @@ const arrows = on => ['aL', 'aR'].forEach(id => $(id).classList.toggle('off', !o
 /* しっぽや耳や目玉は、狐の窓の中でだけ見える */
 const hide = o => { o.userData.onlyB = 1; o.visible = false; return o; };
 const FAKES = [
-  {view: 0, riddle: '今夜は、空がにぎやかだね。', got: '月がふたつあるわけ、ないか。', r: .7, make() {
+  {view: 0, riddle: $L`今夜は、空がにぎやかだね。`, got: $L`月がふたつあるわけ、ないか。`, r: .7, make() {
     const g = new T.Group();
     g.position.set(-.35, 2.95, 15.6); g.scale.setScalar(.14); /* 鳥居の向こうに、低く浮かべる */
     const face = new T.Group(); g.add(face);
@@ -318,7 +318,7 @@ const FAKES = [
     g.userData.live = t => { face.children.forEach(c => { if (c.name === 'eye') c.scale.y = t % 3 < .18 ? .06 : .45; }); };
     return g;
   }},
-  {view: 1, riddle: 'おさいせん、いつもの二倍いれていいよ。', got: '賽銭箱がふたつは、よくばりすぎた。', r: .6, aim: .4, make() {
+  {view: 1, riddle: $L`おさいせん、いつもの二倍いれていいよ。`, got: $L`賽銭箱がふたつは、よくばりすぎた。`, r: .6, aim: .4, make() {
     const g = new T.Group(); g.position.set(-1.75, 0, -7.5); g.rotation.y = .25;
     g.add(mesh(new T.Box(.95, .55, .5), J.mats.woodD, 0, .3, 0), mesh(new T.Box(1.05, .07, .6), J.mats.wood, 0, .6, 0));
     for (let i = -4; i <= 4; i++) g.add(mesh(new T.Box(.04, .05, .52), J.mats.woodL, i * .11, .65, 0));
@@ -327,7 +327,7 @@ const FAKES = [
     g.userData.live = t => { tail.rotation.z = Math.sin(t * 5) * .35; };
     return g;
   }},
-  {view: 2, riddle: 'ぶらぶら、ぴかぴか。見られてるのは、そっち。', got: '目玉はしまったつもりだったのに。', r: .5, aim: 0, make() {
+  {view: 2, riddle: $L`ぶらぶら、ぴかぴか。見られてるのは、そっち。`, got: $L`目玉はしまったつもりだったのに。`, r: .5, aim: 0, make() {
     const g = new T.Group(); g.position.set(10.9, 2.25, 1.6);
     const l = J.lantern(J.mats.lanW, 1.5); g.add(l);
     const eye = new T.Group(); g.add(hide(eye));
@@ -338,7 +338,7 @@ const FAKES = [
     g.userData.live = t => { g.rotation.z = Math.sin(t * 1.7) * .1; to.scale.y = 1 + Math.sin(t * 4) * .2; tail.rotation.z = Math.sin(t * 6) * .4; eye.scale.y = t % 4 > .15 ? 1 : .1; };
     return g;
   }},
-  {view: 3, riddle: '兄がいて、弟がいて……あとは、だれ？', got: '石のふりは、しっぽがかゆくなる。', r: .75, aim: .9, make() {
+  {view: 3, riddle: $L`兄がいて、弟がいて……あとは、だれ？`, got: $L`石のふりは、しっぽがかゆくなる。`, r: .75, aim: .9, make() {
     const g = J.statue(false); g.position.set(-10.2, 0, .9); g.scale.setScalar(.72);
     g.traverse(o => { delete o.userData.act; });
     const tail = makeTail(1.7); tail.position.set(.25, 1.05, -.1); tail.rotation.y = -1; g.add(hide(tail));
@@ -351,9 +351,9 @@ let fake = null;
 function dropFake() { if (fake) scene.remove(fake.o); fake = null; }
 
 async function bake(item) {
-  await talk('それ、いいなあ。……もーらった！');
+  await talk($L`それ、いいなあ。……もーらった！`);
   J.take(item); hold(kon, item); sfx.no();
-  await talk('返してほしい？ じゃあ、化けくらべ。', '境内に、ひとつ多いものがある。それがわたし。三つ見やぶったら返したげる。', '……窓でのぞけば、しっぽくらいは見えるかもね。');
+  await talk($L`返してほしい？ じゃあ、化けくらべ。`, $L`境内に、ひとつ多いものがある。それがわたし。三つ見やぶったら返したげる。`, $L`……窓でのぞけば、しっぽくらいは見えるかもね。`);
   vanish(); home(); arrows(true); JK.lock = false;
   const order = [];
   let last = S().view;
@@ -365,23 +365,23 @@ async function bake(item) {
     const f = order[i], o = f.make();
     scene.add(o);
     fake = {f, o, done: null};
-    ask('「' + f.riddle + '」', 'ひとつ多いものをさがしてタップ　' + (i + 1) + '／3');
+    ask($L`「${f.riddle}」`, $L`ひとつ多いものをさがしてタップ　${i + 1}／3`);
     await new Promise(ok => { fake.done = ok; });
     const p = o.position.clone().add(v3(0, f.aim || 0, 0));
     puff(p); sfx.plink(); dropFake();
     JK.lock = true; ask('');
     await still(); appear(); await wait(.5);
-    await talk(i < 2 ? f.got : f.got + '……三つとも見やぶられた。');
+    await talk(i < 2 ? f.got : $L`${f.got}……三つとも見やぶられた。`);
     if (i < 2) { vanish(); home(); JK.lock = false; }
   }
   if (!run.miss) J.unlock('bake');
-  await talk('いいもん。まだ、あと二回あるし。');
+  await talk($L`いいもん。まだ、あと二回あるし。`);
 }
 
 /* ---------- 二つめ：面くらべ ---------- */
 let choose = null, kids = [];
 const slotX = (i, n) => (i - (n - 1) / 2) * (cam.aspect > 1 ? 1.15 : n > 3 ? .8 : 1);
-const NAMES = {3: ['左', 'まん中', '右'], 4: ['一', '二', '三', '四']};
+const NAMES = {3: [$L`左`, $L`まん中`, $L`右`], 4: [$L`一`, $L`二`, $L`三`, $L`四`]};
 function clearKids() { kids.forEach(k => scene.remove(k)); kids = []; choose = null; }
 function lineUp(n) {
   clearKids();
@@ -391,9 +391,9 @@ function lineUp(n) {
   }
 }
 async function menkurabe(item) {
-  await talk('また取ったの？ ……もーらった！');
+  await talk($L`また取ったの？ ……もーらった！`);
   J.take(item); hold(kon, item); sfx.no();
-  await talk('こんどは面くらべ。景品を持ってるわたしを、目で追って。');
+  await talk($L`こんどは面くらべ。景品を持ってるわたしを、目で追って。`);
   await black(() => { vanish(); jump(1); });
   const stages = [[3, 4, .72], [3, 6, .46], [4, 7, .4]];
   for (let s = 0; s < stages.length; s++) {
@@ -402,12 +402,12 @@ async function menkurabe(item) {
       lineUp(n); sfx.fox();
       const real = kids[rnd(n)];
       hold(real, item); held.userData.up = 1;
-      ask('景品を持っているこんを覚えて', (s + 1) + '／3');
+      ask($L`景品を持っているこんを覚えて`, (s + 1) + '／3');
       await wait(1.7);
       await tween(.35, t => { held.userData.up = 1 - t; }); held.visible = false;
       const night = s === 2;
-      if (night) { ask('灯りを消すよ。目の光をよく見て', '3／3'); kids.forEach(k => eyes(k, true)); sfx.wind(); await tween(.7, t => { W.lightMul = 1 - t * .85; }); }
-      else ask('目をはなさないで', (s + 1) + '／3');
+      if (night) { ask($L`灯りを消すよ。目の光をよく見て`, '3／3'); kids.forEach(k => eyes(k, true)); sfx.wind(); await tween(.7, t => { W.lightMul = 1 - t * .85; }); }
+      else ask($L`目をはなさないで`, (s + 1) + '／3');
       let prev = '';
       for (let c = 0; c < swaps; c++) {
         let a, b;
@@ -424,7 +424,7 @@ async function menkurabe(item) {
         await wait(.07);
       }
       if (night) { await tween(.5, t => { W.lightMul = .15 + t * .85; }); kids.forEach(k => eyes(k, false)); }
-      ask('景品を持っているのは、どのこん？', 'こんをタップ');
+      ask($L`景品を持っているのは、どのこん？`, $L`こんをタップ`);
       J.acts('<div class="row">' + NAMES[n].map(t => `<button class="sm" style="background:rgba(20,12,6,.8);min-width:62px">${t}</button>`).join('') + '</div>');
       const pick = await new Promise(ok => {
         choose = ok;
@@ -432,23 +432,23 @@ async function menkurabe(item) {
       });
       choose = null; J.acts('');
       hold(real, item); held.userData.up = 1;
-      if (pick === real) { sfx.get(); ask('あたり！'); await wait(1); break; }
-      sfx.no(); miss(10); ask('ざんねん、こっちでした'); await wait(1.7);
+      if (pick === real) { sfx.get(); ask($L`あたり！`); await wait(1); break; }
+      sfx.no(); miss(10); ask($L`ざんねん、こっちでした`); await wait(1.7);
     }
   }
   ask(''); clearKids(); hold(null);
   appear(); await wait(.5);
   if (!run.miss) J.unlock('men');
-  await talk('……目、いくつついてるの。', 'つぎは、ぜったい負けないから。');
+  await talk($L`……目、いくつついてるの。`, $L`つぎは、ぜったい負けないから。`);
 }
 
 /* ---------- 三つめ：だるまさんがころんだ ---------- */
 let walking = false;
 const START = -2, GOAL = 6.7, KZ = 8.1;
 async function daruma(item) {
-  await talk('三つめ……。それ取られたら、帰っちゃうじゃん。', 'だめ。もーらった！');
+  await talk($L`三つめ……。それ取られたら、帰っちゃうじゃん。`, $L`だめ。もーらった！`);
   J.take(item); hold(kon, item); sfx.no();
-  await talk('さいごは、だるまさんがころんだ。参道を歩いて、わたしにさわれたら返す。', '見てるときに動いたら、最初からね。');
+  await talk($L`さいごは、だるまさんがころんだ。参道を歩いて、わたしにさわれたら返す。`, $L`見てるときに動いたら、最初からね。`);
   sfx.off();
   J.acts('');
   let z = START;
@@ -457,12 +457,12 @@ async function daruma(item) {
     c.pos.set(0, 1.5 + Math.abs(Math.sin(z * 4.2)) * .035, z);
   };
   const begin = () => {
-    z = START; S().view = 0; $('vname').textContent = '参道';
+    z = START; S().view = 0; $('vname').textContent = $L`参道`;
     J.cut({pos: v3(0, 1.5, z), look: v3(0, 1.2, KZ)});
     kon.visible = true; kon.position.set(0, 0, KZ); kon.rotation.set(0, 0, 0); kon.scale.setScalar(1.35); eyes(kon, false); hold(null);
   };
   await black(begin);
-  J.acts('<button class="btn" id="konGo">おして進む</button>');
+  J.acts($L`<button class="btn" id="konGo">おして進む</button>`);
   const b = $('konGo');
   const on = e => { e.preventDefault(); walking = true; }, off = () => { walking = false; };
   b.addEventListener('pointerdown', on);
@@ -470,7 +470,7 @@ async function daruma(item) {
   b.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) on(e); });
   b.addEventListener('keyup', off); b.addEventListener('contextmenu', e => e.preventDefault());
   walking = false;
-  ask('押しているあいだ歩く。こんがふり向く前に、手をはなす');
+  ask($L`押しているあいだ歩く。こんがふり向く前に、手をはなす`);
   let step = 0;
   /* sec のあいだ歩かせる。こんにさわれたら true */
   const walk = async sec => {
@@ -488,7 +488,7 @@ async function daruma(item) {
     return false;
   };
   await wait(.6);
-  const words = [...'だるまさんがころんだ'];
+  const words = TGL.lang === 'ja' ? [...$L`だるまさんがころんだ`] : $L`だるまさんがころんだ`.match(TGL.lang === 'ko' ? /.\s?/g : /.{1,2}/g);  // どの言葉でも10〜11拍
   let won = false;
   while (!won) {
     chant.className = '';
@@ -511,7 +511,7 @@ async function daruma(item) {
     while (now < lookEnd && !caught) { if (walking) caught = true; else await wait(0); }
     if (caught) {
       b.disabled = true; walking = false;
-      chant.textContent = 'みーつけた';
+      chant.textContent = $L`みーつけた`;
       sfx.slam(); sfx.fox(); eyes(kon, true, true);
       document.body.classList.add('tatari');
       const from = kon.position.z, to = z + .95;
@@ -531,7 +531,7 @@ async function daruma(item) {
   kon.scale.setScalar(1.12); eyes(kon, false);
   J.move({pos: v3(0, 1.35, KZ - 2.4), look: v3(0, .5, KZ)}, .5); await wait(.6);
   if (!run.miss) J.unlock('daruma');
-  await talk('……さわられた。', 'ずるいよ。みんな景品だけもらって、すぐ帰っちゃう。', '……もうちょっとだけ、遊びたかったのに。');
+  await talk($L`……さわられた。`, $L`ずるいよ。みんな景品だけもらって、すぐ帰っちゃう。`, $L`……もうちょっとだけ、遊びたかったのに。`);
   music();
 }
 
@@ -555,14 +555,14 @@ async function duel(item) {
   await DUELS[me.won](item);
   me.won++;
   me.back = item;
-  await talk(me.won < 3 ? 'はい、これは返す。' : 'はい、' + PRIZE[item] + '。……台に、供えてきたら。');
+  await talk(me.won < 3 ? $L`はい、これは返す。` : $L`はい、${PRIZE[item]}。……台に、供えてきたら。`);
   J.give(item);
   vanish();
   document.body.classList.remove('duel'); arrows(true);
   JK.duel = false; JK.lock = false; S().busy = 0; me.busyPeek = false;
   if (me.won === 3) S().view = 0;
   home(); J.label();
-  J.say(me.won < 3 ? PRIZE[item] + 'を取り返した。鳥居の台に供えよう。' : '景品が三つそろった。鳥居の台に供えよう。', 'こん');
+  J.say(me.won < 3 ? $L`${PRIZE[item]}を取り返した。鳥居の台に供えよう。` : $L`景品が三つそろった。鳥居の台に供えよう。`, $L`こん`);
 }
 
 /* ---------- 最後の謎：こんの、ほんとの居場所 ---------- */
@@ -571,11 +571,11 @@ async function last(open) {
   document.body.classList.add('duel'); arrows(false);
   J.camS.tyaw = J.camS.tpitch = 0;
   appear(); await wait(.6);
-  await talk('……ほんとに、三つそろえちゃった。', 'じゃあ、これでさいご。', 'わたしの、ほんとの居場所。どーこだ。');
+  await talk($L`……ほんとに、三つそろえちゃった。`, $L`じゃあ、これでさいご。`, $L`わたしの、ほんとの居場所。どーこだ。`);
   vanish(); home();
   document.body.classList.remove('duel'); arrows(true);
   JK.lock = false; S().busy = 0; JK.duel = false;
-  ask('「わたしの、ほんとの居場所。どーこだ」', '境内を歩いて、ここだと思うものをタップ');
+  ask($L`「わたしの、ほんとの居場所。どーこだ」`, $L`境内を歩いて、ここだと思うものをタップ`);
   await new Promise(ok => window.MADO.finale(ok));
   ask('');
   window.MADO.close(); JK.lock = true; S().busy = 1; arrows(false); document.body.classList.add('duel');
@@ -584,7 +584,7 @@ async function last(open) {
   sfx.bell();
   kon.position.set(-9.35, 0, 1.15); kon.visible = true; faceTo(kon, cam.position); puff(chest(kon));
   J.move({pos: v3(-9.0, 1.35, 3.6), look: v3(-8.95, cam.aspect > 1 ? .3 : 1, .6)}, .9); await wait(1.1);
-  await talk('……なんで、わかったの。', '弟はね、いつも石のまま留守番。お祭りの夜だけ、こっそり抜けだすんだ。', 'なのに、だれもわたしに気づかない。景品だけもらって、帰っちゃう。', '……見つけてくれたから、もういいや。木戸、あけたげる。');
+  await talk($L`……なんで、わかったの。`, $L`弟はね、いつも石のまま留守番。お祭りの夜だけ、こっそり抜けだすんだ。`, $L`なのに、だれもわたしに気づかない。景品だけもらって、帰っちゃう。`, $L`……見つけてくれたから、もういいや。木戸、あけたげる。`);
   puff(chest(kon)); kon.visible = false; hold(null);
   S().f.home = 1; const e = W.foxR.userData.eyes; e.forEach(x => { x.visible = true; }); sfx.fox(); sfx.plink();
   await wait(1.6);
@@ -602,21 +602,21 @@ async function hello() {
   document.body.classList.add('duel'); arrows(false);
   J.camS.tyaw = J.camS.tpitch = 0;
   appear(); await wait(.6);
-  await talk('あれ。人間が、ひとりのこってる。', '屋台の景品を三つ集めたら帰れるよ。……でも、見えないでしょ。ぜんぶ化かしてあるから。', 'しょうがないな。指をこう組んで、のぞくの。「狐の窓」っていうんだ。', 'わたし、こん。景品を一つ取るたびに、勝負しにくるからね。');
+  await talk($L`あれ。人間が、ひとりのこってる。`, $L`屋台の景品を三つ集めたら帰れるよ。……でも、見えないでしょ。ぜんぶ化かしてあるから。`, $L`しょうがないな。指をこう組んで、のぞくの。「狐の窓」っていうんだ。`, $L`わたし、こん。景品を一つ取るたびに、勝負しにくるからね。`);
   vanish(); home();
   document.body.classList.remove('duel'); arrows(true);
   JK.lock = false; S().busy = 0; JK.duel = false;
   run.met = true;
   window.MADO.teach();
-  J.say('狐のお面の子は、くすくす笑って消えた。右下の「狐の窓」で、のぞいてみよう。', '境内');
+  J.say($L`狐のお面の子は、くすくす笑って消えた。右下の「狐の窓」で、のぞいてみよう。`, $L`境内`);
 }
 
 /* ---------- かくれんぼ（四つの場所に一度ずつ） ---------- */
 const SPOTS = [
-  {p: [2.05, 0, 9.75], t: 'あ、灯籠からはみ出てた？'},
-  {p: [2.75, 0, -8.3], t: '太鼓のうしろ、いい場所だと思ったのに。'},
-  {p: [10.2, 0, 10.4], t: 'うしろにいたの、いつ気づいた？'},
-  {p: [-7.75, 0, -.35], t: '石の狐のかげなら、ばれないと思った。'},
+  {p: [2.05, 0, 9.75], t: $L`あ、灯籠からはみ出てた？`},
+  {p: [2.75, 0, -8.3], t: $L`太鼓のうしろ、いい場所だと思ったのに。`},
+  {p: [10.2, 0, 10.4], t: $L`うしろにいたの、いつ気づいた？`},
+  {p: [-7.75, 0, -.35], t: $L`石の狐のかげなら、ばれないと思った。`},
 ];
 let peek = null;
 function hidePeek() { if (peek && kon.visible && !JK.duel) kon.visible = false; peek = null; }
@@ -634,7 +634,7 @@ function foundKon() {
   const v = peek, n = Object.keys(run.found).length + 1;
   run.found[v] = 1; peek = null;
   puff(chest(kon)); kon.visible = false; sfx.fox(); sfx.plink();
-  J.say('「' + SPOTS[v].t + '」　かくれていたこんを見つけた。（' + n + '／4）', 'こん');
+  J.say($L`「${SPOTS[v].t}」　かくれていたこんを見つけた。（${n}／4）`, $L`こん`);
   if (n === 4) J.unlock('kon');
 }
 
@@ -729,15 +729,15 @@ window.JK = {
   story() {
     const n = friends();
     return n === 4
-      ? '木戸をくぐると、こんが先に立っていた。お面をずらして、はじめて顔を見せる。「ぜんぶ見つけてくれたの、あんたがはじめて」。来年もここで、と指切りをした。気づけば、いつもの夜店のにぎわいの中にいた。'
-      : '木戸をくぐると、うしろから声がした。「……もう帰っちゃうの」。振り返っても、だれもいない。こんは境内のあちこちにかくれて、見つけてもらうのを待っていたらしい。';
+      ? $L`木戸をくぐると、こんが先に立っていた。お面をずらして、はじめて顔を見せる。「ぜんぶ見つけてくれたの、あんたがはじめて」。来年もここで、と指切りをした。気づけば、いつもの夜店のにぎわいの中にいた。`
+      : $L`木戸をくぐると、うしろから声がした。「……もう帰っちゃうの」。振り返っても、だれもいない。こんは境内のあちこちにかくれて、見つけてもらうのを待っていたらしい。`;
   },
   stat() {
-    return `<div><small>化かされた回数</small><b>${run ? run.bad : 0}回</b></div><div><small>見つけたこん</small><b>${friends()} / 4</b></div>`;
+    return `<div><small>${$L`化かされた回数`}</small><b>${$L`${run ? run.bad : 0}回`}</b></div><div><small>${$L`見つけたこん`}</small><b>${friends()} / 4</b></div>`;
   },
   share() {
     const b = run ? run.bad : 0;
-    return (b ? `狐の子に${b}回化かされた` : '狐の子に一度も化かされなかった') + (friends() === 4 ? '、でも友だちになれた' : '') + '。';
+    return (b ? $L`狐の子に${b}回化かされた` : $L`狐の子に一度も化かされなかった`) + (friends() === 4 ? $L`、でも友だちになれた。` : $L`。`);
   },
 };
 })();

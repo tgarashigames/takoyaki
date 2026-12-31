@@ -38,7 +38,7 @@ function swell(len){if(!AC)return;const t=AC.currentTime,f=AC.createBiquadFilter
 
 /* ---------- loading: one packed file for shapes, plain pictures for surfaces ---------- */
 const SRC=window.ASSETS||{},url=n=>SRC[n]||new URL('./'+n,document.baseURI).href;
-const need=[];let got=0;const bar=()=>{if(!ready)$('start').textContent=`読み込み中 ${Math.round(got/need.length*100)}%`};let ready=false;
+const need=[];let got=0;const bar=()=>{if(!ready)$('start').textContent=$L`読み込み中 ${Math.round(got/need.length*100)}%`};let ready=false;
 const track=p=>{need.push(p);p.then(()=>{got++;bar()});return p};
 const tex=(n,o={})=>{const t=new THREE.Texture();t.wrapS=t.wrapT=o.clamp?THREE.ClampToEdgeWrapping:THREE.RepeatWrapping;if(o.srgb)t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=o.an??8;if(o.nomip){t.generateMipmaps=false;t.minFilter=THREE.LinearFilter}
  track(new Promise((ok,no)=>{const i=new Image();i.onload=()=>{t.image=i;t.needsUpdate=true;ok()};i.onerror=()=>no(new Error(n));i.src=url('tex/'+n+'.webp')}));return t};
@@ -389,7 +389,9 @@ const shine=(geo,map,col,k=1)=>{const o=new THREE.Mesh(geo,new THREE.MeshBasicMa
 /* the open pages of the diary: the same words that are shown when you read it */
 const WORDS=[['部屋のものは、みんなレールの上にある。','傾いた方へ行き、端で止まる。','わたしも、たぶん。'],['栓を抜くと、頭の上で、','栓の抜ける音がした。'],['夜、水が天井に届いた。','気がつくと、手のひらの上にいた。','手相に、見覚えがある。']];
 const PAGE=(()=>{const g=new THREE.PlaneGeometry(.42,.30,24,1),p=g.attributes.position;for(let i=0;i<p.count;i++){const a=p.getX(i)/.42+.5;p.setXYZ(i,p.getY(i),.014*(1-Math.abs(2*a-1)**2.2)*(Math.abs(a-.5)>.02?1:.55),p.getX(i))}g.computeVertexNormals();return g})();
-const write=(g,w,h)=>{g.clearRect(0,0,w,h);g.fillStyle='#2a1a10';g.font='500 34px "Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif';g.textAlign='center';g.textBaseline='middle';let x=w-74;for(const s of WORDS){for(const l of s){let y=74;for(const c of l){if('、。'.includes(c)){g.fillText(c,x+13,y-13)}else g.fillText(c,x,y);y+=33}x-=62;if(x>w/2-52&&x<w/2+52)x=w/2-62}x-=22}
+/* other languages are written across, one paragraph to a half page */
+const across=(g,w,h)=>{g.font='500 30px "Shippori Mincho","Apple SD Gothic Neo","Malgun Gothic",serif';g.textAlign='left';g.textBaseline='middle';let y=84,x=66;WORDS.forEach((s,i)=>{if(i===2){x=w/2+66;y=84}for(const l of i===1?[s.join('')]:s){let t='';for(const c of TGL.chunks($L(l))){if(t&&g.measureText(t+c).width>w/2-120){g.fillText(t.trim(),x,y);y+=44;t=''}t+=c}g.fillText(t.trim(),x,y);y+=44}y+=34})};
+const write=(g,w,h)=>{g.clearRect(0,0,w,h);g.fillStyle='#2a1a10';if(window.TGL&&TGL.lang!=='ja')across(g,w,h);else{g.font='500 34px "Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif';g.textAlign='center';g.textBaseline='middle';let x=w-74;for(const s of WORDS){for(const l of s){let y=74;for(const c of l){if('、。'.includes(c)){g.fillText(c,x+13,y-13)}else g.fillText(c,x,y);y+=33}x-=62;if(x>w/2-52&&x<w/2+52)x=w/2-62}x-=22}}
  /* water got at the rest */g.fillStyle='rgba(60,52,40,.20)';for(const[a,b,r]of[[90,440,120],[190,600,95],[60,620,130]]){g.beginPath();g.arc(a,b,r,0,7);g.fill()}};
 const ink=paint(1024,731,write);document.fonts?.load('500 34px "Shippori Mincho"',WORDS.flat().join('')).then(()=>{write(ink.image.getContext('2d'),1024,731);ink.needsUpdate=true}).catch(()=>{});
 function props(r,mat){const q=r.p={},add=(p,geo,m,x=0,y=0,z=0)=>{const o=new THREE.Mesh(geo,typeof m==='string'?mat(m):m);o.position.set(x,y,z);if(typeof m==='string')o.userData.n='prop';p.add(o);return o},grp=(p,x,y,z,ry=0)=>{const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=ry;p.add(g);return g};
@@ -462,19 +464,19 @@ function render(){if(!HD){layout();return}tick++;R.info.reset();aim();
 const veilK={value:0},veilS=new THREE.Scene(),veilC=new THREE.OrthographicCamera(-1,1,1,-1,0,1);veilS.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({uniforms:{k:veilK},transparent:true,depthTest:false,depthWrite:false,vertexShader:'varying vec2 v;void main(){v=position.xy;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'uniform float k;varying vec2 v;void main(){float r=length(v*vec2(.75,1.));gl_FragColor=vec4(.012,.016,.022,mix(mix(.30,.62,smoothstep(.2,1.3,r))+.38*smoothstep(.93,1.,v.y),1.,k));}'})));
 
 /* ---------- words: none in play, only behind the hint button and in the diary ---------- */
-const HINTS=[['光っているひもに触れる。'],
- ['瓶の上で指を動かしてみる。','奥に本棚が見える向きで、指を上へ。トランクの下に何かある。'],
- ['家具は、床のレールに沿って動く。','奥に本棚が見える向きで、指を右へ。'],
- ['小さな鍵と、大きな鍵穴。','瓶の口は、この部屋の天井の穴。','まず栓を抜く。それから、右手の鍵を瓶の口へ。'],
- ['巨大な鍵も、レールの上なら滑る。'],
- ['扉の向こうに、まだ何か残っている。'],
- ['水差しの中身を、瓶の口へ。'],
- ['水差しは空になった。でも、水なら足元にある。','瓶を下へ動かして、この部屋の水に沈めてみる。'],
- ['瓶の口から、だれか顔を出している。','右手は、もう受けとめる形をしている。','下の画面で、右手を瓶の口のそばへ動かす。']];
+const HINTS=[[$L`光っているひもに触れる。`],
+ [$L`瓶の上で指を動かしてみる。`,$L`奥に本棚が見える向きで、指を上へ。トランクの下に何かある。`],
+ [$L`家具は、床のレールに沿って動く。`,$L`奥に本棚が見える向きで、指を右へ。`],
+ [$L`小さな鍵と、大きな鍵穴。`,$L`瓶の口は、この部屋の天井の穴。`,$L`まず栓を抜く。それから、右手の鍵を瓶の口へ。`],
+ [$L`巨大な鍵も、レールの上なら滑る。`],
+ [$L`扉の向こうに、まだ何か残っている。`],
+ [$L`水差しの中身を、瓶の口へ。`],
+ [$L`水差しは空になった。でも、水なら足元にある。`,$L`瓶を下へ動かして、この部屋の水に沈めてみる。`],
+ [$L`瓶の口から、だれか顔を出している。`,$L`右手は、もう受けとめる形をしている。`,$L`下の画面で、右手を瓶の口のそばへ動かす。`]];
 const step=()=>S.level>=CEIL?8:S.jug==='empty'?7:S.jug==='hand'?6:S.ins>=1?5:!S.lamp1?0:!S.found?1:S.shelf.x<.95?2:!S.key?3:4;
 let hs=-1,hl=0;const hintUI=()=>{const s=step();if(s!==hs){hs=s;hl=0}$('ht').textContent=HINTS[s][hl];$('hmore').hidden=hl>=HINTS[s].length-1;$('hint').hidden=false};
 $('bhint').onclick=hintUI;$('hmore').onclick=()=>{hl++;hintUI()};$('hclose').onclick=()=>$('hint').hidden=true;
-$('bmute').onclick=()=>{sound=!sound;$('bmute').textContent=sound?'音を消す':'音を出す';$('bmute').setAttribute('aria-pressed',!sound);if(out)out.gain.value=sound?.7:0};
+$('bmute').onclick=()=>{sound=!sound;$('bmute').textContent=sound?$L`音を消す`:$L`音を出す`;$('bmute').setAttribute('aria-pressed',!sound);if(out)out.gain.value=sound?.7:0};
 function restart(){S=fresh();corkP=1;hs=-1;anims.length=0;busy=0;focus=null;fk=hk=0;corkBusy=picking=false;aimAt=null;corkOff=0;Object.assign(Wz,ALL);wet.d?.forEach(d=>d.l=0);A.dist.value=B.dist.value=0;dip=dipT=armDn=0;corkW=0;Object.assign(RH,{k:0,want:0,tuck:0,tip:0,ok:0,over:null,mode:'key'});walkTo=null;drag.clear();shKey='';forget();$('end').hidden=$('hint').hidden=$('page').hidden=true;$('bar').classList.add('on');$('pad').classList.add('on')}
 $('bre').onclick=restart;$('again').onclick=()=>{audio();restart()};
 function buttons(){const s=(i,v)=>{if($(i).hidden!==!v)$(i).hidden=!v},go=!focus&&!S.fin&&S.level<CEIL;const rd=!!focus&&focus.id!=='door'&&!focus.out;s('hold',rd);s('page',rd&&fk>.75);s('tl',go);s('tr',go)}
@@ -709,7 +711,7 @@ const RISE=.12,LIFT=V(.0042,.0040,.0044),put_=(o,m)=>{o.matrixAutoUpdate=false;o
 const SIDE=-1;
 
 /* ---------- which bottle this was: one number, counted across everyone who has got out ---------- */
-const TGX=window.TG,rec=TGX?TGX.game('bottle',{title:'瓶の中の、この部屋',order:'low',rank:s=>Math.max(1,Math.round(s)),unrank:s=>s,format:s=>`${Math.floor(s/60)}分${Math.floor(s%60)}秒`}):null;
+const TGX=window.TG,rec=TGX?TGX.game('bottle',{title:$L`瓶の中の、この部屋`,order:'low',rank:s=>Math.max(1,Math.round(s)),unrank:s=>s,format:s=>$L`${Math.floor(s/60)}分${Math.floor(s%60)}秒`}):null;
 const LIVE=location.hostname==='tgarashigames.com',COL='mg_bottleout',num=v=>v.toLocaleString('ja-JP');let before=null,mine=null;
 async function lastOut(){const q=await TGX.backend.top(COL,1,false);return q.length?q[0].score:0}
 const carve=v=>{number=v};let number=0;
@@ -719,14 +721,14 @@ async function finish(){if(S.done)return;S.done=true;rec?.finish(S.secs);const s
  /* 番号は lib/tg-escape.js が受け持つ（本番だけ数える。同じ端末の2回目は同じ番号）。数え方は今までどおり mg_bottleout */
  const no=()=>Promise.reject(new Error('no backend'));
  const esc=window.TGEscape?TGEscape.start('bottle',{bump:TGX?async()=>{const v=await lastOut()+1;await TGX.backend.add(COL,'脱出',v,false);return v}:no,peek:TGX?async()=>await lastOut()+1:no}):null;
- const put=()=>{if(s!==S)return;mine=esc&&esc.state==='ok'&&!esc.preview?esc.n:null;$('eh').textContent=mine?`${num(mine)}本目の瓶から、出ました`:'瓶から、出ました';$('ec').hidden=!mine};
+ const put=()=>{if(s!==S)return;mine=esc&&esc.state==='ok'&&!esc.preview?esc.n:null;$('eh').textContent=mine?$L`${num(mine)}本目の瓶から、出ました`:$L`瓶から、出ました`;$('ec').hidden=!mine};
  escB=esc;put();esc&&esc.on(put);
- $('et').textContent=`${Math.floor(S.secs/60)}分${Math.floor(S.secs%60)}秒`;$('share').hidden=!rec;$('rank').hidden=!(rec&&TGX.ui);$('end').hidden=false;
+ $('et').textContent=$L`${Math.floor(S.secs/60)}分${Math.floor(S.secs%60)}秒`;$('share').hidden=!rec;$('rank').hidden=!(rec&&TGX.ui);$('end').hidden=false;
  if(esc){$('escImg').hidden=false;TGEscape.paint($('escImg'),esc,{secs:S.secs})}}
 $('rank').onclick=()=>{if(rec&&TGX.ui)TGX.ui.ranking(rec)};
-$('share').onclick=()=>{let c=null;try{/* the picture to keep: one of them on the palm, wherever the view is now */const E=S.end,was=E?.u;if(E)E.u=0;render();if(E)E.u=was;c=document.createElement('canvas');c.width=1200;c.height=675;const g=c.getContext('2d'),k=Math.max(1200/cv.width,675/cv.height),dh=cv.height*k,top=w/h<1?-(rD[3]/h*dh-675)*.38:(675-dh)/2;g.drawImage(cv,(1200-cv.width*k)/2,Math.min(0,Math.max(675-dh,top)),cv.width*k,dh);const q=g.createLinearGradient(0,330,0,675);q.addColorStop(0,'rgba(10,8,12,0)');q.addColorStop(1,'rgba(10,8,12,.8)');g.fillStyle=q;g.fillRect(0,0,1200,675);g.fillStyle='#fff6e6';g.textAlign='center';g.font='700 62px "Shippori Mincho",serif';g.fillText($('eh').textContent,600,560);g.font='500 30px "Shippori Mincho",serif';g.fillText('瓶の中の、この部屋｜とうがらしGAMES',600,622)}catch(e){c=null}
+$('share').onclick=()=>{let c=null;try{/* the picture to keep: one of them on the palm, wherever the view is now */const E=S.end,was=E?.u;if(E)E.u=0;render();if(E)E.u=was;c=document.createElement('canvas');c.width=1200;c.height=675;const g=c.getContext('2d'),k=Math.max(1200/cv.width,675/cv.height),dh=cv.height*k,top=w/h<1?-(rD[3]/h*dh-675)*.38:(675-dh)/2;g.drawImage(cv,(1200-cv.width*k)/2,Math.min(0,Math.max(675-dh,top)),cv.width*k,dh);const q=g.createLinearGradient(0,330,0,675);q.addColorStop(0,'rgba(10,8,12,0)');q.addColorStop(1,'rgba(10,8,12,.8)');g.fillStyle=q;g.fillRect(0,0,1200,675);g.fillStyle='#fff6e6';g.textAlign='center';g.font='700 62px "Shippori Mincho",serif';g.fillText($('eh').textContent,600,560);g.font='500 30px "Shippori Mincho",serif';g.fillText($L`瓶の中の、この部屋｜とうがらしGAMES`,600,622)}catch(e){c=null}
  {const ei=$('escImg');if(escB&&escB.state!=='wait'&&ei&&!ei.hidden)c=ei}
- rec?.share(mine?`あなたは、${num(mine)}本目の瓶から出ました。`:'瓶の中から、出ました。',c&&{image:c})};
+ rec?.share(mine?$L`あなたは、${num(mine)}本目の瓶から出ました。`:$L`瓶の中から、出ました。`,c&&{image:c})};
 
 /* ---------- leaving and coming back ---------- */
 const SAVE='bottle-room7';let saveT=0;function forget(){try{localStorage.removeItem(SAVE);localStorage.removeItem('bottle-room');localStorage.removeItem('bottle-room2');localStorage.removeItem('bottle-room3');localStorage.removeItem('bottle-room4');localStorage.removeItem('bottle-room5');localStorage.removeItem('bottle-room6')}catch(e){}}
@@ -754,9 +756,9 @@ async function boot(){HD=await track(unpack());for(const m of HD.mesh)if(m.g==='
  makeDrops();makeLimp();items.drops=wet.points(1);items.add(cork,twine,iKey,iJug,stream,items.drops);
  /* the same body three times more: 26 times as large, 26 times as small, and as it is. Outside the cabin its lamp does not reach them; a little light of their own instead */const copyMe=(sk_,w_)=>{const g=new THREE.Group(),v={value:new THREE.Matrix4()},ds={value:0};for(const m of HD.mesh)if(m.g==='me'){const o=new THREE.SkinnedMesh(m.geo,solid(m.m,v,null,{dist:ds,w:w_,real:0,emi:LIFT}));o.bindMode='detached';o.bind(sk_,new THREE.Matrix4());o.frustumCulled=false;g.add(o)}g.visible=false;g.inv=v;g.dist=ds;return g};big=copyMe(sk.skel,waterOf());big.drops=wet.points(K26);big.add(big.drops);{const w_=waterOf();tiny=copyMe(limpSk,w_);tiny.w=w_}self=copyMe(sk.skel,waterOf());gG=bottleOf(1);gG.visible=false;scene.add(tiny,self,gG);
  scene.add(A.g,B.g,C2.g,bA,bB,items,big);
- await Promise.all(need);ready=true;$('start').disabled=false;$('start').textContent=old?'つづきから':'はじめる';$('fresh').hidden=!old;layout();
+ await Promise.all(need);ready=true;$('start').disabled=false;$('start').textContent=old?$L`つづきから`:$L`はじめる`;$('fresh').hidden=!old;layout();
  window.__g={aim,look,setCork:v=>corkP=v,corkAt,RH,off,neck0,having,get busy(){return corkBusy||picking},get focus(){return focus},get walk(){return walkTo},route,get T(){return T},get S(){return S},set S(v){S=v},update,render,scr,scrA,cA,cD,cL,get rD(){return rD},get rA(){return rA},A,B,C2,R,V,step,U,THINGS,tap,hit:(x,y)=>meant(x,y)?.n,wq,finale,Wz,HD,body,sk,scene,set expo(v){expo=v},get P(){return{mB,btl,eyeP}}};
  if(manual){update(.016);render()}else requestAnimationFrame(frame)}
-const fail=e=>{console.error(e);$('start').disabled=false;$('start').textContent='もう一度読み込む';$('start').onclick=()=>location.reload()};
+const fail=e=>{console.error(e);$('start').disabled=false;$('start').textContent=$L`もう一度読み込む`;$('start').onclick=()=>location.reload()};
 let lost=false;cv.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true;location.reload()});
 boot().catch(fail);

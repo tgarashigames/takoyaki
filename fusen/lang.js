@@ -13,3 +13,4 @@ TGL.add({
   '{0}m。{1}': ['{0}m. {1}', '{0}m. {1}'], 'いちばん': ['최고', 'Best'], 'この形の限界': ['이 모양의 한계', 'This shape’s limit'], '前はここ': ['지난번엔 여기', 'Last time'], 'パン': ['펑', 'POP'], 'ギリギリ！ 息+1': ['아슬아슬! 입김+1', 'Close! Breath +1'], 'ギリギリ！': ['아슬아슬!', 'Close!'], '息': ['숨', 'Puff'], '空気': ['공기', 'Air'],
   'ギリギリでよけると、息が1回もどる': ['아슬아슬하게 피하면 입김 1번 회복', 'A close dodge gives one breath back'], 'さわった所から、息を吹く。3回だけ': ['누른 곳에서 입김이 나온다. 딱 3번', 'Touch to blow from there. 3 times only'], 'もうひとつ描く': ['하나 더 그리기', 'Draw another']
 }, {title: ['낙서 풍선', 'Doodle Balloon']});
+if (window.TGL && TGL.lang === 'en') document.head.insertAdjacentHTML('beforeend', '<style>h1{font-size:min(11vw,56px)}@media(max-height:700px){h1{font-size:34px}}</style>'); // 英語は字の幅が広いので小さくする

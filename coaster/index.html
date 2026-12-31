@@ -1056,7 +1056,7 @@ function drawIntro(){
  /* タイトル：出発まで出しておく */
  const it=G.it;
  if(!G.short){const lo=H<W&&H<560,f2=Math.min(lo?H/7:62,W/6.4),f3=f2*1.02,a=clamp((it-.15)*5,0,1)*clamp(((lo?IT_L1:IT_DEP)-it)*5,0,1),k=it<.45?1.6-.6*clamp((it-.15)/.3,0,1):1,cy=lo?H*.2:Math.max(SAT+130,H*.22),bob=Math.sin(G.t*2.2)*2;
-  const big=(s,x,y,z,g0,g1)=>{c.font=`${z}px ${FONT}`;c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';c.strokeStyle=INK;c.lineWidth=z*.42;c.strokeText(s,x,y+z*.05);c.strokeStyle='#fff';c.lineWidth=z*.24;c.strokeText(s,x,y);c.strokeStyle=INK;c.lineWidth=z*.1;c.strokeText(s,x,y);const g=c.createLinearGradient(0,y-z*.5,0,y+z*.5);g.addColorStop(0,g0);g.addColorStop(1,g1);c.fillStyle=g;c.fillText(s,x,y)};
+  const big=(s,x,y,z,g0,g1)=>{c.font=`${z}px ${FONT}`;const q=(W-22)/(c.measureText(s).width+z*.42);if(q<1){z*=q;c.font=`${z}px ${FONT}`}c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';c.strokeStyle=INK;c.lineWidth=z*.42;c.strokeText(s,x,y+z*.05);c.strokeStyle='#fff';c.lineWidth=z*.24;c.strokeText(s,x,y);c.strokeStyle=INK;c.lineWidth=z*.1;c.strokeText(s,x,y);const g=c.createLinearGradient(0,y-z*.5,0,y+z*.5);g.addColorStop(0,g0);g.addColorStop(1,g1);c.fillStyle=g;c.fillText(s,x,y)};
   c.save();c.globalAlpha=a;c.translate(W/2,cy+bob);c.rotate(-.05);c.scale(k,k);
   if(lo){big($L`つぎたし`,-f2*2.6,0,f2,'#ffe76a','#ffb01f');big($L`コースター`,f2*2.3,0,f3,'#ff6a4a','#d81f3a')}else{big($L`つぎたし`,0,-f2*.62,f2,'#ffe76a','#ffb01f');big($L`コースター`,0,f2*.68,f3,'#ff6a4a','#d81f3a')}c.restore();
   c.globalAlpha=a;const yy=cy+(lo?f2*1.15:f2*1.75);txt($L`遊園地から、宇宙まで。`,W/2,yy,17,'#fff');if(rec.best!=null)txt($L`自己ベスト ${Math.round(rec.best).toLocaleString('ja-JP')}点`,W/2,yy+25,14,YEL);c.globalAlpha=1}

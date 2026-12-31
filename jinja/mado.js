@@ -41,7 +41,7 @@ const hud = document.querySelector('.hud');
 hud.before(ring); /* 文字やボタンの下じきになるように */
 const btn = document.createElement('button');
 btn.id = 'madoB'; btn.hidden = true; btn.setAttribute('aria-pressed', 'false');
-btn.innerHTML = '<svg viewBox="0 0 34 26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M6 9 4 1l8 4M28 9l2-8-8 4"/><circle cx="17" cy="15" r="9.5"/></svg>狐の窓';
+btn.innerHTML = $L`<svg viewBox="0 0 34 26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M6 9 4 1l8 4M28 9l2-8-8 4"/><circle cx="17" cy="15" r="9.5"/></svg>狐の窓`;
 document.querySelector('.hud .mid').appendChild(btn);
 
 const L = {on: false, k: 0, x: innerWidth / 2, y: innerHeight * .44, r: 100};
@@ -55,11 +55,11 @@ function toggle(on) {
   if (on === L.on) return;
   L.on = on; clamp();
   btn.classList.toggle('on', on); btn.classList.remove('call'); btn.setAttribute('aria-pressed', on);
-  btn.lastChild.textContent = on ? 'とじる' : '狐の窓';
+  btn.lastChild.textContent = on ? $L`とじる` : $L`狐の窓`;
   if (on) { sfx.near(); sfx.fox(); } else if (S().secret) sfx.near(); else sfx.far();
   if (on && !S().f.peeked) {
     S().f.peeked = 1;
-    J.say('窓の中だけ、祭りがつづいている。窓は指で動かせる。中に見えるものは、タップするとさわれる。', '狐の窓');
+    J.say($L`窓の中だけ、祭りがつづいている。窓は指で動かせる。中に見えるものは、タップするとさわれる。`, $L`狐の窓`);
   }
 }
 btn.onclick = () => { if (S().st !== 'play') return; toggle(!L.on); };
@@ -84,7 +84,7 @@ const KEEP = v3(-.1, .95, .02);
 const keepX = () => S().f.paid ? -1 : -.1; /* 払うと、わきへよける */
 const keeper = new T.Sprite(J.crowd.children[0].material.clone());
 keeper.material.color.setHex(0x2c1812); keeper.scale.set(.92, 1.84, 1); keeper.position.copy(KEEP); keeper.visible = false; W.shateki.add(keeper);
-const price = new T.Mesh(new T.Plane(.38, .143), new T.Std({map: J.sign('一回 五円', {w: 256, h: 96, size: 46}), roughness: .9, emissive: 0x3a2a18}));
+const price = new T.Mesh(new T.Plane(.38, .143), new T.Std({map: J.sign($L`一回 五円`, {w: 256, h: 96, size: 46}), roughness: .9, emissive: 0x3a2a18}));
 price.position.set(-.2, 1.13, .5); price.rotation.x = -.25; price.visible = false; W.shateki.add(price);
 const keepGlow = new T.Sprite(J.mats.foxfire); keepGlow.scale.set(.4, .4, 1); keepGlow.position.set(-.1, 1.45, .12); keepGlow.visible = false; W.shateki.add(keepGlow);
 /* 拝殿の前にも人を立たせる */
@@ -285,37 +285,37 @@ function spotsB() {
   const add = (p, r, go) => list.push({p, r, go});
   if (v === 3 && (!o || o === 'chozuF') && !f.goen) add(coinP, .22, () => {
     f.goen = 1; sfx.splash(); J.give('zeni');
-    say('窓の中へ手を入れて、手水鉢の底から五円玉を拾った。窓をとじても、手の中に残っている。');
+    say($L`窓の中へ手を入れて、手水鉢の底から五円玉を拾った。窓をとじても、手の中に残っている。`);
   });
   if (v === 1 && (!o || o === 'taiko') && !f.bachiGot) add(bachi.position, .3, () => {
     f.bachiGot = 1; J.give('bachi');
-    say('窓の中へ手を入れて、太鼓の上に置いてあった撥を取った。');
+    say($L`窓の中へ手を入れて、太鼓の上に置いてあった撥を取った。`);
   });
   if (v === 2 && (!o || o === 'shateki')) add(world(W.shateki, keepX(), 1.3, .05), .5, keeperTalk);
-  if (v === 1 && !o) add(world(W.ema, 0, 1.2, 0), .8, () => { J.focus('ema'); say('絵馬の表が、こちらを向いている。窓を動かして、一枚ずつ見よう。'); });
-  if (v === 1 && o === 'ema') add(world(W.ema, 0, 1.2, 0), .8, () => { sfx.tap(); say('一、二、三と印のついた金魚の絵。「どうぐばこの きんぎょの じゅんばん　こん」。'); });
-  if (v === 1 && !o) add(v3(0, 3.66, -11.3), .9, () => { sfx.tap(); say('窓の中では、ともっている提灯と、消えている提灯がある。左から七つ。'); });
+  if (v === 1 && !o) add(world(W.ema, 0, 1.2, 0), .8, () => { J.focus('ema'); say($L`絵馬の表が、こちらを向いている。窓を動かして、一枚ずつ見よう。`); });
+  if (v === 1 && o === 'ema') add(world(W.ema, 0, 1.2, 0), .8, () => { sfx.tap(); say($L`一、二、三と印のついた金魚の絵。「どうぐばこの きんぎょの じゅんばん　こん」。`); });
+  if (v === 1 && !o) add(v3(0, 3.66, -11.3), .9, () => { sfx.tap(); say($L`窓の中では、ともっている提灯と、消えている提灯がある。左から七つ。`); });
   if (v === 3 && (!o || o === 'fox')) {
     add(world(W.foxL, 0, .7, .3), .45, () => {
-      if (s.focus !== 'fox') { J.focus('fox'); say('左の狐の台座。窓の中では、文字がちがう。'); return; }
-      sfx.tap(); say('「お気に入り」……「' + RIDDLE[JKS].join('　') + '」');
+      if (s.focus !== 'fox') { J.focus('fox'); say($L`左の狐の台座。窓の中では、文字がちがう。`); return; }
+      sfx.tap(); say($L`「お気に入り」……「${$L(RIDDLE[JKS].join('　'))}」`);
     });
-    add(world(W.foxL, 0, 1.45, 0), .5, () => { sfx.tap(); say('左の狐は、窓の中でも、ちゃんとここにいる。'); });
+    add(world(W.foxL, 0, 1.45, 0), .5, () => { sfx.tap(); say($L`左の狐は、窓の中でも、ちゃんとここにいる。`); });
   }
   if (v === 3 && (!o || o === 'foxR') && !f.home) add(world(W.foxR, 0, 1.3, 0), .6, () => {
     if (P.finale) { found(); return; }
-    f.empty = 1; sfx.fox(); say('右の台座に、だれもいない。……窓の外では、石の狐がすわっているのに。');
+    f.empty = 1; sfx.fox(); say($L`右の台座に、だれもいない。……窓の外では、石の狐がすわっているのに。`);
   });
   return list;
 }
 function keeperTalk() {
   const s = S(), f = s.f;
   if (s.focus !== 'shateki') J.focus('shateki');
-  if (f.omen) return say('「もう、欲しいもんはないだろう」', '店の人');
-  if (f.paid) return say('「さあ、撃った撃った」　お面は、窓の中だけを動いている。', '店の人');
-  if (!s.inv.includes('zeni')) return say('「一回、五円だよ」', '店の人');
+  if (f.omen) return say($L`「もう、欲しいもんはないだろう」`, $L`店の人`);
+  if (f.paid) return say($L`「さあ、撃った撃った」　お面は、窓の中だけを動いている。`, $L`店の人`);
+  if (!s.inv.includes('zeni')) return say($L`「一回、五円だよ」`, $L`店の人`);
   f.paid = 1; J.take('zeni'); sfx.coin();
-  say('窓の中へ五円玉をわたすと、店の人が銃にコルクを込めてくれた。「お面は、逃げ足が速いよ」', '店の人');
+  say($L`窓の中へ五円玉をわたすと、店の人が銃にコルクを込めてくれた。「お面は、逃げ足が速いよ」`, $L`店の人`);
   gun();
 }
 function tapB(x, y) {
@@ -329,14 +329,14 @@ function tapB(x, y) {
   const h = J.pick(x, y);
   if (h) {
     if (s.focus === 'kingyoTub' && h.a === 'water') { fish(h.h); return; }
-    if (s.view === 0 && !s.focus && (h.a === 'kido' || h.a === 'torii') && !s.f.open) { say('窓の中の木戸は、開いている。でも、くぐれるほど大きな窓じゃない。'); return; }
+    if (s.view === 0 && !s.focus && (h.a === 'kido' || h.a === 'torii') && !s.f.open) { say($L`窓の中の木戸は、開いている。でも、くぐれるほど大きな窓じゃない。`); return; }
     P.lens = true; J.act(h.a, h.h); P.lens = false; return;
   }
-  for (const c of J.crowd.children) if (near(c.position, .5, x, y) < 1) { say(['窓の中の人は、こちらに気づかない。', '笑い声だけが、すこし遠くに聞こえる。', '焼きそばのにおいまで、窓からこぼれてきた。'][rnd(3)], '祭りの夜'); return; }
+  for (const c of J.crowd.children) if (near(c.position, .5, x, y) < 1) { say([$L`窓の中の人は、こちらに気づかない。`, $L`笑い声だけが、すこし遠くに聞こえる。`, $L`焼きそばのにおいまで、窓からこぼれてきた。`][rnd(3)], $L`祭りの夜`); return; }
 }
 function fish(h) {
-  if (S().f.kingyo) return say('水槽の金魚は、もうすくわなくていい。');
-  if (!S().inv.includes('poi')) return say('窓の中では、金魚が泳いでいる。でも、すくうポイがない。');
+  if (S().f.kingyo) return say($L`水槽の金魚は、もうすくわなくていい。`);
+  if (!S().inv.includes('poi')) return say($L`窓の中では、金魚が泳いでいる。でも、すくうポイがない。`);
   J.scoop(h);
 }
 
@@ -344,7 +344,7 @@ function fish(h) {
 const omen = W.sg.P.omen;
 let shot = null;
 function gun() {
-  J.acts('<button class="btn" id="madoFire">撃つ</button>');
+  J.acts($L`<button class="btn" id="madoFire">撃つ</button>`);
   $('madoFire').onclick = fire;
 }
 function omenPos() {
@@ -356,7 +356,7 @@ function omenPos() {
 function fire() {
   const s = S();
   if (shot || s.busy || s.st !== 'play') return;
-  if (!L.on) { say('お面が見えない。狐の窓を開いて、窓のまん中でねらおう。'); return; }
+  if (!L.on) { say($L`お面が見えない。狐の窓を開いて、窓のまん中でねらおう。`); return; }
   sfx.shot(); shot = 1;
   const at = omen.getWorldPosition(v3(0, 0, 0)), q = at.clone().project(cam);
   const x = (q.x + 1) / 2 * innerWidth, y = (1 - q.y) / 2 * innerHeight;
@@ -368,14 +368,14 @@ function fire() {
     if (!ok) {
       sfx.no();
       const k = W.sg.P.kuma.getWorldPosition(v3(0, 0, 0)).project(cam);
-      if (Math.hypot((k.x + 1) / 2 * innerWidth - L.x, (1 - k.y) / 2 * innerHeight - L.y) < L.r * .3) { J.unlock('kuma'); say('くまに当たった。びくともしない。コルクは跳ね返ってきた。'); }
-      else say('はずれ。窓のまん中に、お面が来たときに撃とう。');
+      if (Math.hypot((k.x + 1) / 2 * innerWidth - L.x, (1 - k.y) / 2 * innerHeight - L.y) < L.r * .3) { J.unlock('kuma'); say($L`くまに当たった。びくともしない。コルクは跳ね返ってきた。`); }
+      else say($L`はずれ。窓のまん中に、お面が来たときに撃とう。`);
       return;
     }
-    if (++P.hits < 2) { sfx.plink(); sfx.fox(); say('当たった！……と思ったら、お面はひらりと跳ねて、動きが速くなった。もう一発。'); return; }
+    if (++P.hits < 2) { sfx.plink(); sfx.fox(); say($L`当たった！……と思ったら、お面はひらりと跳ねて、動きが速くなった。もう一発。`); return; }
     s.f.omen = 1; J.acts(''); sfx.plink();
     omen.visible = false; J.give('omen');
-    say('お面が、窓の中からぽとりと落ちてきた！');
+    say($L`お面が、窓の中からぽとりと落ちてきた！`);
   }, 220);
 }
 
@@ -383,43 +383,43 @@ function fire() {
 function act(a, h) {
   const s = S(), f = s.f, lens = P.lens;
   if (P.finale) return finaleAct(a);
-  if (a.startsWith('board_') && s.focus === 'kata' && !lens && !f.kata) { sfx.tap(); say(f.pin ? 'どの板も、のっぺりして何の形もない。……ように見える。' : '何の形もない、のっぺりした板だ。針も一本もない。'); return true; }
+  if (a.startsWith('board_') && s.focus === 'kata' && !lens && !f.kata) { sfx.tap(); say(f.pin ? $L`どの板も、のっぺりして何の形もない。……ように見える。` : $L`何の形もない、のっぺりした板だ。針も一本もない。`); return true; }
   switch (a) {
     case 'shateki':
       if (s.focus !== 'shateki') J.focus('shateki');
-      if (f.omen) say('棚には、もう欲しい景品はない。');
-      else if (f.paid) { gun(); say('お面は、窓の中だけを動いている。窓のまん中でとらえて撃とう。'); }
-      else say('射的の屋台。棚のまん中が、ぽっかり空いている。銃はあるのに、店の人がいない。');
+      if (f.omen) say($L`棚には、もう欲しい景品はない。`);
+      else if (f.paid) { gun(); say($L`お面は、窓の中だけを動いている。窓のまん中でとらえて撃とう。`); }
+      else say($L`射的の屋台。棚のまん中が、ぽっかり空いている。銃はあるのに、店の人がいない。`);
       return true;
     case 'chozu':
       if (s.focus === 'chozuF' && f.goen) return false;
       if (s.focus !== 'chozuF') J.focus('chozuF');
-      say('手水鉢。きれいな水がたまっている。底には、何も見当たらない。');
+      say($L`手水鉢。きれいな水がたまっている。底には、何も見当たらない。`);
       return true;
     case 'kitsuneL':
       if (s.focus !== 'fox') J.focus('fox');
-      fox100(); say('左の狐。台座に「兄　いつも ここに居る」と彫ってある。'); return true;
+      fox100(); say($L`左の狐。台座に「兄　いつも ここに居る」と彫ってある。`); return true;
     case 'kitsuneR': case 'kitsuneRDai':
       if (s.focus !== 'foxR') J.focus('foxR');
-      fox100(); say(f.home ? '右の狐。目に、ほんのり青い火がともっている。' : '右の狐。台座に「弟　ときどき 留守にする」と彫ってある。'); return true;
+      fox100(); say(f.home ? $L`右の狐。目に、ほんのり青い火がともっている。` : $L`右の狐。台座に「弟　ときどき 留守にする」と彫ってある。`); return true;
     case 'ema':
       if (s.focus !== 'ema') J.focus('ema');
-      say('絵馬はどれも裏を向いて、しっかり結ばれている。'); return true;
-    case 'haiden': say('古い拝殿。軒に提灯が七つ、どれもおなじようにともっている。'); return true;
+      say($L`絵馬はどれも裏を向いて、しっかり結ばれている。`); return true;
+    case 'haiden': say($L`古い拝殿。軒に提灯が七つ、どれもおなじようにともっている。`); return true;
     case 'tobira': case 'naijin': case 'kagami': case 'bachi':
-      say('拝殿の格子戸は、固く閉まっている。'); return true;
+      say($L`拝殿の格子戸は、固く閉まっている。`); return true;
     case 'hoju': case 'hishaku': return true;
-    case 'toro': say('拝殿の前の石灯籠。火袋の中で、灯りがゆれている。'); return true;
-    case 'bachiB': say('古い木箱。中はからっぽだ。'); return true;
+    case 'toro': say($L`拝殿の前の石灯籠。火袋の中で、灯りがゆれている。`); return true;
+    case 'bachiB': say($L`古い木箱。中はからっぽだ。`); return true;
     case 'taiko': case 'taikoHead': case 'taikoRim':
       if (s.inv.includes('bachi') && !f.bachi) { J.setBachi(); return true; }
-      if (s.focus === 'taiko' && !f.bachi) { sfx.ka(); say('ぺちっ。手でたたいても、いい音は出ない。撥があれば……'); return true; }
+      if (s.focus === 'taiko' && !f.bachi) { sfx.ka(); say($L`ぺちっ。手でたたいても、いい音は出ない。撥があれば……`); return true; }
       return false;
     case 'katanuki':
       if (s.inv.includes('hari') && !f.pin) { J.setPin(); return true; }
       return false;
     case 'kingyo': case 'water':
-      if (s.focus === 'kingyoTub' && !f.kingyo && !lens) { say('水だけの水槽。金魚は、一匹もいない。'); return true; }
+      if (s.focus === 'kingyoTub' && !f.kingyo && !lens) { say($L`水だけの水槽。金魚は、一匹もいない。`); return true; }
       return false;
     case 'dai': return false;
   }
@@ -432,8 +432,8 @@ let foundCb = null;
 function finaleAct(a) {
   const s = S();
   if (a === 'kitsuneR' || a === 'kitsuneRDai') { found(); return true; }
-  if (['exit', 'dai', 'kido'].includes(a) || a.startsWith('board_') || a.startsWith('dial')) { say('木戸は、まだ閉まっている。こんの居場所をさがそう。'); return true; }
-  sfx.fox(); say('「そこじゃないよ」と、くすくす笑う声がした。', 'こん'); s.f.miss = (s.f.miss || 0) + 1;
+  if (['exit', 'dai', 'kido'].includes(a) || a.startsWith('board_') || a.startsWith('dial')) { say($L`木戸は、まだ閉まっている。こんの居場所をさがそう。`); return true; }
+  sfx.fox(); say($L`「そこじゃないよ」と、くすくす笑う声がした。`, $L`こん`); s.f.miss = (s.f.miss || 0) + 1;
   return true;
 }
 function found() { P.finale = false; const f = foundCb; foundCb = null; if (f) f(); }
@@ -443,7 +443,7 @@ const P = {S: null, lens: false, finale: false, beat: [], hits: 0, shotT: 0};
 function reset(s) {
   P.S = s; P.finale = false; P.hits = 0; foundCb = null; shot = null; drag = null;
   L.on = false; L.k = 0; L.x = innerWidth / 2; L.y = innerHeight * .44; clamp();
-  btn.hidden = true; btn.classList.remove('on', 'call'); btn.lastChild.textContent = '狐の窓';
+  btn.hidden = true; btn.classList.remove('on', 'call'); btn.lastChild.textContent = $L`狐の窓`;
   Object.assign(s.f, {ladle: 1, coin: 1, saisen: 1, suzu: 1});
   /* 金魚の駒：色のちがう三匹 */
   const three = shuffle(['shiro', 'kuro', 'ao', 'momo', 'kin', 'murasaki', 'koaka']).slice(0, 3);

@@ -250,6 +250,9 @@ body.fever .plate{animation:glow .5s ease-in-out infinite alternate}
 <div id="toast"></div><div id="conf"></div>
 
 <script src="../lib/tg-record.js" data-home="tl" data-home-play="#ov[hidden]"></script>
+<script src="../lib/tg-lang.js"></script>
+<script src="../lib/matsuri-lang.js"></script>
+<script src="lang.js"></script>
 <script src="../lib/matsuri-share.js"></script>
 <script src="../lib/tg-board.js"></script>
 <script src="../lib/matsuri-feel.js"></script>
@@ -270,37 +273,37 @@ const IMG={
  ebi:SVG('<path d="M30 10c-12-2-22 6-22 15 0 6 5 9 10 8" fill="none" stroke="#ff7b3a" stroke-width="9" stroke-linecap="round"/><path d="M30 10c-12-2-22 6-22 15" fill="none" stroke="#ffb27a" stroke-width="3" stroke-linecap="round"/><path d="M15 31l-6 5 1-7z" fill="#e85a1f"/><g stroke="#e85a1f" stroke-width="1.6"><path d="M20 9l2 8M13 13l5 6M9 20l7 3"/></g><circle cx="29" cy="9" r="1.4" fill="#3a1a0a"/>')};
 const LADLE=SVG('<ellipse cx="16" cy="22" rx="11" ry="8" fill="#9aa3ad"/><ellipse cx="16" cy="20" rx="9" ry="5" fill="#f6ecd0"/><path d="M26 18L37 5" stroke="#8b5a2b" stroke-width="4" stroke-linecap="round"/><path d="M12 30c0 3 1 6 2 6s2-3 2-6" fill="#f6ecd0"/>');
 const ING=[
- {id:'tako',n:'タコ',col:'#c8323c',v:1,s:1,u:0,w:5,d:'王道。焼くのもふつう'},
- {id:'cheese',n:'チーズ',col:'#f7d84a',v:1.4,s:1.15,u:30000,w:3,d:'売値1.4倍。ちょい早く焼ける'},
- {id:'mentai',n:'明太子',col:'#ff7f8a',v:1.7,s:1.25,u:100000,w:2,d:'売値1.7倍。焼けるの早め'},
- {id:'kimchi',n:'キムチ',col:'#e2461b',v:2.1,s:1.35,u:220000,w:2,d:'売値2.1倍。かなり早い'},
- {id:'ebi',n:'エビ',col:'#ff9a5a',v:2.6,s:1.5,u:400000,w:1,d:'売値2.6倍。一瞬で焼ける'}];
+ {id:'tako',n:$L`タコ`,col:'#c8323c',v:1,s:1,u:0,w:5,d:$L`王道。焼くのもふつう`},
+ {id:'cheese',n:$L`チーズ`,col:'#f7d84a',v:1.4,s:1.15,u:30000,w:3,d:$L`売値1.4倍。ちょい早く焼ける`},
+ {id:'mentai',n:$L`明太子`,col:'#ff7f8a',v:1.7,s:1.25,u:100000,w:2,d:$L`売値1.7倍。焼けるの早め`},
+ {id:'kimchi',n:$L`キムチ`,col:'#e2461b',v:2.1,s:1.35,u:220000,w:2,d:$L`売値2.1倍。かなり早い`},
+ {id:'ebi',n:$L`エビ`,col:'#ff9a5a',v:2.6,s:1.5,u:400000,w:1,d:$L`売値2.6倍。一瞬で焼ける`}];
 /* 廃止した強化の値段（払い戻し用。いちばん安かった時の値段で返す） */
 const OLD_UP={holes:[3000,9000],fire:[2000,5000,10000],time:[2500,6000,12000],sign:[4000,10000]};
-const RANKS=[[0,'見習いバイト'],[10000,'一人前'],[20000,'鉄板デビュー'],[30000,'屋台の兄ちゃん'],[40000,'看板職人'],[50000,'千枚通しの使い手'],[60000,'粉もん職人'],[70000,'ソースの番人'],[80000,'青のり名人'],[90000,'道頓堀の名人'],[100000,'十万円屋台'],[110000,'商店街の顔'],[120000,'浪速の鉄人'],[130000,'行列の主'],[140000,'返しの達人'],[150000,'天満の名人'],[160000,'大阪の至宝'],[170000,'鉄板の守り神'],[180000,'粉もん大臣'],[190000,'夜店の帝王'],[200000,'二十万の大将'],[210000,'伝説の屋台'],[220000,'たこ焼きの神'],[230000,'八本足の神'],[240000,'大たこ神'],[250000,'たこ焼き大明神'],[260000,'天上の焼き手'],[270000,'星のたこ焼き'],[280000,'銀河の粉もん'],[290000,'月面の屋台'],[300000,'宇宙のタコ神']];/* 段位は累計売上で決まる。1万円ごと */
+const RANKS=[[0,$L`見習いバイト`],[10000,$L`一人前`],[20000,$L`鉄板デビュー`],[30000,$L`屋台の兄ちゃん`],[40000,$L`看板職人`],[50000,$L`千枚通しの使い手`],[60000,$L`粉もん職人`],[70000,$L`ソースの番人`],[80000,$L`青のり名人`],[90000,$L`道頓堀の名人`],[100000,$L`十万円屋台`],[110000,$L`商店街の顔`],[120000,$L`浪速の鉄人`],[130000,$L`行列の主`],[140000,$L`返しの達人`],[150000,$L`天満の名人`],[160000,$L`大阪の至宝`],[170000,$L`鉄板の守り神`],[180000,$L`粉もん大臣`],[190000,$L`夜店の帝王`],[200000,$L`二十万の大将`],[210000,$L`伝説の屋台`],[220000,$L`たこ焼きの神`],[230000,$L`八本足の神`],[240000,$L`大たこ神`],[250000,$L`たこ焼き大明神`],[260000,$L`天上の焼き手`],[270000,$L`星のたこ焼き`],[280000,$L`銀河の粉もん`],[290000,$L`月面の屋台`],[300000,$L`宇宙のタコ神`]];/* 段位は累計売上で決まる。1万円ごと */
 const ACH=[
- ['first','常連の屋台','10回営業する'],
- ['s5000','繁盛店','1回で15,000円売る'],
- ['s10000','行列のできる店','1回で30,000円売る'],
- ['combo20','リズム職人','40コンボ'],
- ['combo50','止まらへん','80コンボ'],
- ['nomiss','ノーミス閉店','焦がさず早押しもせず、舟を6回出して閉店'],
- ['kami10','神の手','1回で神焼き30回'],
- ['gold','金運到来','1回で金のたこ焼きを3個盛る'],
- ['dantai','団体さんいらっしゃい','1回で団体さんを2組さばく'],
- ['fever3','お祭り騒ぎ','1回でフィーバー5回'],
- ['total100k','50万円プレイヤー','累計売上50万円'],
- ['allIng','具材マスター','全部の具材を解禁']];
+ ['first',$L`常連の屋台`,$L`10回営業する`],
+ ['s5000',$L`繁盛店`,$L`1回で15,000円売る`],
+ ['s10000',$L`行列のできる店`,$L`1回で30,000円売る`],
+ ['combo20',$L`リズム職人`,$L`40コンボ`],
+ ['combo50',$L`止まらへん`,$L`80コンボ`],
+ ['nomiss',$L`ノーミス閉店`,$L`焦がさず早押しもせず、舟を6回出して閉店`],
+ ['kami10',$L`神の手`,$L`1回で神焼き30回`],
+ ['gold',$L`金運到来`,$L`1回で金のたこ焼きを3個盛る`],
+ ['dantai',$L`団体さんいらっしゃい`,$L`1回で団体さんを2組さばく`],
+ ['fever3',$L`お祭り騒ぎ`,$L`1回でフィーバー5回`],
+ ['total100k',$L`50万円プレイヤー`,$L`累計売上50万円`],
+ ['allIng',$L`具材マスター`,$L`全部の具材を解禁`]];
 const lines={
- hi:['へい、らっしゃい！','8個入りひとつちょうだい！','カリッと焼いてや〜','ソース多めで頼むわ','腹ぺこやねん、はよ！'],
- big:['団体さんや！24個たのむで！','部活帰りやねん、24個！','会社のみんなの分、24個ちょうだい！'],
- good:['ええやん！','ほんま上手いな！','めっちゃええ焼き色！','プロやん！','天才か！'],
- burn:['焦げとるがな！','それ炭やで…','もったいなっ！'],
- raw:['まだ生やで！','早いわ！','落ち着き！'],
- thanks:['おおきに！また来るわ！','うまっ！最高や！','これこれ、この味や！'],
- more:['1舟目おおきに！まだまだいくで！','ええ調子や、次の舟たのむわ！'],
- full:['舟いっぱいや！先に仕上げて！','はよソースかけな！'],
- ready:['よっしゃ、ソースかけてや！','舟いっぱいや、仕上げたって！','ええ匂いや、ソースたのむで！']};
+ hi:[$L`へい、らっしゃい！`,$L`8個入りひとつちょうだい！`,$L`カリッと焼いてや〜`,$L`ソース多めで頼むわ`,$L`腹ぺこやねん、はよ！`],
+ big:[$L`団体さんや！24個たのむで！`,$L`部活帰りやねん、24個！`,$L`会社のみんなの分、24個ちょうだい！`],
+ good:[$L`ええやん！`,$L`ほんま上手いな！`,$L`めっちゃええ焼き色！`,$L`プロやん！`,$L`天才か！`],
+ burn:[$L`焦げとるがな！`,$L`それ炭やで…`,$L`もったいなっ！`],
+ raw:[$L`まだ生やで！`,$L`早いわ！`,$L`落ち着き！`],
+ thanks:[$L`おおきに！また来るわ！`,$L`うまっ！最高や！`,$L`これこれ、この味や！`],
+ more:[$L`1舟目おおきに！まだまだいくで！`,$L`ええ調子や、次の舟たのむわ！`],
+ full:[$L`舟いっぱいや！先に仕上げて！`,$L`はよソースかけな！`],
+ ready:[$L`よっしゃ、ソースかけてや！`,$L`舟いっぱいや、仕上げたって！`,$L`ええ匂いや、ソースたのむで！`]};
 const pick=a=>a[Math.random()*a.length|0];
 const hairs=['#2b1a10','#6b3b16','#999','#c9302c','#e7c14a','#333'];
 const yen=n=>n.toLocaleString('ja-JP');
@@ -312,7 +315,7 @@ try{const r=JSON.parse(localStorage.getItem('tako-save')||'null');if(r)S={...S,.
  const ob=+localStorage.getItem('tako-best')||0;if(ob>S.best)S.best=ob}catch(e){}
 let refundNote='';
 {let back=0;for(const k in OLD_UP){const lv=Math.min(S.up[k]||0,OLD_UP[k].length);back+=OLD_UP[k].slice(0,lv).reduce((a,b)=>a+b,0);S.up[k]=0}
- if(back>0){S.coins+=back;refundNote=`前の強化の分、${back.toLocaleString("ja-JP")}円を返したで`;try{localStorage.setItem('tako-save',JSON.stringify(S))}catch(e){}}}
+ if(back>0){S.coins+=back;refundNote=$L`前の強化の分、${back.toLocaleString("ja-JP")}円を返したで`;try{localStorage.setItem('tako-save',JSON.stringify(S))}catch(e){}}}
 const persist=()=>{try{localStorage.setItem('tako-save',JSON.stringify(S));localStorage.setItem('tako-best',S.best)}catch(e){}};
 const rankIdx=s=>{let k=0;RANKS.forEach((r,i)=>{if(s>=r[0])k=i});return k};
 const today=()=>{const d=new Date();return`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`};
@@ -320,7 +323,7 @@ const unlocked=()=>ING.filter(g=>S.total>=g.u);
 
 /* ---------- 火加減 ---------- */
 let fire=0;
-function setFire(v){fire=v/100;$('burner').style.setProperty('--f',fire);$('fireL').textContent=fire<.34?'弱火':fire<.67?'中火':'強火'}
+function setFire(v){fire=v/100;$('burner').style.setProperty('--f',fire);$('fireL').textContent=fire<.34?$L`弱火`:fire<.67?$L`中火`:$L`強火`}
 fireIn.addEventListener('input',()=>setFire(+fireIn.value));
 const fireMul=()=>fire<.5?.55+fire*.9:1+(fire-.5)*1.3;
 
@@ -344,7 +347,7 @@ function bgmStart(){if(!ac)return;clearInterval(bgmT);nextT=ac.currentTime+.05;s
    if(fever>0&&step%2===0)tone(2400,.03,'square',.012,nextT);
    nextT+=spb;step++}},25)}
 function bgmStop(){clearInterval(bgmT)}
-const sndBtn=$('snd');const drawSnd=()=>sndBtn.textContent='音：'+(S.mute?'OFF':'ON');drawSnd();
+const sndBtn=$('snd');const drawSnd=()=>sndBtn.textContent=$L`音：${S.mute?'OFF':'ON'}`;drawSnd();
 sndBtn.onclick=()=>{S.mute=!S.mute;persist();drawSnd()};
 
 /* ---------- 演出 ---------- */
@@ -367,14 +370,14 @@ const tq=[];let tOn=false;
 function toast(t){tq.push(t);if(!tOn)nextToast()}
 function nextToast(){const t=tq.shift();if(!t){tOn=false;return}tOn=true;const el=$('toast');el.textContent=t;el.classList.add('on');
  setTimeout(()=>{el.classList.remove('on');setTimeout(nextToast,350)},2200)}
-function ach(id){if(S.ach[id])return false;S.ach[id]=Date.now();persist();const a=ACH.find(x=>x[0]===id);toast('実績解除：'+a[1]);tone(1568,.3,'triangle',.06);return true}
+function ach(id){if(S.ach[id])return false;S.ach[id]=Date.now();persist();const a=ACH.find(x=>x[0]===id);toast($L`実績解除：${a[1]}`);tone(1568,.3,'triangle',.06);return true}
 
 /* ---------- ゲーム ---------- */
 /* 穴の状態: 0空 1生地 2具材 3生地足し(焼き1) 4半返し(焼き2) 5丸(焼き3) 9焦げ
  生地を流してから（1・2のあいだ）は見えないタイマー pt が進む。BW で縁が焼けて煙、BB で黒焦げ */
 let BW=3,BB=5;
 const CLS={1:'p1',2:'p2',3:'a',4:'h',5:'b',9:'x'};
-const TOP=['ソースをかける','マヨをかける','青のりをかける'];
+const TOP=[$L`ソースをかける`,$L`マヨをかける`,$L`青のりをかける`];
 const REST=.55;/* 返した後はこの焼き加減から再スタート（2面目・3面目は早めに色づく） */
 let H=[],els=[],cfg,mode,run=false,paused=false,last=0,gt=0,score,combo,left,boat,boatGold,topStep,fullAt=0,sending=false,cust,fever,chain,lastHit,ST,OK1=1,OK2,BURN,CENTER,tutStep='',pend='normal',autoT=0;
 function newGuest(){
@@ -382,7 +385,7 @@ function newGuest(){
  $('guest').style.setProperty('--face',`url(img/guest${1+(Math.random()*4|0)}.png)`);$('guest').classList.toggle('big',big);
  say(pick(big?lines.big:lines.hi))}
 function say(t){const rest=cust?cust.need-cust.got:8;$('talk').innerHTML='';$('talk').append(t);
- if(cust&&cust.big&&rest>0){const s=document.createElement('small');s.textContent=`団体さん：あと${rest}個`;$('talk').append(s)}}
+ if(cust&&cust.big&&rest>0){const s=document.createElement('small');s.textContent=$L`団体さん：あと${rest}個`;$('talk').append(s)}}
 const mult=()=>1+Math.min(combo,20)*.1;
 function gain(base){const g=Math.round(base*mult()*(fever>0?cfg.feverMul:1)*cfg.scoreMul);score+=g;$('score').textContent=yen(score);return g}
 function setCombo(c){combo=c;$('combo').textContent=c;$('combo').classList.toggle('hi',c>=10);
@@ -393,10 +396,10 @@ function drawBoat(){
  boatEl.classList.toggle('s1',topStep>=1);boatEl.classList.toggle('s2',topStep>=2);boatEl.classList.toggle('s3',topStep>=3);
  const full=boat>=8&&topStep<3;
  boatBtn.classList.toggle('ready',full);
- $('btip').textContent=full?(fever>0&&mode!=='tut'?'フィーバー中は自動で仕上げや！':`舟をタップで${TOP[topStep]}！`):'';
+ $('btip').textContent=full?(fever>0&&mode!=='tut'?$L`フィーバー中は自動で仕上げや！`:$L`舟をタップで${TOP[topStep]}！`):'';
 }
 function nope(){boatBtn.classList.remove('nope');void boatBtn.offsetWidth;boatBtn.classList.add('nope')}
-function startFever(){fever=10;ST.fevers++;document.body.classList.add('fever');pop(null,'フィーバー！！','#ffe066',0,true);fanfare();if(ST.fevers>=5)ach('fever3')}
+function startFever(){fever=10;ST.fevers++;document.body.classList.add('fever');pop(null,$L`フィーバー！！`,'#ffe066',0,true);fanfare();if(ST.fevers>=5)ach('fever3')}
 function pickIng(){if(mode==='tut')return ING[0];const pool=cfg.allIng?ING:unlocked();let t=pool.reduce((a,g)=>a+g.w,0),r=Math.random()*t;for(const g of pool){r-=g.w;if(r<=0)return g}return pool[0]}
 
 const EARLY=.1,REPEAT=.2;   /* 緑になる直前（秒）に押したら、緑になった瞬間に返す。返した直後の二度押しは数えない */
@@ -409,27 +412,27 @@ function tap(i){
  if(h.st===0){h.st=1;h.c=0;h.pt=0;h.ing=pickIng();h.gold=Math.random()<cfg.goldRate;noise(.18,900,.08,'lowpass');return}
  if(h.st===1){h.st=2;tone(660,.06,'triangle',.05);return}
  if(h.st===2){h.st=3;h.c=0;h.sp=.8+Math.random()*.45;sizzle();return}
- if(h.st===9){h.st=0;score=Math.max(0,score-cfg.burnPen);$('score').textContent=yen(score);pop(i,'ポイッ −'+cfg.burnPen,'#aaa');tone(120,.15,'sawtooth');return}
+ if(h.st===9){h.st=0;score=Math.max(0,score-cfg.burnPen);$('score').textContent=yen(score);pop(i,$L`ポイッ −${cfg.burnPen}`,'#aaa');tone(120,.15,'sawtooth');return}
  if(h.st===5&&boat>=8){pop(i,pick(lines.full),'#fff');nope();tone(200,.06);MFeel.buzz('bad');return}
  if(h.c<OK1){pop(i,pick(lines.raw),'#fff');ST.early++;setCombo(0);chain=0;tone(200,.06);MFeel.buzz('bad');return}
  const perfect=h.c<=OK2,kami=Math.abs(h.c-CENTER)<.07;
  if(perfect){setCombo(combo+1);comboSound(combo);if(cfg.feverNeed&&combo%cfg.feverNeed===0)startFever()}else{setCombo(0);tone(330,.1)}
  let sub='';
- if(perfect){chain=gt-lastHit<1?chain+1:1;lastHit=gt;if(chain>=2){const b=gain(10*Math.min(chain,10));sub=`${chain}連 +${b}`}}else chain=0;
+ if(perfect){chain=gt-lastHit<1?chain+1:1;lastHit=gt;if(chain>=2){const b=gain(10*Math.min(chain,10));sub=$L`${chain}連 +${b}`}}else chain=0;
  MFeel.buzz(kami?'big':'ok');
  if(kami){ST.kami++;shake();if(ST.kami>=30)ach('kami10')}
  if(h.st<5){
   /* ひっくり返す（1回目で半分、2回目でまん丸） */
   const first=h.st===3;h.st++;h.c=REST;h.act=gt;h.flipT=performance.now();
   const g=gain((perfect?(first?15:30):8)+(kami?50:0));
-  pop(i,kami?`神焼き！ +${g}`:perfect?(h.gold?`キラッ +${g}`:`クルッ +${g}`):'ちょい焦げ',kami?'#ffe066':perfect?'#9ff09f':'#ffb36b',0,false,sub);
+  pop(i,kami?$L`神焼き！ +${g}`:perfect?(h.gold?$L`キラッ +${g}`:$L`クルッ +${g}`):$L`ちょい焦げ`,kami?'#ffe066':perfect?'#9ff09f':'#ffb36b',0,false,sub);
  }else{
   /* 舟に盛る */
   {const r=els[i].getBoundingClientRect();MFeel.fly({src:`img/ball_${perfect?'gold':'dark'}.png`,x:r.left+r.width/2,y:r.top+r.height/2,to:boatEl.children[boat],size:r.width*.82})}
   h.st=0;let g=gain((perfect?150:60)*h.ing.v+(kami?50:0));
   S.cooked[h.ing.id]=(S.cooked[h.ing.id]||0)+1;
-  if(h.gold&&perfect){g+=gain(1000);ST.golds++;MFeel.buzz('big');confetti(30);if(ST.golds>=3)ach('gold');pop(i,'金のたこ焼き！！','#ffd84a',-30,true);fanfare()}
-  else pop(i,(kami?'神焼き！':perfect?pick(lines.good):'ギリギリやな')+` +${g}`,kami?'#ffe066':perfect?'#ffe066':'#ffb36b',0,false,sub);
+  if(h.gold&&perfect){g+=gain(1000);ST.golds++;MFeel.buzz('big');confetti(30);if(ST.golds>=3)ach('gold');pop(i,$L`金のたこ焼き！！`,'#ffd84a',-30,true);fanfare()}
+  else pop(i,(kami?$L`神焼き！`:perfect?pick(lines.good):$L`ギリギリやな`)+` +${g}`,kami?'#ffe066':perfect?'#ffe066':'#ffb36b',0,false,sub);
   boatGold[boat]=h.gold&&perfect;boat++;cust.got++;ST.balls++;
   if(boat>=8){fullAt=gt;topStep=0;say(pick(lines.ready));tone(988,.12,'triangle',.06)}
   else if(cust.big)say($('talk').firstChild.textContent);
@@ -440,23 +443,23 @@ function tap(i){
 function topTap(){
  if(!run||paused||sending)return;
  if(mode==='tut'&&tutStep!=='top')return;
- if(boat<8){if(boat>0)boatPop(`あと${8-boat}個で仕上げや`,'#fff');return}
+ if(boat<8){if(boat>0)boatPop($L`あと${8-boat}個で仕上げや`,'#fff');return}
  topStep++;const n=topStep;MFeel.buzz('ok');try{boatEl.animate([{transform:'scale(1.05,.86)'},{transform:'none'}],{duration:180,easing:'ease-out'})}catch(e){}
  if(n===1)noise(.3,700,.1,'lowpass');else if(n===2)tone(1200,.08,'sine',.05);else noise(.2,5000,.06);
- const g=gain(15);boatPop(['ソース','マヨ','青のり'][n-1]+` +${g}`,['#e0a060','#fffbe8','#7fd46a'][n-1]);
+ const g=gain(15);boatPop([$L`ソース`,$L`マヨ`,$L`青のり`][n-1]+` +${g}`,['#e0a060','#fffbe8','#7fd46a'][n-1]);
  drawBoat();
  if(n>=3)serve();
 }
 function serve(){
  ST.served++;
- if(gt-fullAt<=3){const b=gain(100);pop(null,`手際ええな！ +${b}`,'#7fd4ff',-40)}
+ if(gt-fullAt<=3){const b=gain(100);pop(null,$L`手際ええな！ +${b}`,'#7fd4ff',-40)}
  boat=0;boatGold=[];sending=true;boatBtn.classList.remove('ready');$('btip').textContent='';
  boatEl.classList.add('done');
  setTimeout(()=>{boatEl.style.transition='none';boatEl.classList.remove('done');sending=false;topStep=0;drawBoat();void boatEl.offsetWidth;boatEl.style.transition=''},480);
- if(mode==='tut'){say('完璧や！ほな本番いこか！');tone(1320,.2,'triangle',.08);run=false;bgmStop();setTimeout(tutEnd,900);return}
+ if(mode==='tut'){say($L`完璧や！ほな本番いこか！`);tone(1320,.2,'triangle',.08);run=false;bgmStop();setTimeout(tutEnd,900);return}
  if(cust.got>=cust.need){
   const b=gain(400*(cust.need/8)*(cust.big?1.5:1));
-  if(cust.big){ST.dantai++;confetti(80);if(ST.dantai>=2)ach('dantai');pop(null,`団体さん完売！ +${b}`,'#ffe066',40,true);fanfare()}else{tone(1320,.2,'triangle',.08);pop(null,`お会計 +${b}`,'#ffe066',40)}
+  if(cust.big){ST.dantai++;confetti(80);if(ST.dantai>=2)ach('dantai');pop(null,$L`団体さん完売！ +${b}`,'#ffe066',40,true);fanfare()}else{tone(1320,.2,'triangle',.08);pop(null,$L`お会計 +${b}`,'#ffe066',40)}
   say(pick(lines.thanks));setTimeout(()=>{if(run)newGuest()},700);
  }else{say(pick(lines.more));tone(1175,.15,'triangle',.06)}
 }
@@ -480,7 +483,7 @@ function frame(t){
  const tut=mode==='tut';
  if(!tut)left-=dt;gt+=dt;
  const speed=.3*(1+(cfg.len-left)/cfg.len*.7)*cfg.speedMul*fireMul();
- $('time').textContent=tut?'練習':Math.max(0,Math.ceil(left));$('time').classList.toggle('low',!tut&&left<10);
+ $('time').textContent=tut?$L`練習`:Math.max(0,Math.ceil(left));$('time').classList.toggle('low',!tut&&left<10);
  if(fever>0){fever-=dt;if(fever<=0){fever=0;document.body.classList.remove('fever')}}
  /* フィーバー中は仕上げ（ソース・マヨ・青のり）を自動で */
  if(fever>0&&!tut&&boat>=8&&!sending&&topStep<3){autoT-=dt;if(autoT<=0){autoT=.22;topTap()}}else autoT=.15;
@@ -515,16 +518,16 @@ function frame(t){
 
 /* ---------- 練習（初回チュートリアル） ---------- */
 const TUT={
- pour:'練習や！光っとる穴をタップして生地を流してな',
- ing:'ええで！もう一回タップして、上に出とる具を入れよ',
- batter:'お玉が出たら生地を足すで。もう一回タップ！',
- wait1:'焼けるまで待ってな。穴の縁が緑に光ったらひっくり返すで',
- now1:'今や！緑のうちにタップ！',
- wait2:'クルッと半分返せた！また緑になるまで待ってな',
- now2:'今や！もう一回返そ！',
- wait3:'まん丸や！次に緑になったら舟に盛るで',
- now3:'今や！タップで舟へ！',
- top:'舟がいっぱいや！舟をタップしてソース→マヨ→青のりや'};
+ pour:$L`練習や！光っとる穴をタップして生地を流してな`,
+ ing:$L`ええで！もう一回タップして、上に出とる具を入れよ`,
+ batter:$L`お玉が出たら生地を足すで。もう一回タップ！`,
+ wait1:$L`焼けるまで待ってな。穴の縁が緑に光ったらひっくり返すで`,
+ now1:$L`今や！緑のうちにタップ！`,
+ wait2:$L`クルッと半分返せた！また緑になるまで待ってな`,
+ now2:$L`今や！もう一回返そ！`,
+ wait3:$L`まん丸や！次に緑になったら舟に盛るで`,
+ now3:$L`今や！タップで舟へ！`,
+ top:$L`舟がいっぱいや！舟をタップしてソース→マヨ→青のりや`};
 function tutTick(){
  const h=H[0];let s=tutStep;
  if(boat>=8||topStep>0)s='top';else if(h.st<3)s=['pour','ing','batter'][h.st];else if(h.st<=5)s=(h.c>=OK1?'now':'wait')+(h.st-2);
@@ -532,14 +535,14 @@ function tutTick(){
 }
 function tutEnd(){
  S.tut=true;persist();$('skip').hidden=true;$('pz').hidden=true;boatBtn.classList.remove('focus');run=false;bgmStop();setPlaying(false);
- card.innerHTML=`<h1>これで一人前や！</h1>
- <div class="list"><div><span><b>穴はぎょうさんある</b>空いた穴にどんどん生地を入れて、同時に焼くのがコツや</span></div>
- <div><span><b>緑のど真ん中で神焼き</b>ぴったり押すとボーナス。コンボがつながるとフィーバー！</span></div>
- <div><span><b>生地はほっとかんとき</b>流したまま置いとくと縁から煙が出て、そのうち黒焦げや</span></div>
- <div><span><b>火加減は下のつまみ</b>強火は早く焼けるけど焦げやすいで</span></div>
- <div><span><b>舟は早めに仕上げる</b>いっぱいのままやと次が盛られへん。すぐ仕上げたら手際ボーナスや</span></div></div>
- <button class="go" data-act="play" data-m="${pend}">本番いくで！</button>
- <div class="nav"><button class="sm" data-act="home">メニュー</button></div>`;
+ card.innerHTML=`<h1>${$L`これで一人前や！`}</h1>
+ <div class="list"><div><span><b>${$L`穴はぎょうさんある`}</b>${$L`空いた穴にどんどん生地を入れて、同時に焼くのがコツや`}</span></div>
+ <div><span><b>${$L`緑のど真ん中で神焼き`}</b>${$L`ぴったり押すとボーナス。コンボがつながるとフィーバー！`}</span></div>
+ <div><span><b>${$L`生地はほっとかんとき`}</b>${$L`流したまま置いとくと縁から煙が出て、そのうち黒焦げや`}</span></div>
+ <div><span><b>${$L`火加減は下のつまみ`}</b>${$L`強火は早く焼けるけど焦げやすいで`}</span></div>
+ <div><span><b>${$L`舟は早めに仕上げる`}</b>${$L`いっぱいのままやと次が盛られへん。すぐ仕上げたら手際ボーナスや`}</span></div></div>
+ <button class="go" data-act="play" data-m="${pend}">${$L`本番いくで！`}</button>
+ <div class="nav"><button class="sm" data-act="home">${$L`メニュー`}</button></div>`;
  $('ov').hidden=false;card.scrollTop=0;card.querySelector('.go').focus();
 }
 $('skip').onclick=()=>{if(mode!=='tut')return;S.tut=true;persist();run=false;bgmStop();start(pend)};
@@ -548,15 +551,15 @@ $('skip').onclick=()=>{if(mode!=='tut')return;S.tut=true;persist();run=false;bgm
 function pause(){
  if(MFeel.cancel())paused=false;
  if(!run||paused)return;paused=true;
- card.innerHTML=`<h1>ちょっと休憩</h1><p>時間は止まっとるで。準備できたら再開してな</p>
- <button class="go" data-act="resume">再開する</button>
- <div class="nav"><button class="sm" data-act="psnd">音：${S.mute?'OFF':'ON'}</button><button class="sm" data-act="quit">やめてメニューへ</button></div>`;
+ card.innerHTML=`<h1>${$L`ちょっと休憩`}</h1><p>${$L`時間は止まっとるで。準備できたら再開してな`}</p>
+ <button class="go" data-act="resume">${$L`再開する`}</button>
+ <div class="nav"><button class="sm" data-act="psnd">${$L`音：${S.mute?'OFF':'ON'}`}</button><button class="sm" data-act="quit">${$L`やめてメニューへ`}</button></div>`;
  $('ov').hidden=false;card.scrollTop=0;card.querySelector('.go').focus();
 }
 /* 3つ数えてから動きだす。数えているあいだにもう一度止めたら、休憩に戻る */
 function resume(){if(!paused)return;if(MFeel.cancel()){paused=false;pause();return}$('ov').hidden=true;try{ac&&ac.resume()}catch(e){}
  MFeel.count(()=>{paused=false;last=performance.now();requestAnimationFrame(frame)})}
-MFeel.fonts(lines,ACH.map(a=>a[1]),'神焼きクルッキラッ金のたこ焼きちょい焦げポイッフィーバー手際ええな団体さん完売お会計ソースマヨ青のりあと個で仕上げや');
+MFeel.fonts(lines,ACH.map(a=>a[1]),$L`神焼きクルッキラッ金のたこ焼きちょい焦げポイッフィーバー手際ええな団体さん完売お会計ソースマヨ青のりあと個で仕上げや`);
 MFeel.hud({score:$('score'),time:$('time'),onTick:()=>tone(1760,.05,'sine',.035)});
 function quit(){if(run||paused){S.playSec=(S.playSec||0)+Math.round(gt);persist()}run=false;paused=false;bgmStop();fever=0;document.body.classList.remove('fever');$('pz').hidden=true;$('skip').hidden=true;boatBtn.classList.remove('focus');home()}
 $('pz').addEventListener('click',pause);
@@ -565,7 +568,7 @@ window.addEventListener('pagehide',pause);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'||e.key==='p'||e.key==='P'){if(paused)resume();else pause()}});
 
 function buildGrid(N){
- grid.innerHTML=Array.from({length:N},(_,i)=>`<button class="hole" data-i="${i}" aria-label="穴${i+1}"><div class="ball"></div><i class="smk"></i><i class="tip"></i></button>`).join('');
+ grid.innerHTML=Array.from({length:N},(_,i)=>`<button class="hole" data-i="${i}" aria-label="${$L`穴${i+1}`}"><div class="ball"></div><i class="smk"></i><i class="tip"></i></button>`).join('');
  els=[...grid.children];
 }
 /* 空いている高さと幅から、4列×3段と3列×4段のうち穴が大きくなるほうを選ぶ */
@@ -593,7 +596,7 @@ function start(m){
  setCombo(0);$('score').textContent=0;newGuest();
  if(m==='tut'){boat=7;cust.got=7}
  drawBoat();
- $('time').textContent=m==='tut'?'練習':cfg.len;$('time').classList.remove('low');
+ $('time').textContent=m==='tut'?$L`練習`:cfg.len;$('time').classList.remove('low');
  $('skip').hidden=m!=='tut';$('pz').hidden=false;
  $('ov').hidden=true;setPlaying(true);run=true;last=performance.now();bgmStart();requestAnimationFrame(frame);
  if(m!=='tut')window.tgEvent&&tgEvent('game_start',{game_id:'takoyaki'});
@@ -601,14 +604,14 @@ function start(m){
 
 /* ---------- 結果の絵札（../lib/matsuri-share.js でXに出す） ---------- */
 function msTako(d){
- const text=`たこ焼き${yen(d.score)}円売れたで。焦げは${d.burnt?d.burnt+'個':'ゼロ'}や。`;
- const line=d.burnt>=10?`焦げ${d.burnt}個。店長の晩ごはんや。`:d.burnt===0&&d.served>=6?'焦げゼロ。店長、ちょっと泣いとる。':d.kami>=10?`神焼き${d.kami}個。神さんも並んどる。`:d.served===0?'舟はひとつも出えへんかった。':'今日も鉄板は熱かった。';
+ const text=$L`たこ焼き${yen(d.score)}円売れたで。焦げは${d.burnt?$L`${d.burnt}個`:$L`ゼロ`}や。`;
+ const line=d.burnt>=10?$L`焦げ${d.burnt}個。店長の晩ごはんや。`:d.burnt===0&&d.served>=6?$L`焦げゼロ。店長、ちょっと泣いとる。`:d.kami>=10?$L`神焼き${d.kami}個。神さんも並んどる。`:d.served===0?$L`舟はひとつも出えへんかった。`:$L`今日も鉄板は熱かった。`;
  return {text,url:'https://tgarashigames.com/takoyaki/',file:'takoyaki',draw:async(c,W,H,U)=>{
   U.night('#0d0a1e','#2a1424','#5a2412');U.lanterns(7,40,'#e2402b');
   const g=c.createLinearGradient(0,470,0,H);g.addColorStop(0,'#7a4a24');g.addColorStop(1,'#3e220f');c.fillStyle=g;c.fillRect(0,470,W,H-470);
   c.fillStyle='rgba(0,0,0,.22)';for(let i=0;i<9;i++)c.fillRect(0,488+i*19,W,2);
   c.fillStyle='#2b1608';c.fillRect(0,462,W,12);
-  U.text('閉店ガラガラ〜',58,168,{font:`66px ${U.FUDE}`,color:'#fff6e6',stroke:'#3a0c04',sw:12,ls:2,max:580});
+  U.text($L`閉店ガラガラ〜`,58,168,{font:`66px ${U.FUDE}`,color:'#fff6e6',stroke:'#3a0c04',sw:12,ls:2,max:580});
   U.text(line,62,232,{font:`28px ${U.MARU}`,color:'#ffd9a0',max:580});
   /* 舟にのった8個：焦げ→金→ふつうの順に数だけ */
   const boat=await U.img('img/boat.png');
@@ -625,22 +628,22 @@ function msTako(d){
   c.save();c.shadowColor='rgba(0,0,0,.5)';c.shadowBlur=24;c.shadowOffsetY=10;
   c.fillStyle='#fbf6ea';c.beginPath();c.moveTo(0,0);c.lineTo(rw,0);c.lineTo(rw,rh);for(let x=rw;x>0;x-=21.5){c.lineTo(x-10.75,rh-10);c.lineTo(x-21.5,rh)}c.closePath();c.fill();c.restore();
   const ink='#2a1a10';
-  U.text('たこ焼き屋台',rw/2,58,{font:`34px ${U.FUDE}`,color:ink,align:'center',ls:4});
-  U.text('売　上　伝　票',rw/2,92,{font:`18px ${U.MARU}`,color:'#6b5a48',align:'center'});
+  U.text($L`たこ焼き屋台`,rw/2,58,{font:`34px ${U.FUDE}`,color:ink,align:'center',ls:4});
+  U.text($L`売　上　伝　票`,rw/2,92,{font:`18px ${U.MARU}`,color:'#6b5a48',align:'center'});
   U.text(d.date,rw/2,120,{font:`16px ${U.MARU}`,color:'#8a7a68',align:'center'});
   const dash=y=>{c.save();c.strokeStyle='#bba98f';c.setLineDash([6,5]);c.lineWidth=2;c.beginPath();c.moveTo(28,y);c.lineTo(rw-28,y);c.stroke();c.restore()};
   dash(138);
-  const rows=[['舟','×'+d.served],['神焼き','×'+d.kami],['金のたこ焼き','×'+d.golds],['最大コンボ',''+d.maxCombo],['焦げ','×'+d.burnt]];
-  rows.forEach(([k,v],i)=>{const y=178+i*38,red=k==='焦げ';
+  const rows=[[$L`舟`,'×'+d.served],[$L`神焼き`,'×'+d.kami],[$L`金のたこ焼き`,'×'+d.golds],[$L`最大コンボ`,''+d.maxCombo],[$L`焦げ`,'×'+d.burnt]];
+  rows.forEach(([k,v],i)=>{const y=178+i*38,red=i===4;
    U.text(k,32,y,{font:`22px ${U.MARU}`,color:red?'#c8321e':ink});
    U.text(v,rw-32,y,{font:`26px ${U.KAZU}`,color:red?'#c8321e':ink,align:'right'});});
-  U.text(d.burnt?'（店長が食べました）':'（なし）',rw-32,360,{font:`16px ${U.MARU}`,color:'#c8321e',align:'right'});
+  U.text(d.burnt?$L`（店長が食べました）`:$L`（なし）`,rw-32,360,{font:`16px ${U.MARU}`,color:'#c8321e',align:'right'});
   dash(378);
-  U.text('合計',32,430,{font:`24px ${U.FUDE}`,color:ink});
-  U.text(yen(d.score)+'円',rw-30,432,{font:`48px ${U.KAZU}`,color:ink,align:'right',max:300});
-  U.text('段位　'+d.rank,rw/2,474,{font:`20px ${U.MARU}`,color:'#6b5a48',align:'center',max:rw-60});
+  U.text($L`合計`,32,430,{font:`24px ${U.FUDE}`,color:ink});
+  U.text($L`${yen(d.score)}円`,rw-30,432,{font:`48px ${U.KAZU}`,color:ink,align:'right',max:300});
+  U.text($L`段位　${d.rank}`,rw/2,474,{font:`20px ${U.MARU}`,color:'#6b5a48',align:'center',max:rw-60});
   c.restore();
-  U.stamp(1090,122,50,d.nb?'新記録':'毎度');
+  U.stamp(1090,122,50,d.nb?$L`新記録`:$L`毎度`);
   U.footer('https://tgarashigames.com/takoyaki/');
  }};
 }
@@ -652,8 +655,8 @@ function end(){
  S.total+=score;S.coins+=score;if(nb)S.best=score;
  if(mode!=='tut')S.plays=(S.plays||0)+1;S.playSec=(S.playSec||0)+Math.round(gt);
  const news=[];
- ING.forEach(g=>{if(g.u>prevTotal&&g.u<=S.total)news.push(`新しい具材「${g.n}」解禁！`)});
- if(rankIdx(S.total)>prevRank)news.push(`段位が「${RANKS[rankIdx(S.total)][1]}」に上がった！`);
+ ING.forEach(g=>{if(g.u>prevTotal&&g.u<=S.total)news.push($L`新しい具材「${g.n}」解禁！`)});
+ if(rankIdx(S.total)>prevRank)news.push($L`段位が「${RANKS[rankIdx(S.total)][1]}」に上がった！`);
  if((S.plays||0)>=10)ach('first');if(score>=15000)ach('s5000');if(score>=30000)ach('s10000');
  if(ST.burnt===0&&ST.early===0&&ST.served>=6)ach('nomiss');
  if(S.total>=500000)ach('total100k');if(unlocked().length===ING.length)ach('allIng');
@@ -662,18 +665,18 @@ function end(){
  const r=RANKS[rankIdx(S.total)][1],nx=RANKS[rankIdx(S.total)+1];
  const nextIng=ING.find(g=>g.u>S.total);
  if(news.length||nb)confetti(nb?90:40);
- card.innerHTML=`<h1>閉店ガラガラ〜</h1><div class="big">${yen(score)}円</div>
- <p class="rank">段位：${r}</p>${nx?`<p>次の段位「${nx[1]}」まで累計あと${yen(nx[0]-S.total)}円</p>`:'<p>もう極めとるがな！</p>'}
- <p class="new">${nb?'自己ベスト更新や！':''}</p>
- <div class="stats"><div><small>最大コンボ</small><b>${ST.maxCombo}</b></div><div><small>神焼き</small><b>${ST.kami}</b></div><div><small>舟</small><b>${ST.served}</b></div>
- <div><small>フィーバー</small><b>${ST.fevers}</b></div><div><small>金のたこ焼き</small><b>${ST.golds}</b></div><div><small>焦げ</small><b>${ST.burnt}</b></div></div>
+ card.innerHTML=`<h1>${$L`閉店ガラガラ〜`}</h1><div class="big">${$L`${yen(score)}円`}</div>
+ <p class="rank">${$L`段位：${r}`}</p>${nx?`<p>${$L`次の段位「${nx[1]}」まで累計あと${yen(nx[0]-S.total)}円`}</p>`:$L`<p>もう極めとるがな！</p>`}
+ <p class="new">${nb?$L`自己ベスト更新や！`:''}</p>
+ <div class="stats"><div><small>${$L`最大コンボ`}</small><b>${ST.maxCombo}</b></div><div><small>${$L`神焼き`}</small><b>${ST.kami}</b></div><div><small>${$L`舟`}</small><b>${ST.served}</b></div>
+ <div><small>${$L`フィーバー`}</small><b>${ST.fevers}</b></div><div><small>${$L`金のたこ焼き`}</small><b>${ST.golds}</b></div><div><small>${$L`焦げ`}</small><b>${ST.burnt}</b></div></div>
  ${news.map(n=>`<p class="new">${n}</p>`).join('')}
- <p><span id="coinln">所持金 ${yen(S.coins)}円</span>${nextIng?`／次の具材まで累計あと${yen(nextIng.u-S.total)}円`:''}</p>
+ <p><span id="coinln">${$L`所持金 ${yen(S.coins)}円`}</span>${nextIng?$L`／次の具材まで累計あと${yen(nextIng.u-S.total)}円`:''}</p>
  ${window.MShare&&mode!=='tut'?MShare.button():''}
  ${adBtn()}
  ${autoBox(score,mode)}
- <button class="go" data-act="play" data-m="${mode}">もう一回焼く</button>
- <div class="nav"><button class="sm" data-act="home">メニュー</button><button class="sm" data-act="board" data-m="normal">ランキング</button></div>`;
+ <button class="go" data-act="play" data-m="${mode}">${$L`もう一回焼く`}</button>
+ <div class="nav"><button class="sm" data-act="home">${$L`メニュー`}</button><button class="sm" data-act="board" data-m="normal">${$L`ランキング`}</button></div>`;
  if(window.MShare&&mode!=='tut')MShare.bind(card,msTako({score,burnt:ST.burnt,served:ST.served,kami:ST.kami,golds:ST.golds,maxCombo:ST.maxCombo,rank:r,nb,date:MShare.date()}));
  $('ov').hidden=false;card.scrollTop=0;card.querySelector('[data-act="play"]').focus();
  if(getName()&&!badName(getName()))autoPost(score,mode);
@@ -691,13 +694,13 @@ const Ads=(()=>{
  const demo={name:'demo',ready:()=>true,show:()=>new Promise(res=>{
   const ov=document.createElement('div');ov.className='adov';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');
   let n=5,t=0;
-  ov.innerHTML=`<div class="card"><span class="adlbl">広告（デモ）</span><p>本物の広告をつなぐまでの見本の画面や。今はお金は発生せえへんで</p><div class="adcnt" id="adcnt">${n}</div><button class="go ad" id="adok" disabled>あと${n}秒</button><div class="nav"><button class="sm" id="adno">閉じる（2倍はなし）</button></div></div>`;
+  ov.innerHTML=`<div class="card"><span class="adlbl">${$L`広告（デモ）`}</span><p>${$L`本物の広告をつなぐまでの見本の画面や。今はお金は発生せえへんで`}</p><div class="adcnt" id="adcnt">${n}</div><button class="go ad" id="adok" disabled>${$L`あと${n}秒`}</button><div class="nav"><button class="sm" id="adno">${$L`閉じる（2倍はなし）`}</button></div></div>`;
   document.body.append(ov);
   const fin=v=>{clearTimeout(t);ov.remove();res(v)},ok=ov.querySelector('#adok');
   ov.querySelector('#adno').onclick=()=>fin(false);
   ok.onclick=()=>{if(n<=0)fin(true)};
   const tick=()=>{n--;ov.querySelector('#adcnt').textContent=Math.max(n,0);
-   if(n<=0){ok.disabled=false;ok.textContent='2倍を受け取る';ok.focus()}else{ok.textContent=`あと${n}秒`;t=setTimeout(tick,1000)}};
+   if(n<=0){ok.disabled=false;ok.textContent=$L`2倍を受け取る`;ok.focus()}else{ok.textContent=$L`あと${n}秒`;t=setTimeout(tick,1000)}};
   t=setTimeout(tick,1000);
  })};
  const crazy={name:'crazygames',ready:()=>!!(window.CrazyGames&&window.CrazyGames.SDK&&window.CrazyGames.SDK.ad),
@@ -713,7 +716,7 @@ const Ads=(()=>{
 let adBonus=0,adDone=true,adBusy=false;
 function adBtn(){
  if(adBonus<=0||(Ads.pick()||{}).name==='demo')return'';
- return`<button class="go ad" data-act="ad2x" id="ad2x">広告を見て売上2倍<small>所持金に+${yen(adBonus)}円（ランキングは元の点数のまま）</small></button>`;
+ return`<button class="go ad" data-act="ad2x" id="ad2x">${$L`広告を見て売上2倍`}<small>${$L`所持金に+${yen(adBonus)}円（ランキングは元の点数のまま）`}</small></button>`;
 }
 async function watchAd(b){
  if(adDone||adBusy)return;adBusy=true;b.disabled=true;
@@ -723,10 +726,10 @@ async function watchAd(b){
  adBusy=false;
  if(got&&!adDone){
   adDone=true;S.coins+=adBonus;persist();tone(1046,.15,'triangle',.06);
-  b.innerHTML=`売上2倍ゲット！<small>所持金に+${yen(adBonus)}円</small>`;b.disabled=true;
-  const c=$('coinln');if(c)c.textContent=`所持金 ${yen(S.coins)}円`;
-  toast(`+${yen(adBonus)}円！`);
- }else{b.disabled=false;toast('最後まで見たら2倍になるで')}
+  b.innerHTML=`${$L`売上2倍ゲット！`}<small>${$L`所持金に+${yen(adBonus)}円`}</small>`;b.disabled=true;
+  const c=$('coinln');if(c)c.textContent=$L`所持金 ${yen(S.coins)}円`;
+  toast($L`+${yen(adBonus)}円！`);
+ }else{b.disabled=false;toast($L`最後まで見たら2倍になるで`)}
 }
 
 /* ---------- オンライン順位表（Firebase Firestore） ---------- */
@@ -745,7 +748,7 @@ function fb(){
 }
 const getName=()=>{try{return localStorage.getItem('tako-name')||''}catch(e){return''}};
 const cleanName=v=>v.replace(/[\u0000-\u001f\u007f]/g,'').trim().slice(0,10);
-const OFFLINE='順位表につながらへん…電波を確かめてもう一回やってみてな';
+const OFFLINE=$L`順位表につながらへん…電波を確かめてもう一回やってみてな`;
 /* 下品な名前を弾く（ゲーム側だけの対策。ゲームを通さずに直接書き込まれた分は、表示のときに伏せる） */
 const NG=['ちんこ','ちんぽ','ちんちん','ちんかす','まんこ','まんまん','ぺにす','せっくす','おっぱい','きんたま','うんこ','うんち','しね','ころす','ころしてやる','きちがい','きちがえ','がいじ','れいぷ','やりまん','やりちん','ふぇら','あなる','せいえき','おなに','ぱいずり','くそ','ばいた','いんけい','ぼっき','ちくび','ごうかん','ちしょう','にくべんき',
  '死ね','氏ね','殺す','糞','陰茎','膣','精液','強姦','池沼','基地外','気違','売女','乳首','勃起','便器',
@@ -759,21 +762,21 @@ function normName(v){
  return t.replace(/[^a-z\u3041-\u3096\u4e00-\u9fff]/g,'');
 }
 const badName=v=>{const t=normName(v);return NG.some(w=>t.includes(w))};
-const NGMSG='その名前は使えへんで。別の名前にしてな';
+const NGMSG=$L`その名前は使えへんで。別の名前にしてな`;
 const esc=v=>String(v).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const getPosted=()=>{try{return JSON.parse(localStorage.getItem('tako-posted')||'{}')||{}}catch(e){return{}}};
 function setPosted(m,sc){const p=getPosted();if(!(p[m]>=sc)){p[m]=sc;try{localStorage.setItem('tako-posted',JSON.stringify(p))}catch(e){}}}
 let postTok=0;
 function nameCard(){
  const cur=getName();
- card.innerHTML=`<h1>${cur?'名前を変える':'名前を決めよか'}</h1><p>ランキングに載るときの名前や。10文字まで、あとで変えられるで</p>
- <div class="olf"><div class="olrow"><input id="nmin" maxlength="10" placeholder="名前（10文字まで）" value="${esc(cur)}" autocomplete="nickname" enterkeyhint="done"><button class="buy" data-act="setname">決定</button></div><p class="olmsg" id="nmmsg"></p></div>
- <div class="nav"><button class="sm" data-act="home">もどる</button></div>`;
+ card.innerHTML=`<h1>${cur?$L`名前を変える`:$L`名前を決めよか`}</h1><p>${$L`ランキングに載るときの名前や。10文字まで、あとで変えられるで`}</p>
+ <div class="olf"><div class="olrow"><input id="nmin" maxlength="10" placeholder="${$L`名前（10文字まで）`}" value="${esc(cur)}" autocomplete="nickname" enterkeyhint="done"><button class="buy" data-act="setname">${$L`決定`}</button></div><p class="olmsg" id="nmmsg"></p></div>
+ <div class="nav"><button class="sm" data-act="home">${$L`もどる`}</button></div>`;
  $('ov').hidden=false;card.scrollTop=0;try{$('nmin').focus()}catch(e){}
 }
 function setName(){
  const v=cleanName($('nmin').value);
- if(!v){$('nmmsg').textContent='名前を入れてな';$('nmin').focus();return}
+ if(!v){$('nmmsg').textContent=$L`名前を入れてな`;$('nmin').focus();return}
  if(badName(v)){$('nmmsg').textContent=NGMSG;$('nmin').focus();return}
  try{localStorage.setItem('tako-name',v)}catch(e){}
  home();
@@ -781,49 +784,49 @@ function setName(){
 function autoBox(sc,m){
  if(!BOARD[m]||sc<=0||sc>MAXSC)return'';
  if(!getName())return rankForm(sc,m);
- if(badName(getName()))return`<div class="olf" id="olf"><p class="olmsg">今の名前ではランキングに載せられへんで。名前を変えてな</p><button class="sm" data-act="name">名前を変える</button></div>`;
- return`<div class="olf" id="olf"><p class="olmsg" id="olmsg">ランキングを確かめ中…</p></div>`;
+ if(badName(getName()))return`<div class="olf" id="olf"><p class="olmsg">${$L`今の名前ではランキングに載せられへんで。名前を変えてな`}</p><button class="sm" data-act="name">${$L`名前を変える`}</button></div>`;
+ return`<div class="olf" id="olf"><p class="olmsg" id="olmsg">${$L`ランキングを確かめ中…`}</p></div>`;
 }
 async function autoPost(sc,m){
  if(!BOARD[m]||sc<=0||sc>MAXSC)return;
  const name=getName();if(!name||badName(name))return;
  const tok=++postTok,show=h=>{if(tok===postTok&&$('olf'))$('olf').innerHTML=h};
- const label=m==='ura'?'ウラ屋台':'通常営業';
+ const label=m==='ura'?$L`ウラ屋台`:$L`通常営業`;
  try{
   const fx=await fb(),rows=await TGBoard.top(fx,BOARD[m]);
   const sc0=rows.map(r=>r.score);
-  const low=need=>show(`<p class="olmsg">${label}のランキング入りまで、あと${yen(need-sc+1)}円や</p>`);
+  const low=need=>show(`<p class="olmsg">${$L`${label}のランキング入りまで、あと${yen(need-sc+1)}円や`}</p>`);
   if(sc0.length>=TOPN&&sc<=sc0[sc0.length-1]){low(sc0[sc0.length-1]);return}
   let mine=getPosted()[BOARD[m]]||0;
   rows.forEach(v=>{if(v.name===name&&v.score>mine)mine=v.score});
-  if(sc<=mine){show(`<p class="olmsg">ランキングには前の${yen(mine)}円が載っとるで</p><button class="sm" data-act="board" data-m="${m}">順位表を見る</button>`);return}
+  if(sc<=mine){show(`<p class="olmsg">${$L`ランキングには前の${yen(mine)}円が載っとるで`}</p><button class="sm" data-act="board" data-m="${m}">${$L`順位表を見る`}</button>`);return}
   const r=await TGBoard.add(fx,BOARD[m],name,sc);
   if(!r.id){low(r.need);return}
   setPosted(BOARD[m],sc);sentId=r.id;sentBoard=m;
   const place=r.place;
-  show(`<p class="new">${label}のランキング${place}位に載ったで！</p><button class="sm" data-act="board" data-m="${m}">順位表を見る</button>`);
- }catch(e){show(`<p class="olmsg">${OFFLINE}</p><button class="sm" data-act="repost" data-m="${m}" data-sc="${sc}">もう一回送る</button>`)}
+  show(`<p class="new">${$L`${label}のランキング${place}位に載ったで！`}</p><button class="sm" data-act="board" data-m="${m}">${$L`順位表を見る`}</button>`);
+ }catch(e){show(`<p class="olmsg">${OFFLINE}</p><button class="sm" data-act="repost" data-m="${m}" data-sc="${sc}">${$L`もう一回送る`}</button>`)}
 }
 function rankForm(sc,m){
  if(!BOARD[m]||sc<=0||sc>MAXSC)return'';
- return`<div class="olf" id="olf"><p><b>${m==='ura'?'ウラ屋台':'通常営業'}の順位表に載せる？</b></p>
- <div class="olrow"><input id="olname" maxlength="10" placeholder="名前（10文字まで）" value="${getName().replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')}" autocomplete="nickname" enterkeyhint="send"><button class="buy" data-act="send" data-m="${m}" data-sc="${sc}">登録</button></div>
+ return`<div class="olf" id="olf"><p><b>${$L`${m==='ura'?$L`ウラ屋台`:$L`通常営業`}の順位表に載せる？`}</b></p>
+ <div class="olrow"><input id="olname" maxlength="10" placeholder="${$L`名前（10文字まで）`}" value="${getName().replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')}" autocomplete="nickname" enterkeyhint="send"><button class="buy" data-act="send" data-m="${m}" data-sc="${sc}">${$L`登録`}</button></div>
  <p class="olmsg" id="olmsg"></p></div>`;
 }
 function sendScore(btn){
  const m=btn.dataset.m,sc=+btn.dataset.sc,inp=$('olname'),msg=$('olmsg'),name=cleanName(inp.value);
- if(!name){msg.textContent='名前を入れてな';inp.focus();return}
+ if(!name){msg.textContent=$L`名前を入れてな`;inp.focus();return}
  if(badName(name)){msg.textContent=NGMSG;inp.focus();return}
  try{localStorage.setItem('tako-name',name)}catch(e){}
- $('olf').innerHTML='<p class="olmsg">ランキングを確かめ中…</p>';
+ $('olf').innerHTML=$L`<p class="olmsg">ランキングを確かめ中…</p>`;
  autoPost(sc,m);
 }
 async function board(m){
  boardTab=m;
- card.innerHTML=`<h1>ランキング</h1>
- <div class="nav tabs"${Object.keys(BOARD).length<2?' hidden':''}>${Object.keys(BOARD).map(k=>`<button class="sm${k===m?' on':''}" data-act="board" data-m="${k}" aria-pressed="${k===m}">${k==='ura'?'ウラ屋台':'通常営業'}</button>`).join('')}</div>
- <p class="olmsg" id="olst">読み込み中…</p><ol class="olb" id="olb"></ol>
- <div class="nav"><button class="sm" data-act="home">メニュー</button></div>`;
+ card.innerHTML=`<h1>${$L`ランキング`}</h1>
+ <div class="nav tabs"${Object.keys(BOARD).length<2?' hidden':''}>${Object.keys(BOARD).map(k=>`<button class="sm${k===m?' on':''}" data-act="board" data-m="${k}" aria-pressed="${k===m}">${k==='ura'?$L`ウラ屋台`:$L`通常営業`}</button>`).join('')}</div>
+ <p class="olmsg" id="olst">${$L`読み込み中…`}</p><ol class="olb" id="olb"></ol>
+ <div class="nav"><button class="sm" data-act="home">${$L`メニュー`}</button></div>`;
  $('ov').hidden=false;card.scrollTop=0;
  try{
   const rows=await TGBoard.top(await fb(),BOARD[m]);
@@ -832,8 +835,8 @@ async function board(m){
   rows.forEach((v,i)=>{const d=v,li=document.createElement('li');
    if(d.id===sentId&&sentBoard===m)li.className='me';
    const n=document.createElement('span'),s=document.createElement('b'),k=document.createElement('i');
-   k.textContent=i+1;const nm=String(v.name||'').slice(0,10);n.textContent=badName(nm)?'（伏せた名前）':nm;s.textContent=yen(+v.score||0)+'円';li.append(k,n,s);ol.append(li)});
-  $('olst').textContent=!rows.length?'まだ誰も載ってへん。一番乗りしよ！':`上位${TOPN}人`;
+   k.textContent=i+1;const nm=String(v.name||'').slice(0,10);n.textContent=badName(nm)?$L`（伏せた名前）`:nm;s.textContent=$L`${yen(+v.score||0)}円`;li.append(k,n,s);ol.append(li)});
+  $('olst').textContent=!rows.length?$L`まだ誰も載ってへん。一番乗りしよ！`:$L`上位${TOPN}人`;
  }catch(e){if(boardTab===m&&$('olst'))$('olst').textContent=OFFLINE}
 }
 card.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='nmin'){e.preventDefault();setName();return}
@@ -842,26 +845,26 @@ card.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='nmin'){e.
 /* ---------- メニュー ---------- */
 function home(){setPlaying(false);
  const bi=rankIdx(S.total);
- card.innerHTML=`<h1>たこ焼き屋台</h1>
- <p>段位：${RANKS[bi][1]}／最高 ${yen(S.best)}円</p>
- <p class="who">名前：<b>${getName()?esc(getName()):'まだ決めてへん'}</b><button data-act="name">${getName()?'変える':'決める'}</button></p>
- <div class="stats"><div><small>所持金</small><b>${yen(S.coins)}</b></div><div><small>累計売上</small><b>${yen(S.total)}</b></div><div><small>実績</small><b>${ACH.filter(a=>S.ach[a[0]]).length}/${ACH.length}</b></div></div>
- <button class="go" data-act="play" data-m="normal">営業開始<small>60秒でどんだけ売れるか勝負や</small></button>
- <div class="nav"><button class="sm" data-act="dex">図鑑・実績</button><button class="sm" data-act="board" data-m="normal">ランキング</button></div>
- <div class="nav"><button class="sm" data-act="tut">遊び方を練習する</button><button class="sm" data-act="fest">お祭りにもどる</button></div>`;
+ card.innerHTML=`<h1>${$L`たこ焼き屋台`}</h1>
+ <p>${$L`段位：${RANKS[bi][1]}／最高 ${yen(S.best)}円`}</p>
+ <p class="who">${$L`名前：`}<b>${getName()?esc(getName()):$L`まだ決めてへん`}</b><button data-act="name">${getName()?$L`変える`:$L`決める`}</button></p>
+ <div class="stats"><div><small>${$L`所持金`}</small><b>${yen(S.coins)}</b></div><div><small>${$L`累計売上`}</small><b>${yen(S.total)}</b></div><div><small>${$L`実績`}</small><b>${ACH.filter(a=>S.ach[a[0]]).length}/${ACH.length}</b></div></div>
+ <button class="go" data-act="play" data-m="normal">${$L`営業開始`}<small>${$L`60秒でどんだけ売れるか勝負や`}</small></button>
+ <div class="nav"><button class="sm" data-act="dex">${$L`図鑑・実績`}</button><button class="sm" data-act="board" data-m="normal">${$L`ランキング`}</button></div>
+ <div class="nav"><button class="sm" data-act="tut">${$L`遊び方を練習する`}</button><button class="sm" data-act="fest">${$L`お祭りにもどる`}</button></div>`;
  $('ov').hidden=false;card.scrollTop=0;
 }
 function dex(){
- card.innerHTML=`<h1>図鑑・実績</h1><h2>具材</h2><div class="list">${ING.map(g=>{const ok=S.total>=g.u;
-  return`<div class="${ok?'':'off'}"><i class="dot ingdot" style="background-image:${ok?IMG[g.id].replace(/"/g,'&quot;'):'none'}"></i><span><b>${ok?g.n:'？？？'}</b>${ok?`${g.d}／焼いた数 ${S.cooked[g.id]||0}`:`累計売上${yen(g.u)}円で解禁`}</span></div>`}).join('')}</div>
- <h2>実績 ${ACH.filter(a=>S.ach[a[0]]).length}/${ACH.length}</h2><div class="list">${ACH.map(a=>`<div class="${S.ach[a[0]]?'':'off'}"><i class="dot" style="background:${S.ach[a[0]]?'var(--gold)':'#5a4636'}"></i><span><b>${a[1]}</b>${a[2]}</span></div>`).join('')}</div>
- <h2>段位（累計売上）</h2><div class="list">${RANKS.map((r,i)=>`<div class="${S.total>=r[0]?'':'off'}"><span><b>${r[1]}</b>累計${yen(r[0])}円〜</span></div>`).join('')}</div>
- <div class="nav"><button class="sm" data-act="home">もどる</button></div>`;
+ card.innerHTML=`<h1>${$L`図鑑・実績`}</h1><h2>${$L`具材`}</h2><div class="list">${ING.map(g=>{const ok=S.total>=g.u;
+  return`<div class="${ok?'':'off'}"><i class="dot ingdot" style="background-image:${ok?IMG[g.id].replace(/"/g,'&quot;'):'none'}"></i><span><b>${ok?g.n:'？？？'}</b>${ok?$L`${g.d}／焼いた数 ${S.cooked[g.id]||0}`:$L`累計売上${yen(g.u)}円で解禁`}</span></div>`}).join('')}</div>
+ <h2>${$L`実績 ${ACH.filter(a=>S.ach[a[0]]).length}/${ACH.length}`}</h2><div class="list">${ACH.map(a=>`<div class="${S.ach[a[0]]?'':'off'}"><i class="dot" style="background:${S.ach[a[0]]?'var(--gold)':'#5a4636'}"></i><span><b>${a[1]}</b>${a[2]}</span></div>`).join('')}</div>
+ <h2>${$L`段位（累計売上）`}</h2><div class="list">${RANKS.map((r,i)=>`<div class="${S.total>=r[0]?'':'off'}"><span><b>${r[1]}</b>${$L`累計${yen(r[0])}円〜`}</span></div>`).join('')}</div>
+ <div class="nav"><button class="sm" data-act="home">${$L`もどる`}</button></div>`;
  card.scrollTop=0;
 }
 card.addEventListener('click',e=>{
  const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act;
- if(a==='play'){const m=b.dataset.m;start(m)}else if(a==='name')nameCard();else if(a==='setname')setName();else if(a==='ad2x')watchAd(b);else if(a==='repost')autoPost(+b.dataset.sc,b.dataset.m);else if(a==='home')home();else if(a==='resume')resume();else if(a==='send')sendScore(b);else if(a==='board')board(b.dataset.m);else if(a==='quit')quit();else if(a==='psnd'){sndBtn.onclick();b.textContent='音：'+(S.mute?'OFF':'ON')}else if(a==='tut'){pend='normal';start('tut')}else if(a==='dex')dex();else if(a==='fest')location.href='../matsuri/';
+ if(a==='play'){const m=b.dataset.m;start(m)}else if(a==='name')nameCard();else if(a==='setname')setName();else if(a==='ad2x')watchAd(b);else if(a==='repost')autoPost(+b.dataset.sc,b.dataset.m);else if(a==='home')home();else if(a==='resume')resume();else if(a==='send')sendScore(b);else if(a==='board')board(b.dataset.m);else if(a==='quit')quit();else if(a==='psnd'){sndBtn.onclick();b.textContent=$L`音：${S.mute?'OFF':'ON'}`}else if(a==='tut'){pend='normal';start('tut')}else if(a==='dex')dex();else if(a==='fest')location.href='../matsuri/';
 });
 cfg={feverNeed:10};combo=0;topStep=0;boat=0;boatGold=[];
 buildGrid(12);setFire(50);drawBoat();

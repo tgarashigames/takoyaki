@@ -258,6 +258,7 @@ body.burn main,body.burn .today{animation:shake .5s linear 2}
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1055178121712040" crossorigin="anonymous"></script>
 </head>
 <body>
+<script src="lib/tg-lang.js"></script><script src="lib/top-lang.js"></script>
 <script>
 /* オープニング。そのブラウザではじめて開いたときだけ流す（見たら tg-op に印を残す）。URL に ?op を付けると何度でも見られる */
 (function(){
@@ -267,9 +268,9 @@ const PEP=window.TG_PEP='<svg class="pep" viewBox="0 0 120 300" aria-hidden="tru
 function play(){
  if(document.getElementById('op'))return;
  const d=document.createElement('div');d.id='op';
- const t1=[...'とうがらし'].map((c,i)=>`<i style="--i:${i}">${c}</i>`).join('');
+ const t1=[...$L`とうがらし`].map((c,i)=>`<i style="--i:${i}">${c}</i>`).join('');
  let sp='';for(let i=0;i<14;i++)sp+=`<b style="--a:${i*360/14+Math.random()*14|0}deg;--d:${110+Math.random()*120|0}px"></b>`;
- d.innerHTML=`<div class="red"></div><div class="stage" aria-hidden="true"><div class="ttl"><span class="t1">${t1}</span><span class="t2">GAMES</span>${PEP}<div class="sp">${sp}</div><span class="badge">ぜんぶ無料・登録なし</span></div></div><button class="skip" type="button">スキップ ▶</button>`;
+ d.innerHTML=`<div class="red"></div><div class="stage" aria-hidden="true"><div class="ttl"><span class="t1">${t1}</span><span class="t2">GAMES</span>${PEP}<div class="sp">${sp}</div><span class="badge">${$L`ぜんぶ無料・登録なし`}</span></div></div><button class="skip" type="button">${$L`スキップ ▶`}</button>`;
  document.body.prepend(d);
  const html=document.documentElement,ov=html.style.overflow;html.style.overflow='hidden';
  /* 赤の燃えひろがりは唐辛子の落ちた所から */
@@ -336,7 +337,7 @@ if(!still&&(force||!seen))play();
  </div>
 </footer>
 
-<script src="games.js"></script>
+<script src="games.js"></script><script src="lib/games-lang.js"></script>
 <script>
 /* ゲームの並べ方。元になる一覧は games.js */
 (function(){
@@ -367,7 +368,7 @@ const isEsc=g=>esca.items.some(x=>x.id===g.id);
    読むのは1件だけで、12時間は端末に残したものを使う（無料枠を使いすぎないため） ---------- */
 const PLAYS='https://firestore.googleapis.com/v1/projects/takoyaki-56a5a/databases/(default)/documents/stats/plays?key=AIzaSyDhXs5Cp8OtUlFDW64TVEruo1ig5EHnMiY';
 function popular(c){const l=games.filter(g=>g.live&&c&&c[g.id]>0).sort((a,b)=>c[b.id]-c[a.id]);
- return l.length>=4&&l.reduce((n,g)=>n+c[g.id],0)>=1000?{ids:l.slice(0,4).map(g=>g.id),note:'遊ばれた回数が多い順'}:window.TG_POPULAR||{ids:[]}}
+ return l.length>=4&&l.reduce((n,g)=>n+c[g.id],0)>=1000?{ids:l.slice(0,4).map(g=>g.id),note:$L`遊ばれた回数が多い順`}:window.TG_POPULAR||{ids:[]}}
 
 /* ---------- いちばん上：プレイ映像を横に送って選ぶ。よく遊ばれてるの順が先。1位だけは、映像（clip）がなくても写真で出す ---------- */
 const now=new Date(),dayNo=Math.floor((now-now.getTimezoneOffset()*6e4)/864e5);
@@ -375,8 +376,8 @@ const shot=g=>'img/play/'+g.id+'.webp';
 let fit=()=>{},ios=[];addEventListener('resize',()=>fit());
 function drawTop(p){const f=$('feed'),pl=$('plate'),rank=p.ids.filter(by),pool=[...rank.map(by),...games.filter(g=>!rank.includes(g.id))].filter((g,i)=>g.clip||(!i&&rank.length));
  ios.forEach(o=>o.disconnect());ios=[];
- f.innerHTML=pool.map((g,i)=>`<a class="sl" href="${esc(link(g.url))}"${ext} data-g="${esc(g.id)}" data-w="${i?'top_other':'top'}"><span class="mv"><img src="${esc(shot(g))}" alt=""${i>1?' loading="lazy"':''}><video muted playsinline loop preload="none" aria-hidden="true"></video></span><small${i?' style="visibility:hidden"':''}>いちばん遊ばれてる</small><b aria-label="${esc(g.title)}">${(g.big||[g.title]).map(t=>`<span>${esc(t)}</span>`).join('')}</b><p>${esc(g.lead||g.hook)}</p><span class="go">いますぐ遊ぶ</span></a>`).join('');
- pl.innerHTML=pool.map(g=>`<button type="button" aria-label="${esc(g.title)}の映像へ"><i></i></button>`).join('');
+ f.innerHTML=pool.map((g,i)=>`<a class="sl" href="${esc(link(g.url))}"${ext} data-g="${esc(g.id)}" data-w="${i?'top_other':'top'}"><span class="mv"><img src="${esc(shot(g))}" alt=""${i>1?' loading="lazy"':''}><video muted playsinline loop preload="none" aria-hidden="true"></video></span><small${i?' style="visibility:hidden"':''}>${$L`いちばん遊ばれてる`}</small><b aria-label="${esc(g.title)}">${(g.big||[g.title]).map(t=>`<span>${esc(t)}</span>`).join('')}</b><p>${esc(g.lead||g.hook)}</p><span class="go">${$L`いますぐ遊ぶ`}</span></a>`).join('');
+ pl.innerHTML=pool.map(g=>`<button type="button" aria-label="${$L`${esc(g.title)}の映像へ`}"><i></i></button>`).join('');
  const sl=[...f.children],pb=[...pl.children],max=()=>Math.min(74,innerHeight*.1);
  /* 題字は、枠の幅いっぱいの大きさにする */
  fit=()=>sl.forEach(a=>{const b=a.querySelector('b');b.style.fontSize='50px';const w=Math.max(...[...b.children].map(x=>x.offsetWidth));b.style.fontSize=Math.min(max(),Math.floor(50*(a.clientWidth-44)/w))+'px'});
@@ -389,8 +390,8 @@ function drawTop(p){const f=$('feed'),pl=$('plate'),rank=p.ids.filter(by),pool=[
  /* 鉄板のたこ焼き：押すとその映像へ。同じ玉を押しつづけると、くるっと返って、そのうち焦げる */
  pb.forEach((b,i)=>{let n=0;b.onclick=()=>{if(i===cur){b.classList.remove('turn');void b.offsetWidth;b.classList.add('turn');if(++n>=4){b.classList.add('koge');found('koge')}}else f.scrollTo({left:sl[i].offsetLeft,behavior:still?'auto':'smooth'})}})
  /* 下の欄：1位はいちばん上に出ているので、2位から。数字は射的の的で、撃つと倒れる */
- $('popNote').textContent=p.note||'';
- $('pop').innerHTML=rank.slice(1).map(by).map((g,i)=>`<li><button class="no" type="button" aria-label="${i+2}位"><span>${i+2}</span></button><a href="${esc(link(g.url))}"${ext} data-g="${esc(g.id)}" data-w="popular"><img src="${esc(shot(g))}" alt="" width="168" height="214"><b>${esc(g.title)}</b></a></li>`).join('');
+ $('popNote').textContent=$L(p.note||'');
+ $('pop').innerHTML=rank.slice(1).map(by).map((g,i)=>`<li><button class="no" type="button" aria-label="${$L`${i+2}位`}"><span>${i+2}</span></button><a href="${esc(link(g.url))}"${ext} data-g="${esc(g.id)}" data-w="popular"><img src="${esc(shot(g))}" alt="" width="168" height="214"><b>${esc(g.title)}</b></a></li>`).join('');
  $('pop').querySelectorAll('.no').forEach(b=>{b.onclick=()=>{if(b.classList.contains('hit'))return;found('mato');if(still)return;b.classList.add('hit');setTimeout(()=>b.classList.remove('hit'),3450)}})}
 {const old=jget('tg-plays'),t=+(old&&old.t)||0,first=popular(old&&old.c);drawTop(first);
  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>fit());
@@ -404,21 +405,21 @@ function drawTop(p){const f=$('feed'),pl=$('plate'),rank=p.ids.filter(by),pool=[
 
 /* ---------- 台紙 ---------- */
 const num=n=>Math.round(n).toLocaleString('ja-JP');
-const SAVE={takoyaki:['tako-save','円'],kingyo:['kingyo-save','点'],smartball:['smartball-save','点']},UNIT={batsu:'点',coaster:'点',chartsurf:'億',wrap:'秒',kotatsu:'秒',shateki:'発'};
-function mine(g){const s=SAVE[g.id];if(s){const b=+((jget(s[0])||{}).best)||0;return b?`ベスト${num(b)}${s[1]}`:''}
- const r=recs[g.id];if(!r||!r.plays)return'';return UNIT[g.id]&&r.best>0?`ベスト${num(r.best)}${UNIT[g.id]}`:`${r.plays}回遊んだ`}
+const SAVE={takoyaki:['tako-save',$L`円`],kingyo:['kingyo-save',$L`点`],smartball:['smartball-save',$L`点`]},UNIT={batsu:$L`点`,coaster:$L`点`,chartsurf:$L`億`,wrap:$L`秒`,kotatsu:$L`秒`,shateki:$L`発`};
+function mine(g){const s=SAVE[g.id];if(s){const b=+((jget(s[0])||{}).best)||0;return b?$L`ベスト${num(b)}${s[1]}`:''}
+ const r=recs[g.id];if(!r||!r.plays)return'';return UNIT[g.id]&&r.best>0?$L`ベスト${num(r.best)}${UNIT[g.id]}`:$L`${r.plays}回遊んだ`}
 const newest=games.filter(g=>g.live).map(g=>g.added||'').sort().pop(),fresh=newest&&(now-new Date(newest+'T00:00:00+09:00'))<14*864e5;
 $('bags').innerHTML=games.filter(g=>!isEsc(g)).map(g=>{const b=mine(g),
- pk=`<span class="pk">${g.live?`<img src="${esc(shot(g))}" alt="" width="480" height="500" loading="lazy">`:`<span style="display:grid;place-items:center;aspect-ratio:1/1.04;font:64px/1 var(--fude);color:var(--aka)">${esc(g.mark||g.title[0])}</span>`}<span class="nm">${esc(g.title)}</span><em>${esc(g.live?g.short||'':'準備中')}${b?`<i>${esc(b)}</i>`:''}</em></span>${fresh&&g.added===newest&&g.live?'<span class="new">新作</span>':''}`;
+ pk=`<span class="pk">${g.live?`<img src="${esc(shot(g))}" alt="" width="480" height="500" loading="lazy">`:`<span style="display:grid;place-items:center;aspect-ratio:1/1.04;font:64px/1 var(--fude);color:var(--aka)">${esc(g.mark||g.title[0])}</span>`}<span class="nm">${esc(g.title)}</span><em>${esc(g.live?g.short||'':$L`準備中`)}${b?`<i>${esc(b)}</i>`:''}</em></span>${fresh&&g.added===newest&&g.live?$L`<span class="new">新作</span>`:''}`;
  return `<li class="bag"><span class="str"></span>${g.live?`<a href="${esc(link(g.url))}"${ext} data-g="${esc(g.id)}" data-w="board">${pk}</a>`:`<a>${pk}</a>`}</li>`}).join('');
 
 /* ---------- 気分でえらぶ：ゲーム集は、それぞれひとつの遊びでそろえてある。tab が札、big がそのテーマ。中のゲームは power（無ければゲーム名）と写真で出す ---------- */
-const WORLD={real:{tab:'リアル',big:['ぜんぶ、','あるある。'],txt:'本当に起きる、ちいさな困りごと。',go:'リアルを見に行く'},
- dasshutsu:{tab:'脱出',big:['ぜんぶ、','脱出。'],txt:'じっくり解く、3Dの謎解き。',go:'扉の並ぶ廊下へ'},
- matsuri:{tab:'脳トレ',big:['ぜんぶ、','脳トレ。'],txt:'屋台ごとに、使う頭がちがう。',go:'祭りばやしへ行く'},
- yuenchi:{tab:'お絵かき',big:['ぜんぶ、','お絵かき。'],txt:'指で描いたものが、そのまま動き出す。',go:'ゆうやけ遊園地へ行く'}};
+const WORLD={real:{tab:$L`リアル`,big:[$L`ぜんぶ、`,$L`あるある。`],txt:$L`本当に起きる、ちいさな困りごと。`,go:$L`リアルを見に行く`},
+ dasshutsu:{tab:$L`脱出`,big:[$L`ぜんぶ、`,$L`脱出。`],txt:$L`じっくり解く、3Dの謎解き。`,go:$L`扉の並ぶ廊下へ`},
+ matsuri:{tab:$L`脳トレ`,big:[$L`ぜんぶ、`,$L`脳トレ。`],txt:$L`屋台ごとに、使う頭がちがう。`,go:$L`祭りばやしへ行く`},
+ yuenchi:{tab:$L`お絵かき`,big:[$L`ぜんぶ、`,$L`お絵かき。`],txt:$L`指で描いたものが、そのまま動き出す。`,go:$L`ゆうやけ遊園地へ行く`}};
 const LAMP='<svg viewBox="0 0 200 150" aria-hidden="true"><path d="M118 14h64v122h-64z" fill="#f3fff6"/><g class="run" fill="none" stroke="#f3fff6" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"><circle cx="78" cy="30" r="12" fill="#f3fff6" stroke="none"/><path d="M69 54 58 86" stroke-width="19"/><path d="M70 54 92 66 106 54M66 52 44 58 34 76"/><path d="M59 88 82 100 78 128M57 88 44 112 18 114"/></g></svg>';
-{const list=[...tops,...(esca.id?[esca]:[]),...rest],W=g=>WORLD[g.id]||{tab:g.title,big:[g.title],txt:g.hook,go:'見に行く'},box=$('worlds');
+{const list=[...tops,...(esca.id?[esca]:[]),...rest],W=g=>WORLD[g.id]||{tab:g.title,big:[g.title],txt:g.hook,go:$L`見に行く`},box=$('worlds');
  box.innerHTML=list.map(g=>{const w=W(g);return `<div class="world" data-w="${esc(g.id)}"${g===esca||g.id==='real'?'':` style="background-image:url('${esc(g.thumb)}')"`}>${g===esca?`<i class="lamp">${LAMP}${esc(g.title)}</i>`:`<i>${esc(g.title)}</i>`}<b>${w.big.map(t=>`<span>${esc(t)}</span>`).join('')}</b><p>${esc(w.txt)}</p><ul>${(g.items||[]).map(x=>`<li><a href="${esc(link(x.url))}"${ext} data-g="${esc(x.id)}" data-w="world"><img src="${esc(shot(x))}" alt="" width="480" height="542" loading="lazy"><strong>${esc(x.power||x.title)}</strong>${esc(x.power?x.title:(x.facts||[])[0]||x.short||'')}</a></li>`).join('')}</ul><a class="all" href="${esc(link(g.url))}"${ext} data-g="${esc(g.id)}" data-w="world"><u>${esc(w.go)}</u></a></div>`}).join('');
  $('tabs').innerHTML=list.map((g,i)=>`<button type="button"${i?'':' class="now"'} aria-pressed="${!i}">${esc(W(g).tab)}</button>`).join('');
  const tb=[...$('tabs').children],cd=[...box.children],at=c=>c.offsetLeft-cd[0].offsetLeft;
@@ -430,7 +431,8 @@ document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest
 
 /* ---------- お知らせ：更新履歴（updates.html）から新しい3件 ---------- */
 const ul=$('news');
-fetch('updates.html',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{
+/* 更新履歴は日本語だけなので、ほかの言葉の人には案内だけを出す */
+if(TGL.lang!=='ja')ul.hidden=true;else fetch('updates.html',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{
  const d=new DOMParser().parseFromString(t,'text/html'),items=[];
  d.querySelectorAll('main h2').forEach(h=>{let u=h.nextElementSibling;while(u&&u.tagName!=='UL'&&u.tagName!=='H2')u=u.nextElementSibling;
   if(u&&u.tagName==='UL')u.querySelectorAll(':scope>li').forEach(li=>items.push([h.textContent.trim(),li.textContent.trim()]))});
@@ -449,8 +451,8 @@ window.tgFound=found;window.tgAllFound=()=>NETA.every(k=>got[k]);
 
 /* 帯：いつもはゆっくり。触ると速くなって、変なことを言いだす */
 {const box=$('tape'),el=$('tapeIn'),h=now.getHours(),md=(now.getMonth()+1)*100+now.getDate();
- const hello=md>=101&&md<=103?'あけまして激辛':md===1224||md===1225?'メリー激辛クリスマス':md===1231?'年越しは唐辛子で':h<5?'まだ起きてるの？':h<11?'朝から辛口':h<17?'仕事中？ 音は出ないから大丈夫':'おつかれさま。1本だけ遊んでいこう';
- const calm=[hello,...games.map(g=>g.title)],mad=['止まらない','だれか止めて','店長に怒られる','目が回る','帯なのに','もう読めないでしょ','園長は今日もサボってる','あと1回だけ、を信じるな'];
+ const hello=md>=101&&md<=103?$L`あけまして激辛`:md===1224||md===1225?$L`メリー激辛クリスマス`:md===1231?$L`年越しは唐辛子で`:h<5?$L`まだ起きてるの？`:h<11?$L`朝から辛口`:h<17?$L`仕事中？ 音は出ないから大丈夫`:$L`おつかれさま。1本だけ遊んでいこう`;
+ const calm=[hello,...games.map(g=>g.title)],mad=[$L`止まらない`,$L`だれか止めて`,$L`店長に怒られる`,$L`目が回る`,$L`帯なのに`,$L`もう読めないでしょ`,$L`園長は今日もサボってる`,$L`あと1回だけ、を信じるな`];
  const set=a=>{const s=a.map(esc).join('<i>●</i>')+'<i>●</i>';el.innerHTML=s+s+(a===mad?s+s:'')};
  let x=0,v=still?0:46,run=0,w=0,last=0,wild=false;set(calm);
  const loop=t=>{const dt=Math.min(.05,(t-(last||t))/1000);last=t;v+=((wild?v:46)-v)*Math.min(1,dt*2);if(wild)v=Math.max(46,v-dt*260);
@@ -538,7 +540,7 @@ window.tgFound=found;window.tgAllFound=()=>NETA.every(k=>got[k]);
 
 /* 金魚：黒い水のなかを泳いでいる。近くを触ると逃げる */
 {const box=$('sumi'),F=[];const S='<svg viewBox="0 0 64 44" aria-hidden="true"><g class="tl"><path d="M23 21C12 4 2 4 1 8 8 13 9 17 7 21 9 26 8 31 1 37 6 41 14 37 23 23Z" fill="currentColor" opacity=".82"/></g><path d="M18 22C24 9 40 6 52 14 58 18 60 21 60 23 58 29 50 35 41 35 30 35 23 30 18 22Z" fill="currentColor"/><path d="M32 10C34 2 42 1 46 5L45 11Z" fill="currentColor"/><path d="M36 33L31 42 42 35Z" fill="currentColor"/><circle cx="51" cy="19" r="2.6" fill="#0d0807"/></svg>';
- for(let i=0;i<5;i++){const e=document.createElement('button');e.type='button';e.tabIndex=-1;e.className='fish'+(i===3?' k':'');e.setAttribute('aria-label','金魚');e.innerHTML=S;box.prepend(e);const o={e,x:.12+.19*i,y:.1+.19*i,h:i%2?Math.PI:0,s:18+i*5,b:0,z:[1,.72,1.15,.85,.65][i]};F.push(o)}
+ for(let i=0;i<5;i++){const e=document.createElement('button');e.type='button';e.tabIndex=-1;e.className='fish'+(i===3?' k':'');e.setAttribute('aria-label',$L`金魚`);e.innerHTML=S;box.prepend(e);const o={e,x:.12+.19*i,y:.1+.19*i,h:i%2?Math.PI:0,s:18+i*5,b:0,z:[1,.72,1.15,.85,.65][i]};F.push(o)}
  const place=()=>{const W=box.clientWidth,H=box.clientHeight;F.forEach(o=>{if(o.x<=1&&!o.ok){o.x*=W;o.y*=H;o.ok=1}const c=Math.cos(o.h);o.e.style.transform=`translate(${(o.x-32).toFixed(1)}px,${(o.y-22).toFixed(1)}px) scale(${(c<0?-1:1)*o.z},${o.z}) rotate(${(Math.asin(Math.sin(o.h))*57.3*.6).toFixed(1)}deg)`})};
  place();let run=0,last=0;
  const loop=t=>{const dt=Math.min(.04,(t-(last||t))/1000);last=t;const W=box.clientWidth,H=box.clientHeight;F.forEach((o,i)=>{o.b*=Math.exp(-dt*1.7);const v=o.s+o.b*430;o.h+=Math.sin(t/1700+i*2.1)*.35*dt;
@@ -549,7 +551,7 @@ window.tgFound=found;window.tgAllFound=()=>NETA.every(k=>got[k]);
  box.addEventListener('pointerdown',e=>{const r=box.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;F.forEach(o=>{const d=Math.hypot(o.x-x,o.y-y);if(d<110){o.h=Math.atan2(o.y-y,o.x-x);o.b=1;if(d<44)found('kingyo')}})},{passive:true})}
 
 /* 園長：毎日ちがう小袋の後ろから、頭だけ出している */
-{const li=document.querySelectorAll('#bags .bag'),n=Math.min(9,li.length);if(n){const e=document.createElement('button');e.type='button';e.className='encho';e.setAttribute('aria-label','だれかの頭');
+{const li=document.querySelectorAll('#bags .bag'),n=Math.min(9,li.length);if(n){const e=document.createElement('button');e.type='button';e.className='encho';e.setAttribute('aria-label',$L`だれかの頭`);
  e.style.setProperty('--ex',(dayNo%2?-62:16)+'px');
  e.innerHTML='<svg viewBox="0 0 46 52" aria-hidden="true"><path d="M8 20h30" stroke="#1b1411" stroke-width="5" stroke-linecap="round"/><rect x="13" y="3" width="20" height="17" fill="#1b1411"/><rect x="13" y="14" width="20" height="4" fill="#e62e1e"/><rect x="11" y="21" width="24" height="28" rx="9" fill="#f6c9a0" stroke="#1b1411" stroke-width="2.5"/><path d="M9 26q-3 5 2 9M37 26q3 5-2 9" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="18.5" cy="31" r="2.2"/><circle cx="27.5" cy="31" r="2.2"/></svg>';
  li[(dayNo*5+2)%n].prepend(e);
@@ -558,10 +560,10 @@ window.tgFound=found;window.tgAllFound=()=>NETA.every(k=>got[k]);
 /* ×：触ると逃げる。3回目であきらめて、確認の小窓を出してくる */
 {const b=$('batsu');let n=0,x=0;
  b.onclick=()=>{n++;if(n<3){const w=$('board').clientWidth-60;x=x<w*.4?w*(.55+Math.random()*.4):w*Math.random()*.3;b.style.transform=`translateX(${-x}px) rotate(${n%2?-14:14}deg)`;return}
-  n=0;b.hidden=true;found('batsu');const mk=(i)=>{const d=document.createElement('div');d.className='win';d.setAttribute('role','dialog');d.setAttribute('aria-label','確認');
+  n=0;b.hidden=true;found('batsu');const mk=(i)=>{const d=document.createElement('div');d.className='win';d.setAttribute('role','dialog');d.setAttribute('aria-label',$L`確認`);
    d.style.left=Math.max(8,innerWidth/2-130+i*14)+'px';d.style.top=innerHeight*.28+i*34+'px';
-   const Q=['本当に閉じますか？','本当の本当に？','では、最後にひとつだけ'],A=[['はい','はい'],['はい','いいえ'],['遊ぶ','閉じる']];
-   d.innerHTML=`<div>確認<button type="button" aria-label="閉じる">×</button></div><p>${Q[i]}</p><footer><button type="button">${A[i][0]}</button><button type="button">${A[i][1]}</button></footer>`;
+   const Q=[$L`本当に閉じますか？`,$L`本当の本当に？`,$L`では、最後にひとつだけ`],A=[[$L`はい`,$L`はい`],[$L`はい`,$L`いいえ`],[$L`遊ぶ`,$L`閉じる`]];
+   d.innerHTML=`<div>${$L`確認`}<button type="button" aria-label="${$L`閉じる`}">×</button></div><p>${Q[i]}</p><footer><button type="button">${A[i][0]}</button><button type="button">${A[i][1]}</button></footer>`;
    const kill=()=>{document.querySelectorAll('.win').forEach(w=>w.remove());setTimeout(()=>{b.hidden=false;b.style.transform='';x=0},4000)};
    const bs=d.querySelectorAll('button');bs[0].onclick=kill;
    bs[1].onclick=()=>{if(i<2)mk(i+1);else{const g=by('batsu');kill();if(g){const a=document.createElement('a');a.href=link(g.url);if(PREVIEW){a.target='_blank';a.rel='noopener'}a.click()}}};
@@ -595,12 +597,12 @@ window.tgFound=found;window.tgAllFound=()=>NETA.every(k=>got[k]);
 <script>
 /* シェアのボタン。どこで開いても本番の住所を広める。スマホで使えるときは「ほかのアプリ」（端末の共有）も出す */
 (function(){
-const URL_='https://tgarashigames.com/',TEXT='ブラウザですぐ遊べる、ちょっと辛口のミニゲーム｜とうがらしGAMES';
+const URL_='https://tgarashigames.com/',TEXT=$L`ブラウザですぐ遊べる、ちょっと辛口のミニゲーム｜とうがらしGAMES`;
 const q=encodeURIComponent;
 document.getElementById('shX').href='https://x.com/intent/tweet?text='+q(TEXT)+'&url='+q(URL_)+'&via=tgarashigames';
 document.getElementById('shLine').href='https://social-plugins.line.me/lineit/share?url='+q(URL_)+'&text='+q(TEXT);
 const cp=document.getElementById('shCopy'),lab=cp.querySelector('span');let t;
-const done=ok=>{lab.textContent=ok?'コピーしました':'コピーできませんでした';cp.classList.toggle('done',ok);clearTimeout(t);t=setTimeout(()=>{lab.textContent='リンクをコピー';cp.classList.remove('done')},2000)};
+const done=ok=>{lab.textContent=ok?$L`コピーしました`:$L`コピーできませんでした`;cp.classList.toggle('done',ok);clearTimeout(t);t=setTimeout(()=>{lab.textContent=$L`リンクをコピー`;cp.classList.remove('done')},2000)};
 const old=()=>{const a=document.createElement('textarea');a.value=URL_;a.setAttribute('readonly','');a.style.cssText='position:fixed;opacity:0;top:0';document.body.appendChild(a);a.select();
  let ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();done(ok)};
 cp.addEventListener('click',()=>{if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(URL_).then(()=>done(true),old);else old()});
@@ -689,7 +691,7 @@ function frame(now){
   cx.restore();
   if(st>.85&&st<2){const a=Math.min(1,(st-.85)/.12)*Math.max(0,Math.min(1,(1.95-st)/.4)),s=Math.min(W*.24,150)*(1+Math.max(0,.98-st)*2);
    cx.save();cx.globalAlpha=a;cx.translate(W/2,H*.45);cx.rotate(-.08);cx.font=s+'px "Dela Gothic One",sans-serif';cx.textAlign='center';cx.textBaseline='middle';
-   cx.lineJoin='round';cx.lineWidth=s*.12;cx.strokeStyle='#1b1411';cx.strokeText('激辛!!',0,0);cx.fillStyle='#fff';cx.fillText('激辛!!',0,0);cx.restore()}
+   cx.lineJoin='round';cx.lineWidth=s*.12;cx.strokeStyle='#1b1411';cx.strokeText($L`激辛!!`,0,0);cx.fillStyle='#fff';cx.fillText($L`激辛!!`,0,0);cx.restore()}
   if(st>1.05&&st<1.25){cx.fillStyle='rgba(255,250,220,'+(still?.3:(1-(st-1.05)/.2)*.9)+')';cx.fillRect(0,0,W,H)}
   if(st>2.1){state='idle';parts=[];combo=0;document.body.classList.remove('burn')}
  }

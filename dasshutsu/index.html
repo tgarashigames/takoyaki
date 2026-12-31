@@ -129,7 +129,7 @@ footer.foot{margin-top:0;background:#26241e;border-image:linear-gradient(#1a2b23
  <div>&copy; 2026 とうがらしGAMES</div>
 </div></footer>
 
-<script src="games.js"></script>
+<script src="games.js"></script><script src="lib/tg-lang.js"></script><script src="lib/games-lang.js"></script><script src="dasshutsu/lang.js"></script>
 <script>
 /* 扉は games.js の dasshutsu の items から自動で並ぶ。新しい脱出ゲームは games.js に1つ足すだけで、ここにもトップにも出る。
    絵は img/play/<id>.webp。扉の見た目を変えたいときは、上の .leaf.<id> に書き足す（無ければ鉄の扉になる） */
@@ -138,16 +138,16 @@ footer.foot{margin-top:0;background:#26241e;border-image:linear-gradient(#1a2b23
  const items=((window.TG_GAMES||[]).find(g=>g.id==='dasshutsu')||{items:[]}).items;
  let recs={};try{recs=(JSON.parse(localStorage.getItem('tg-records')||'null')||{}).games||{}}catch(e){}
  const best=g=>{const r=recs[g.id];return r&&r.best!=null?+r.best:null};
- const time=s=>{s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return (h?h+'時間':'')+(h||m?m+'分':'')+s%60+'秒'};
+ const time=s=>{s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?$L`${h}時間${m}分${s%60}秒`:m?$L`${m}分${s%60}秒`:$L`${s%60}秒`};
  const hall=document.getElementById('hall');
  hall.innerHTML=items.map(g=>{const b=best(g);
   return `<li class="room${b!=null?' out':''}"><div class="in"><a class="door" href="${esc(g.url)}" data-g="${esc(g.id)}" tabindex="-1" aria-hidden="true"><span class="view"><img src="img/play/${esc(g.id)}.webp" alt="" width="480" height="542"></span><span class="leaf ${esc(g.id)}"></span></a>
   <div class="info"><h2 class="plate">${(g.big||[g.title]).map(t=>`<span>${esc(t)}</span>`).join('')}</h2><p>${esc(g.lead||g.hook)}</p>
-  <ul class="facts">${(g.facts||[]).map(f=>`<li>${esc(f)}</li>`).join('')}<li class="st">${b!=null?`脱出ずみ　最短${time(b)}`:'まだ出られていない'}</li></ul>
-  <a class="enter" href="${esc(g.url)}" data-g="${esc(g.id)}" aria-label="${esc(g.title)}であそぶ">扉をあける</a></div></div><div class="spill"></div></li>`}).join('');
+  <ul class="facts">${(g.facts||[]).map(f=>`<li>${esc(f)}</li>`).join('')}<li class="st">${b!=null?$L`脱出ずみ　最短${time(b)}`:$L`まだ出られていない`}</li></ul>
+  <a class="enter" href="${esc(g.url)}" data-g="${esc(g.id)}" aria-label="${$L`${esc(g.title)}であそぶ`}">${$L`扉をあける`}</a></div></div><div class="spill"></div></li>`}).join('');
  /* 誘導灯の人は、脱出した数だけ出口に近づく。ぜんぶ脱出すると、もういない */
  const n=items.filter(g=>best(g)!=null).length,all=items.length;
- document.getElementById('count').textContent=n===0?`${all}つの扉が、あなたを待っている`:n<all?`${all}つの扉のうち、${n}つから脱出した`:'ぜんぶの扉から脱出した';
+ document.getElementById('count').textContent=n===0?$L`${all}つの扉が、あなたを待っている`:n<all?$L`${all}つの扉のうち、${n}つから脱出した`:$L`ぜんぶの扉から脱出した`;
  const run=document.getElementById('run');
  if(all&&n===all)run.style.display='none';else run.style.transform=`translateX(${-8+n/all*34}px)`;
  /* 扉が開いてから、中へ入る */
