@@ -45,6 +45,7 @@ p,h1{word-break:auto-phrase;text-wrap:balance}h1{font-size:clamp(28px,7.6vw,44px
 #hint p{color:#f1e8d8}
 #end{background:linear-gradient(rgba(12,9,10,0) 58%,rgba(12,9,10,.86) 84%);padding-bottom:6vh}
 @media(max-height:700px){#end{background:linear-gradient(rgba(12,9,10,0) 44%,rgba(12,9,10,.9) 74%);padding-bottom:4vh}#eh{font-size:22px;margin-bottom:4px}}
+@media(max-height:560px) and (min-aspect-ratio:1/1){#end>div{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);column-gap:20px;align-items:center;width:min(100%,920px)}#end>div>*{grid-column:2}#end>div>#escImg{grid-column:1;grid-row:1/span 8;width:100%!important;margin:0!important}}
 #page{position:fixed;inset:0;display:grid;place-items:center;padding:60px 26px 90px;pointer-events:none;background:rgba(9,7,5,.66)}
 #page>div{max-width:30em}#page p{margin:0 0 1.5em;color:#f3e6cb;font-size:clamp(16px,4.4vw,20px);line-height:2;text-wrap:pretty}#page p:last-child{margin:0}#page b{color:#ffd48c;font-weight:700}#page .f{color:rgba(243,230,203,.42)}
 </style></head><body>
@@ -54,7 +55,8 @@ p,h1{word-break:auto-phrase;text-wrap:balance}h1{font-size:clamp(28px,7.6vw,44px
 <div id="bar"><button id="bhint">ヒント</button><button id="bmute" aria-pressed="false">音を消す</button><button id="bre">最初から</button></div>
 <div id="title" class="veil"><div><h1>瓶の中の、<br>この部屋</h1><div class="row"><button id="start" class="main" disabled>読み込み中</button><button id="fresh" hidden>はじめから</button></div><p class="site"><a href="https://tgarashigames.com/dasshutsu/">ほかの脱出ゲームを見る</a></p></div></div>
 <div id="hint" class="veil" hidden><div role="dialog" aria-label="ヒント"><p id="ht"></p><div class="row"><button id="hmore">次のヒント</button><button id="hclose" class="main">戻る</button></div></div></div>
-<div id="end" class="veil" hidden><div><h1 id="eh"></h1><p><span id="et"></span><span id="ec" hidden></span></p><div class="row"><button id="share" class="main">Xにシェア</button><button id="again">もう一度遊ぶ</button></div><p class="site"><a href="https://tgarashigames.com/dasshutsu/">ほかの脱出ゲームを見る</a></p></div></div>
+<div id="end" class="veil" hidden><div><canvas id="escImg" width="1200" height="675" role="img" aria-label="脱出の絵" hidden style="display:block;width:min(100%,520px);height:auto;margin:0 auto 14px;border-radius:4px;box-shadow:0 6px 18px rgba(0,0,0,.6)"></canvas><h1 id="eh"></h1><p><span id="et"></span><span id="ec" hidden></span></p><div class="row"><button id="share" class="main">Xにシェア</button><button id="again">もう一度遊ぶ</button></div><p class="site"><a href="https://tgarashigames.com/dasshutsu/">ほかの脱出ゲームを見る</a></p></div></div>
+<script src="../lib/tg-escape.js?v=20261231b"></script>
 <script src="../lib/tg-record.js" data-home="tl"></script>
 <script src="../lib/tg-lang.js"></script>
 <script src="lang.js"></script>

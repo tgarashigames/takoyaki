@@ -86,6 +86,7 @@ ruby{ruby-align:center}rt{font-size:.56em;line-height:1.1;letter-spacing:0;font-
 .col{display:grid;gap:10px;margin-top:12px}.col>*{width:100%}a.btn{display:grid;place-items:center;text-decoration:none;color:var(--ink);background:var(--glass);border:1px solid rgba(233,183,101,.45);border-radius:4px;min-height:44px;padding:6px 16px}.site{margin:14px 0 0!important}.site a,.link{color:var(--dim);background:none;border:0;font:inherit;font-size:15px;min-height:44px;display:inline-grid;place-items:center;text-decoration:underline;text-underline-offset:4px;padding:0 12px}#menuB{display:grid;place-items:center;padding:0;width:44px}#top>div{display:flex;gap:8px}
 </style>
 <div id="load" role="status"><div><i></i><p id="loadT">読み込んでいます</p><b><s id="loadB"></s></b></div></div>
+<script src="../lib/tg-escape.js?v=20261231b"></script>
 <script src="../lib/tg-record.js" data-home="tl" data-home-play="#title[hidden]"></script>
 <div id="title" class="veil"><div>
 <h1>影だけの美術館</h1>
@@ -147,7 +148,7 @@ ruby{ruby-align:center}rt{font-size:.56em;line-height:1.1;letter-spacing:0;font-
 二　空の額
 三　今夜の夜警</p></div>
 <div class="row"><button id="next5" class="main">第五室へ進む</button><button id="replay4">もう一度遊ぶ</button></div><p class="site"><button class="link" data-go="title">タイトルに戻る</button></p></div></div>
-<div id="end5" class="veil" hidden><div class="card" role="dialog" aria-label="終わり"><h3>影だけの美術館</h3><p>今夜の夜警は、あなた。</p><p id="et5"></p>
+<div id="end5" class="veil" hidden><div class="card" role="dialog" aria-label="終わり"><canvas id="escImg" width="1200" height="675" role="img" aria-label="脱出の絵" style="display:block;width:100%;height:auto;margin:0 0 16px;border-radius:4px"></canvas><h3>影だけの美術館</h3><p>今夜の夜警は、あなた。</p><p id="et5"></p>
 <div class="row"><button id="toOne" class="main">見回りを始める</button><button id="replay5">灯の間をもう一度</button></div><div class="col"><button data-go="title">タイトルに戻る</button><a class="btn" data-go="site" href="https://tgarashigames.com/">とうがらしGAMESへ戻る</a></div></div></div>
 
 <script src="../lib/tg-lang.js"></script>
@@ -486,7 +487,8 @@ async function opening(){film=true;skip=false;busy=true;playing=false;$('title')
  brim(0);$('skip').hidden=true;playing=true;layout();const f0=FP.f,A=FP.p.clone(),B=FP.l.clone();const s0=skip;await cue(s0?.01:3,k=>{const e=ease(k);FP.p.lerpVectors(A,base,e);FP.l.lerpVectors(B,V(0,base.y,WALL),e);FP.f=f0+(40-f0)*e});$('dark').style.opacity=0;film=null;FP.f=58;cam.fov=40;layout();busy=false}
 
 /* the ring closes: the fifth room opens on the first */
-async function ending(){try{window.TG&&rec.finish(Math.round(secs))}catch(e){}let two;$('dark').style.opacity=1;try{if(!rooms[2])rooms[2]=(await import('./ch2.js')).default(KIT);two=rooms[2]}catch(e){console.error(e)}
+let escK=null;
+async function ending(){try{window.TG&&rec.finish(Math.round(secs))}catch(e){}try{escK=window.TGEscape?TGEscape.start('kage'):null}catch(e){}let two;$('dark').style.opacity=1;try{if(!rooms[2])rooms[2]=(await import('./ch2.js')).default(KIT);two=rooms[2]}catch(e){console.error(e)}
  bgm.stop(2);film='end';skip=false;busy=true;playing=false;KIT.chrome(false);$('skip').hidden=false;C2=null;st=7;turn=3;lev=true;stare=false;sync();th=ths=2.13;statue.rotation.y=th;twin.visible=false;solid(statue,marble,0);digits.material.opacity=0;shards.visible=false;key.visible=false;layout();
  const e0=1,mc=moon.color.clone(),mi=moon.intensity,man=two?.man,from=man?.parent,dark=(v,d)=>{const a=+$('dark').style.opacity;return cue(d,k=>$('dark').style.opacity=a+(v-a)*k)},foot=()=>footfall();
  const go=(p,l,d,n=0,f=FP.f)=>{const a=FP.p.clone(),b=FP.l.clone(),s0=FP.s,f0=FP.f;let c=0;const P=V(...p),Q=V(...l);return cue(d,k=>{const e=ease(k);FP.p.lerpVectors(a,P,e);FP.l.lerpVectors(b,Q,e);FP.f=f0+(f-f0)*e;FP.s=s0+n*Math.PI*2*e;if(!skip&&Math.floor(e*n)>c){c=Math.floor(e*n);foot()}})};
@@ -505,7 +507,7 @@ async function ending(){try{window.TG&&rec.finish(Math.round(secs))}catch(e){}le
  bgm.stop(.03);const e1=R.toneMappingExposure;if(!skip)sfx('flicker');await cue(1.35,k=>R.toneMappingExposure=e1*(1-flutter(k)));if(!skip)sfx('boom');await cue(.7);solid(statue,marble,0);th=ths=Math.PI;FP.p.set(.4,2.6,8.4);FP.l.set(.25,2.35,WALL);FP.f=40;if(man){man.position.set(2.2,0,1.6);man.rotation.y=1.57}await cue(.5,k=>R.toneMappingExposure=e1*(.03+.97*k));await cue(.8);if(man){await cue(.7,k=>man.rotation.y=1.57-3.4*ease(k))}
  say($L`女神がいるはずの台座。影だけが壁に立っている。`);await cue(4);await walk([1.05,0,1.0],1.8,3,.36);say($L`その手が、影に触れる。`);await cue(1.4);await cue(3,k=>{th=Math.PI-1.9*ease(k)});say($L`最初にそうしたのも、自分だった。`);await cue(3.8);await dark(1,2);
  if(man){man.remove(face);two.wM.color.setHex(man.userData.c);two.wM.metalness=man.userData.m;two.manLight.intensity=0;from?.add(man);man.visible=false;two.gait.value.set(0,0,0);two.wM.envMapIntensity=1}
- scene.userData.pane.color.set('#fff');moon.color.copy(mc);moon.intensity=mi;R.toneMappingExposure=1;door.rotation.y=0;st=0;th=Math.PI;sync();$('skip').hidden=true;film=null;cam.fov=40;layout();$('dark').style.opacity=0;busy=false;ch=5;try{localStorage.setItem(SAVE,JSON.stringify({st:0,secs:0,seen:['list']}))}catch(e){}old=null;{let n=1;try{n=+(localStorage.getItem('shadow-museum-laps')||0)+1;localStorage.setItem('shadow-museum-laps',n)}catch(e){}$('et5').textContent=$L`${n<9?$L`一二三四五六七八`[n-1]:n}周目の夜が、終わった。`}bgm.play('coda');$('end5').hidden=false;$('toOne').focus()}
+ scene.userData.pane.color.set('#fff');moon.color.copy(mc);moon.intensity=mi;R.toneMappingExposure=1;door.rotation.y=0;st=0;th=Math.PI;sync();$('skip').hidden=true;film=null;cam.fov=40;layout();$('dark').style.opacity=0;busy=false;ch=5;try{localStorage.setItem(SAVE,JSON.stringify({st:0,secs:0,seen:['list']}))}catch(e){}old=null;{let n=1;try{n=+(localStorage.getItem('shadow-museum-laps')||0)+1;localStorage.setItem('shadow-museum-laps',n)}catch(e){}$('et5').textContent=$L`${n<9?$L`一二三四五六七八`[n-1]:n}周目の夜が、終わった。`}bgm.play('coda');$('end5').hidden=false;if(escK)TGEscape.paint($('escImg'),escK);$('toOne').focus({preventScroll:true})}
 
 /* ---------- later rooms live in their own files and borrow this kit ---------- */
 let C2=null,ch=1;const rooms={},NAME={2:$L`楽器の間`,3:$L`時計の間`,4:$L`肖像の間`,5:$L`灯の間`};

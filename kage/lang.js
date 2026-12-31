@@ -2,6 +2,7 @@
    決めた呼び方: 夜警=야경꾼 / night guard、灯=등불 / light（道具は lamp）、女神=여신 / goddess、見回り=순찰 / rounds */
 if (window.TGL) { const N = (k) => '一二三四五六七八'.indexOf(k) + 1 || +k, nth = (k) => { const n = N(k), a = n % 100, b = n % 10; return n + (a > 10 && a < 14 ? 'th' : b === 1 ? 'st' : b === 2 ? 'nd' : b === 3 ? 'rd' : 'th'); };
 TGL.add({
+  '脱出の絵': ['탈출 그림', 'Escape picture'],
   // 題名と操作
   '影だけの美術館': ['그림자만 남은 미술관', 'The Museum of Shadows'],
   '展示品は消え、影だけが残った。': ['전시품은 사라지고 그림자만 남았다.', 'The exhibits are gone. Only their shadows remain.'],

@@ -2,6 +2,7 @@
 if (window.TGL) { const en1 = (n) => { const a = n % 100, b = n % 10; return n.toLocaleString('en-US') + (a > 10 && a < 14 ? 'th' : b === 1 ? 'st' : b === 2 ? 'nd' : b === 3 ? 'rd' : 'th'); };
 const nth = (v) => en1(+String(v).replace(/\D/g, ''));
 TGL.add({
+  '脱出の絵': ['탈출 그림', 'Escape picture'],
   '読み込み中 {0}%': ['불러오는 중 {0}%', 'Loading {0}%'], '読み込み中': ['불러오는 중', 'Loading'], 'もう一度読み込む': ['다시 불러오기', 'Reload'],
   'つづきから': ['이어서 하기', 'Continue'], 'はじめる': ['시작하기', 'Start'], 'はじめから': ['처음부터', 'Start over'], '最初から': ['처음부터', 'Restart'],
   '戻る': ['돌아가기', 'Back'], 'ヒント': ['힌트', 'Hint'], '次のヒント': ['다음 힌트', 'Next hint'], 'もう一度遊ぶ': ['다시 하기', 'Play again'],
