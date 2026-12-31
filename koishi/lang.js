@@ -10,6 +10,7 @@ TGL.add({
   '{0}秒': ['{0}초', '{0}s'],
   '待ち合わせまで、あと{0}歩': ['약속 장소까지 {0}걸음', n => `${st(n)} to go`],
   '道が傾いている。<br>低いほうへ転がるので、逆に傾けて支える。': ['길이 기울었다.<br>낮은 쪽으로 굴러가니 반대로 기울여 버티세요.', 'The road slants.<br>The pebble rolls downhill, so tilt the other way.'],
+  '左に傾く': ['왼쪽으로 기울어요', 'Tilts left'], '右に傾く': ['오른쪽으로 기울어요', 'Tilts right'], '前に傾く': ['앞으로 기울어요', 'Tilts forward'], '後ろに傾く': ['뒤로 기울어요', 'Tilts back'],
   '下り坂。': ['내리막길.', 'Downhill.'], '段差。': ['턱.', 'A bump.'],
   '靴に、小石が入った。<br>指を動かすと、靴が傾く。<br>離すと、踏む。': ['신발에 돌멩이가 들어갔다.<br>손가락을 움직이면 신발이 기울어요.<br>떼면 밟습니다.', 'There’s a pebble in your shoe.<br>Drag to tilt the shoe.<br>Let go to step down.'],
   '軽くたたくと、つま先をトントン。': ['가볍게 두드리면 발끝을 톡톡.', 'Tap to knock your toe on the ground.'],
