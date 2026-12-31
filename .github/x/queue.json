@@ -708,7 +708,7 @@
    "text": "今年の謝罪は今年のうちに\n\n練習用に、空から土下座するゲーム置いときます\n\ntgarashigames.com/dogeza/\n\n#個人開発 #個人開発者と繋がりたい",
    "media": "img/play/dogeza.mp4",
    "only": "2026-12-31",
-   "qt": "今年の分の謝罪も、もう受け付けてます"
+   "qt": null
   },
   {
    "id": "r-03",
@@ -1496,24 +1496,6 @@
    "media": "img/play/dogeza.mp4"
   },
   {
-   "id": "k-23",
-   "audience": "new",
-   "pattern": "一文ゲーム",
-   "game": "takoyaki",
-   "hooks": [
-    "全部いっぺんに焼けるたこ焼き屋のゲームを作りました。",
-    "たこ焼き忙しい",
-    "全部同時に焼ける",
-    "60秒で閉店",
-    "たこ焼き屋の人すごい"
-   ],
-   "pick": 0,
-   "why": "忙しさを文句っぽく言う",
-   "text": "全部いっぺんに焼けるたこ焼き屋のゲームを作りました。\n\n60秒で閉店します。\n\ntgarashigames.com/takoyaki/\n\n#個人開発 #個人開発者と繋がりたい",
-   "media": "img/play/takoyaki.mp4",
-   "qt": "団体さんが24個頼んできます。鉄板、12個しか焼けないのに"
-  },
-  {
    "id": "k-04",
    "audience": "new",
    "pattern": "ふざけ",
@@ -1615,6 +1597,12 @@
    "only": "2027-01-05 21:00",
    "text": "お札を入れても入れても戻ってくるゲームを作りました。\n\n自販機でもできます。\n\ntgarashigames.com/osatsu/\n\n#個人開発 #個人開発者と繋がりたい",
    "media": "img/play/osatsu.mp4"
+  },
+  {
+   "id": "s-28",
+   "only": "2027-01-06 13:00",
+   "text": "たこ焼きを12個いっぺんに焼くゲームを作りました。\n\n60秒で閉店します。\n\ntgarashigames.com/takoyaki/\n\n#個人開発 #個人開発者と繋がりたい",
+   "media": "img/play/takoyaki.mp4"
   },
   {
    "id": "s-12",
