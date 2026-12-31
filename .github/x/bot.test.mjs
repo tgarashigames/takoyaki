@@ -11,7 +11,10 @@ import { fileURLToPath } from 'node:url';
 import * as L from './lib.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const CFG = JSON.parse(fs.readFileSync(path.join(HERE, 'config.json')));
+// 本番の設定で止めていても、テストは動かした状態で確かめる
+const CFG = { ...JSON.parse(fs.readFileSync(path.join(HERE, 'config.json'))), enabled: true };
+const CFG_FILE = path.join(os.tmpdir(), `cfg-on-${process.pid}.json`);
+fs.writeFileSync(CFG_FILE, JSON.stringify(CFG));
 const jst = s => Date.parse(`${s}:00+09:00`);
 const iso = ms => new Date(ms).toISOString();
 const item = (id, more = {}) => ({
@@ -78,7 +81,7 @@ async function world({ posts = many(30), asks = [], channel = {}, fail = {} } = 
     const c = spawn(process.execPath, [path.join(HERE, 'bot.mjs'), cmd], {
       env: {
         PATH: process.env.PATH, BUFFER_API_BASE: base, BUFFER_UPLOAD_BASE: base, GITHUB_API_URL: base, GITHUB_REPOSITORY: 'o/r', GITHUB_TOKEN: 't',
-        X_QUEUE: qf, X_NOW: iso(s.now), BUFFER_API_KEY: 'key', NO_PROXY: '*', ...env,
+        X_QUEUE: qf, X_CONFIG: CFG_FILE, X_NOW: iso(s.now), BUFFER_API_KEY: 'key', NO_PROXY: '*', ...env,
       },
     });
     let o = '';
