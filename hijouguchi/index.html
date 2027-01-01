@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>非常口の人、足が下がっています</title>
+<meta name="claude:search" content="スマホで遊ぶ短いゲームの試作。夜の廊下の非常口の看板の中に、緑のスーツの本物の人が立っていて、点検の人が明かりを向ける直前に、足と手を引っぱって元の角度へ戻す。登場する人は全員しゃべる。A deadpan, fully voiced 3D game: a real person works inside the emergency exit sign, and you lift his leg back to the correct angle just before the night guard checks.">
+<meta name="description" content="非常口の看板の中の人は、勤務中です。点検が来る直前に、足を元の角度へ戻します。全員しゃべります。">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#06110c">
+<style>
+html,body{margin:0;height:100%;background:#050b08;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Noto Sans CJK JP","Yu Gothic",sans-serif;color:#fff}
+#box{position:fixed;inset:0;margin:auto;max-width:62vh;max-width:62dvh;overflow:hidden;touch-action:none;background:#050b08}
+#box::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(130% 80% at 50% 42%,#0000 50%,#000a)}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}#box>*:not(canvas){z-index:1}
+.hide{display:none!important}
+#hud{position:absolute;left:0;right:0;top:0;height:46px;display:flex;align-items:center;padding:0 12px;gap:10px;font-weight:800;font-variant-numeric:tabular-nums;text-shadow:0 1px 3px #000c}
+#no{font-size:16px}#pt{margin-left:auto;font-size:25px}#pt small{font-size:14px;margin-left:2px}
+#mute{border:0;border-radius:17px;height:34px;padding:0 12px;background:#0009;color:#fff;font:700 13px/34px inherit;font-family:inherit}
+#top #mute2{position:absolute;right:10px;top:6px}
+.bub{position:absolute;left:0;top:0;width:max-content;max-width:94%;box-sizing:border-box;padding:8px 14px 9px;border-radius:16px;background:#fff;color:#121614;font-weight:700;font-size:17px;line-height:1.35;pointer-events:none;box-shadow:0 2px 8px #0006;text-wrap:balance;word-break:auto-phrase}
+.bub::after{content:"";position:absolute;left:var(--tip,50%);margin-left:-8px;border:8px solid transparent;bottom:-9px;border-top:10px solid #fff;border-bottom:0}
+.bub.up::after{bottom:auto;top:-9px;border-top:0;border-bottom:10px solid #fff}
+.ring{position:absolute;left:-26px;top:-26px;width:52px;height:52px;box-sizing:border-box;border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 2px #0007,inset 0 0 0 2px #0007;pointer-events:none;animation:pu 1.1s ease-in-out infinite}
+@keyframes pu{50%{scale:1.22;opacity:.55}}
+.deg{position:absolute;left:0;top:0;padding:3px 9px;border-radius:8px;background:#06110cdd;font-weight:800;font-size:20px;line-height:1.2;font-variant-numeric:tabular-nums;pointer-events:none;white-space:nowrap}.deg.ng{background:#c4281c}
+#hint{position:absolute;left:0;right:0;bottom:calc(20px + env(safe-area-inset-bottom));text-align:center;font-weight:800;font-size:18px;line-height:1.5;pointer-events:none}#hint span{display:inline-block;background:#06110cd9;border-radius:12px;padding:10px 18px;max-width:92%;box-sizing:border-box;text-wrap:balance;word-break:auto-phrase}
+#pop{position:absolute;left:0;right:0;bottom:calc(20px + env(safe-area-inset-bottom));display:flex;justify-content:center;pointer-events:none}
+#pop div{background:#06110ce8;border-radius:14px;padding:12px 20px;text-align:center;font-weight:800;font-variant-numeric:tabular-nums}#pop b{display:block;font-size:34px;line-height:1.15}#pop i{font-style:normal;font-size:15px;color:#c6ddd0}
+#top,#res{position:absolute;left:0;right:0;bottom:0;text-align:center}
+#top{top:0}
+#top .pl{position:absolute;left:0;right:0;bottom:0;padding:46px 16px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(#0000,#030a07e6 26%,#030a07)}
+h1{margin:0 0 16px;font-size:min(34px,8.6vw);line-height:1.3;font-weight:800;text-shadow:0 2px 8px #000}
+button.go{border:0;border-radius:12px;background:#00a35a;color:#fff;font-family:inherit;font-weight:800;font-size:23px;line-height:1;width:min(270px,80%);padding:20px 0;box-shadow:0 0 0 3px #fff}
+button.go:active{background:#00834a}button:disabled{opacity:.6}
+#top p{margin:16px 0 0;font-size:11px;line-height:1.5;color:#a8bcb0}
+#res{padding:16px 16px calc(18px + env(safe-area-inset-bottom));background:#06110cf0;border-top:4px solid #00a35a}
+#rn{font-size:17px;font-weight:700;color:#bfe9d2}#rk{font-size:min(33px,8.6vw);font-weight:800;line-height:1.3}#rs{font-size:22px;font-weight:800;margin:2px 0 4px;font-variant-numeric:tabular-nums}#rd{font-size:14px;line-height:1.6;color:#c6ddd0;margin-bottom:14px}
+</style></head><body>
+<div id="box"><canvas id="c"></canvas>
+<div id="ov"></div>
+<div id="hud" class="hide"><span id="no"></span><span id="pt"></span><button id="mute">音を消す</button></div>
+<div id="hint" class="hide"><span></span></div><div id="pop" class="hide"><div></div></div>
+<div id="top"><div class="pl"><h1>非常口の人、<br>足が下がっています</h1><button class="go" id="go" disabled>準備しています</button><p>音が出ます。全員しゃべります。<br>声 VOICEVOX：玄野武宏・青山龍星・白上虎太郎<br>四国めたん・ちび式じい</p></div></div>
+<div id="res" class="hide"><div id="rn">今夜の、あなたの非常口</div><div id="rk"></div><div id="rs"></div><div id="rd"></div><button class="go" id="again">もう一晩</button></div>
+</div>
+<script src="voice.js"></script><script src="sim.js"></script><script src="snd.js"></script><script src="gl.js"></script>
+<script>(async()=>{
+'use strict';
+const $=i=>document.getElementById(i),box=$('box'),show=(i,v)=>$(i).classList.toggle('hide',!v),cl=(x,a,b)=>x<a?a:x>b?b:x;
+let gl,s=HJ.make(),mode='top',T=0,best=0;try{best=+localStorage.getItem('hijouguchi-best')||0}catch(e){}
+SND.now=()=>T;const snd=SND.load();
+/* ---- しゃべる順番。1人が言い終わるまで、次の人は待つ。途中では切らない ---- */
+let line=[],busy=0,cur=null,bub=null,bag={};
+const who=k=>/^(g|run|q|ut|back|p|k|x|xh|y|r)\d/.test(k)?'G':/^(w|tw|te)\d/.test(k)?'W':/^(a|tm)\d/.test(k)?'T':/^n\d/.test(k)?'N':'M';
+/* 同じ仲間のセリフは、ぜんぶ言い終わるまで同じものを出さない */
+function next(p){let b=bag[p];if(!b||!b.length){const all=Object.keys(VOICE).filter(k=>k.replace(/\d+$/,'')===p),last=b&&b.last;b=all.map(k=>[Math.random()+(k===last?1:0),k]).sort((a,b)=>b[0]-a[0]).map(x=>x[1]);if(b[b.length-1]===last&&b.length>1)b.reverse();bag[p]=b}const k=b.pop();b.last=k;return k}
+/* pri 小さいほど先。wait 秒たっても言えなければ、言わない。must は点検の結果など、かならず言う */
+function put(k,pri=3,wait=3,must=0){line.push({k,pri,till:T+wait,must});line.sort((a,b)=>a.pri-b.pri)}
+function talk(){if(T<busy)return;line=line.filter(q=>q.must||T<q.till);const room=mode==='play'?s.eta():99;for(const q of line){const d=SND.dur(q.k);if(!q.must&&d+.15>room)continue;line.splice(line.indexOf(q),1);speak(q.k);return}}
+function speak(k){const d=SND.dur(k);SND.say(k,who(k),who(k)==='G'?1:who(k)==='T'||who(k)==='W'?.75:1);busy=T+d+.14;cur={k,w:who(k),t0:T,end:T+d};if(bub)bub.remove();bub=document.createElement('div');bub.className='bub';bub.textContent=SND.text(k);$('ov').appendChild(bub)}
+const mouth=w=>cur&&cur.w===w&&T<cur.end?cl(.34+.34*Math.sin(T*23)+.25*Math.sin(T*37+1),0,1):0;
+/* ---- 足をつかむ ---- */
+const ptr=new Map();let used=0;
+function down(e){if(e.target.closest('button'))return;SND.unlock();if(mode!=='play')return;const b=box.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top,taken=[...ptr.values()].map(p=>p.l);
+ let L=s.limbs().filter(l=>!taken.includes(l)),m=null,md=1e9;for(const l of L){const p=gl.tip(l,s.a[l]),d=Math.hypot(p[0]-x,p[1]-y)-(s.a[l]<.6?34:0);if(d<md){md=d;m=[l,p]}}
+ if(!m||!s.grab(m[0]))return;const tb=[];for(let i=0;i<=52;i++)tb.push(gl.tip(m[0],i/40));const k=md>70?1:.85;ptr.set(e.pointerId,{l:m[0],ox:m[1][0]-x,oy:m[1][1]-y,tb});used++;SND.cloth();try{box.setPointerCapture(e.pointerId)}catch(_){}}
+function move(e){const p=ptr.get(e.pointerId);if(!p||!s.held[p.l])return;const b=box.getBoundingClientRect(),x=e.clientX-b.left+p.ox,y=e.clientY-b.top+p.oy;let bi=0,bd=1e9;
+ for(let i=0;i<p.tb.length-1;i++){const[a,c]=p.tb[i],[d,f]=p.tb[i+1],ux=d-a,uy=f-c,l=ux*ux+uy*uy||1,t=cl(((x-a)*ux+(y-c)*uy)/l,0,1),q=Math.hypot(a+ux*t-x,c+uy*t-y);if(q<bd){bd=q;bi=(i+t)/40}}s.drag(p.l,bi)}
+function up(e){const p=ptr.get(e.pointerId);if(p){ptr.delete(e.pointerId);s.drop(p.l)}}
+box.addEventListener('pointerdown',down);box.addEventListener('pointermove',move);for(const k of['pointerup','pointercancel'])box.addEventListener(k,up);
+/* ---- 進行 ---- */
+let jobs=[],degs=[],res=null,man={x:0},n={on:false,x:1.2,a:{leg:0,armF:0,armB:0},walk:0,look:0},said={},endT=0,stepD=0,slump=0,talkT=0,fb=0,hinted=0;
+const later=(t,f)=>jobs.push([T+t,f]);
+function hint(t){show('hint',!!t);if(t)$('hint').firstChild.textContent=t}
+function start(){s=HJ.make();line=[];jobs=[];ptr.clear();man={x:0};n={on:false,x:1.2,a:{leg:0,armF:0,armB:0},walk:0,look:0};endT=0;said={};hinted=0;mode='play';show('top',0);show('res',0);show('hud',1);show('pop',0);s.start();hint('看板の人の足をつかんで、元の角度へ');put('start1',0,3)}
+const idle=()=>{const r=Math.random();return r<.68?next('m'):r<.85?next('tw'):next('tm')};
+function ev([k,d]){
+ if(k==='gap'){hud();if(d===s.N-1)put('g6',1,7);if(d>0)put(idle(),4,3)}
+ if(k==='weak'&&d!=='leg'){put(d==='armF'?'arm1':'arm2',1,6);hint(d==='armF'?'前の手も、元の角度へ':'後ろの手も、元の角度へ');later(5,()=>hint(''))}
+ if(k==='come'){if(d==='run')put('run1',1,3);else if(Math.random()<.6)put(next('w'),2,1.4);else put(Math.random()<.6&&s.i<s.N-1?'g'+(1+(s.i*2+(Math.random()*2|0))%5):next('a'),2,1.4);put(idle(),5,2.2)}
+ if(k==='pause'){if(d==='q')put(next('q'),1,.8);if(d==='ut')put(next('ut'),1,1);if(d==='gone')put(next('u'),1,1.2)}
+ if(k==='back')put(next('back'),1,1);
+ if(k==='grab'){if(Math.random()<.45)put(next('h'),3,.5);fb=T+.5;if(hinted===0){hinted=1;hint('明かりが来る直前に、指をはなす')}}
+ if(k==='drop')SND.cloth();
+ if(k==='cramp'){SND.thud();line=line.filter(q=>q.must);put(next('c'),0,1.2);for(const[i,p]of ptr)if(p.l===d)ptr.delete(i)}
+ if(k==='stop')SND.step(1);
+ if(k==='judge')judge(d);
+ if(k==='away'){show('pop',0);degs.forEach(x=>x.e.remove());degs=[];const r=s.res[s.res.length-1];if(s.i<s.N-1)put(next(r.ok?'o':'f'),1,2)}
+ if(k==='end')finish()}
+function judge(r){SND.click();ptr.clear();line=line.filter(q=>q.must);hint('');
+ const v=r.hand?next('y'):r.ok?(r.avg<2.6?next('p'):next('k')):r.err>0?(r.limb==='leg'?'xh1':'xh2'):r.limb==='leg'?(said.x1?next('x').replace('x4','x2'):(said.x1=1,'x1')):'x4';
+ put(v,0,9,1);s.hold=Math.max(0,busy-T)+SND.dur(v)+.45;later(Math.max(.05,busy-T),()=>{r.ok?SND.ok():SND.ng()});
+ $('pop').firstChild.innerHTML=r.hand?'<b>0点</b><i>明かりがついた時、指が残っていました</i>':r.ok?`<b>+${r.pt}点</b><i>ずれ ${r.avg.toFixed(1)}°　${r.just<1?`直前 ${r.just.toFixed(2)}秒　×${r.mul.toFixed(1)}`:'早めに準備 ×1.0'}</i>`:`<b>0点</b><i>${Math.abs(r.err).toFixed(0)}°、${r.err>0?'上がりすぎ':'下がっています'}</i>`;show('pop',1);
+ for(const l of s.limbs()){const e=document.createElement('div'),x=s.err(l);e.className='deg'+(Math.abs(x)<HJ.LIMIT?'':' ng');e.textContent=(x>=0?'+':'−')+Math.abs(x).toFixed(1)+'°';$('ov').appendChild(e);degs.push({e,l,a:s.a[l]})}hud()}
+function hud(){$('no').textContent=`点検 ${Math.min(s.i+1,s.N)}/${s.N}`;$('pt').innerHTML=s.score+'<small>点</small>'}
+function finish(){mode='end';endT=T;const ok=s.res.filter(r=>r.ok),all=ok.length?ok.reduce((p,r)=>p+r.avg,0)/ok.length:null,nw=s.score>best;if(nw){best=s.score;try{localStorage.setItem('hijouguchi-best',best)}catch(e){}}
+ put(s.score>=700?'r1':s.score>=170?'r3':'r2',0,9,1);put('bye1',1,9,1);put('te1',2,9,1);put('n1',3,20,1);put('n2',4,20,1);put('n3',5,30,1);for(let i=0;i<4;i++)put(next(i%2?'tm':'tw'),6+i,60);
+ $('rk').textContent=HJ.rank(s.score);$('rs').textContent=s.score+'点';$('rd').innerHTML=`通った点検 ${ok.length}/${s.N}${all===null?'':`　ずれの平均 ${all.toFixed(1)}°`}<br>${nw&&s.score?'いままでで、いちばん正しい夜です':'いちばん正しい夜 '+best+'点'}`;
+ later(1.6,()=>{show('hud',0);show('res',1)})}
+/* 終わったあと: 看板の人が扉から帰り、交代の人が入ってきて、足を上げる */
+let out=0,inn=0;
+function change(dt){const u=T-endT;if(u<.1){out=inn=0}const sp=.33;
+ if(!out&&cur&&cur.k==='bye1')out=T+.5;if(out&&T>out&&man.x>-1.1){man.walk=(man.walk||0)+dt*6.2;man.x-=dt*sp}
+ if(!inn&&man.x<-.35){inn=1;n.on=true;n.x=.8}if(inn===1){n.walk+=dt*6.2;n.x-=dt*sp;if(n.x<=0){n.x=0;n.walk=0;inn=2}}else if(inn===2&&cur&&/^n[23]/.test(cur.k))inn=3;
+ if(inn===3)for(const[l,t]of[['armB',.9],['armF',1],['leg',1]])n.a[l]+=(1-n.a[l])*Math.min(1,dt*1.5);n.look=cur&&cur.w==='N'&&T<cur.end?Math.min(1,(n.look||0)+dt*3):Math.max(0,(n.look||0)-dt*3)}
+let look=0,nod=0,look2=[0,0];
+function tick(dt){T+=dt;for(const j of jobs.slice())if(T>=j[0]){jobs.splice(jobs.indexOf(j),1);j[1]()}
+ if(mode==='play'){s.step(dt);for(const e of s.ev.splice(0))ev(e);
+  if(s.gv>.1&&s.gz>HJ.FAR+.1){stepD+=s.gv*dt;const st=s.gv>4?1.1:.71;if(stepD>st){stepD=0;SND.step(cl((s.gz+12)/10.3,0,1),s.gv>4)}}
+  for(const p of ptr.values()){const l=p.l,a=s.a[l];if(s.str[l]>1.55&&!said['s'+s.i+l]){said['s'+s.i+l]=1;put(next('s'),1,.6)}else if(T>fb&&T>busy&&a>.5){fb=T+1.5;const e=s.err(l);put(next(Math.abs(e)<2.4?'in':e<0?'lo':'hi'),2,.3)}}}
+ if(mode==='end')change(dt);talk();if(bub&&(!cur||T>cur.end+.15)){bub.remove();bub=null}
+ const tk=cur&&T<cur.end?cur.w:'',near=mode==='play'&&(s.ph==='stop'||s.ph==='check'||s.eta()<.9);
+ const a=mode==='top'?{leg:.86+.05*Math.sin(T*.7),armF:.95,armB:.96}:mode==='end'&&man.x<0?{leg:0,armF:0,armB:0}:s.a;if(mode==='end'&&man.x===0&&T-endT>.3)for(const l of HJ.LIMBS)s.a[l]=Math.max(0,s.a[l]-dt*1.3);
+ const lk=near?0:tk==='M'?1:mode==='play'&&s.ph==='come'&&s.a.leg<.5?.45:0;look+=(lk-look)*Math.min(1,dt*9);nod+=((tk==='M'?.04*Math.sin(T*6):0)-nod)*Math.min(1,dt*8);
+ look2[0]+=((tk==='T'?-.5:tk==='M'?-.35:0)-look2[0])*Math.min(1,dt*5);look2[1]+=((tk==='W'?-.5:tk==='T'?-.5:0)-look2[1])*Math.min(1,dt*5);
+ const sm=Math.max(...HJ.LIMBS.map(l=>s.held[l]?cl((s.str[l]-.5)/1.6,0,1):s.rel[l]<2&&s.a[l]>.72?cl(s.rel[l]*.5,0,.6):0)),bl=(T%3.7<.13||T%5.9<.12)?1:.16;
+ gl.frame({t:T,a,tr:mode==='top'?.25:mode==='play'?sm:0,look,nod,slump:1-cl(a.leg,0,1),mouth:mouth('M'),blink:bl,man,n:{...n,mouth:mouth('N')},tl:look2[0],wl:look2[1],tmouth:mouth('T'),wmouth:mouth('W'),gb:(T%4.3<.12)?1:.08,dawn:mode==='end'?cl((T-endT)/9,0,1):mode==='play'?Math.max(0,s.i-3)*.05:0,flick:mode!=='end'&&T%17<.35,
+  g:{z:mode==='play'?s.gz:-14,v:mode==='play'?s.gv:0,yaw:s.yaw,aim:s.aim,read:mode==='play'&&s.aim===0&&!(tk==='G')?1:0,turn:s.wait>0&&mode==='play'?.7*Math.sin(T*2.2):0,mouth:mouth('G')}},dt);
+ lay()}
+const rings={};
+function lay(){const W=box.clientWidth;for(const l of HJ.LIMBS){const on=mode==='play'&&s.limbs().includes(l)&&!s.held[l]&&s.a[l]<.7&&(s.ph==='gap'||s.ph==='come'||s.ph==='stop');let r=rings[l];if(!r){r=rings[l]=document.createElement('div');r.className='ring';$('ov').appendChild(r)}r.style.display=on?'':'none';if(on){const p=gl.tip(l,s.a[l]);r.style.translate=`${p[0]}px ${p[1]}px`}}
+ for(const d of degs){const p=gl.tip(d.l,d.a),w=d.e.offsetWidth;d.e.style.transform=`translate(${cl(p[0]-w/2,8,W-w-8)}px,${p[1]+(d.l==='armF'?-44:16)}px)`}
+ if(bub){const h=gl.heads(),w=bub.offsetWidth,bh=bub.offsetHeight,c=cur.w;let p=h[c==='N'?'M':c],y=p[1]-bh-12,up=false;if(c==='G'){y=p[1]-bh-10;if(y<gl.low+4){up=true;y=p[1]+Math.max(74,(box.clientHeight-p[1])*.2);}}else if(c==='T'||c==='W'){up=true;y=gl.toilet+10}else y=Math.max(mode==='play'?46:6,y);if(mode==='end'&&!$('res').classList.contains('hide'))y=Math.min(y,$('res').offsetTop-bh-6);
+  const x=cl(p[0]-w/2,8,W-w-8);bub.classList.toggle('up',up);bub.style.setProperty('--tip',cl(p[0]-x,20,w-20)+'px');bub.style.transform=`translate(${x}px,${y}px)`}}
+function size(){gl.resize(box.clientWidth,box.clientHeight,window.devicePixelRatio||1)}
+function mute(){const m=$('mute').textContent==='音を消す';$('mute').textContent=m?'音を出す':'音を消す';SND.mute(m)}
+$('mute').onclick=mute;$('go').onclick=$('again').onclick=()=>{SND.unlock();start()};
+addEventListener('contextmenu',e=>e.preventDefault());document.addEventListener('visibilitychange',()=>{for(const p of ptr.values())s.drop(p.l);ptr.clear();SND.pause(document.hidden)});
+try{[gl]=await Promise.all([GL.make($('c')),snd])}catch(e){$('go').textContent='この端末では、ひらけませんでした';console.error(e);return}
+size();addEventListener('resize',size);$('go').disabled=false;$('go').textContent='夜勤を手伝う';
+window.__g={get s(){return s},tick,gl,start,ptr,log:SND.log,get T(){return T},get mode(){return mode},auto:true,get cur(){return cur},get busy(){return busy}};
+/* 重い端末では、絵のこまかさを下げる */let slow=0;const pace=ms=>{if(ms>200)return;slow=slow*.97+ms*.03;if(slow>26&&T>3&&gl.cap>1){gl.cap=Math.max(1,gl.cap-.35);slow=12;size()}};
+let p0=0;(function loop(t){pace(t-p0);if(window.__g.auto)tick(Math.min(.05,(t-p0)/1000||.016));p0=t;requestAnimationFrame(loop)})(0);
+})();</script></body></html>
