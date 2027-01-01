@@ -1,0 +1,25 @@
+// 書けないペン：韓国語・英語（使い方は lib/tg-lang.js）。伝票と名前は、どの言葉でも日本の「山田」のまま
+TGL.add({
+  '書けないペン': ['안 나오는 펜', 'The Pen Won’t Write'],
+  '段ボール箱に貼られた伝票。サインの途中で、ペンのインクが切れている': ['상자에 붙은 택배 송장. 서명하다가 펜 잉크가 끊겼다', 'A delivery slip on a cardboard box. The pen has run dry halfway through the signature'],
+  'インクが、出ない。': ['잉크가 안 나온다.', 'No ink.'], '余白で、ぐるぐる書いてみる。': ['빈 곳에 빙글빙글 그려 본다.', 'Scribble circles in the blank space.'],
+  '出た。': ['나왔다.', 'Ink!'], '乾く前に、名前の続きを。': ['마르기 전에 이름을 마저 쓰자.', 'Finish the name before it dries.'],
+  'また、出ない。': ['또 안 나온다.', 'Gone again.'], '出はじめで書くと、すぐ切れる。': ['나오자마자 쓰면 금방 끊긴다.', 'Leave too early and it runs out fast.'],
+  'やぶれた。': ['찢어졌다.', 'It tore.'], '紙が、けばだってきた。': ['종이가 보풀보풀해졌다.', 'The paper is fraying.'],
+  '速すぎて、玉がすべってる。': ['너무 빨라서 볼이 미끄러진다.', 'Too fast. The ball is skidding.'], '速いと、インクがついてこない。': ['빨리 쓰면 잉크가 못 따라온다.', 'Too fast for the ink.'],
+  'ここだと名前がよごれる。<br>枠の外で、ぐるぐる。': ['여기 그리면 이름이 지저분해진다.<br>칸 밖에서 빙글빙글.', 'You’ll mess up the name.<br>Scribble outside the box.'],
+  'ペン先に、インクがたまってきた。': ['펜 끝에 잉크가 맺혔다.', 'Ink is pooling on the tip.'], 'ボテッ。': ['뚝.', 'Blot.'], 'インクが、たまりすぎてた。': ['잉크가 너무 많이 맺혔다.', 'Too much ink on the tip.'],
+  'これ以上よごすと、名前が読めない。': ['더 지저분해지면 이름을 못 읽는다.', 'Any messier and no one can read it.'], 'まだ、かすれてる所がある。': ['아직 흐릿한 데가 있다.', 'Some spots are still faint.'],
+  '「あっ。もう一枚、出しますね」': ['‘앗. 한 장 더 드릴게요.’', '“Oh. I’ll get you another slip.”'], '「すみません、読めないので、もう一枚」': ['‘죄송한데 안 읽혀서요. 한 장 더요.’', '“Sorry, I can’t read that. One more?”'],
+  '複写なので、書けた字はうつってる。': ['먹지라서 쓴 글자는 남아 있다.', 'Carbon copy. What you wrote came through.'], 'さっきの字のあとが、うつってる。': ['아까 쓴 자국이 남아 있다.', 'The dents came through.'],
+  '「あ、ごゆっくりで大丈夫です」': ['‘아, 천천히 하셔도 돼요.’', '“Oh, take your time.”'], '「……大丈夫です」': ['‘……괜찮아요.’', '“…It’s fine.”'], '「次、時間指定なんですけど、大丈夫です」': ['‘다음 집이 시간 지정인데, 괜찮아요.’', '“My next one’s timed. But it’s fine.”'],
+  '「ありがとうございましたー」': ['‘감사합니다!’', '“Thank you!”'],
+  'あきらめる': ['포기하기', 'Give up'], '秒': ['초', ' s'], '{0}秒': ['{0}초', '{0} s'],
+  '配達の人を、待たせた。': ['택배 기사님을 기다리게 했다.', 'That’s how long the courier waited.'], '伝票は、1枚で足りた。': ['송장은 한 장으로 끝났다.', 'One slip was enough.'],
+  '伝票を{0}枚、書き損じた。': ['송장을 {0}장 망쳤다.', n => `Ruined ${n} ${n === 1 ? 'slip' : 'slips'}.`], '紙を、やぶいた。': ['종이를 찢었다.', 'Tore the paper.'],
+  '自己ベスト更新。': ['최고 기록 갱신.', 'New personal best.'], '自己ベストは{0}秒。': ['최고 기록은 {0}초.', 'Personal best: {0} s.'],
+  'はんこにした。': ['도장으로 때웠다.', 'I used a name stamp.'], '{0}秒、がんばった。': ['{0}초 동안 애썼다.', 'Fought it for {0} s.'],
+  'サインの途中で、インクが切れた。': ['서명하다가 잉크가 끊겼다.', 'My pen died mid-signature.'], '待たせて、書ききった。': ['기다리게 하고 다 썼다.', 'later, I finished it.'],
+  'サインの途中でインクが切れて、配達の人を{0}秒待たせた。': ['서명하다가 잉크가 끊겨서 택배 기사님을 {0}초 기다리게 했다.', 'My pen died mid-signature. The courier waited {0} s.'],
+  'サインの途中でインクが切れて、もう出ない。はんこにした。': ['서명하다가 잉크가 끊겨서 안 나온다. 도장으로 때웠다.', 'My pen died mid-signature and never came back. I used a name stamp.']
+}, {title: ['안 나오는 펜', 'The Pen Won’t Write']});
