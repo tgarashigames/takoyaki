@@ -72,7 +72,11 @@ window.TG_GAMES = [
    hook:'泡だらけの手を洗っていると、袖が落ちてくる。さわれないので、あごとひじで上げ直す。手を上げると、水が袖へ流れてくる。',
    tags:['こする','ギリギリ']}]},
 
- {id:'tsumete', big:['もう一歩ずつ、','お詰めください'], lead:'50人の列を後ろから押して、45秒で何センチまで詰められるか。', title:'もう一歩ずつ、お詰めください', url:'tsumete/', live:true, added:'2027-01-01', mark:'詰', color:'#1d2b4f', icon:'img/icon-tsumete.webp', short:'50人の列を押す', clip:true,
+ {id:'jidoudoor', big:['自動ドアは','自動です'], lead:'客の鼻がガラスにつく直前に、手で開ける。自動なので。', title:'自動ドアは自動です', url:'jidoudoor/', live:true, added:'2027-01-02', mark:'自', color:'#0b5c3e', icon:'img/icon-jidoudoor.webp', short:'鼻先で、手で開ける', clip:true,
+  hook:'自動ドアの中の人になって、客の鼻がガラスにつく直前に、手で開ける。6人の鼻先まで、平均何センチ？ 客も中の人も、全員しゃべる。',
+  tags:['タイミング','ギリギリ']},
+
+ {id:'tsumete', big:['もう一歩ずつ、','お詰めください'], lead:'50人の列を後ろから押して、45秒で何センチまで詰められるか。', title:'もう一歩ずつ、お詰めください', url:'tsumete/', live:true, added:'2027-01-01', mark:'詰', color:'#1f3a30', icon:'img/icon-tsumete.webp', short:'50人の列を押す', clip:true,
   hook:'50人の列を、後ろから押す。長押しで詰めて、はなすとみんなが息をする。45秒で何センチまで短くできるか。並んでいる人は、全員しゃべる。',
   tags:['長押し','ギリギリ']},
 
