@@ -1,13 +1,14 @@
 /* 決まりごと。見た目と音は持たない。index.html が step(dt) を呼び、起きたことは ev にたまる
    a: 足と手の上がり具合。0 おろす、1 正しい角度、1.3 まで上がる。はなすと少しずつ下がる。上げているあいだ、引っぱりつづけるとつる
-   点検の人が止まって、明かりを向けた瞬間の角度で決まる。その時に指がふれていたら、やりなおし */
+   点検の人が止まって、明かりを向けた瞬間の角度で決まる。点は、足と手を1つずつ見て平均する。全部がひどい時だけ0点。指が残っていた所は半分 */
 (function(root){
 'use strict';
-const RANGE={leg:62,armF:70,armB:58},LIMBS=['leg','armF','armB'],STOP=-1.75,FAR=-11.9,LIMIT=15,RAISE=.42,CRAMP=2.6;
+const RANGE={leg:62,armF:70,armB:58},LIMBS=['leg','armF','armB'],STOP=-1.75,FAR=-11.9,GOOD=2,BAD=48,PASS=.35,CRAMP=3.4;
+const RAISE=[1.1,.95,.8,.68,.58,.5];   // 腕が上がり始めてから、明かりがつくまで。晩のはじめほど、ゆっくり
 const LIM=[1,1,2,2,3,3];   // 何回目の点検で、どこまで下がってくるか
 /* 点検の人の来かた。1つの晩に6つ選ぶ。最近出たものほど出にくい。[むずかしさ1〜3, 動き]
    M(速さ, z, {x, back うしろ向き, sty 歩き方, quiet 足音なし, off 明かりなし})  W(秒, しぐさ, セリフの名前, {off})  L(明かりがつくまでの秒, {mv 歩きながら})
-   止まる所も間も、毎回変わる。ただ、明かりの腕は、かならず RAISE 秒かけて上がる（それだけが、信じてよい合図） */
+   止まる所も間も、毎回変わる。ただ、明かりの腕は、かならず RAISE の秒数をかけて上がる（それだけが、信じてよい合図） */
 const M=(v,z,o={})=>({t:'M',v,z,...o}),W=(d,act='',say='',o={})=>({t:'W',d,act,say,...o}),L=(d,o={})=>({t:'L',d,...o}),S=o=>({t:'S',...o}),Z=STOP;
 const PAT={
  walk:[1,R=>[M(R(1.9,2.5),Z),L(R(.55,1.1))]],
@@ -43,25 +44,28 @@ const AGAIN=[R=>[M(2.6,R(-3.6,-2.8)),W(R(.3,1.4),'','nen',{face:Math.PI}),L(R(.8
 /* hist: 来かたの名前→最後に出た番号。呼ぶ側が持っておくと、次の晩も同じものが続かない */
 function make(rnd=Math.random,hist={}){const R=(a,b)=>a+(b-a)*rnd();let cnt=Math.max(0,...Object.values(hist));
  const choose=i=>{const ok=i<2?[1]:i<4?[1,2]:[2,3],ks=Object.keys(PAT).filter(k=>ok.includes(PAT[k][0]));const old=ks.map(k=>[(hist[k]||0)+rnd()*.9,k]).sort((a,b)=>a[0]-b[0]).slice(0,Math.ceil(ks.length*.45));const k=cnt?old[rnd()*old.length|0][1]:'walk';hist[k]=++cnt;return k};
- const s={t:0,i:-1,ph:'gap',pt:0,gz:FAR,gv:0,yaw:0,aim:0,score:0,res:[],ev:[],over:false,a:{leg:1,armF:1,armB:1},held:{leg:0,armF:0,armB:0},rel:{leg:9,armF:9,armB:9},str:{leg:0,armF:0,armB:0},lock:{leg:0,armF:0,armB:0},act:0,seg:null,si:0,wait:0,N:LIM.length,gx:-.2,act2:'',off:0,quiet:0,sty:'',door:0,delay:.6,again:2+(rnd()*3|0),twice:0,pat:''};
+ const s={t:0,i:-1,ph:'gap',pt:0,gz:FAR,gv:0,yaw:0,aim:0,score:0,res:[],ev:[],over:false,a:{leg:1,armF:1,armB:1},held:{leg:0,armF:0,armB:0},rel:{leg:9,armF:9,armB:9},str:{leg:0,armF:0,armB:0},lock:{leg:0,armF:0,armB:0},act:0,raise:RAISE[0],seg:null,si:0,wait:0,N:LIM.length,gx:-.2,act2:'',off:0,quiet:0,sty:'',door:0,delay:.6,again:2+(rnd()*3|0),twice:0,pat:''};
  const E=(k,d)=>s.ev.push([k,d]);
  s.limbs=()=>LIMBS.slice(0,s.act);
  s.err=l=>(s.a[l]-1)*RANGE[l];
+ /* 1本ぶんの出来。0〜1。GOOD 度までのずれは満点、BAD 度で 0 */
+ s.q=l=>Math.max(0,Math.min(1,1-(Math.abs(s.err(l))-GOOD)/(BAD-GOOD)));
+ const late=d=>Math.max(d,s.raise+.08);
  /* 明かりがつくまでの秒数。来ていないときは 99 */
- s.eta=()=>{if(s.ph==='stop')return s.delay-s.pt;if(s.ph!=='come')return 99;let z=s.gz,x=s.gx,t=0;for(let j=s.si;j<s.seg.length;j++){const g=s.seg[j];if(g.t==='W')t+=j===s.si?s.wait:g.d;else if(g.t==='L')t+=g.d;else if(g.t==='M'){const q=g.x??x;t+=Math.hypot(g.z-z,q-x)/g.v;z=g.z;x=q}}return t};
+ s.eta=()=>{if(s.ph==='stop')return s.delay-s.pt;if(s.ph!=='come')return 99;let z=s.gz,x=s.gx,t=0;for(let j=s.si;j<s.seg.length;j++){const g=s.seg[j];if(g.t==='W')t+=j===s.si?s.wait:g.d;else if(g.t==='L')t+=late(g.d);else if(g.t==='M'){const q=g.x??x;t+=Math.hypot(g.z-z,q-x)/g.v;z=g.z;x=q}}return t};
  function enter(){const g=s.seg[s.si];s.act2=g.act||'';s.off=g.off||0;s.quiet=g.quiet||0;s.sty=g.sty||'';s.gv=0;if(g.say)E('say',g.say);
   if(g.t==='S'){s.gx=g.x;s.gz=g.z;s.door=g.door;s.si++;enter()}
   else if(g.t==='W'){s.wait=g.d;if(g.face!==undefined)s.yaw=g.face;else if(!g.gone)s.yaw=0}
-  else if(g.t==='L'){s.ph='stop';s.pt=0;s.delay=g.d;s.yaw=0;s.mv=g.mv||0;s.gv=s.mv;E('stop')}}
+  else if(g.t==='L'){s.ph='stop';s.pt=0;s.delay=late(g.d);s.yaw=0;s.mv=g.mv||0;s.gv=s.mv;E('stop')}}
  function come(seg){s.ph='come';s.pt=0;s.seg=seg;s.si=0;enter()}
  s.grab=l=>{if(s.lock[l]>0||!s.limbs().includes(l)||s.ph==='check')return false;s.held[l]=1;E('grab',l);return true};
  s.drag=(l,a)=>{if(s.held[l])s.a[l]=Math.max(0,Math.min(1.3,a))};
  s.drop=l=>{if(s.held[l]){s.held[l]=0;s.rel[l]=0;E('drop',l)}};
  s.start=()=>{s.i=-1;next()};
- function next(){s.i++;if(s.i>=s.N){s.ph='end';s.pt=0;E('end');return}const v={l:LIM[s.i]},n=s.act;s.act=v.l;s.twice=0;s.gx=-.2;s.door=0;s.ph='gap';s.pt=0;s.gap=s.i===0?3.2:v.l>n?2.4:1.3;if(v.l>n)E('weak',LIMBS[v.l-1]);E('gap',s.i)}
+ function next(){s.i++;if(s.i>=s.N){s.ph='end';s.pt=0;E('end');return}const v={l:LIM[s.i]},n=s.act;s.act=v.l;s.raise=RAISE[s.i];s.twice=0;s.gx=-.2;s.door=0;s.ph='gap';s.pt=0;s.gap=s.i===0?3.2:v.l>n?2.4:1.3;if(v.l>n)E('weak',LIMBS[v.l-1]);E('gap',s.i)}
  function judge(){const L=s.limbs(),h=L.filter(l=>s.held[l]),e=L.map(l=>s.err(l)),worst=e.reduce((p,x,i)=>Math.abs(x)>Math.abs(e[p])?i:p,0);
-  const just=Math.min(...L.map(l=>s.rel[l])),hand=h.length>0,ok=!hand&&Math.abs(e[worst])<LIMIT;L.forEach(l=>s.held[l]=0);
-  const avg=e.reduce((p,x)=>p+Math.abs(x),0)/e.length,mul=1+Math.max(0,1-just),pt=ok?Math.round(100*(1-avg/LIMIT)*mul):0;s.score+=pt;const r={pat:s.pat,twice:s.twice,ok,hand,avg,just,mul,pt,limb:L[worst],err:e[worst]};s.res.push(r);E('judge',r)}
+  const just=Math.min(...L.map(l=>s.rel[l])),hand=h.length>0,q=L.reduce((p,l)=>p+s.q(l)*(s.held[l]?.5:1),0)/L.length,ok=q>=PASS;L.forEach(l=>s.held[l]=0);
+  const avg=e.reduce((p,x)=>p+Math.abs(x),0)/e.length,mul=hand?1:1+Math.max(0,1-just),pt=q>0?Math.max(1,Math.round(100*q*mul)):0;s.score+=pt;const r={pat:s.pat,twice:s.twice,ok,hand,q,avg,just,mul,pt,limb:L[worst],err:e[worst]};s.res.push(r);E('judge',r)}
  s.step=dt=>{s.t+=dt;s.pt+=dt;
   for(const l of LIMBS){const on=s.limbs().includes(l);s.lock[l]=Math.max(0,s.lock[l]-dt);if(!on){s.a[l]+=(1-s.a[l])*Math.min(1,dt*6);continue}
    if(s.held[l]){if(s.a[l]>.55)s.str[l]+=dt*(s.a[l]>1.08?1.4:1);if(s.str[l]>CRAMP){s.held[l]=0;s.rel[l]=9;s.lock[l]=.8;s.str[l]=.9;s.a[l]*=.8;E('cramp',l)}}
@@ -70,13 +74,13 @@ function make(rnd=Math.random,hist={}){const R=(a,b)=>a+(b-a)*rnd();let cnt=Math
   else if(s.ph==='come'){const g=s.seg[s.si];if(g.t==='W'){s.wait-=dt;if(s.wait<=0){s.si++;enter()}}
    else{const x=g.x??s.gx,dx=x-s.gx,dz=g.z-s.gz,d=Math.hypot(dx,dz),m=g.v*dt;s.gv=g.v*(g.back?-1:1);if(d>.01){const y=Math.atan2(dx,dz)+(g.back?Math.PI:0);s.yaw=g.sty==='spin'?s.yaw+dt*4.2:y}
     if(d<=m){s.gx=x;s.gz=g.z;if(s.door&&Math.abs(x)<1)s.door=0;s.si++;enter()}else{s.gx+=dx/d*m;s.gz+=dz/d*m}}}
-  else if(s.ph==='stop'){if(s.mv)s.gz=Math.min(STOP,s.gz+s.mv*dt);if(s.pt>s.delay-RAISE){s.aim=1;s.act2='';s.off=0}if(s.pt>=s.delay){s.ph='check';s.pt=0;judge()}}
+  else if(s.ph==='stop'){if(s.mv)s.gz=Math.min(STOP,s.gz+s.mv*dt);if(s.pt>s.delay-s.raise){s.aim=1;s.act2='';s.off=0}if(s.pt>=s.delay){s.ph='check';s.pt=0;judge()}}
   else if(s.ph==='check'){if(s.mv){s.gz=Math.min(STOP,s.gz+s.mv*dt);if(s.gz>=STOP||s.pt>1){s.mv=0;s.gv=0}}
    if(s.pt>=(s.hold||2.4)){s.aim=0;LIMBS.forEach(l=>s.rel[l]=.8);s.mv=0;if(s.i===s.again&&!s.twice){s.twice=1;E('away',1);come(AGAIN[rnd()*AGAIN.length|0](R))}else{s.ph='away';s.pt=0;s.gv=0;s.yaw=Math.PI;E('away',0)}}}
   else if(s.ph==='away'){if(s.pt>.45){s.gv=3.1;s.gz-=s.gv*dt;s.gx+=(-.2-s.gx)*dt*2}if(s.gz<=FAR||s.pt>3.1){s.gz=FAR;s.gv=0;s.yaw=0;next()}}
  };
  return s}
-const RANK=[[1030,'看板そのもの'],[820,'模範的な非常口'],[500,'ふつうの非常口'],[200,'だいたい非常口'],[1,'逃げ遅れた人'],[0,'緑の人']];
-root.HJ={make,LIMBS,RANGE,STOP,FAR,LIMIT,PAT,rank:p=>RANK.find(r=>p>=r[0])[1]};
+const RANK=[[1150,'看板そのもの'],[950,'模範的な非常口'],[650,'ふつうの非常口'],[330,'だいたい非常口'],[1,'逃げ遅れた人'],[0,'緑の人']];
+root.HJ={make,LIMBS,RANGE,STOP,FAR,BAD,PASS,PAT,RANK,rank:p=>RANK.find(r=>p>=r[0])[1]};
 if(typeof module!=='undefined')module.exports=root.HJ;
 })(typeof window!=='undefined'?window:globalThis);
