@@ -41,7 +41,7 @@ body .tg-toast{border:0;border-radius:4px;background:#efece4;box-shadow:0 8px 30
 </style></head><body>
 <div id="box"><canvas id="c" aria-label="段ボール箱に貼られた伝票。サインの途中で、ペンのインクが切れている"></canvas>
 <div id="shade"></div><div id="msg" role="status"></div><div id="clk"></div><div id="end" role="status"><div id="txt"></div><button id="again">もう一度</button><div><button id="share" hidden>Xにシェア</button><button id="rank" hidden>ランキング</button></div></div><button id="give">あきらめる</button><button id="mute">音を消す</button><div id="err">この端末では表示できませんでした。</div></div>
-<script src="../lib/tg-record.js" data-rank="160,4" data-home="tl"></script><script src="../lib/tg-lang.js"></script><script src="lang.js"></script><script src="gl.js"></script><script src="sim.js"></script><script src="snd.js"></script>
+<script src="../lib/tg-record.js" data-rank="160,4" data-home="tl"></script><script src="../lib/tg-lang.js"></script><script src="lang.js?3"></script><script src="gl.js?3"></script><script src="sim.js?3"></script><script src="snd.js?3"></script>
 <script>{
 const $ = i => document.getElementById(i), box = $('box'), cv = $('c'), J = TGL.t, cl = (v, a, b) => Math.min(b, Math.max(a, v));
 const rec = window.TG ? TG.game('pen', {title: J`書けないペン`, tags: TGL.tags('안나오는펜', 'ThePenWontWrite'), order: 'low', rank: s => Math.max(1, Math.round(s*100)), unrank: r => r/100, format: s => s == null ? '―' : J`${s.toFixed(2)}秒`}) : null;   // 0.01秒きざみのタイム

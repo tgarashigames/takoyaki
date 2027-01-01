@@ -2,11 +2,11 @@
    長さは cm（画面の横はばが 12cm）。x は右、y は下。箱の奥のふちが y=0 */
 window.PenSim = (ev = () => {}) => {
   /* 手ざわり。W=玉の濡れ 0..1
-     gain=まんべんなく転がしたとき、1cm で濡れる量 use=まっすぐ書いて 1cm で減る量 dry=紙から離している間、1秒で減る量（grace 秒までは減らない） still=紙の上で止まっている間に減る量
+     gain=まんべんなく転がしたとき、1cm で濡れる量 rate=同じく 1秒で濡れる量（小さくゆっくりの輪でも出るように） use=まっすぐ書いて 1cm で減る量 dry=紙から離している間、1秒で減る量（grace 秒までは減らない） still=紙の上で止まっている間に減る量
      vw,vw2=名前を書くときの速さ（超えるとインクが切れる） vs,vs2=ぐるぐるの速さ（超えると玉がすべる）
      fresh,worn=紙の新しさ（同じ所をなぞった長さ） rip=やぶれる長さ torn=この数やぶれたら次の紙 mess=枠の中をよごせる長さ tol=みぞから外れてよいはば pull=みぞに吸いつく近さ
      bead=出すぎたインクがたまる速さ drop=紙に落ちる量 need=1画のうち、これだけ書けたら書けたことにする */
-  const LV = {gain: .075, use: .038, dry: .06, grace: .35, still: .03, vw: 15, vw2: 27, vs: 34, vs2: 56, fresh: 1.4, worn: 3.6, rip: 3.8, mess: 16, tol: .60, pull: 1.25, bead: .020, drop: .45, torn: 1, need: .84};
+  const LV = {gain: .075, rate: .55, use: .038, dry: .06, grace: .35, still: .03, vw: 15, vw2: 27, vs: 45, vs2: 85, fresh: 1.4, worn: 3.6, rip: 3.8, mess: 16, tol: .60, pull: 1.25, bead: .020, drop: .45, torn: 1, need: .84};
   const cl = (v, a, b) => Math.min(b, Math.max(a, v)), sm = (a, b, v) => { v = cl((v - a)/(b - a), 0, 1); return v*v*(3 - 2*v); }, hy = Math.hypot;
   const SLIP = [-5.2, .6, 5.2, 16], SIGN = [-4.9, 3.75, 4.9, 9.6], CELL = .4, GW = 32, GH = 60;
   /* 名前「山田」。1文字は -1..1 のます。手で書いた形 */
@@ -29,11 +29,11 @@ window.PenSim = (ev = () => {}) => {
     const an = Math.atan2(dy, dx), b = ((Math.round(an/(Math.PI/4))%8) + 8)%8, k = Math.exp(-ds/2.6); let s = 0, q = 0; for (let i = 0; i < 8; i++) { B[i] *= k; } B[b] += ds; for (const h of B) { s += h; q += h*h; }
     const eff = S.eff = q ? s*s/q/8*Math.min(1, s/1.6) : 0, rub = s ? 2*Math.min(B[b], Math.max(B[(b + 3)%8], B[(b + 4)%8], B[(b + 5)%8]))/s : 0, round = Math.max(sm(.26, .62, eff), .85*sm(.12, .42, rub)*Math.min(1, s/1.6)), /* rub=行ったり来たり。輪ほどではないが、インクは出る */ slip = inS(SLIP, x, y), sign = inS(SIGN, x, y), c = cell(x, y), wr = c < 0 ? 0 : S.wear[c];
     S.zone = sign ? 'sign' : slip ? 'slip' : y > 0 ? 'card' : ''; if (!S.zone) return 0;
-    const hole = slip && wr < 0, fresh = hole ? 0 : slip ? 1 - .93*sm(LV.fresh, LV.worn, wr) : .42, skid = sm(LV.vs, LV.vs2, v), fast = sm(LV.vw, LV.vw2, v)*(1 - round);
-    if (S.W < 1.08) S.W += LV.gain*round*fresh*(1 - skid)*(1.12 - S.W)*ds; S.W -= LV.use*(1 - round)*(1 + 2.2*fast)*ds*(S.W > .1 ? 1 : .2); S.W = cl(S.W, 0, 1.1);
+    const hole = slip && wr < 0, fresh = hole ? 0 : slip ? 1 - .6*sm(LV.fresh, LV.worn, wr) : .8, skid = sm(LV.vs, LV.vs2, v), fast = sm(LV.vw, LV.vw2, v)*(1 - round);
+    if (S.W < 1.08) S.W += (LV.gain + LV.rate/Math.max(v, 2.5))*round*fresh*(1 - .8*skid)*(1.12 - S.W)*ds; S.W -= LV.use*(1 - round)*(1 + 2.2*fast)*ds*(S.W > .1 ? 1 : .2); S.W = cl(S.W, 0, 1.1);
     S.fresh = fresh; S.fuzz = hole ? 0 : sm(.45, 1, wr/LV.rip); S.skid = skid*round; S.fast = fast;
     if (S.W > .96 && round > .5) S.bead = Math.min(1.3, S.bead + LV.bead*ds);
-    if (c >= 0 && slip && !hole) { S.wear[c] += ds*(1 + 1.6*skid)*(1 - .5*sm(.3, .6, rub))*(sign ? .28 : 1); if (S.wear[c] > LV.rip) rip(x, y, c, sign); }
+    /* インクが出るまでは、紙はいたみにくい */ if (c >= 0 && slip && !hole) { S.wear[c] += ds*(1 + 1.6*skid)*(1 - .5*sm(.3, .6, rub))*(.25 + .75*sm(.55, .85, S.W))*(sign ? .28 : 1); if (S.wear[c] > LV.rip) rip(x, y, c, sign); }
     lag = Math.max(0, lag - ds); len += ds; const w = (S.W - .15*round)*(1 - .85*fast)*(lag > 0 ? .35 : 1)*(1 - .7*skid), fl = sm(.17, .50, w); let ink = hole ? 0 : cl((fl - nz(len*4.3 + ph)*.62*(1 - fl) - nz(len*17)*.25*(1 - fl))*1.7, 0, 1); if (!slip) ink *= .8;
     if (ink > .3) { strokeInk += ds; if (sign) { const [p, d] = near(x, y); if (d > LV.tol || eff > .5) { S.mess += ds*ink; } } }
     if (ink > .38 && sign && eff < .45) for (const p of PTS) if (!p.on && Math.abs((p.x - x)*p.tx + (p.y - y)*p.ty) < .16 && Math.abs((p.x - x)*p.ty - (p.y - y)*p.tx) < LV.tol && Math.abs(p.tx*dx + p.ty*dy) > .7) { p.on = 1; bad = 1; }
