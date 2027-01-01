@@ -11,6 +11,9 @@ window.DRAW=function(cv){const g=cv.getContext('2d'),I={};let W=0,H=0,s=1,oy=0,R
  for(const n of[...NM,'bucho','heya','tsukue']){const i=I[n]=new Image;i.onload=()=>ready++;i.src='img/'+n+'.webp'}
  D.size=(w,h,r)=>{W=w;H=h;R=r;cv.width=w*r;cv.height=h*r;s=Math.max(w/1080,h/2400);const see=h/s;oy=cl((2400-see)*.54,0,2400-see)};
  D.pos=(i,z)=>[(CX(i)-540)*s+W/2,(HZ[R_(i)]-(z+1.27-1.5)*K-oy)*s];          // 頭の上の、画面での場所
+ D.y=y=>(y-oy)*s;
+ /* いまの絵の、部屋の y0 から下を、w x h に切り出して描く */
+ D.shot=(c,w,h,y0)=>{const q=R*s,y=Math.max(0,(y0-oy)*q),sw=Math.min(cv.width,1080*q),sh=sw*h/w;c.drawImage(cv,(cv.width-sw)/2,y,sw,sh,0,0,w,h)};
  D.ceil=i=>(CE(i)-oy)*s;D.s=()=>s;
  /* さわった所の人。同じ階の、いちばん近い列 */
  D.hit=(x,y,z,ok)=>{const Y=y/s+oy;let b=-1,bd=1e9;for(let i=0;i<12;i++){if(!ok(i))continue;const[hx,hy]=D.pos(i,z(i)),dx=Math.abs(x-hx)/s,top=hy/s+oy;if(dx>165||Y<top-110||Y>top+560||R_(i)===0&&Y>MID||R_(i)===1&&Y<MID-60)continue;if(dx<bd){bd=dx;b=i}}return b};
