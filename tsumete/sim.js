@@ -13,9 +13,10 @@ function make(rnd){
   const s={N,L:L0,P:0,t:0,on:false,lv:0,lock:0,over:false,pops:0,push:0,near:0,q:.7,T:3,squeeze:0,breath:0,ev:[]};
   const tight=()=>Math.max(0,Math.min(1,Math.log(L0/s.L)/Math.log(L0/.4)));
   s.tight=tight;
-  s.down=()=>{ if(s.over||s.on||s.lock>0)return false;
-    s.on=true;s.lv=0;if(s.breath>0){s.L=Math.min(L0,FLOOR+(s.L-FLOOR)*Math.exp(s.breath));s.breath=0}s.push++;s.q=.5+.3*rnd();s.T=(3.3-.9*tight())*(.9+.2*rnd());return true};
-  s.up=()=>{ if(!s.on)return; s.on=false;
+  /* 息が落ち着くまでは押せない。早く押したときは、落ち着いたところで押し始める */
+  s.down=()=>{ if(s.over||s.on)return false;s.want=true;if(s.lock>0||s.P>.05)return false;
+    s.want=false;s.on=true;s.lv=0;if(s.breath>0){s.L=Math.min(L0,FLOOR+(s.L-FLOOR)*Math.exp(s.breath));s.breath=0}s.push++;s.q=.5+.3*rnd();s.T=(3.3-.9*tight())*(.9+.2*rnd());return true};
+  s.up=()=>{ s.want=false;if(!s.on)return; s.on=false;
     if(s.P>=NEAR){s.near++;s.squeeze=.13;s.ev.push(['near'])}
     else{const b=s.L;s.breath=BR*K*Math.pow(s.P,2.6)*Math.min(1,(NEAR-s.P)/.12);s.ev.push(['rest',s.P,b])}
     s.lv=0};
@@ -30,7 +31,7 @@ function make(rnd){
       const lv=s.P>=s.q?3:s.P>=R2?2:s.P>=R1?1:0;
       if(lv>s.lv){s.lv=lv;s.ev.push(['lv',lv])}
       if(s.P>=1){s.on=false;s.lv=0;s.pops++;s.lock=1.9;s.L=Math.min(L0,s.L*1.22+.02);s.ev.push(['pop'])}
-    }else s.P=Math.max(0,s.P-dt*2.6);
+    }else{s.P=Math.max(0,s.P-dt*2.6);if(s.want)s.down()}
     if(s.t>=TIME){s.over=true;s.on=false;s.ev.push(['end'])}
   };
   return s;
