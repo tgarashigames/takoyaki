@@ -2,26 +2,29 @@
    行列の長さ L（メートル）を、TIME 秒でどこまで短くできるか。
    押している間、がまん P が 0→1 へ上がる。1 に届くと、だれか1人が飛び出す。
    P が高いところほどよく詰まるので、限界の直前まで押して、はなすのがいちばん得。
-   限界は数字では見せない。「まだいけます」の言い方（lv 1→2→3）だけが手がかり。3 が出てから限界までの間は毎回ちがう。 */
+   余裕のあるうちにはなすと、みんなが息を吸って、詰めた分の3割ほどが戻る。限界の近くではなすと、吸うすき間がないので戻らない。
+   限界は数字では見せない。「まだいけます」の言い方（lv 1→2→3）は目安で、赤い声（3）は本当の限界よりかなり早く出ることがある。
+   赤が出てから、列のふるえと、きしむ音がどこまで強くなるかを見て、もう少し粘るほど得をする。 */
 (function(root){
 'use strict';
-const N=50,L0=25,FLOOR=.12,TIME=45,K=.36,R1=.03,R2=.33,NEAR=.9;
+const N=50,L0=25,FLOOR=.12,TIME=45,K=.36,R1=.03,R2=.33,NEAR=.9,BR=.35;
 function make(rnd){
   rnd=rnd||Math.random;
-  const s={N,L:L0,P:0,t:0,on:false,lv:0,lock:0,over:false,pops:0,push:0,near:0,q:.7,T:3,squeeze:0,ev:[]};
+  const s={N,L:L0,P:0,t:0,on:false,lv:0,lock:0,over:false,pops:0,push:0,near:0,q:.7,T:3,squeeze:0,breath:0,ev:[]};
   const tight=()=>Math.max(0,Math.min(1,Math.log(L0/s.L)/Math.log(L0/.4)));
   s.tight=tight;
   s.down=()=>{ if(s.over||s.on||s.lock>0)return false;
-    s.on=true;s.lv=0;s.push++;s.q=.62+.2*rnd();s.T=(3.3-.9*tight())*(.9+.2*rnd());return true};
+    s.on=true;s.lv=0;if(s.breath>0){s.L=Math.min(L0,FLOOR+(s.L-FLOOR)*Math.exp(s.breath));s.breath=0}s.push++;s.q=.5+.3*rnd();s.T=(3.3-.9*tight())*(.9+.2*rnd());return true};
   s.up=()=>{ if(!s.on)return; s.on=false;
     if(s.P>=NEAR){s.near++;s.squeeze=.13;s.ev.push(['near'])}
-    else s.ev.push(['rest',s.P]);
+    else{const b=s.L;s.breath=BR*K*Math.pow(s.P,2.6)*Math.min(1,(NEAR-s.P)/.12);s.ev.push(['rest',s.P,b])}
     s.lv=0};
   const shrink=d=>{s.L=FLOOR+(s.L-FLOOR)*Math.exp(-d)};
   s.step=dt=>{
     if(s.over)return;
     s.t+=dt; if(s.lock>0)s.lock-=dt;
     if(s.squeeze>0){const d=Math.min(s.squeeze,dt*.35);s.squeeze-=d;shrink(d)}
+    if(s.breath>0&&!s.on){const d=Math.min(s.breath,dt*.6);s.breath-=d;s.L=Math.min(L0,FLOOR+(s.L-FLOOR)*Math.exp(d))} // 息を吸って、広がる
     if(s.on){
       s.P+=dt/s.T; shrink(K*2.6*Math.pow(s.P,1.6)*dt/s.T);
       const lv=s.P>=s.q?3:s.P>=R2?2:s.P>=R1?1:0;

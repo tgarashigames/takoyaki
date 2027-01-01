@@ -72,7 +72,7 @@ window.TG_GAMES = [
    hook:'泡だらけの手を洗っていると、袖が落ちてくる。さわれないので、あごとひじで上げ直す。手を上げると、水が袖へ流れてくる。',
    tags:['こする','ギリギリ']}]},
 
- {id:'tsumete', big:['もう一歩ずつ、','お詰めください'], lead:'50人の列を後ろから押して、45秒で何センチまで詰められるか。', title:'もう一歩ずつ、お詰めください', url:'tsumete/', live:true, added:'2027-01-01', mark:'詰', color:'#1d2b4f', icon:'img/icon-tsumete.webp', short:'50人の列を押す', clip:true,
+ {id:'tsumete', big:['もう一歩ずつ、','お詰めください'], lead:'50人の列を後ろから押して、45秒で何センチまで詰められるか。', title:'もう一歩ずつ、お詰めください', url:'tsumete/', live:true, added:'2027-01-01', mark:'詰', color:'#1f3a30', icon:'img/icon-tsumete.webp', short:'50人の列を押す', clip:true,
   hook:'50人の列を、後ろから押す。長押しで詰めて、はなすとみんなが息をする。45秒で何センチまで短くできるか。並んでいる人は、全員しゃべる。',
   tags:['長押し','ギリギリ']},
 

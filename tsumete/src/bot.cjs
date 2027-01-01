@@ -5,6 +5,8 @@ const B={
  '連打（すぐはなす）':()=>s=>s.P>.2,
  '2段目ではなす':()=>s=>s.lv>=2,
  '3段目ですぐはなす':()=>{let c=.3;return s=>s.lv>=3&&(c-=.02)<0},
+ '赤を見て0.15秒':()=>{let c=.15;return s=>s.lv>=3&&(c-=.02)<0},
+ '限界を読む人':()=>{const g=.9+(Math.random()+Math.random()-1)*.14;return s=>s.P>g},
  '3段目から粘る':()=>{let c=.3+Math.random()*.5;return s=>s.lv>=3&&(c-=.02)<0},
  '押しっぱなし':()=>s=>false,
  '神':()=>s=>s.P>.93,

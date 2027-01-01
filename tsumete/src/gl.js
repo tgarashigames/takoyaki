@@ -151,7 +151,7 @@ export function make(cv,base=''){
    for(let i=0;i<q.length;i++){const p=q[i];
     Pw[i]+=(P-Pw[i])*Math.min(1,dt*(26-16*(1-i/N)));const e=Pw[i],sp=d*p.w;z+=sp/2;
     const br=Math.sin(T*1.7+p.ph)*.5+.5,roomy=ss(.3,.5,d),sz=Math.min(1,sp/.44),sq=1-sz;
-    const tr=mood>=2?(mood-1)*.006*Math.sin(T*(41+p.thr*17)+p.ph):0;
+    const tr=mood>=2?((mood-1)*.004+.02*ss(.78,1,e))*Math.sin(T*(41+p.thr*17)+p.ph):0;
     p.g.position.set(p.side*(1+sq)+tr,0,z);p.g.scale.set(p.h*(1+.16*sq*(1-e*.35)+.012*br),p.h*(1+.03*sq+e*.05*sq),sz*p.h*(1-.16*e*(1-roomy)-.05*(1-br)*(1-roomy)));
     p.g.rotation.x=-.05*e*roomy;
     const look=p.thr<(mood===0?.05+.12*sq:mood===1?.35:mood===2?.72:1.1),yt=look?-1.45+p.side*6:Math.sin(T*.4+p.ph)*.18;p.yaw+=(yt-p.yaw)*Math.min(1,dt*(5+p.thr*7));const on1=api.talkers.includes(p);if(on1)p.yaw+=(-1.5-p.yaw)*Math.min(1,dt*14);p.nod=mood>=2?-.1:0;poke(p,on1?mix(.45,1,sq):0,dt);
@@ -168,7 +168,7 @@ export function make(cv,base=''){
    const k=1-ss(Math.log(1.3),Math.log(7),Math.log(L)),as=cam.aspect,near=Math.max(3.9,(Math.min(L,3)+1.5)/(2*Math.tan(.349)*as)*(as>.5?1.06:1));
    const z1=L*.5+.42,tx=mix(-.1,0,k),ty=mix(.95,as>.5?1.34:1.3,k),tz=mix(L-.75,z1,k),cx=mix(2.45,near*.97,k),cy=mix(2.15,1.6,k),c2=mix(L+4.9,z1+near*.16,k);
    if(!cz)cz=[cx,cy,c2,tx,ty,tz];const f=Math.min(1,dt*5),b=view?k:0;[cx*(1+.2*b),cy+.35*b,c2+.12*b,tx,ty+.42*b,tz+.12*b].forEach((a,i)=>cz[i]+=(a-cz[i])*f);
-   const jt=shake*shake*.05+(mood===3?.006:0);cam.position.set(cz[0],cz[1]+jt*Math.sin(T*57),cz[2]+jt*Math.sin(T*49));cam.lookAt(cz[3],cz[4],cz[5]);cam.updateMatrixWorld();
+   const jt=shake*shake*.05+(on?.03*ss(.82,1,P):0);cam.position.set(cz[0],cz[1]+jt*Math.sin(T*57),cz[2]+jt*Math.sin(T*49));cam.lookAt(cz[3],cz[4],cz[5]);cam.updateMatrixWorld();
    right.forEach(o=>o.visible=cz[0]<WR-.12);
    sun.position.set(cz[3]+1.9,6.5,cz[5]+1.5);sun.target.position.set(0,.5,cz[5]);const r=mix(7,2.6,k),sh=sun.shadow.camera;if(Math.abs(sh.right-r)>.2){sh.left=-r;sh.right=r;sh.top=r;sh.bottom=-r;sh.near=.5;sh.far=22;sh.updateProjectionMatrix()}
    U.uL.value=L;if(api.quiet)return;

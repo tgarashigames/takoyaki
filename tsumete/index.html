@@ -3,7 +3,7 @@
 <script async src="/lib/tg-ga.js"></script>
 <title>もう一歩ずつ、お詰めください</title>
 <meta name="claude:search" content="スマホで遊ぶ短いゲーム。通路に並ぶ50人の行列を、係員になって後ろから押し、45秒でどこまで短くできるかを競う。並んでいる人は全員しゃべり、「まだいけます」の言い方だけが限界の手がかり。A deadpan, fully voiced 3D game about pushing a 50-person queue until it is only centimetres long.">
-<meta name="description" content="もう一歩ずつ、お詰めください は、50人の行列を後ろから押して、45秒でどこまで短くできるかを競うゲーム。並んでいる人は全員しゃべる。「まだいけます」の言い方が苦しくなったら、はなす。">
+<meta name="description" content="もう一歩ずつ、お詰めください は、50人の行列を後ろから押して、45秒でどこまで短くできるかを競うゲーム。並んでいる人は全員しゃべる。赤い声が出てから、どこまで粘るか。">
 <meta property="og:title" content="もう一歩ずつ、お詰めください｜とうがらしGAMES">
 <meta property="og:description" content="50人の列を、後ろから押します。45秒で、何センチまで詰められますか。">
 <meta property="og:type" content="website">
@@ -55,7 +55,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 </style></head><body>
 <div id="box"><canvas id="c" aria-label="通路に並ぶ50人の行列を、後ろから見たところ"></canvas>
 <div id="hud" class="hide"><div id="len"></div><div id="sec"><i>残り</i><span id="sn">45</span></div></div>
-<div id="hint" class="hide"><span>長押しで、押す。</span><br><span>はなすと、みんな息をする。</span></div>
+<div id="hint" class="hide"><span>長押しで、押す。</span><br><span>はなすと、息で少し広がる。</span></div>
 <div id="pb"></div>
 <div id="res" class="hide"><p>50人の列</p><b id="rl"></b><p id="rp"></p><p id="best"></p></div>
 <div id="bot"><div id="gs" class="hide"></div><div id="acts" class="hide"><button id="again" class="go">もう一度押す</button><div class="sub"><button id="share">Xにシェア</button><button id="rank">ランキング</button></div></div></div>
@@ -70,17 +70,17 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 const J=TGL.t,$=i=>document.getElementById(i),box=$('box'),gl=GL.make($('c')),show=(i,v)=>$(i).classList.toggle('hide',!v);
 const fmt=L=>L>=1?[L.toFixed(2),'m']:[(L*100).toFixed(1),'cm'],put=(e,L)=>{const[a,b]=fmt(L);e.innerHTML=a+'<small>'+b+'</small>'};
 let s=TSU.make(),mode='top',T=0,L=25,tg=null,jobs=[],gEnd=0,lastG=-9,miles=[],early=0,heard={},tookOut=0,snap=false;
-const rec=TG.game('tsumete',{title:'もう一歩ずつ、お詰めください',tags:TGL.tags('한걸음씩더붙어주세요','OneMoreStepForward'),order:'low',rank:L=>Math.round(L*1000),unrank:r=>r/1000,format:L=>L==null?'―':fmt(L).join('')});   // ミリきざみの長さ。短いほど上
+const rec=TG.game('tsumete',{title:'もう一歩ずつ、お詰めください',tags:TGL.tags('한걸음씩더붙어주세요','OneMoreStepForward'),order:'low',board:'tsumete2',rank:L=>Math.round(L*1000),unrank:r=>r/1000,format:L=>L==null?'―':fmt(L).join('')});   // ミリきざみの長さ。短いほど上
 TG.ui.next(rec,$('acts'));
 SND.now=()=>T;SND.load();
 const later=(d,f)=>jobs.push([T+d,f]);
-/* セリフえらび。頭の字（a b c=がまんの段 r=いつでも l=列が長いとき m=薄くなってから o=だれか飛び出したあと e=終わったあと p=飛び出した人）ごとに、
+/* セリフえらび。頭の字（a b c=がまんの段 r=いつでも l=列が長いとき m=薄くなってから o=だれか飛び出したあと e=終わったあと p=飛び出した人 n=ぎりぎりではなした k=早くはなして広がった）ごとに、
    まだ聞いていない文から出す。全部聞いたら、いちばん前に聞いたものから。同じ文を何人かで録ったもの（「まだいけます」など）は、1つと数える。
    聞いた順番は端末に覚えておくので、次に遊ぶときも続きから新しいものが出る */
 try{heard=JSON.parse(localStorage.getItem('tsumete-heard'))||{}}catch(e){}
 const KIND={};for(const k in VOICE)if(k!=='hai')(KIND[k.replace(/\d+$/,'')]=KIND[k.replace(/\d+$/,'')]||[]).push(k);
 const sexOf=p=>p.f?'f':'m';
-function next(c,sex){const t=k=>VOICE[k][2],all=KIND[c].filter(k=>!sex||VOICE[k][3]===sex),x=[...new Set(all.map(t))].sort((a,b)=>(heard[a]||0)-(heard[b]||0)),un=x.filter(a=>!heard[a]),pool=un.length?un:x.slice(0,Math.max(1,x.length>>2));
+function next(c,sex){const t=k=>VOICE[k][2],all=KIND[c].filter(k=>(!sex||VOICE[k][3]===sex)&&SND.has(k)),x=[...new Set(all.map(t))].sort((a,b)=>(heard[a]||0)-(heard[b]||0)),un=x.filter(a=>!heard[a]),pool=un.length?un:x.slice(0,Math.max(1,x.length>>2));
  const w=pool[Math.random()*pool.length|0],ks=all.filter(k=>t(k)===w);heard[w]=heard.n=(heard.n||0)+1;try{localStorage.setItem('tsumete-heard',JSON.stringify(heard))}catch(e){}return ks[Math.random()*ks.length|0]}
 /* 声に合う人を、近くから選ぶ */
 function voiced(k){let p=gl.who();for(let i=0;i<40&&(sexOf(p)!==VOICE[k][3]||bubs.some(b=>b.p===p));i++)p=gl.who();return p}
@@ -96,11 +96,11 @@ function speak(k,p,lv){const d=SND.dur(k);SND.say(k,p===null?'g':p==='all'?'x':'
  const e=document.createElement('div');e.className='bub l'+lv;e.textContent=J(SND.text(k));$('pb').appendChild(e);{const w=box.clientWidth-16;if(e.offsetWidth>w&&TGL.lang!=='ja')e.style.cssText='white-space:normal;text-wrap:balance;text-align:center;box-sizing:border-box;max-width:'+Math.min(w,320)+'px';else if(e.offsetWidth>w)e.style.fontSize=Math.floor(parseFloat(getComputedStyle(e).fontSize)*(w-32)/(e.offsetWidth-30))+'px'}bubs.push({e,p,lv,end:T+d+.12,w:e.offsetWidth,h:e.offsetHeight})}
 function unbub(){for(const b of bubs)b.e.remove();bubs=[]}
 function talk(){if(T<busy)return;for(let i=0;i<line.length;i++){const q=line[i];if(T>q[4]){line.splice(i--,1);continue}line.splice(i,1);if(q[5])q[5]();speak(q[1]||gab(),q[2],q[3]);if(q[0]===4)busy+=.8;return}}
-function start(){s=TSU.make();mode='wait';gl.reset();L=25;tg=null;jobs=[];line=[];unbub();miles=[[10,'g_m10'],[5,'g_m5'],[3,'g_m3'],[1,'g_m1'],[.5,'g_c50'],[.3,'g_c30']];early=0;
+function start(){s=TSU.make();mode='wait';SND.load(1);creak=0;gl.reset();L=25;tg=null;jobs=[];line=[];unbub();miles=[[10,'g_m10'],[5,'g_m5'],[3,'g_m3'],[1,'g_m1'],[.5,'g_c50'],[.3,'g_c30']];early=0;
  rec.start();panel('hud');show('acts',0);show('hint',1);guide('g_start');put1(2,'hai','all',1)}
 function down(){if(mode==='wait')mode='play';if(mode!=='play')return;s.down()}
 function up(){if(mode==='play')s.up()}
-let last3=null;
+let last3=null,creak=0;
 function ev(e){
  if(e[0]==='lv'){const lv=e[1];if(lv>=2)show('hint',0);
   if(lv===3){last3=gl.who();for(let g=0;g<9&&bubs.some(b=>b.p===last3);g++)last3=gl.who();speak(next('c',sexOf(last3)),last3,3)}
@@ -108,7 +108,8 @@ function ev(e){
  if(e[0]==='rest'||e[0]==='near'){const P=e[1]||1;SND.breath(.5+P*.7);if(e[0]==='near')SND.near();
   let m=null;while(miles.length&&s.L<=miles[0][0])m=miles.shift();
   if(m){line=line.filter(q=>!/^g_[mc]/.test(q[1]||''));guide(m[1])}
-  else if(e[0]==='rest'&&P<.6){early++;if(early%2===1&&T-lastG>2.5)guide(next('g_more'),1,1.5)}
+  else if(e[0]==='rest'&&P<.8){early++;if(SND.has('g_h1')&&early===1&&P>.25)guide('g_h1',1,2);else if(early%3===1&&T-lastG>2.5)guide(Math.random()<.5&&SND.has('g_h2')?'g_h2':next('g_more'),1,1.5);else if(SND.has('k1')&&Math.random()<.6)put1(3,next('k'),'near',1,1.8);else put1(3,null,'near',1,1.8)}
+  else if(e[0]==='near'&&SND.has('n1')&&Math.random()<.45){if(s.near%4===3&&T-lastG>4)guide('g_n1',1,1.5);else put1(3,next('n'),'near',1,1.8)}
   else if(!line.some(q=>q[0]===3))put1(3,null,'near',1,1.8)}
  if(e[0]==='pop'){SND.pop();const p=gl.pop(last3);gl.hold=p;tookOut=0;put1(0,next('p',sexOf(p)),p,1);if(s.pops%2)guide(next('g_pop'),1,4)}
  if(e[0]==='end')finish()}
@@ -133,7 +134,8 @@ function card(){const c=document.createElement('canvas'),g=c.getContext('2d');c.
 let chat=99;const chatter=()=>{if(mode==='end'&&tg&&L>20&&T>=busy&&!line.length&&chat<40){speak(next(chat<3?'e':'r'),'near',1);busy+=.8;chat++}};
 function tick(dt){T+=dt;
  for(const j of jobs.slice())if(T>=j[0]){jobs.splice(jobs.indexOf(j),1);j[1]()}
- if(mode==='play'){s.step(dt);for(const e of s.ev.splice(0))ev(e);if(mode==='play')SND.strain(s.P)}
+ if(mode==='play'){s.step(dt);for(const e of s.ev.splice(0))ev(e);if(mode==='play')SND.strain(s.P);
+  if(s.on&&s.P>.8&&T>creak){const k=(s.P-.8)/.2;SND.creak(k);creak=T+.17-.12*k}}   // 限界が近いほど、きしむ音が速くなる
  else if(mode==='end')s.P=Math.max(0,s.P-dt*3);
  if(tg){L+=(tg-L)*Math.min(1,dt*1.7)}else if(mode!=='top'&&mode!=='wait')L+=(s.L-L)*Math.min(1,dt*14);
  talk();chatter();gl.talkers=bubs.map(b=>b.p);gl.draw(dt,L,s.P,s.on,s.on?s.lv:0,mode==='end'?1:0);if(snap){snap=false;shoot()}   // 描いた直後でないと、絵が取れない
@@ -143,7 +145,7 @@ function tick(dt){T+=dt;
  for(const b of bubs)if(T>b.end)b.e.remove();bubs=bubs.filter(b=>T<=b.end);
  let nw=null;const put2=[],W=box.clientWidth,H=box.clientHeight,top=under+(mode==='end'?10:60),low=H-Math.max(112,$('bot').offsetHeight+40);
  const mx=L<3?2:3;let nb=0; // 顔が隠れないように、出しておく吹き出しは新しい2つか3つまで（声は最後まで流れる）
- for(const b of bubs.slice().reverse()){const hid=++nb>mx;b.e.style.visibility=hid?'hidden':'';if(hid)continue;const[x,y,y2]=gl.at(b.p),px=x*W,bx=Math.max(8,Math.min(W-b.w-8,px-b.w/2)),j=b.lv===3?3:b.lv===2?1:0;let dn=false,by=Math.max(top,Math.min(low-b.h,y*H-b.h-4));
+ for(const b of bubs.slice().reverse()){const hid=++nb>mx;b.e.style.visibility=hid?'hidden':'';if(hid)continue;const[x,y,y2]=gl.at(b.p),px=x*W,bx=Math.max(8,Math.min(W-b.w-8,px-b.w/2)),j=b.lv===3?(s.on?1.5+7*Math.pow(s.P,6):1):b.lv===2?1:0;let dn=false,by=Math.max(top,Math.min(low-b.h,y*H-b.h-4));
   if(nw!==null&&by+b.h+10>nw[0]&&by<nw[0]+nw[1]+10){by=nw[0]-b.h-12;if(by<under+6){by=Math.max(nw[0]+nw[1]+12,y2*H+10);dn=true}}b.e.classList.toggle('dn',dn);nw=[by,b.h];for(let g=0;g<6;g++){const o=put2.find(o=>by<o[1]+8&&by+b.h+8>o[0]&&bx<o[3]&&bx+b.w>o[2]);if(!o)break;by=o[1]+12}put2.push([by,by+b.h,bx,bx+b.w]);
   b.e.style.setProperty('--tip',Math.max(18,Math.min(b.w-18,px-bx))+'px');b.e.style.transform=`translate(${bx+Math.sin(T*61)*j}px,${by+Math.cos(T*53)*j}px)`}}
 function size(){gl.size(box.clientWidth,box.clientHeight,Math.min(2,window.devicePixelRatio||1))}
