@@ -11,8 +11,8 @@ import { fileURLToPath } from 'node:url';
 import * as L from './lib.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-// 本番の設定で止めていても、テストは動かした状態で確かめる
-const CFG = { ...JSON.parse(fs.readFileSync(path.join(HERE, 'config.json'))), enabled: true };
+// 本番の設定で止めたり、ゲーム紹介だけにしたりしていても、テストは全部動かした状態で確かめる
+const CFG = { ...JSON.parse(fs.readFileSync(path.join(HERE, 'config.json'))), enabled: true, introOnly: false };
 const CFG_FILE = path.join(os.tmpdir(), `cfg-on-${process.pid}.json`);
 fs.writeFileSync(CFG_FILE, JSON.stringify(CFG));
 const jst = s => Date.parse(`${s}:00+09:00`);
@@ -386,4 +386,18 @@ test('決まりを破ったストックを見つける', () => {
   assert.match(bad({ only: '2026-12-28 08:00' }), /枠にない/);
   assert.match(bad({ poll: ['a', 'b'] }), /投票/);
   assert.match(bad({ media: '../secret.mp4' }), /がない/);
+});
+
+test('introOnly のときは、日時を決めたゲーム紹介だけを予約する。つぶやきと引用は入れない', async () => {
+  const f = path.join(os.tmpdir(), `cfg-intro-${process.pid}.json`);
+  fs.writeFileSync(f, JSON.stringify({ ...CFG, introOnly: true }));
+  const asks = [{ id: 'r1', text: '紹介1', only: '2026-12-28 21:00' }, { id: 'r2', text: '紹介2', only: '2026-12-29 13:00' }, { id: 'r3', text: '紹介3', only: '2026-12-31 13:00' }];
+  const w = await world({ asks, posts: many(30).map(p => ({ ...p, qt: `${p.id}のひとこと` })) });
+  await w.run('2026-12-27T10:23'); // ふつうの動きで、引用できるつぶやきを先に入れておく
+  const before = w.log().posts.length;
+  for (let d = 28; d <= 30; d++) for (const h of ['03:23', '16:23']) assert.equal((await w.run(`2026-12-${d}T${h}`, 'fill', { X_CONFIG: f })).code, 0);
+  const log = w.log();
+  assert.equal(log.posts.length, before);
+  assert.deepEqual(log.quotes.filter(q => q.slot >= '2026-12-28 21').map(q => [q.kind, q.of, q.slot]), [['ask', 'r1', '2026-12-28 21:00'], ['ask', 'r2', '2026-12-29 13:00'], ['ask', 'r3', '2026-12-31 13:00']]);
+  w.close();
 });
