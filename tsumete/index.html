@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>もう一歩ずつ、お詰めください</title>
+<meta name="claude:search" content="スマホで遊ぶ短いゲームの試作。通路に並ぶ50人の行列を、係員になって後ろから押し、45秒でどこまで短くできるかを競う。並んでいる人は全員しゃべり、「まだいけます」の言い方だけが限界の手がかり。A deadpan, fully voiced 3D game about pushing a 50-person queue until it is only centimetres long.">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#1d2b4f">
+<style>
+html,body{margin:0;height:100%;background:#1d2b4f;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Noto Sans CJK JP","Yu Gothic",sans-serif;color:#16181d}
+#box{position:fixed;inset:0;margin:auto;max-width:64vh;max-width:64dvh;overflow:hidden;background:#cfd3cc;touch-action:none}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hide{display:none!important}
+#hud{position:absolute;left:0;right:0;top:0;display:flex;align-items:stretch;background:#1d2b4ff5;color:#fff;height:78px}
+#len{flex:1;padding:0 0 0 18px;font-weight:800;font-size:46px;line-height:78px;font-variant-numeric:tabular-nums;letter-spacing:-.01em;white-space:nowrap}
+#len small{font-size:23px;margin-left:5px}
+#sec{width:92px;display:grid;place-content:center;text-align:center;background:#f5c518f5;color:#16181d;font-weight:800;font-size:31px;line-height:1;font-variant-numeric:tabular-nums}
+#sec i{display:block;font-style:normal;font-size:13px;margin-bottom:5px}
+#mute{position:absolute;right:10px;top:88px;height:44px;padding:0 14px;border:0;border-radius:22px;background:#ffffffd9;color:#1d2b4f;font-family:inherit;font-weight:700;font-size:14px;line-height:44px}
+#box.tall #mute{top:238px}
+.bub{position:absolute;left:0;top:0;max-width:72%;padding:9px 15px 10px;border-radius:18px;background:#fff;font-weight:700;font-size:18px;line-height:1.35;box-shadow:0 2px 0 #0002;transform-origin:50% 100%;pointer-events:none;white-space:nowrap}
+.bub::after{content:"";position:absolute;left:var(--tip,50%);bottom:-9px;margin-left:-8px;border:8px solid transparent;border-top:10px solid #fff;border-bottom:0}
+.bub.l2{font-size:22px}.bub.l3{font-size:28px;background:#d9412f;color:#fff;font-weight:800}.bub.l3::after{border-top-color:#d9412f}
+#gs{position:absolute;left:0;right:0;bottom:0;background:#1d2b4ff5;color:#fff;font-weight:700;font-size:20px;line-height:1.4;padding:17px 18px calc(17px + env(safe-area-inset-bottom));text-align:center;text-wrap:balance;word-break:auto-phrase}
+#hint{position:absolute;left:0;right:0;bottom:78px;text-align:center;font-weight:800;font-size:19px;line-height:2;color:#16181d;pointer-events:none}
+#hint span{background:#f5c518;padding:5px 12px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+#top{position:absolute;inset:0}
+#top h1{position:absolute;left:0;right:0;top:0;margin:0;background:#1d2b4ff5;color:#fff;font-size:min(42px,11.2vw);line-height:1.28;font-weight:800;padding:26px 20px 24px;letter-spacing:.01em}
+#top p{position:absolute;left:0;right:0;bottom:0;margin:0;padding:10px 12px;background:#fffc;font-size:13px;line-height:1.5;text-align:center}
+button.go{border:0;border-radius:10px;background:#f5c518;color:#16181d;font-family:inherit;font-weight:800;font-size:24px;line-height:1;padding:20px 0;box-shadow:0 5px 0 #b58c00}
+button.go:active{transform:translateY(3px);box-shadow:0 2px 0 #b58c00}
+#go{position:absolute;left:50%;bottom:96px;width:230px;margin-left:-115px}
+#res{position:absolute;left:0;right:0;top:0;background:#1d2b4ff5;color:#fff;padding:22px 20px 20px}
+#res p{white-space:pre-line;margin:0;font-size:17px;line-height:1.55;font-weight:700}
+#res b{display:block;font-size:74px;line-height:1.1;font-weight:800;color:#f5c518;font-variant-numeric:tabular-nums;letter-spacing:-.02em}#res b small{font-size:34px;margin-left:5px}
+#best{opacity:.85;font-size:15px!important}
+#again{position:absolute;left:50%;bottom:96px;width:230px;margin-left:-115px}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+</style></head><body>
+<div id="box" class="tall"><canvas id="c"></canvas>
+<div id="hud" class="hide"><div id="len"></div><div id="sec"><i>残り</i><span id="sn">45</span></div></div>
+<div id="hint" class="hide"><span>長押しで、押す。</span><br><span>はなすと、みんな息をする。</span></div>
+<div id="pb"></div>
+<div id="gs" class="hide"></div>
+<div id="res" class="hide"><p>50人の列</p><b id="rl"></b><p id="rp"></p><p id="best"></p></div>
+<button id="again" class="go hide">もう一度押す</button>
+<div id="top"><h1>もう一歩ずつ、<br>お詰めください</h1><button id="go" class="go">押す</button>
+<p>声が出ます　VOICEVOX：青山龍星・玄野武宏・四国めたん・春日部つむぎ・雨晴はう・波音リツ・剣崎雌雄・白上虎太郎・ちび式じい・中部つるぎ</p></div>
+<button id="mute" aria-pressed="false">音を消す</button>
+</div>
+<script src="voice.js"></script><script src="sim.js"></script><script src="snd.js"></script><script src="gl.js"></script>
+<script>
+(()=>{'use strict';
+const $=i=>document.getElementById(i),box=$('box'),gl=GL.make($('c')),show=(i,v)=>$(i).classList.toggle('hide',!v);
+const fmt=L=>L>=1?[L.toFixed(2),'m']:[(L*100).toFixed(1),'cm'],put=(e,L)=>{const[a,b]=fmt(L);e.innerHTML=a+'<small>'+b+'</small>'};
+let s=TSU.make(),mode='top',T=0,L=25,tg=null,jobs=[],bub=null,gEnd=0,lastG=-9,lastR=-9,miles=[],best=0,early=0,seq={};
+try{best=+localStorage.getItem('tsumete-best')||0}catch(e){}
+SND.now=()=>T;SND.load();
+const later=(d,f)=>jobs.push([T+d,f]);
+const next=(k,n)=>{if(!seq[k]||!seq[k].length){seq[k]=[...Array(n)].map((_,i)=>i+1);for(let i=n-1;i>0;i--){const j=Math.random()*(i+1)|0;[seq[k][i],seq[k][j]]=[seq[k][j],seq[k][i]]}}return k+seq[k].pop()};
+function guide(k){SND.say(k,'g');$('gs').textContent=SND.text(k);show('gs',1);gEnd=T+SND.dur(k)+.5;lastG=T}
+function say(k,p,lv){SND.say(k,'p',lv===3?1:.95);if(bub)bub.e.remove();const e=document.createElement('div');e.className='bub l'+lv;e.textContent=SND.text(k);$('pb').appendChild(e);bub={e,p,lv,end:T+SND.dur(k)+(lv===3?1.2:.45),w:e.offsetWidth,h:e.offsetHeight}}
+function unbub(){if(bub){bub.e.remove();bub=null}}
+function start(){s=TSU.make();mode='wait';gl.reset();L=25;tg=null;jobs=[];unbub();miles=[[10,'g_m10'],[5,'g_m5'],[3,'g_m3'],[1,'g_m1'],[.5,'g_c50'],[.3,'g_c30']];early=0;
+ box.classList.remove('tall');show('top',0);show('res',0);show('again',0);show('hud',1);show('hint',1);guide('g_start');later(2.3,()=>{if(mode==='wait'){SND.say('hai','x',.9);say0('はい……')}})}
+function say0(t,near){if(bub)bub.e.remove();const e=document.createElement('div');e.className='bub l1';e.textContent=t;$('pb').appendChild(e);bub={e,p:near?gl.who():gl.who(46),lv:1,end:T+1.5,w:e.offsetWidth,h:e.offsetHeight}}
+function down(){if(mode==='wait')mode='play';if(mode!=='play')return;if(s.down())SND.hush()}
+function up(){if(mode==='play')s.up()}
+function ev(e){
+ if(e[0]==='lv'){if(e[1]>=2)show('hint',0);say(next('abc'[e[1]-1],[7,6,6][e[1]-1]),gl.who(),e[1])}
+ if(e[0]==='rest'||e[0]==='near'){const P=e[1]||1;unbub();SND.hush();SND.breath(.5+P*.7);if(e[0]==='near')SND.near();
+  let m=null;while(miles.length&&s.L<=miles[0][0])m=miles.shift();
+  if(m)later(.25,()=>guide(m[1]));
+  else if(e[0]==='rest'&&P<.6){early++;if(early%2===1&&T-lastG>2.5)later(.2,()=>guide(next('g_more',3)))}
+  else if(T-lastR>5){lastR=T;later(.3,()=>{if(!s.on&&mode==='play')say(next('r',11),gl.who(),1)})}}
+ if(e[0]==='pop'){SND.hush();SND.pop();const p=gl.pop();unbub();later(.5,()=>say(next('p',5),p,1));if(s.pops%2)later(1.5,()=>{if(mode==='play')guide(next('g_pop',2))})}
+ if(e[0]==='end')finish()}
+function finish(){mode='end';SND.strain(0);SND.hush();unbub();const F=s.L;guide('g_end');
+ later(1.9,()=>{const mm=F*1000/50,w=mm>=250?'ふつうに並んでいます。':mm>=100?'人にしては、薄めです。':mm>=40?'国語辞典くらいです。':mm>=18?'文庫本2冊くらいです。':mm>=10?'文庫本くらいです。':mm>=6?'スマホくらいです。':'えんぴつより細いです。';
+  put($('rl'),F);$('rp').textContent='ひとりあたり '+(mm>=100?(mm/10).toFixed(0)+'cm':mm.toFixed(1)+'mm')+'。\n'+w;
+  const nw=!best||F<best;if(nw){best=F;try{localStorage.setItem('tsumete-best',F)}catch(e){}}$('best').textContent=nw?'いままでで、いちばん短いです。':'いちばん短いとき '+fmt(best).join('');
+  show('hud',0);box.classList.add('tall');show('res',1);guide(F<.6?'g_r1':F<3?'g_r2':'g_r3')});
+ later(4.6,()=>guide('g_back'));later(7.7,()=>{SND.say('hai','x',.9);say0('はい……',1)});
+ later(8.7,()=>{SND.back();tg=25});later(5.2,()=>show('again',1))}
+function tick(dt){T+=dt;
+ for(const j of jobs.slice())if(T>=j[0]){jobs.splice(jobs.indexOf(j),1);j[1]()}
+ if(mode==='play'){s.step(dt);for(const e of s.ev.splice(0))ev(e);if(mode==='play')SND.strain(s.P)}
+ else if(mode==='end')s.P=Math.max(0,s.P-dt*3);
+ if(tg){L+=(tg-L)*Math.min(1,dt*1.7)}else if(mode!=='top'&&mode!=='wait')L+=(s.L-L)*Math.min(1,dt*14);
+ gl.talker=bub&&bub.p;gl.draw(dt,L,s.P,s.on,s.on?s.lv:0,mode==='end'?1:0);
+ if(mode==='play'||mode==='wait'){put($('len'),L);$('sn').textContent=Math.ceil(TSU.TIME-s.t)}
+ if(gEnd&&T>gEnd){gEnd=0;show('gs',0)}
+ if(bub){if(T>bub.end)unbub();else{const W=box.clientWidth,H=box.clientHeight,[x,y]=gl.at(bub.p),px=x*W,bx=Math.max(8,Math.min(W-bub.w-8,px-bub.w/2)),by=Math.max(138,Math.min(H-190,y*H-bub.h-4)),j=bub.lv===3?3:bub.lv===2?1:0;
+  bub.e.style.setProperty('--tip',Math.max(18,Math.min(bub.w-18,px-bx))+'px');bub.e.style.transform=`translate(${bx+Math.sin(T*61)*j}px,${by+Math.cos(T*53)*j}px)`}}}
+function size(){gl.size(box.clientWidth,box.clientHeight,Math.min(2,window.devicePixelRatio||1))}
+addEventListener('resize',size);size();
+$('go').onclick=$('again').onclick=()=>{SND.unlock();start()};
+$('mute').onclick=()=>{const m=$('mute').getAttribute('aria-pressed')!=='true';$('mute').setAttribute('aria-pressed',m);$('mute').textContent=m?'音を出す':'音を消す';SND.mute(m)};
+box.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;SND.unlock();down()});
+for(const k of['pointerup','pointercancel','blur'])addEventListener(k,up);
+addEventListener('keydown',e=>{if(e.code==='Space'&&!e.repeat&&mode!=='top'&&mode!=='end'){e.preventDefault();down()}});addEventListener('keyup',e=>{if(e.code==='Space')up()});
+addEventListener('contextmenu',e=>e.preventDefault());
+document.addEventListener('visibilitychange',()=>{up();SND.pause(document.hidden)});
+window.__g={gl,tick,down,up,start,get s(){return s},get mode(){return mode},log:SND.log,get T(){return T},auto:true,setL(x){s.L=x;L=x}};
+let p0=0;(function loop(t){if(window.__g.auto){tick(Math.min(.05,(t-p0)/1000||.016))}p0=t;requestAnimationFrame(loop)})(0);
+})();
+</script></body></html>
