@@ -1,7 +1,7 @@
 # 声を作る。VOICEVOX core 0.16.4 と音声モデル（/tmp/vv/vvm と /tmp/vv/dl。dl は voicevox_vvm の 0.16.1）がいる。
 #   python voice.py <作業フォルダ> → wav を1本ずつ。  python voice.py <作業フォルダ> <出力先> → voice.mp3 と voice.js にまとめる
 # 声の主は、商用でも使える人だけ（玄野武宏、青山龍星、白上虎太郎、四国めたん、ちび式じい）
-import json,sys,wave,subprocess,os
+import re,json,sys,wave,subprocess,os
 import numpy as np
 M,MS,G,A,Bb,O=11,41,13,12,2,42   # 看板の人、その苦しい声、点検の人、トイレの男の人、トイレの女の人、交代の人
 # 名前: [せりふ, 声, 速さ, 高さ, 抑揚, （字幕が違うときだけ）字幕]
@@ -96,13 +96,19 @@ def main(out):
         if os.path.exists(f'{out}/{k}.wav'): continue
         t,i,sp,pi,inn=l[:5]; q=s.create_audio_query(t,i); q.speed_scale=sp;q.pitch_scale=pi;q.intonation_scale=inn;q.pre_phoneme_length=.03;q.post_phoneme_length=.06;q.pause_length_scale=.6
         print(k,t,'|',q.kana,flush=True);open(f'{out}/{k}.wav','wb').write(s.synthesis(q,i))
+# 始める前に読む声。ほかは voice2.mp3 に入れて、始まってから読む
+FIRST=re.compile(r'^(start|m[1-7]$|h|lo|hi|in|s|c|g|p|k|x|xh|y|yy|ma|rl|w|a)[0-9]*$')
 def pack(out,dst):
+    T={}
+    for n,(f,ks) in enumerate((('voice.mp3',[k for k in L if FIRST.match(k)]),('voice2.mp3',[k for k in L if not FIRST.match(k)]))): pack1(out,f'{dst}/{f}',ks,T,n)
+    open(f'{dst}/voice.js','w').write('/* src/voice.py が作る。名前:[始まり秒, 長さ秒, 字幕, （voice2.mp3 にあるとき）1] */\nwindow.VOICE='+json.dumps(T,ensure_ascii=False,indent=0).replace('\n','').replace('],','],\n')+';\n')
+def pack1(out,mp3,ks,T,n):
     rd=lambda k:(lambda w:np.frombuffer(w.readframes(w.getnframes()),np.int16)/32768)(wave.open(f'{out}/{k}.wav'))
-    buf,pos,T=[],0,{}
-    for k,l in L.items():
-        c=rd(k);r=np.sqrt((c[np.abs(c)>.01]**2).mean()); c=np.clip(c*.13/r,-.97,.97)
-        T[k]=[round(pos/24000,3),round(len(c)/24000,3),l[5] if len(l)>5 else l[0]];gap=np.zeros(3600); buf+=[c,gap]; pos+=len(c)+len(gap)
+    buf,pos=[],0
+    for k in ks:
+        l=L[k];c=rd(k);r=np.sqrt((c[np.abs(c)>.01]**2).mean()); c=np.clip(c*.13/r,-.97,.97)
+        T[k]=[round(pos/24000,3),round(len(c)/24000,3),l[5] if len(l)>5 else l[0]]+([1] if n else []);gap=np.zeros(3600); buf+=[c,gap]; pos+=len(c)+len(gap)
     x=(np.concatenate(buf)*32767).astype(np.int16); w=wave.open(f'{out}/all.wav','wb');w.setnchannels(1);w.setsampwidth(2);w.setframerate(24000);w.writeframes(x.tobytes());w.close()
-    subprocess.run(['ffmpeg','-y','-loglevel','error','-i',f'{out}/all.wav','-b:a','32k',f'{dst}/voice.mp3'],check=True)
-    open(f'{dst}/voice.js','w').write('/* src/voice.py が作る。名前:[始まり秒, 長さ秒, 字幕] */\nwindow.VOICE='+json.dumps(T,ensure_ascii=False,indent=0).replace('\n"','\n"')+';\n');print(len(L),'本',pos/24000,'秒')
+    subprocess.run(['ffmpeg','-y','-loglevel','error','-i',f'{out}/all.wav','-b:a','32k',mp3],check=True)
+    print(mp3,len(ks),'本',pos/24000,'秒')
 if __name__=='__main__': pack(sys.argv[1],sys.argv[2]) if len(sys.argv)>2 else main(sys.argv[1])

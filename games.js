@@ -72,6 +72,10 @@ window.TG_GAMES = [
    hook:'泡だらけの手を洗っていると、袖が落ちてくる。さわれないので、あごとひじで上げ直す。手を上げると、水が袖へ流れてくる。',
    tags:['こする','ギリギリ']}]},
 
+ {id:'hijouguchi', big:['非常口の人、','足が下がっています'], lead:'点検が来る直前に、非常口の人の足を、元の角度へ戻す。', title:'非常口の人、足が下がっています', url:'hijouguchi/', live:true, added:'2027-01-02', mark:'非', color:'#00804a', icon:'img/icon-hijouguchi.webp', short:'足を元の角度へ', clip:true,
+  hook:'非常口の看板の中の人は、勤務中。点検の人が明かりを向ける直前に、下がってきた足と手を引き上げて、指をはなす。全員しゃべる。',
+  tags:['タイミング','引っぱる']},
+
  {id:'jidoudoor', big:['自動ドアは','自動です'], lead:'客の鼻がガラスにつく直前に、手で開ける。自動なので。', title:'自動ドアは自動です', url:'jidoudoor/', live:true, added:'2027-01-02', mark:'自', color:'#0b5c3e', icon:'img/icon-jidoudoor.webp', short:'鼻先で、手で開ける', clip:true,
   hook:'自動ドアの中の人になって、客の鼻がガラスにつく直前に、手で開ける。6人の鼻先まで、平均何センチ？ 客も中の人も、全員しゃべる。',
   tags:['タイミング','ギリギリ']},
