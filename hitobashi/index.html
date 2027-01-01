@@ -77,7 +77,7 @@ const hud=()=>{$('n').textContent=N-s.i;$('pt').textContent=s.i?Math.round(s.avg
 /* 右足が先。次に下ろす足 */
 const side=i=>i%2?'L':'R',FX={L:-.095,R:.095};
 function ev(e){const P=G.people,i=e[1],p=P[i];
- if(e[0]==='land'){const pt=e[2],v=e[3],f=foot[side(i)];show('hint',0);SND.thud(v);p.dv=Math.min(1.1,.12+v*.9);p.vv=v>.55?Math.min(3.2,v*2.6):0;f.p=i;shake=Math.min(1,v)*.9;hud();
+ if(e[0]==='land'){const pt=e[2],v=e[3],f=foot[side(i)];show('hint',0);SND.thud(v);p.dv=Math.min(1.1,.12+v*.9);p.vv=v>.55?Math.min(3.2,v*2.6):0;f.p=i;p.fx=p.side*FX[side(i)];shake=Math.min(1,v)*.9;hud();
   p.face=pt>=80?'iya':pt>=50?'iya':'kuru';p.faceT=T+(pt>=80?1:pt>=50?2:2.6);
   const c=pt>=80?['s']:pt>=50?['n']:['h'];if(pt>=55)c.push(side(i));line=line.filter(q=>q.pri<2||q.pri>5);
   put(2,pick(p.k,...c),p,{pt,wait:3});if(pt<35&&Math.random()<.4&&i<N-1)put(3,pick('g','hard'),null,{wait:3.5})}
@@ -110,7 +110,7 @@ const surf=p=>p.y+p.top+br(p)*BA*.85; // おなかの高さ
 function people(dt){const P=G.people;for(let i=0;i<P.length;i++){const p=P[i];
   const on=mode==='play'&&(foot.L.p===i||foot.R.p===i),rest=p.press?p.press:on?.030:0;
   p.dv+=((rest-p.dent)*260-p.dv*17)*dt;p.dent+=p.dv*dt;p.dent=cl(p.dent,-.02,.085);p.vv+=(-p.v*70-p.vv*9)*dt;p.v=cl(p.v+p.vv*dt,0,.5);
-  const u=p.g.userData.u=p.u;u.uD.value.x=p.fz||0;u.uD.value.y=p.dent;u.uB.value=br(p)*BA;u.uV.value=p.v;
+  const u=p.g.userData.u=p.u;u.uD.value.x=p.fz||0;u.uD.value.y=p.dent;u.uD.value.z=p.me?0:p.fx||0;u.uB.value=br(p)*BA;u.uV.value=p.v;
   p.blink-=dt;if(p.blink<-.16)p.blink=2+Math.random()*4;const bl=p.blink<0?1:0,f=T<p.faceT?p.face:'',E=p.ex,k=Math.min(1,dt*11);E.kuru+=((f==='kuru'?1:0)-E.kuru)*k;E.iya+=((f==='iya'?1:p.near?.45:0)-E.iya)*k;E.blink+=((E.kuru>.3?0:bl)-E.blink)*Math.min(1,dt*30);
   const sp=T<p.talk?Math.abs(Math.sin(T*13)*.6+Math.sin(T*21.7)*.4)*(.75-.45*E.kuru):0;E.open+=(sp-E.open)*Math.min(1,dt*24);p.set();
   if(p.fall){p.fall+=dt;const t=Math.max(0,p.fall-.55),y=Math.max(-12.7,-.5*9.8*t*t*.8);p.g.position.y=p.y-Math.min(.1,p.fall*.18)+y;p.g.rotation.x=Math.min(.5,t*.5)*(y>-12.6?1:0);if(y<=-12.69)p.g.position.x+=dt*1.1}
@@ -131,7 +131,7 @@ function walk(dt){if(G.cam.fov!==74){G.cam.fov=74;G.cam.updateProjectionMatrix()
  const gz=mode==='out'?-3.3:hz,k=Math.min(1,dt*5.2);eye.z+=(gz+.24-eye.z)*k;eye.y+=(1.58+sup*.9-eye.y)*k;const sx=(s.i?(sd==='L'?.05:-.05):0);eye.x+=(sx-eye.x)*Math.min(1,dt*3.5);shake*=Math.exp(-dt*6);
  const c=G.cam,bob=Math.sin(T*1.3)*.006;c.position.set(eye.x+Math.sin(T*.7)*.008,eye.y+bob-shake*.06*Math.cos(T*40),eye.z);{const q=mode==='out'?ss(.3,1.9,fin_t):0;tmp.set(eye.x*.4+.06*q,mix(.08,1.05,q),eye.z-mix(.86,2.4,q))};c.up.set(Math.sin(T*.55)*.008,1,0);c.lookAt(tmp);
  for(const q of['L','R']){const f=foot[q],x=FX[q];A.set(x+eye.x*.15,f.y-B,f.z+.07);H.set(x*1.0+eye.x*.9,eye.y-.78,eye.z+.06);G.legs[q].put(H,A,f.pitch||0)}
- G.hara.position.set(eye.x*.9,eye.y-.60,eye.z+.16);
+ G.hara.position.set(eye.x*.9,eye.y-.765,eye.z+.075);
  G.sun.target.position.set(0,0,eye.z-.9);if(i<N&&P[i])P.forEach((p,j)=>p.near=j===i&&s.st==='aim'&&s.h<.16);}
 let fin_t=0;
 function lying(dt){const c=G.cam;if(c.fov!==84){c.fov=84;c.updateProjectionMatrix()}const f=me.side,hx=.47*f;c.up.set(f*.5,1,0);if(lie)lie+=dt;
