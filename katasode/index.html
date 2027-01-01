@@ -41,7 +41,7 @@ body .tg-toast{border:0;border-radius:4px;background:#efe9dc;box-shadow:0 8px 30
 </style></head><body>
 <div id="box"><canvas id="c" aria-label="片方の袖だけコートを着た人の後ろ姿。右手が、垂れた袖をさがしている"></canvas>
 <div id="clk"></div><div id="msg" role="status"></div><div id="end" role="status"><div id="txt"></div><button id="again">もう一度</button><div><button id="share" hidden>Xにシェア</button><button id="rank" hidden>ランキング</button></div></div><button id="give">あきらめる</button><button id="mute">音を消す</button><div id="err">この端末では表示できませんでした。</div></div>
-<script src="../lib/tg-record.js" data-rank="10,56" data-home="tl"></script><script src="../lib/tg-lang.js"></script><script src="lang.js"></script><script src="sim.js"></script><script src="gl.js"></script><script src="snd.js"></script>
+<script src="../lib/tg-record.js" data-rank="10,56" data-home="tl"></script><script src="../lib/tg-lang.js"></script><script src="lang.js"></script><script src="sim.js?v=2"></script><script src="gl.js?v=2"></script><script src="snd.js"></script>
 <script>{
 const $ = i => document.getElementById(i), box = $('box'), cv = $('c'), J = TGL.t, cl = (v, a, b) => Math.min(b, Math.max(a, v));
 const rec = window.TG ? TG.game('katasode', {title: J`もう片方の袖`, tags: TGL.tags('나머지한쪽소매', 'TheOtherSleeve'), order: 'low', rank: s => Math.max(1, Math.round(s*100)), unrank: r => r/100, format: s => s == null ? '―' : J`${s.toFixed(2)}秒`}) : null;   // 0.01秒きざみのタイム
@@ -122,10 +122,10 @@ function frame(now) {
 }
 function fit() { const b = box.getBoundingClientRect(); if (b.width < 2 || !gl) return; gl.resize(b.width, b.height, Math.min(window.devicePixelRatio || 1, 2.25)*qual); if (last) gl.draw(st); }
 $('again').onclick = reset; $('give').onclick = giveUp; let muted = false; $('mute').onclick = () => { muted = !muted; snd.mute(muted); $('mute').textContent = muted ? J`音を出す` : J`音を消す`; };
-const own = window.KATASODE, img = u => new Promise((ok, ng) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ng(Error(u)); i.src = own ? own[u] : 'img/' + u; }), js = u => own ? own[u] : fetch('img/' + u).then(r => r.json()), bin = u => own ? Uint8Array.from(atob(own[u]), c => c.charCodeAt(0)).buffer : fetch('img/' + u).then(r => r.arrayBuffer());
-Promise.all([js('shape.json'), js('light.json'), js('start.json'), bin('shape.bin'), ...['bg.webp', 'knit.webp', 'weave.webp'].map(img)]).then(([meta, light, start, b, bg, knit, weave]) => {
-  const D = {meta, light, start: Float32Array.from(start, v => v/50)}, T = {i2: Int16Array, u2: Uint16Array, i1: Int8Array, u1: Uint8Array}; for (const k in meta) if (meta[k].length === 3 && T[meta[k][2]]) D[k] = new T[meta[k][2]](b, meta[k][0], meta[k][1]);
-  Z = CoatSim(D, (k, a) => ev(k, a)); S = Z.S; gl = CoatGL(cv, D, {bg, knit, weave}, Z); if (!gl) throw Error('webgl2'); fit(); reset(); new ResizeObserver(fit).observe(box); box.classList.add('on');
+const own = window.KATASODE, img = u => new Promise((ok, ng) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ng(Error(u)); i.src = own ? own[u] : 'img/' + u; }), js = u => own ? own[u] : fetch('img/' + u + '?v=2').then(r => r.json()), bin = u => own ? Uint8Array.from(atob(own[u]), c => c.charCodeAt(0)).buffer : fetch('img/' + u + '?v=2').then(r => r.arrayBuffer());
+Promise.all([js('shape.json'), js('light.json'), bin('keys.bin'), bin('shape.bin'), ...['bg.webp', 'knit.webp', 'weave.webp'].map(img)]).then(([meta, light, start, b, bg, knit, weave]) => {
+  const D = {meta, light, keys: CoatKeys(new Int16Array(start))}, T = {i2: Int16Array, u2: Uint16Array, i1: Int8Array, u1: Uint8Array}; for (const k in meta) if (meta[k].length === 3 && T[meta[k][2]]) D[k] = new T[meta[k][2]](b, meta[k][0], meta[k][1]);
+  D.start = D.keys.p.subarray(0, D.cv.length); Z = CoatSim(D, (k, a) => ev(k, a)); S = Z.S; gl = CoatGL(cv, D, {bg, knit, weave}, Z); if (!gl) throw Error('webgl2'); fit(); reset(); new ResizeObserver(fit).observe(box); box.classList.add('on');
 }).catch(e => { console.error(e); window.__err = String(e); $('err').style.display = 'grid'; });
 cv.addEventListener('webglcontextlost', e => { e.preventDefault(); location.reload(); });
 if (/^(localhost|127\.)/.test(location.hostname)) window.__o = {get Z() { return Z; }, get S() { return S; }, step, down, move, up, reset, giveUp, card, pic, st, gl: () => gl, draw: () => gl.draw(st), get clk() { return clk; }, get ptr() { return ptr; }};

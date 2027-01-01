@@ -1,6 +1,8 @@
 /* 動き。長さは cm、時間は秒。x=右 y=上 z=手前（背中がわ）。
    上着は点とひもの布の計算。右手は背中と上着のあいだを動き、袖に入ると、袖の輪(ring)が腕に通っていく。
    S.L = 指先から袖の付け根までの長さ（＝どれだけ通ったか）。0 なら、まだ外 */
+// keys.bin：[数, 腕の通った長さ×100…, 点の場所×100…]
+window.CoatKeys = a => { const n = a[0], l = [], p = new Float32Array(a.length - 1 - n); for (let i = 0; i < n; i++) l.push(a[1 + i]/100); for (let i = 0; i < p.length; i++) p[i] = a[1 + n + i]/100; return {l, p}; };
 window.CoatSim = (D, ev = () => {}) => {
   const cl = (v, a, b) => v < a ? a : v > b ? b : v, ss = (a, b, x) => { x = cl((x - a)/(b - a), 0, 1); return x*x*(3 - 2*x); }, hyp = Math.hypot, mix = (a, b, t) => a + (b - a)*t;
   const N = D.cv.length/3, R0 = Float32Array.from(D.cv, v => v/200), X = R0.slice(), PX = R0.slice(), G = new Float32Array(N*3), im = new Float32Array(N).fill(1), nQ = D.cq.length/4, Q = D.cq;
@@ -8,8 +10,9 @@ window.CoatSim = (D, ev = () => {}) => {
   const [SR, ER, WR, SL, EL, WL] = D.meta.arm, L1 = hyp(...ER.map((v, i) => v - SR[i])), L2 = hyp(...WR.map((v, i) => v - ER[i])), LH = 17.3, REACH = L1 + L2 - .4, SLEEVE = (NR - 1)*SEG, FULL = L1 + L2 + LH;
   // 役割：0 身ごろ、1 右袖、2 左袖、3 えり
   const role = new Uint8Array(N); for (let i = 0; i < N; i++) role[i] = D.cu[i*3 + 2]/100; const rid = new Int8Array(N).fill(-1); for (let j = 0; j < NR; j++) for (let k = 0; k < NK; k++) rid[ring(j, k)] = j;
-  const pin = i => { im[i] = 0; }; for (const i of D.rl) pin(i); for (const i of D.fl) pin(i); for (let i = 0; i < N; i++) if (role[i] === 0 && D.cu[i*3]/200 < -18.5) pin(i); for (const i of [1, 2, 3]) pin(BK(i, 0));
-  const frt = new Uint8Array(N); for (const i of D.fr) if (rid[i] < 0) frt[i] = 1;   // 右の前身ごろは、背中の布の下
+  const pin = i => { im[i] = 0; }; for (const i of D.rl) pin(i); for (const i of D.fl) pin(i); for (let i = 0; i < N; i++) if (role[i] === 0 && (D.cu[i*3]/200 < -18.5 || R0[i*3] < -10.5 && R0[i*3 + 1] > 1)) pin(i); for (const i of [1, 2, 3]) pin(BK(i, 0));
+  const frt = new Uint8Array(N); D.fr.forEach((i, n) => { const c = n/D.meta.nf[1] | 0, j = n%D.meta.nf[1]; if (rid[i] < 0 && (j > 0 || c > 4)) frt[i] = 1; });   // 右の前身ごろ
+  { const [cr, cw] = D.meta.nco; for (let r = 1; r < cr; r++) for (let c = 7; c < cw; c++) frt[D.co[r*cw + c]] = 1; }   // 前のえりも
   // 張り。たての糸、よこの糸、ななめ、折れにくさ
   const BEND = .30, BF = .10, cons = [], seen = new Set(), adj = Array.from({length: N}, () => []), dist = (a, b) => hyp(R0[a*3] - R0[b*3], R0[a*3 + 1] - R0[b*3 + 1], R0[a*3 + 2] - R0[b*3 + 2]);
   const add = (a, b, s, c, f = 1) => { const k = a < b ? a*N + b : b*N + a; if (a === b || seen.has(k)) return; seen.add(k); if (!im[a] && !im[b]) return; cons.push([a, b, dist(a, b)*f, s, c]); };
@@ -30,13 +33,12 @@ window.CoatSim = (D, ev = () => {}) => {
   const thk = new Float32Array(N); for (let j = 1; j < NR; j++) for (let k = 0; k < NK; k++) { const q = (j*NK + k)*3; thk[ring(j, k)] = .9 + .9*RO[q + 2]/(hyp(RO[q], RO[q + 2]) || 1); }
   const wall = []; for (let j = 1; j < NR; j++) { for (let k = 0; k < NK; k++) { const q = (j*NK + k)*3; if (RO[q + 2] < 1.2) continue; let b = -1, m = 9; for (let n = 0; n < NK; n++) { const p = (j*NK + n)*3; if (RO[p + 2] < -.8 && Math.abs(RO[p] - RO[q]) < m) { m = Math.abs(RO[p] - RO[q]); b = n; } } if (b >= 0) wall.push([ring(j, k)*3, ring(j, b)*3, j]); } }
   const R00 = [0, 0, 0]; for (let k = 0; k < NK; k++) for (let m = 0; m < 3; m++) R00[m] += R0[ring(0, k)*3 + m]/NK;
-  // 右肩の支え：肩の布は芯があって折れない。背中にそって開いたまま、左肩から斜めに下がった形へ、ゆるく引く
-  const HC = D.hc || .74, HS = D.hs || .6, HZ = D.hz || 5, HT = new Float32Array(N*3), hwt = new Float32Array(N), hmap = (x, y) => x < -14 ? [x, y] : [-14 + (x + 14)*HC, y - (x + 14)*HS];
-  for (let i = 0; i < N; i++) { const o = i*3, r = rid[i], [x, y] = hmap(R0[o], R0[o + 1]), b = Math.max(hmz(x, y), -6); HT[o] = x; HT[o + 1] = y; if (!im[i]) continue;
-    if (r >= 0) { HT[o + 2] = HZ + (R0[o + 2] + 1)*.72; hwt[i] = r < 3 ? 1 - r*.3 : 0; }
-    else if (frt[i]) { HT[o + 2] = R0[o + 2]; hwt[i] = ss(-24, -8, R0[o + 1])*.7; }
-    else if (role[i] === 3) { HT[o + 2] = Math.max(R0[o + 2], b + 2); hwt[i] = ss(-4, 4, R0[o])*.5; }
-    else { HT[o + 2] = Math.max(R0[o + 2], b + 2.4); hwt[i] = ss(-10, 2, R0[o])*ss(-34, -14, R0[o + 1]); } }
+  // 布の計算（src/drape.js）で出しておいた、腕の通った長さごとの形。ここへゆるく引く。袖の付け根がずれたぶんは、近い布ほどついてくる
+  const KL = D.keys ? D.keys.l : [0], KN = KL.length, KP = D.keys ? D.keys.p : D.start || R0, KC = Array.from({length: KN}, (_, q) => { const c = [0, 0, 0]; for (let k = 0; k < NK; k++) for (let m = 0; m < 3; m++) c[m] += KP[q*N*3 + ring(0, k)*3 + m]/NK; return c; }), HT = new Float32Array(N*3), hwt = new Float32Array(N), near = new Float32Array(N), tuckd = new Uint8Array(N);
+  { const d = new Float32Array(N).fill(1e9), q = []; for (let k = 0; k < NK; k++) { d[ring(0, k)] = 0; q.push(ring(0, k)); } while (q.length) { let b = 0; for (let i = 1; i < q.length; i++) if (d[q[i]] < d[q[b]]) b = i; const a = q.splice(b, 1)[0]; for (const [c, l] of adj[a]) if (d[a] + l < d[c] - 1e-4) { if (d[c] > 1e8) q.push(c); d[c] = d[a] + l; } }
+    for (let i = 0; i < N; i++) { near[i] = im[i] ? Math.exp(-((d[i]/24)**2)) : 0; hwt[i] = im[i] && rid[i] < 0 ? 1 : rid[i] === 0 ? .8 : rid[i] > 0 && role[i] === 1 ? .35 : 0; } }
+  function guide(c) { const L = Math.max(0, S.mode === 'in' ? Math.min(S.L, mix(21, 61, ss(11.5, 18.5, c[0]))) : S.L);   // 腕が右へ出るまでは、前身ごろは開いたまま
+    let q = 0; while (q < KN - 2 && KL[q + 1] < L) q++; const q1 = Math.min(q + 1, KN - 1), f = q1 > q ? cl((L - KL[q])/(KL[q1] - KL[q]), 0, 1) : 0, a = q*N*3, b = q1*N*3, e = [0, 1, 2].map(m => cl(c[m] - mix(KC[q][m], KC[q1][m], f), -14, 14)); for (let i = 0; i < N; i++) { const o = i*3, w = near[i]; for (let m = 0; m < 3; m++) HT[o + m] = mix(KP[a + o + m], KP[b + o + m], f) + e[m]*w; } }
   const S = {under: 0}, A = {p: [], cum: []};    // A=腕の線：指先から肩まで
   const sub3 = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], nz = a => { const l = hyp(a[0], a[1], a[2]) || 1; return [a[0]/l, a[1]/l, a[2]/l]; }, dot = (a, b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2], cross = (a, b) => [a[1]*b[2] - a[2]*b[1], a[2]*b[0] - a[0]*b[2], a[0]*b[1] - a[1]*b[0]];
   // 指先 T と向き ang（画面の上での角度、0=下、+は右）から、手首、ひじを決める
@@ -53,8 +55,8 @@ window.CoatSim = (D, ev = () => {}) => {
   const at = d => { const c = A.cum, n = c.length; if (d <= 0) { const t = nz(sub3(A.p[0], A.p[1])); return [A.p[0][0] - t[0]*d, A.p[0][1] - t[1]*d, A.p[0][2] - t[2]*d]; } if (d >= A.len) { const t = nz(sub3(A.p[n - 1], A.p[n - 3])), e = d - A.len; return [A.p[n - 1][0] + t[0]*e, A.p[n - 1][1] + t[1]*e, A.p[n - 1][2] + t[2]*e]; } let i = 1; while (c[i] < d) i++; const f = (d - c[i - 1])/(c[i] - c[i - 1] || 1), a = A.p[i - 1], b = A.p[i]; return [mix(a[0], b[0], f), mix(a[1], b[1], f), mix(a[2], b[2], f)]; };
   const rad = d => d < 7 ? mix(1.2, 3.6, ss(-1, 7, d)) : d < 17 ? mix(3.6, 3.0, ss(9, 17, d)) : d < 40 ? mix(3.0, 5.2, ss(17, 38, d)) : mix(5.2, 6.4, ss(40, 58, d));
   function reset(o = {}) {
-    Object.assign(S, {H: [27, -47], V: [0, 0], want: [27, -47], ang: -.1, z: 6, tz: .05, wz: -4, sh: [0, 0, 0], L: 0, under: 0, inT: 0, tw: 0, td: [0, -1, 0], jam: 0, slip: 0, slipV: 0, seat: 0, mode: 'find', snags: 0, falls: 0, knocks: 0, misses: 0, missed: true, knT: 0, stuck: false, atCuff: false, off: 0, dL: 0, outT: 0, fallT: 0, t: 0, pull: 0, swing: 0, tail: [0, -1], mouth: [0, 0], md: [0, -1], push: 0, open: 0, cuff: 0, load: 0, pain: 0, said: false, ouch: 0, ouchT: 0, keep: 0, shr: 0, shake: 0, kink: 0, th: 0, thv: 0, vx0: 0, k1: Math.random() < .5 ? -.85 : 1, k2: Math.random() < .5 ? -1 : .85}, o); ik();
-    if (D.start) { X.set(D.start); PX.set(D.start); }
+    Object.assign(S, {H: [29.5, -47], V: [0, 0], want: [29.5, -47], ang: -.1, z: 6, tz: .05, wz: -4, sh: [0, 0, 0], L: 0, under: 0, inT: 0, tw: 0, td: [0, -1, 0], jam: 0, slip: 0, slipV: 0, seat: 0, mode: 'find', snags: 0, falls: 0, knocks: 0, misses: 0, missed: true, knT: 0, stuck: false, atCuff: false, off: 0, dL: 0, outT: 0, fallT: 0, t: 0, pull: 0, swing: 0, tail: [0, -1], mouth: [0, 0], md: [0, -1], push: 0, open: 0, cuff: 0, load: 0, pain: 0, said: false, ouch: 0, ouchT: 0, keep: 0, shr: 0, shake: 0, kink: 0, th: 0, thv: 0, vx0: 0, k1: Math.random() < .5 ? -.85 : 1, k2: Math.random() < .5 ? -1 : .85}, o); ik();
+    if (D.start) { X.set(D.start); PX.set(D.start); } S.mouth0 = KC[0];
   }
   const cen = (j, o = [0, 0, 0]) => { o[0] = o[1] = o[2] = 0; for (let k = 0; k < NK; k++) { const i = ring(j, k)*3; o[0] += X[i]/NK; o[1] += X[i + 1]/NK; o[2] += X[i + 2]/NK; } return o; };
   const cenAt = l => { const j = cl(l/SEG, 0, NR - 1.001), a = j | 0, f = j - a, p = cen(a), q = cen(a + 1); return [mix(p[0], q[0], f), mix(p[1], q[1], f), mix(p[2], q[2], f)]; };
@@ -75,28 +77,28 @@ window.CoatSim = (D, ev = () => {}) => {
       let zz = [0, 0, 1], k = dot(zz, t); zz = nz([zz[0] - t[0]*k, zz[1] - t[1]*k, zz[2] - t[2]*k]); let xx = cross(zz, t); const w = S.tw*(1 - ss(14, 46, S.L)), cw = Math.cos(w), sw = Math.sin(w), x2 = xx.map((v, m) => v*cw + zz[m]*sw), z2 = zz.map((v, m) => v*cw - xx[m]*sw);
       const inn = ss(0, 4, S.inT*12); T.w[j] = (d >= 0 ? ss(-3, 3, d)*.5 + .5 : ss(-AH, -1, d)*.5)*(j === 0 ? .6 : 1)*inn; T.r[j] = d >= -1 ? rad(d) + .5 : 0; T.c.set(c, j*3); T.t.set(t, j*3); T.z.set(z2, j*3); T.x.set(x2, j*3); } }
     // 腕と手を、画面に平らな影として押し当てる
-    const hold = LV.hold*(S.mode === 'fall' ? ss(.4, 1, S.fallT) : S.mode === 'done' || S.mode === 'out' ? 0 : 1);
+    guide(on ? tgt.c : S.mouth0); const hold = (on ? LV.lead : LV.hold)*(S.mode === 'fall' ? ss(.4, 1, S.fallT) : 1);
     const caps = [[S.tip, at(8), 1.3, 3.0], [at(8), S.w, 3.3, 2.7], [S.w, S.e, 2.9, 4.4], [S.e, S.s, 4.6, 5.8]]; if (on) caps.push([S.tip, [S.tip[0] + S.td[0]*17, S.tip[1] + S.td[1]*17, S.tip[2] - 1], 3.2, 4.2]); const hvx = S.V[0]*h, hvy = S.V[1]*h;
     for (let it = 0; it < SUB; it++) {
-      for (let i = 0; i < N; i++) if (im[i]) { const o = i*3; for (let m = 0; m < 3; m++) { const x = X[o + m]; let v = (x - PX[o + m])*da; v = cl(v, -1.3, 1.3); PX[o + m] = x; X[o + m] = x + v + (m === 1 ? g : m === 2 && rid[i] > 0 ? g*.45 : 0); } }
+      for (let i = 0; i < N; i++) if (im[i]) { const o = i*3; for (let m = 0; m < 3; m++) { const x = X[o + m]; let v = (x - PX[o + m])*(role[i] === 3 && !on ? da*.45 : da); v = cl(v, -1.3, 1.3); PX[o + m] = x; X[o + m] = x + v + (m === 1 ? g : m === 2 && rid[i] > 0 ? g*.45 : 0); } }
       for (let c = 0; c < M; c++) { const a = CA[c], b = CB[c], dx = X[b] - X[a], dy = X[b + 1] - X[a + 1], dz = X[b + 2] - X[a + 2], l = Math.sqrt(dx*dx + dy*dy + dz*dz) + 1e-6, e = l - CL[c], wa = im[a/3 | 0], wb = im[b/3 | 0], k = (e > 0 ? CS[c] : CC[c])*e/l/(wa + wb); X[a] += dx*k*wa; X[a + 1] += dy*k*wa; X[a + 2] += dz*k*wa; X[b] -= dx*k*wb; X[b + 1] -= dy*k*wb; X[b + 2] -= dz*k*wb; }
       if (on) for (let j = 0; j < nT; j++) { const w = T.w[j]*.30, cx = T.c[j*3], cy = T.c[j*3 + 1], cz = T.c[j*3 + 2], tx = T.t[j*3], ty = T.t[j*3 + 1], tz = T.t[j*3 + 2]; for (let k = 0; k < NK; k++) { const o = ring(j, k)*3, q = (j*NK + k)*3, rx = RO[q], rz = RO[q + 2], s = .92; const gx = cx + (T.x[j*3]*rx + T.z[j*3]*rz)*s, gy = cy + (T.x[j*3 + 1]*rx + T.z[j*3 + 1]*rz)*s + (j === 0 ? RO[q + 1]*.6 : 0), gz_ = cz + (T.x[j*3 + 2]*rx + T.z[j*3 + 2]*rz)*s; X[o] += (gx - X[o])*w; X[o + 1] += (gy - X[o + 1])*w; X[o + 2] += (gz_ - X[o + 2])*w;
         // 腕より内がわへは入らない
-        let ex = X[o] - cx, ey = X[o + 1] - cy, ez = X[o + 2] - cz; const al = ex*tx + ey*ty + ez*tz; ex -= al*tx; ey -= al*ty; ez -= al*tz; const r = Math.sqrt(ex*ex + ey*ey + ez*ez) + 1e-5, need = T.r[j]*T.w[j]; if (r < need) { const f = (need - r)/r; X[o] += ex*f; X[o + 1] += ey*f; X[o + 2] += ez*f; } } }
-      if (on && S.under > 0) { const w = S.under*.05, c = tgt.c; for (let i = 0; i < N; i++) if (frt[i]) { const o = i*3; X[o] += (R0[o] - R00[0] + c[0] - X[o])*w; X[o + 1] += (R0[o + 1] - R00[1] + c[1] - X[o + 1])*w; X[o + 2] += (Math.min(R0[o + 2] - R00[2] + c[2], -4) - X[o + 2])*w; } }
+        let ex = X[o] - cx, ey = X[o + 1] - cy, ez = X[o + 2] - cz; const al = ex*tx + ey*ty + ez*tz; ex -= al*tx; ey -= al*ty; ez -= al*tz;
+        // 輪のへこみ（腕をまたいで反対がわに残った布）は、正しい側へまわす
+        { const px = T.x[j*3]*rx + T.z[j*3]*rz, py = T.x[j*3 + 1]*rx + T.z[j*3 + 1]*rz, pz = T.x[j*3 + 2]*rx + T.z[j*3 + 2]*rz, pl = Math.sqrt(px*px + py*py + pz*pz) + 1e-5, el = Math.sqrt(ex*ex + ey*ey + ez*ez) + 1e-5, cs = (ex*px + ey*py + ez*pz)/(pl*el); if (T.r[j] > 0 && cs < .6) { const f = (S.mode === 'in' ? LV.dent : 0)*T.w[j]*(.6 - cs), n = Math.max(T.r[j], el)/pl, mx = (px*n - ex)*f, my = (py*n - ey)*f, mz = (pz*n - ez)*f; X[o] += mx; X[o + 1] += my; X[o + 2] += mz; PX[o] += mx*.9; PX[o + 1] += my*.9; PX[o + 2] += mz*.9; ex += mx; ey += my; ez += mz; } }
+        const r = Math.sqrt(ex*ex + ey*ey + ez*ez) + 1e-5, need = T.r[j]*T.w[j]; if (r < need) { const f = (need - r)/r; X[o] += ex*f; X[o + 1] += ey*f; X[o + 2] += ez*f; } } }
       if (S.mode === 'fall' && S.fallT > .3 && D.start) { const w = ss(.3, .9, S.fallT)*.035; for (let i = 0; i < N; i++) if (im[i]) { const o = i*3; for (let m = 0; m < 3; m++) { const e = (D.start[o + m] - X[o + m])*w; X[o + m] += e; PX[o + m] += e*.9; } } }
       if (S.seat > 0) { const w = S.seat*.05; for (let i = 0; i < N; i++) if (im[i] && rid[i] < 0 || rid[i] === 0) { const o = i*3; for (let m = 0; m < 3; m++) X[o + m] += (R0[o + m] - X[o + m])*w; } }
-      if (!on && hold > 0) for (let i = 0; i < N; i++) if (hwt[i] > 0) { const o = i*3, w = hwt[i]*hold; for (let m = 0; m < 3; m++) { const e = (HT[o + m] - (m === 1 ? 7.5*S.slip : 0) - X[o + m])*w; X[o + m] += e; PX[o + m] += e*.9; } }
+      if (hold > 0) for (let i = 0; i < N; i++) if (hwt[i] > 0 && !(on && rid[i] >= 0)) { const o = i*3, w = hwt[i]*hold; for (let m = 0; m < 3; m++) { const e = (HT[o + m] - (m === 1 ? 7.5*S.slip : 0) - X[o + m])*w; X[o + m] += e; PX[o + m] += e*.9; } }
       for (const [a, b, j] of wall) { if (on && S.L - j*SEG > 3) continue; const e = 1.5 - (X[a + 2] - X[b + 2]); if (e > 0) { X[a + 2] += e*.5; X[b + 2] -= e*.5; PX[a + 2] += e*.45; PX[b + 2] -= e*.45; } }
       for (let i = 0; i < N; i++) if (im[i]) {
         const o = i*3, r = rid[i], thr = on && r >= 0 && r < nT; let x = X[o], y = X[o + 1], z = X[o + 2];
         if (geo[i] < 1e8 && !thr && !on) { const p = par[i]*3, dx = x - X[p], dy = y - X[p + 1], dz = z - X[p + 2], l = Math.sqrt(dx*dx + dy*dy + dz*dz), m = geo[i]*1.02 + .3; if (l > m) { const f = m/l, q = .85; const nx = X[p] + dx*f, ny = X[p + 1] + dy*f, nz_ = X[p + 2] + dz*f; PX[o] += (nx - x)*q; PX[o + 1] += (ny - y)*q; PX[o + 2] += (nz_ - z)*q; x = nx; y = ny; z = nz_; } }
-        const fr = frt[i]; let zb = fr ? -14 : hmz(x, y) + (thr ? .3 : 1.3) + (thr ? 0 : thk[i]), hit = 0; if (r > 0 && !thr) { const q = lay(x, y) + .6 + thk[i]; if (q > zb && q < zb + 14) zb = Math.max(zb, Math.min(q, z + LV.lift)); }
-        if (!thr && !fr && !(r > 0 && on) && !frt[i]) for (let c = 0; c < caps.length; c++) { const [a, b, r0, r1] = caps[c], bx = b[0] - a[0], by = b[1] - a[1], l2 = bx*bx + by*by + .01, t = cl(((x - a[0])*bx + (y - a[1])*by)/l2, 0, 1), qx = x - a[0] - bx*t, qy = y - a[1] - by*t, R = mix(r0, r1, t) + .5, d2 = qx*qx + qy*qy, W = R + 2.2; if (d2 < W*W) { const zc = mix(a[2], b[2], t), d = Math.sqrt(d2), top = d < R*.8 ? zc + thk[i] + Math.sqrt(R*R - d2) : zc + R*.6 - (d - R*.8)*1.35 + thk[i]; if (on) { const da = c > 3 ? -1 : CD[c] + CD[c + 4]*t; if (c > 3 || da < S.L - 1) { const lo = Math.max(zc - R*.75, hmz(x, y) + .6); if (d < R && z > lo) { PX[o + 2] += (lo - z)*.9; z = lo; } continue; } } if (z < top) { const e = (top - z)*LV.armz; PX[o + 2] += e*LV.dead; z += e; if (c < 2) hit = Math.max(hit, 1 - d/W); } } }   // 袖に入った所では、身ごろは手の下
+        const fr = frt[i]; let zb = fr ? -15 : hmz(x, y) + (thr ? .3 : 1.3) + (thr ? 0 : thk[i]), hit = 0; if (r > 0 && !thr) { const q = lay(x, y) + .6 + thk[i]; if (q > zb && q < zb + 14) zb = Math.max(zb, Math.min(q, z + LV.lift)); }
+        if (!thr && !(r > 0 && on) && !tuckd[i]) for (let c = 0; c < caps.length; c++) { const [a, b, r0, r1] = caps[c], bx = b[0] - a[0], by = b[1] - a[1], l2 = bx*bx + by*by + .01, t = cl(((x - a[0])*bx + (y - a[1])*by)/l2, 0, 1), qx = x - a[0] - bx*t, qy = y - a[1] - by*t, R = mix(r0, r1, t) + .5, d2 = qx*qx + qy*qy, W = R + 2.2; if (d2 < W*W) { const zc = mix(a[2], b[2], t), d = Math.sqrt(d2), top = d < R*.8 ? zc + thk[i] + Math.sqrt(R*R - d2) : zc + R*.6 - (d - R*.8)*1.35 + thk[i]; if (on) { const da = c > 3 ? -1 : CD[c] + CD[c + 4]*t; if (c > 3 || da < S.L - 1) { const lo = Math.max(zc - R*.75, hmz(x, y) + .6); if (d < R && z > lo) { PX[o + 2] += (lo - z)*.9; z = lo; } continue; } } if (z < top) { const e = (top - z)*LV.armz; PX[o + 2] += e*LV.dead; z += e; if (c < 2) hit = Math.max(hit, 1 - d/W); } } }   // 袖に入った所では、身ごろは手の下
         if (z < zb) { const e = (zb - z)*(R0[o + 1] > 0 ? LV.neck : 1); PX[o + 2] += e*LV.dead; z += e; const f = .06; x -= (x - PX[o])*f; y -= (y - PX[o + 1])*f; } if (z < (fr ? -15 : -9)) z = fr ? -15 : -9;
         if (hit > 0) { const f = hit*(on ? .10 : LV.rub); x += (hvx - (x - PX[o]))*f; y += (hvy - (y - PX[o + 1]))*f; }
-        if (fr) { const u = und(x, y) - .7; if (u < 60 && z > u) { PX[o + 2] += (u - z)*.9; z = u; } }
-        if (0) { const u = Math.max(und(x, y) - .7, hmz(x, y) + .2); if (z > u && u < 60) { const e = Math.max(u - z, -LV.tuck); PX[o + 2] += e*.95; z += e; } }   // 前身ごろは、背中の布より手前へ出ない
         X[o] = x; X[o + 1] = y; X[o + 2] = z;
       }
     }
@@ -106,7 +108,7 @@ window.CoatSim = (D, ev = () => {}) => {
   const AH = 15;
   // ---- 手と袖のやりとり。長さは cm、角度はラジアン
   // enterR=袖の付け根とみなす近さ enterA=入る向きのゆるさ fast=これより速いと布がつまる ok=押す向きのずれの許し jam=1cm 押すごとに布がつまる量 cuff=袖口を押しぬく時間
-  const LV = {air: 9, dead: .95, rub: .06, lift: .1, armz: .5, neck: .45, tuck: .25, hold: .06, ache: .50, hurt: .50, jerk: .55, heal: .55, pass: .60, climb: 1.5, enterR: 5.4, enterA: .95, fast: 34, knock: 70, ok: .40, jam0: .008, jamA: .30, jamV: .085, kink: 1.1, swing: 6.2, damp: .38, trail: .034, back: .13, rest: .55, slip: .045, cuff: .50, span: 41};
+  const LV = {air: 9, dead: .95, rub: .06, lift: .1, armz: .5, neck: .45, tuck: .25, hold: .06, lead: .10, ache: .50, hurt: .50, jerk: .55, heal: .55, pass: .60, climb: 1.5, enterR: 4.6, enterA: .95, side: .6, fast: 34, knock: 70, ok: .40, jam0: .008, jamA: .30, jamV: .085, kink: 1.1, swing: 6.2, damp: .38, trail: .034, back: .13, rest: .55, slip: .045, cuff: .50, span: 43.5, dent: .25};
   // 背中へ回すほど、上へ上げるほどきつい。腰のあたりなら楽
   const strain = (x, y) => x > 15 ? 0 : ss(15, 6, x)*(.20 + .62*ss(11, -9, x) + .62*ss(-44, -20, y))*(1 - .55*ss(6, 26, S.L));
   function joint(dt, sp) {
@@ -131,7 +133,7 @@ window.CoatSim = (D, ev = () => {}) => {
     else ta = Math.atan2(S.tail[0], -S.tail[1])*.8;
     S.ang += (cl(ta, -1.9, 1.5) - S.ang)*(1 - Math.exp(-dt*7));
     // 手の高さ：背中と上着のあいだ
-    const zt = Math.max(hmz(S.H[0], S.H[1]), hmz(S.H[0] - Math.sin(S.ang)*9, S.H[1] + Math.cos(S.ang)*9), -3) + 2.6 + 3.4*ss(0, 4, S.L); S.z += (zt - S.z)*(1 - Math.exp(-dt*12)); S.wz = Math.max(hmz(S.w[0], S.w[1]), -5) + 3.2;
+    const zt = Math.max(hmz(S.H[0], S.H[1]), hmz(S.H[0] - Math.sin(S.ang)*9, S.H[1] + Math.cos(S.ang)*9), -3) + 2.6 + 6.5*ss(0, 7, S.L); S.z += (zt - S.z)*(1 - Math.exp(-dt*12)); S.wz = Math.max(hmz(S.w[0], S.w[1]), -5) + 3.2;
     ik(); S.H[0] = S.tip[0]; S.H[1] = S.tip[1]; S.V[0] = mix(S.V[0], (S.H[0] - ox)/dt, .5); S.V[1] = mix(S.V[1], (S.H[1] - oy)/dt, .5);
     // さわっていない間に行き先が離れすぎないように
     const gx = S.want[0] - S.H[0], gy = S.want[1] - S.H[1], gl = hyp(gx, gy); if (gl > 5) { S.want[0] = S.H[0] + gx*5/gl; S.want[1] = S.H[1] + gy*5/gl; }
@@ -142,7 +144,7 @@ window.CoatSim = (D, ev = () => {}) => {
   function rule(d, dt) {
     const sp = hyp(S.V[0], S.V[1]);
     if (S.L <= 0) {
-      const m = S.mouth, r = hyp(S.H[0] - m[0], S.H[1] - m[1]), al = S.V[0]*S.md[0] + S.V[1]*S.md[1], an = Math.acos(cl(al/(sp || 1), -1, 1)); S.near = r;
+      const m = S.mouth, r = hyp(S.H[0] - m[0], S.H[1] - m[1]), sd = nz([S.md[0] - LV.side, S.md[1], 0]), an = Math.acos(cl((S.V[0]*sd[0] + S.V[1]*sd[1])/(sp || 1), -1, 1)); S.near = r;   // 右から、前身ごろの下をくぐって下へ
       if (r < LV.enterR && sp > 5 && an < LV.enterA && sp < LV.knock) enter(); else if (r < LV.enterR + 2 && sp > LV.knock && !(S.knT > S.t)) { S.knT = S.t + .5; S.knocks++; for (let j = 0; j < NR; j++) for (let k = 0; k < NK; k++) { const i = ring(j, k)*3; PX[i] -= S.V[0]*.0011*(1 + j*.05); PX[i + 1] -= S.V[1]*.0006; PX[i + 2] -= .05; } ev('knock'); }
       if (S.H[1] < m[1] - 9 && Math.abs(S.H[0] - m[0]) < 13) { if (!S.missed) { S.missed = true; S.misses++; ev('miss'); } } else if (S.H[1] > m[1] - 3) S.missed = false;
       return;
@@ -179,5 +181,5 @@ window.CoatSim = (D, ev = () => {}) => {
     else if (S.mode === 'fall') { S.fallT += dt; S.L = Math.max(0, S.L - dt*150); S.jam *= Math.exp(-dt*6); S.stuck = false; S.slip = S.fallT < .35 ? Math.min(1.35, S.slip + dt*1.6) : S.slip + (.12 - S.slip)*(1 - Math.exp(-dt*5)); S.want[0] += (22 - S.want[0])*(1 - Math.exp(-dt*5)); S.want[1] += (-40 - S.want[1])*(1 - Math.exp(-dt*5)); if (S.fallT > 1.1) { S.L = 0; S.mode = 'find'; S.atCuff = false; S.missed = true; S.cuff = 0; ev('again'); } }
   }
   function step(dt) { S.t += dt; const d = hand(dt); joint(dt, hyp(S.V[0], S.V[1])); if (S.mode === 'find' || S.mode === 'in') rule(d, dt); else after(dt); if (S.L <= 0) S.under = S.mode === 'ouch' ? S.under*Math.exp(-dt*6) : 0; else S.under = Math.max(S.under, ss(22, 34, S.L)*.999); if (S.mode === 'fall') S.under = ss(22, 34, S.L); cloth(dt); }
-  reset(); return {S, X, PX, HT, hwt, lay, R0, N, step, cloth, hand, reset, LV, ring, NR, NK, cen, cenAt, at, A, cons: M, geo, im, hmz, role, rid, consts: {SLEEVE, FULL, L1, L2, LH}};
+  reset(); return {S, X, PX, HT, hwt, lay, R0, N, step, cloth, hand, reset, LV, ring, NR, NK, cen, cenAt, at, A, cons: M, C: [CA, CB, CL, CS, CC], geo, im, hmz, role, rid, consts: {SLEEVE, FULL, L1, L2, LH}};
 };
