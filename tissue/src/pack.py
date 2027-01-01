@@ -1,0 +1,24 @@
+# 描いた絵(png)を img/*.webp にし、寸法を dims.js に書く。 python pack.py <人の絵> <背景などの絵>
+import sys,json,os,glob
+from PIL import Image,ImageFilter
+import numpy as np
+A,B=sys.argv[1:3];O=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..');G=O+'/img/';os.makedirs(G,exist_ok=True);D={};r=lambda v:round(float(v),3)
+SZ={'u':(1,66),'s':(1,66)}
+for f in sorted(glob.glob(A+'/*.json')):
+    n=os.path.basename(f)[:-5];j=json.load(open(f));u=j['up'];d=dict(chin=r(u['chin']),foot=r(u['foot']),grip=r(u['grip']),ank=r(u['ank']),img={})
+    for k,b in j['img'].items():
+        im=Image.open(f'{A}/{n}_{k}.png').convert('RGBA');bb=im.getchannel('A').point(lambda v:255 if v>6 else 0).getbbox();w,h=im.size;m=b[2]/w
+        im.crop(bb).save(f'{G}{n}_{k}.webp',quality=SZ.get(k,(1,70))[1],alpha_quality=70,method=6)
+        d['img'][k]=[r(b[0]+bb[0]*m),r(b[1]+(h-bb[3])*m),r((bb[2]-bb[0])*m),r((bb[3]-bb[1])*m)]
+    D[n]=d
+Image.open(B+'/bg.png').convert('RGB').save(G+'bg.webp',quality=74,method=6) # 部屋ぜんぶ（粗め）
+near=Image.open(B+'/near.png').convert('RGB');w,h=near.size;s=w/2.2;mk=Image.open(B+'/front.png').getchannel('A');k=mk.size[0]/2.2
+a=mk.crop((0,round((3.25-.2)*k),mk.size[0],round((3.25+.72)*k))).resize((w,h),Image.LANCZOS)
+# 人の背中側に来る近くの絵は、上の端をぼかしてなじませる
+m=np.ones((near.size[1],w));t=int(.06*s);m[:t]*=np.linspace(0,1,t)[:,None];m[-t:]*=np.linspace(1,0,t)[:,None];n2=near.convert('RGBA');n2.putalpha(Image.fromarray((m*255).astype('uint8')));n2.save(G+'near.webp',quality=74,alpha_quality=60,method=6)
+l=near.convert('RGBA');al=np.minimum(np.asarray(a).astype(float),m*255);l.putalpha(Image.fromarray(al.astype('uint8')).filter(ImageFilter.GaussianBlur(.6)))
+# 手前のふちだけ使う（箱の下のほうは near にもうある）
+q=(0,0,w,round(.42*s));l.crop(q).save(G+'lip.webp',quality=74,alpha_quality=80,method=6)
+D['near']=[-1.1,-.72,2.2,.92];D['lip']=[-1.1,r(.2-.42),2.2,.42]
+hd=Image.open(B+'/hand.png').convert('RGBA');W,H=hd.size;e=2.6/H;bb=hd.getchannel('A').point(lambda v:255 if v>6 else 0).getbbox();hd.crop(bb).save(G+'hand.webp',quality=68,alpha_quality=70,method=6);D['hand']=[r(-.65+bb[0]*e),r(-.35+(H-bb[3])*e),r((bb[2]-bb[0])*e),r((bb[3]-bb[1])*e)]
+open(O+'/dims.js','w').write('/* src/pack.py が作る。絵の置き場所 [左, 下, 幅, 高さ] m */\nwindow.DIM='+json.dumps(D)+';\n');print(sum(os.path.getsize(p) for p in glob.glob(G+'*'))//1024,'KB')
