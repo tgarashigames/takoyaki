@@ -139,7 +139,7 @@ export function make(cv,base=''){
   pace(ms){if(ms>200)return;slow=slow*.97+(ms>27?1:0)*.03;if(slow>.6&&lv<3){lv++;slow=0;U.uK.value=0;setSize()}},
   reset(){q=ps.slice();out=[];ps.forEach(p=>{p.st='q';p.w=1;p.yaw=0;p.g.rotation.set(0,0,0);p.g.position.y=0})},
   /* 列から1人、横へ飛び出す。who は飛び出す人（しゃべっていた人） */
-  pop(who){let k=q.indexOf(who);if(k<0)k=pickNear();const p=q.splice(k,1)[0];p.st='fly';p.t=0;p.z0=p.g.position.z;p.s0=p.g.scale.z;p.x0=p.g.position.x;p.x1=1.05;p.z1=Math.max(p.z0+.25,.95,len-1.3);out.push(p);shake=1;return p},
+  pop(who){let k=q.indexOf(who);if(k<0)k=pickNear();const p=q.splice(k,1)[0];p.st='fly';p.t=0;p.z0=p.g.position.z;p.s0=p.g.scale.z;p.x0=p.g.position.x;p.x1=len>3?.8:1.05;p.z1=len>3?len-.05:Math.max(p.z0+.25,.95,len-1.3);out.push(p);shake=1;return p},
   who(k){return q[k===undefined?pickNear():Math.min(k,q.length-1)]},
   /* その人の頭の上の、画面の中の場所（0〜1）と、あごの下の高さ */
   at(p){v.set((p.pk||0)*.31,(p.ht||1.78)+.07,0);p.g.updateMatrix();v.applyMatrix4(p.g.matrix).project(cam);const x=(v.x+1)/2,y=(1-v.y)/2;v.set(0,(p.ht||1.78)-.34,0).applyMatrix4(p.g.matrix).project(cam);return[x,y,(1-v.y)/2]},
