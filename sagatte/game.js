@@ -38,7 +38,7 @@ function place(dt){const walk=vz>.01;for(const m of men){const d=bedAt(z+m.oz),f
   m.z=z+m.oz;m.x=m.ox;const ex=CREF-m.M.chin+m.jit+SLOPE*m.oz;m.y=-d+ex*fa+(walk?Math.abs(Math.sin(stepN*Math.PI+m.ph*.25))*.012:0);
   m.roll+=(((walk?sw*.016:0)+Math.sin(T*.7+m.ph)*.004)-m.roll)*Math.min(1,dt*9+(dt?0:1));m.lift+=((walk&&fa<1?sw*.07:0)-m.lift)*Math.min(1,dt*12+(dt?0:1));
   m.mo+=((walk?1:0)-m.mo)*Math.min(1,dt*2);const w=waveAt(m.x,m.z,T,A)-m.y;m.wet=Math.max(m.wet,w+.015)}}
-function cam(dt){const S=SET[no],as=box.clientHeight/box.clientWidth,low=(118/box.clientHeight),p=ss(.1,1.15,z*SLOPE),w=width(),f0=Math.max(w+.35,2.75/as),f1=Math.max(w*1.0+.12,.95),fw=mode==='top'?Math.max(w+.2,1.5):mix(f0,f1,p),D=z+(SET[no].rows.length-1)*ROW/2-ZF;
+function cam(dt){const S=SET[no],as=box.clientHeight/box.clientWidth,low=(118/box.clientHeight),p=ss(.1,1.15,z*SLOPE),w=width(),f0=Math.max(w+.35,3.15/as),f1=Math.max(w*1.0+.12,.95),fw=mode==='top'?Math.max(w+.2,1.5):mix(f0,f1,p),D=z+(SET[no].rows.length-1)*ROW/2-ZF;
  // 画面のどこに人を置くか。はじめは全身、さいごは顔と水面
  const H=fw*as,mid=mix(.86-z*SLOPE+(S.rows.length-1)*.05,.08+(S.low-.78)*.1,p),cy=Math.max(mid-H*(low/2)*.9+mix(0,.02,p),Math.max(...men.map(m=>m.y+m.H))-H*.25),q=1-Math.exp(-dt*5);const go=(k,v)=>c[k]+=(v-c[k])*(dt>=1?1:q);go('fw',fw);go('cy',cy);go('y',mix(S.top,S.low,p));c.D=D}
 /* ---- 進み ---- */
