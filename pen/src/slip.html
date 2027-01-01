@@ -1,0 +1,23 @@
+<!DOCTYPE html><html lang="ja"><meta charset="utf-8"><style>
+@import url("/f/japanese-400.css");@import url("/f/japanese-500.css");@import url("/f/japanese-700.css");@import url("/f/latin-500.css");@import url("/f/latin-700.css");
+/* 1cm = 100px。10.4 x 15.4 cm。実在の会社の伝票には似せない */
+*{box-sizing:border-box}body{margin:0;background:#fff}
+#s{position:relative;width:1040px;height:1540px;background:#fbfaf6;font-family:"Noto Sans JP";color:#2c5a5c;overflow:hidden}
+.b{position:absolute;border:3px solid #3f7779}.t{position:absolute;white-space:nowrap}.f{position:absolute;background:#d5e6e3}
+.k{color:#25282b;font-weight:500}
+</style><div id="s">
+<div class="t" style="left:34px;top:26px;font-weight:700;font-size:54px;letter-spacing:.06em">お届け伝票</div>
+<div class="t" style="left:36px;top:104px;font-size:21px">伝票番号</div><div class="t k" style="left:134px;top:94px;font-size:30px;letter-spacing:.06em">4100-1037-0831</div>
+<svg class="t" id="bar" style="left:560px;top:30px" width="446" height="100"></svg>
+<div class="b" style="left:30px;top:150px;width:980px;height:138px"></div><div class="f" style="left:33px;top:153px;width:64px;height:132px"></div>
+<div class="t" style="left:50px;top:160px;font-size:26px;font-weight:700;line-height:29px;white-space:normal;width:28px">お届け先</div>
+<div class="t k" style="left:122px;top:158px;font-size:27px">とうがらし町 4丁目 2番 1号</div><div class="t k" style="left:122px;top:200px;font-size:56px;letter-spacing:.2em;font-weight:500">山田<span style="font-size:34px"> 様</span></div>
+<div class="t" style="left:640px;top:158px;font-size:21px">品名</div><div class="t k" style="left:640px;top:190px;font-size:36px">とうがらし</div><div class="t k" style="left:640px;top:236px;font-size:28px">10kg</div>
+<div class="b" style="left:30px;top:312px;width:980px;height:590px;border-width:5px"></div>
+<div class="f" style="left:35px;top:317px;width:970px;height:50px"></div><div class="t" style="left:52px;top:320px;font-size:30px;font-weight:700;letter-spacing:.04em">受領印またはサイン</div>
+<div class="b" style="left:30px;top:926px;width:980px;height:440px"></div><div class="t" style="left:46px;top:934px;font-size:24px;font-weight:500">備考</div>
+<div class="t" style="left:34px;top:1384px;font-size:22px">配達日</div><div class="t k" style="left:110px;top:1376px;font-size:32px">1月 1日</div><div class="t" style="left:290px;top:1384px;font-size:22px">個数</div><div class="t k" style="left:346px;top:1376px;font-size:32px">1</div>
+<div class="t" style="left:34px;top:1436px;font-size:19px;line-height:1.6">お受け取りの際は、枠の中にはっきりとご記入ください。<br>この用紙は、配達の控えとして保管します。</div>
+<svg class="t" id="bar2" style="left:640px;top:1386px" width="370" height="96"></svg>
+<div class="t" style="left:640px;top:1488px;font-size:20px;letter-spacing:.22em">410010370831</div>
+</div><script>let r=7;const R=()=>(r=(r*16807)%2147483647)/2147483647;for(const [i,w,h] of [['bar',446,100],['bar2',370,96]]){let x=0,s='';while(x<w-12){const a=3*(1+(R()*3|0)),g=3*(1+(R()*2.4|0));s+=`<rect x="${x}" width="${a}" height="${h}" fill="#1d2022"/>`;x+=a+g}document.getElementById(i).innerHTML=s}</script></html>

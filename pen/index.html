@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<script async src="/lib/tg-ga.js"></script>
+<title>書けないペン</title>
+<meta name="claude:search" content="スマホで遊ぶ、本物みたいな見た目の短いゲーム。宅配の伝票にサインを書く途中で、ボールペンのインクが切れる。余白をぐるぐる書いてインクを出し、紙をやぶらずに、乾く前に名前を書ききる。Realistic dried-out ballpoint game: scribble to get the ink flowing, then finish signing for a parcel before it dries up again.">
+<meta name="description" content="書けないペン は、宅配のサインの途中でインクが切れたボールペンで、名前を書ききる速さを競うゲーム。余白をぐるぐる書いてインクを出し、乾く前に続きを書く。同じ所ばかりこすると、紙がやぶれる。">
+<meta property="og:title" content="書けないペン｜とうがらしGAMES">
+<meta property="og:description" content="サインの途中で、インクが切れた。余白をぐるぐる書いて、出たら乾く前に名前を書ききる。配達の人を、何秒待たせる？">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://tgarashigames.com/pen/">
+<meta property="og:site_name" content="とうがらしGAMES">
+<meta property="og:image" content="https://tgarashigames.com/img/og/pen.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@tgarashigames">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#1c1b19">
+<style>
+html,body{margin:0;height:100%;background:#1c1b19;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Noto Sans CJK JP","Yu Gothic",sans-serif;color:#fbf9f3}
+#box{position:fixed;inset:0;margin:auto;max-width:60vh;max-width:60dvh;overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block;opacity:0;transition:opacity .6s}.on canvas{opacity:1}
+#msg{position:absolute;left:12px;right:12px;top:0;height:var(--e,150px);box-sizing:border-box;padding:46px 0 8px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:17px;line-height:1.5;font-weight:600;pointer-events:none;opacity:0;transition:opacity .25s;text-shadow:0 1px 9px #000,0 0 3px #000c,0 0 18px #000a}
+#msg.v{opacity:1}#msg b{display:block;font-size:30px;line-height:1.35;font-weight:700}
+#shade{position:absolute;left:0;right:0;top:0;height:calc(var(--e,150px) + 6px);background:linear-gradient(#0007,#0005 72%,#0000);opacity:0;transition:opacity .25s;pointer-events:none}#shade.v{opacity:1}
+#clk{position:absolute;left:62px;top:max(4px,env(safe-area-inset-top));height:44px;line-height:44px;font-size:16px;font-weight:700;font-variant-numeric:tabular-nums;pointer-events:none;text-shadow:0 1px 6px #000,0 0 3px #000}
+#end{box-sizing:border-box;position:absolute;left:0;right:0;bottom:0;padding:84px 20px max(14px,calc(env(safe-area-inset-bottom) + 12px));text-align:center;background:linear-gradient(#15141100,#151411e8 40%);opacity:0;visibility:hidden;transition:opacity .5s}
+.end #end{opacity:1;visibility:visible}
+#txt b.w{font-size:27px;font-weight:600;line-height:1.5}#txt{font-size:15px;line-height:1.6;font-weight:500}#txt b{display:block;font-weight:300;font-size:50px;line-height:1.2;font-variant-numeric:tabular-nums}#txt b small{font-size:20px;font-weight:400;margin-left:3px}
+button{border:0;background:none;color:inherit;font-family:inherit;font-size:16px;font-weight:600;line-height:1;min-height:48px;padding:0 22px}button:focus-visible{outline:2px solid currentColor}
+#again{margin-top:8px;background:#d5401c;color:#fff;border-radius:3px;min-width:190px}
+#share,#rank{font-size:15px;font-weight:500;min-height:44px;padding:0 12px;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px}
+#give{position:absolute;left:50%;transform:translateX(-50%);opacity:0;visibility:hidden;transition:opacity .8s,visibility .8s}#give.on{opacity:1;visibility:visible}
+#mute{position:absolute;right:0}#mute,#give{top:max(4px,env(safe-area-inset-top));min-height:44px;font-size:13px;font-weight:500;padding:0 14px;text-shadow:0 1px 5px #000c,0 0 2px #000a}
+dialog.tg-dlg{border:0;border-radius:4px;background:#efece4;color:#1d1b18;font-family:inherit;box-shadow:0 20px 60px #000a}
+dialog.tg-dlg button,dialog.tg-dlg input{border:1px solid #1d1b1866;border-radius:3px;text-decoration:none}
+dialog.tg-dlg li.me,dialog.tg-dlg .tg-place{background:#f3c9ba}dialog.tg-dlg .tg-box{border:0;background:#e2ddd1;border-radius:3px}
+body .tg-home{border:0!important;background:none!important;color:#fbf9f3!important;min-height:44px!important;padding:0 8px;text-decoration:none;text-shadow:0 1px 6px #000,0 0 2px #000;top:max(4px,env(safe-area-inset-top))!important}body .tg-home[data-open]{background:#1c1b19!important;opacity:1}
+body .tg-toast{border:0;border-radius:4px;background:#efece4;box-shadow:0 8px 30px #0008;text-decoration:none}
+#err{position:absolute;inset:0;display:none;place-items:center;font-size:15px;padding:30px;text-align:center}
+</style></head><body>
+<div id="box"><canvas id="c" aria-label="段ボール箱に貼られた伝票。サインの途中で、ペンのインクが切れている"></canvas>
+<div id="shade"></div><div id="msg" role="status"></div><div id="clk"></div><div id="end" role="status"><div id="txt"></div><button id="again">もう一度</button><div><button id="share" hidden>Xにシェア</button><button id="rank" hidden>ランキング</button></div></div><button id="give">あきらめる</button><button id="mute">音を消す</button><div id="err">この端末では表示できませんでした。</div></div>
+<script src="../lib/tg-record.js" data-rank="160,4" data-home="tl"></script><script src="../lib/tg-lang.js"></script><script src="lang.js"></script><script src="gl.js"></script><script src="sim.js"></script><script src="snd.js"></script>
+<script>{
+const $ = i => document.getElementById(i), box = $('box'), cv = $('c'), J = TGL.t, cl = (v, a, b) => Math.min(b, Math.max(a, v));
+const rec = window.TG ? TG.game('pen', {title: J`書けないペン`, tags: TGL.tags('안나오는펜', 'ThePenWontWrite'), order: 'low', rank: s => Math.max(1, Math.round(s*100)), unrank: r => r/100, format: s => s == null ? '―' : J`${s.toFixed(2)}秒`}) : null;   // 0.01秒きざみのタイム
+if (rec) { TG.ui.next(rec, $('end')); $('share').hidden = $('rank').hidden = false; $('rank').onclick = () => TG.ui.ranking(rec); }
+const snd = PenSnd(), buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
+let gl, clk = 0, run = false, last = 0, slow = 16, late = 0, qual = 1, muted = false, sayT = 0, sayP = 0, ptr = null, T = 0, wetOn = false, was = 0, seen = {}, idle = 0, away = -1, tapT = 0, tapAt = 0, fa = 0, fb = 0, fk = 0, vis = {x: 0, y: 0, rot: 0}, leftAt = 0, ends = 0, nudge = 0, courier = 0, hover = null, top = 0, inked = false, tries = 0, over = false, time = null, giveOn = false, seal = -1, shift = 0, goal = 0;
+// 重い順に出す。p が小さい知らせは、大きいものを消さない
+const say = (h, ms, p = 1) => { if (h && performance.now() < sayT && p < sayP) return; $('msg').innerHTML = h ? `<span>${h}</span>` : $('msg').innerHTML; $('msg').classList.toggle('v', !!h); $('shade').classList.toggle('v', !!h || box.classList.contains('end')); sayP = p; sayT = h ? performance.now() + (ms || 1e9) : 0; };
+const once = (k, h, ms, n = 2, p = 1) => { seen[k] = (seen[k] || 0); const t = performance.now(); if (seen[k] >= n || t - (seen[k + 't'] || -1e9) < 5000) return; seen[k]++; seen[k + 't'] = t; say(h, ms, p); };
+const Z = PenSim((k, a, b, r) => {
+  if (k === 'down') { snd.down(); buzz(4); }
+  else if (k === 'rip') { gl && gl.hole(a, b, .52); snd.rip(); buzz([20, 15, 40]); say(`<b>${J`やぶれた。`}</b>`, 1600, 3); }
+  else if (k === 'blot') { gl && gl.blot(a, b, r); snd.blot(); buzz(20); once('blot', `<b>${J`ボテッ。`}</b>${J`インクが、たまりすぎてた。`}`, 2200, 2, 3); }
+  else if (k === 'spoil') { snd.rub(0, 0, 0, 0); ptr = null; say(a === 'rip' ? J`「あっ。もう一枚、出しますね」` : J`「すみません、読めないので、もう一枚」`, 2600, 5); setTimeout(() => { if (S.mode !== 'spoil') return; gl.turn(); groove(0); away = 0; snd.sheet(); }, 750); }
+  else if (k === 'sheet') { say(S.keep.size > 1 ? J`複写なので、書けた字はうつってる。` : J`さっきの字のあとが、うつってる。`, 2400, 2); wetOn = false; }
+  else if (k === 'done') { snd.rub(0, 0, 0, 0); snd.done(); buzz([12, 40, 25]); finish(); }
+}), S = Z.S;
+// まだ書けていない字は、インクの出ないみぞとして見える。ink=はじめの、書けていた所まで
+function groove(ink) {
+  const nz = i => { const s = Math.sin(i*91.7)*4375.5; return s - Math.floor(s); };
+  S.STROKES.forEach((s, k) => { for (let i = 1; i < s.length; i++) { const a = s[i - 1], b = s[i], c = S.cut; let q = 0; if (ink) q = k === 0 ? 1 : k === 1 ? cl((c - i)/7 + .45 - .55*nz(i), 0, 1) : 0; if (k === 1 && i > c) q = i < c + 5 ? .25*nz(i + 3) : 0; if (!ink) q = S.keep.has(k) ? 1 : 0; gl.line(a[0], a[1], b[0], b[1], q, 1); } });
+}
+function reset() { tries++; over = false; time = null; seal = -1; goal = 0; Z.reset(); gl.clear(); groove(1); clk = 0; run = false; T = 0; wetOn = false; seen = {}; idle = 0; away = -1; tapAt = 0; fa = fb = 0; fk = 0; ptr = null; ends = 0; courier = 0; nudge = 0; top = 0; inked = false; vis = {x: S.x, y: S.y, rot: 0}; $('clk').textContent = ''; box.classList.remove('end'); say(`<b>${J`インクが、出ない。`}</b>`, 0, 0); }
+const faults = () => [S.sheet > 1 ? J`伝票を${S.sheet - 1}枚、書き損じた。` : '', S.rips && S.sheet < 2 ? J`紙を、やぶいた。` : ''].join('');
+function show(h, ms) { const s = tries; over = true; run = false; if (ptr !== null) up(ptr); setTimeout(() => { if (s !== tries) return; say(''); $('clk').textContent = ''; $('txt').innerHTML = h(); box.classList.add('end'); $('shade').classList.add('v'); const a = $('txt').getBoundingClientRect(), b = box.getBoundingClientRect(); goal = cl((a.top - b.top)*12/b.width - 10 - gl.edge, -4.6, 0); }, ms); } // 書いた名前が隠れないように、伝票を上へずらす
+function finish() {
+  time = Math.round(clk*100)/100; const s = tries; setTimeout(() => s === tries && say(J`「ありがとうございましたー」`, 1900, 9), 400); setTimeout(() => { if (s === tries) ends = .001; }, 1300);
+  show(() => { const r = rec ? rec.finish(time) : {}; return `<b>${time.toFixed(2)}<small>${J`秒`}</small></b>${J`配達の人を、待たせた。`}<br>${faults() || J`伝票は、1枚で足りた。`}${r.isNew && !r.firstRecord ? '<br>' + J`自己ベスト更新。` : r.best != null && !r.isNew ? '<br>' + J`自己ベストは${r.best.toFixed(2)}秒。` : ''}`; }, 2300);
+}
+// あきらめると、はんこを押す。結果とシェアと「次はこれ」へ進める
+function giveUp() {
+  if (over || !run || S.mode !== 'write') return; const c = clk; if (rec) rec.finish(null); try { window.tgEvent && tgEvent('give_up', {game_id: 'pen', play_sec: Math.round(c), sheets: S.sheet}); } catch (e) {}
+  Z.up(); S.mode = 'seal'; seal = 0; const s = tries; snd.rub(0, 0, 0, 0); say(''); setTimeout(() => { if (s === tries) { snd.stamp(); buzz(30); } }, 330);
+  show(() => `<b class="w">${J`はんこにした。`}</b>${J`${c.toFixed(1)}秒、がんばった。`}${faults() ? '<br>' + faults() : ''}`, 1500);
+}
+// 結果の画像。伝票をそのまま写す
+function card() {
+  const c = document.createElement('canvas'), g = c.getContext('2d'), F = '"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Noto Sans CJK JP","Yu Gothic",sans-serif'; c.width = 1200; c.height = 675; g.fillStyle = '#1c1b19'; g.fillRect(0, 0, 1200, 675);
+  draw(0); const w = cv.width, k = w/12, y = (gl.edge + .1)*k; g.drawImage(cv, 0, y, w, Math.min(w*1.35, cv.height - y), 0, 0, 500, Math.min(675, (cv.height - y)*500/w));
+  const t = (s, y, px, w, col = '#fbf9f3') => { let q = px; do g.font = `${w} ${q}px ${F}`; while (g.measureText(s).width > 590 && --q > 20); g.fillStyle = col; g.fillText(s, 556, y); };
+  t(J`サインの途中で、インクが切れた。`, 180, 60, 600);
+  if (time != null) { t(J`${time.toFixed(2)}秒`, 325, 132, 700); t(J`待たせて、書ききった。`, 420, 56, 600); t(faults() || J`伝票は、1枚で足りた。`, 500, 36, 400, '#cfcabf'); }
+  else { t(J`はんこにした。`, 320, 92, 700); t(J`${clk.toFixed(1)}秒、がんばった。`, 420, 44, 400, '#cfcabf'); }
+  t(J`書けないペン`, 620, 32, 600, '#cfcabf'); return c;
+}
+$('share').onclick = () => rec && rec.share(time != null ? J`サインの途中でインクが切れて、配達の人を${time.toFixed(2)}秒待たせた。` + (S.sheet > 1 ? (TGL.lang === 'ja' ? '' : ' ') + J`伝票を${S.sheet - 1}枚、書き損じた。` : '') : J`サインの途中でインクが切れて、もう出ない。はんこにした。`, {image: card()});
+// ペン先は、さわった所にそのまま出す
+const pos = e => { const b = cv.getBoundingClientRect(), k = 12/b.width; return [(e.clientX - b.left)*k - 6, (e.clientY - b.top)*k - gl.edge]; };
+const lim = p => [cl(p[0], -5.9, 5.9), Math.max(p[1], .05)];
+function down(id, p) { if (!gl || over || ptr !== null || S.mode !== 'write') return; if (!Z.down(...lim(p))) return; ptr = id; if (!run) { run = true; if (sayP < 1) say(''); if (rec) rec.start(); } idle = 0; }
+function move(id, p) { if (id === ptr) Z.move(...lim(p)); }
+function up(id) { if (id !== ptr) return; ptr = null; Z.up(); }
+cv.addEventListener('pointerdown', e => { e.preventDefault(); snd.start(); try { cv.setPointerCapture(e.pointerId); } catch (_) {} down(e.pointerId, pos(e)); });
+cv.addEventListener('pointermove', e => { e.preventDefault(); if (!gl) return; const p = pos(e); if (e.pointerType !== 'touch' && ptr === null) hover = lim(p); const m = e.getCoalescedEvents ? e.getCoalescedEvents() : []; if (m.length > 1) for (const c of m) move(e.pointerId, pos(c)); else move(e.pointerId, p); });
+['pointerup', 'pointercancel', 'lostpointercapture'].forEach(n => cv.addEventListener(n, e => up(e.pointerId))); cv.addEventListener('contextmenu', e => e.preventDefault()); cv.addEventListener('touchstart', e => e.preventDefault(), {passive: false});
+function step(dt) {
+  T += dt; if (run) { clk += dt; idle += S.rolled > .02 ? -idle : dt; $('clk').textContent = clk.toFixed(1); }
+  const segs = Z.step(dt); for (const s of segs) gl.line(s[0], s[1], s[2], s[3], s[4], s[5]*(s[4] > .6 ? .55 : .95), .047 - .010*cl((s[6] - 6)/20, 0, 1), s[7]);
+  snd.rub(S.down ? S.v : 0, S.ink, S.zone === 'card', S.skid || 0);
+  if (S.mode === 'write' && run) {
+    if (S.W > .68 && !wetOn) { wetOn = true; buzz(14); snd.flow(); once('wet', `<b>${J`出た。`}</b>${J`乾く前に、名前の続きを。`}`, 2600, 1, 2); }
+    top = S.down && S.eff > .5 ? Math.max(top, S.W) : top; if (S.ink > .8) inked = true;
+    if (S.W < .24 && inked) { inked = false; wetOn = false; once('die', top < .68 ? `<b>${J`また、出ない。`}</b>${J`出はじめで書くと、すぐ切れる。`}` : `<b>${J`また、出ない。`}</b>`, 2000, 3, 2); top = 0; }
+    if (S.down) {
+      if ((S.skid || 0) > .55) { nudge += dt; if (nudge > .5) once('skid', J`速すぎて、玉がすべってる。`, 2000, 3, 2); }
+      else if ((S.fast || 0) > .5 && S.W > .2 && S.zone === 'sign') once('fast', J`速いと、インクがついてこない。`, 2000, 2, 2);
+      else if (S.eff > .5 && S.fuzz > .35 && S.zone === 'slip') { nudge += dt; if (nudge > .12) once('worn', J`紙が、けばだってきた。`, 2000, 3, 2); } else nudge = 0;
+      if (S.zone === 'sign' && S.eff > .62 && S.v > 3) once('here', J`ここだと名前がよごれる。<br>枠の外で、ぐるぐる。`, 2600, 2, 3);
+      if (S.bead > .36) once('bead', J`ペン先に、インクがたまってきた。`, 1900, 2, 2);
+    }
+    if (S.mess > S.LV.mess*.42) once('mess', J`これ以上よごすと、名前が読めない。`, 2000, 2, 3);
+    if (!wetOn && !seen.wet && S.W < .5 && (clk > 1.6 && S.t > 0) && !(S.eff > .5 && S.down)) once('how', J`余白で、ぐるぐる書いてみる。`, 3600, 3, 1);
+    if (S.cov > .88 && idle > 2.2) once('gap', J`まだ、かすれてる所がある。`, 2200, 3, 2);
+    if (clk > 14 && courier < 1) { courier = 1; say(J`「あ、ごゆっくりで大丈夫です」`, 2200, 1); } if (clk > 32 && courier < 2) { courier = 2; say(J`「……大丈夫です」`, 2000, 1); } if (clk > 55 && courier < 3) { courier = 3; say(J`「次、時間指定なんですけど、大丈夫です」`, 2600, 1); }
+  }
+  const gv = run && !over && (S.sheet > 2 || clk > 30); if (gv !== giveOn) $('give').classList.toggle('on', giveOn = gv); if (seal >= 0) seal += dt; shift += (goal - shift)*(1 - Math.exp(-dt*(over ? 6 : 14)));
+  if (sayT && performance.now() > sayT) say('');
+  if (away >= 0) { away += dt; if (away > 1.25) away = -1; }
+  // 靴。待たせるほど、つま先がせわしくなる
+  if (ends > 0) { ends += dt; fb = 4; fk = cl(ends/.45, 0, 1); if (fa !== 0 && fk < .05) fa = 0; }
+  else if (run && clk > 9) { const per = clk > 40 ? .30 : clk > 24 ? .38 : .52, on = clk > 40 || (clk%(clk > 24 ? 4 : 5)) < (clk > 24 ? 3 : 2.1); if (on) { const o = tapT; tapT += dt/per; const q = tapT%1, h = q < .55 ? Math.sin(q/.55*Math.PI) : 0; foot(h*2); if (Math.floor(tapT + .45) !== Math.floor(o + .45)) snd.tap(clk > 40 ? 1 : .7); } else { foot(0); tapT = Math.floor(tapT); if (clk > 24) { fa = 0; fb = 3; fk = .5 - .5*Math.cos(cl((clk%4 - 3)*2, 0, 1)*Math.PI*2); } } }
+  else foot(0);
+  // ペンの見た目は、動きにすこし遅れてつく
+  const bye = S.mode === 'done' || S.mode === 'seal', tx = bye ? 3.4 : !S.down && hover ? hover[0] : S.x, ty = bye ? 11.6 : !S.down && hover ? hover[1] : S.y, e = 1 - Math.exp(-dt*(bye ? 5 : S.down ? 90 : 22)), px = vis.x; vis.x += (tx - vis.x)*e; vis.y += (ty - vis.y)*e; vis.rot += (cl((vis.x - px)/dt*-.0045, -.12, .12) - vis.rot)*(1 - Math.exp(-dt*12));
+}
+function foot(h) { if (h <= 1) { fa = 0; fb = 1; fk = h; } else { fa = 1; fb = 2; fk = h - 1; } }
+function ring() { if (S.mode !== 'write' || S.cov < .88 || idle < 1.6) return null; let b = null; for (const p of S.PTS) if (!p.on && S.left.includes(p.k)) { b = p; break; } return b ? [b.x, b.y, cl((idle - 1.6)*2, 0, .9)] : null; }
+const draw = (up = shift) => gl.draw({up, t: T, x: vis.x, y: vis.y, rot: vis.rot, lift: S.lift*(1 + .06*Math.sin(T*2.2)), away, bead: S.bead, seal: seal < 0 ? [1, 0] : [1 + .9*(1 - cl(seal/.33, 0, 1))**2, cl(seal/.3, 0, 1)**2], fa, fb, fk, ring: ring()});
+function frame(now) {
+  const raw = now - last, dt = cl(raw/1000, .001, .12); last = now; if (raw < 200) { slow += (raw - slow)*.05; if (slow > 24 && qual > .45 && ++late > 24) { late = 0; slow = 16; qual *= .82; fit(); } else if (slow <= 24) late = 0; } // 重い端末では細かさを下げる
+  if (run) clk += Math.max(0, Math.min(raw/1000, .5) - dt); step(dt); /* 1コマぶんを1回で。分けると、指の速さを倍に見まちがえる */ if (!document.hidden) draw(); if (!window.__stop) requestAnimationFrame(frame);
+}
+function fit() { const b = box.getBoundingClientRect(); if (b.width < 2 || !gl) return; gl.resize(b.width, b.height, Math.min(window.devicePixelRatio || 1, 2.5)*qual); box.style.setProperty('--e', gl.edge/12*b.width + 'px'); }
+$('again').onclick = reset; $('give').onclick = giveUp; $('mute').onclick = () => { muted = !muted; snd.mute(muted); $('mute').textContent = muted ? J`音を出す` : J`音を消す`; };
+// はんこ。「山田」の丸い認め印
+function sealImg() { const c = document.createElement('canvas'); c.width = c.height = 384; const g = c.getContext('2d'); g.strokeStyle = g.fillStyle = '#000'; g.lineWidth = 17; g.beginPath(); g.ellipse(192, 192, 150, 172, 0, 0, 7); g.stroke(); g.lineWidth = 20; g.lineCap = 'square';
+  const l = (...a) => { g.beginPath(); for (let i = 0; i < a.length; i += 2) i ? g.lineTo(a[i], a[i + 1]) : g.moveTo(a[i], a[i + 1]); g.stroke(); }; l(192, 62, 192, 168); l(118, 100, 118, 170, 266, 170, 266, 100); l(112, 212, 272, 212, 272, 316, 112, 316, 112, 212); l(192, 212, 192, 316); l(112, 264, 272, 264); return c; }
+const own = window.PENIMG, img = u => new Promise((ok, ng) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ng(Error(u)); i.src = own ? own[u] : 'img/' + u; });
+Promise.all(['plate.webp', 'feet.webp', 'pen.webp'].map(img)).then(([plate, feet, pen]) => { gl = PenGL(cv, {plate, feet, pen, seal: sealImg()}); if (!gl) throw Error('webgl2'); fit(); reset(); new ResizeObserver(fit).observe(box); box.classList.add('on'); last = performance.now(); requestAnimationFrame(frame); }).catch(e => { console.error(e); window.__err = String(e); $('err').style.display = 'grid'; });
+cv.addEventListener('webglcontextlost', e => { e.preventDefault(); location.reload(); });
+if (/^(localhost|127\.)/.test(location.hostname)) window.__o = {Z, S, step, giveUp, card, over: () => over, down, move, up, reset, draw, gl: () => gl, get clk() { return clk; }, set clk(v) { clk = v; }};
+}</script></body></html>
