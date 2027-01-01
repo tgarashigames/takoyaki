@@ -1,6 +1,7 @@
 // リアル：韓国語・英語（使い方は lib/tg-lang.js）。ゲームを足したら、題名（title）と起きたこと（aru をつなげた文）もここに足す
 TGL.add({
   '飲み干す': ['원샷', 'Bottoms Up'], '氷が、全部顔に来た。': ['얼음이 전부 얼굴로 왔다.', 'All the ice hit me in the face.'], '最後のひと口を、氷を落とさずに飲みきる。': ['얼음을 떨어뜨리지 않고 마지막 한 모금까지 마시기.', 'Drink the last sip without the ice coming down.'],
+  'もう片方の袖': ['나머지 한쪽 소매', 'The Other Sleeve'], 'もう片方の袖に、手が入らない。': ['나머지 소매에 손이 안 들어간다.', 'I can’t find the other sleeve of my coat.'], '後ろ手で、コートの袖をさがす。': ['등 뒤로 코트 소매를 찾는다.', 'Feel behind your back for the sleeve.'],
   '布団カバー': ['이불 커버', 'Duvet Cover'], '布団カバーの中で、1か所ずれてる。': ['이불 커버 안에서 한 군데가 틀어졌다.', 'One corner of my duvet is off.'], '中でずれた布団の四すみを合わせて、バサッと振る。': ['안에서 쏠린 이불의 네 귀퉁이를 맞추고 탁 털기.', 'Line up all four corners, then shake it out.'],
   '書けないペン': ['안 나오는 펜', 'The Pen Won’t Write'], 'サインの途中で、インクが切れた。': ['서명하다가 잉크가 끊겼다.', 'My pen died mid-signature.'], 'サインの途中で切れたインクを出して、書ききる。': ['서명하다가 끊긴 잉크를 살려서 끝까지 쓰기.', 'Get the ink going again and finish signing.'],
   'ファスナー、噛んだ': ['지퍼가 씹혔다', 'My Zipper’s Stuck'], 'ファスナーが、裏地を噛んだ。': ['지퍼에 안감이 씹혔다.', 'My zipper ate the lining.'], '裏地を噛んだファスナーを外して、上まで閉める。': ['안감이 씹힌 지퍼를 빼서 끝까지 잠그기.', 'Free the lining, then zip up all the way.'],
