@@ -1,9 +1,5 @@
 {
- "pending": {
-  "id": "n-03",
-  "slot": "2027-01-03 07:00",
-  "at": "2027-01-02T22:00:00.000Z"
- },
+ "pending": null,
  "posts": [
   {
    "id": "k-01d",
@@ -703,6 +699,20 @@
    "game": null,
    "media": null,
    "hook": "個人開発の最初のユーザー、だいたい自分",
+   "qt": null
+  },
+  {
+   "id": "n-03",
+   "bufferId": "6b3764ca7dc5efb2731e260e",
+   "slot": "2027-01-03 07:00",
+   "at": "2027-01-02T22:00:00.000Z",
+   "link": null,
+   "text": "正月休み、今日が最後なのはマジですか？\n\n#個人開発 #個人開発者と繋がりたい",
+   "pattern": "季節",
+   "audience": "new",
+   "game": null,
+   "media": null,
+   "hook": "正月休み、今日が最後なのはマジですか？",
    "qt": null
   }
  ],
