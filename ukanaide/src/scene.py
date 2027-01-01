@@ -177,7 +177,7 @@ def hito(name, kao, z):
         bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get(); cl = [o for o in G if o.type == 'MESH' and any(o.name.startswith(n) for n, _ in p['wear'])]
         def front(x, z):
             ys = [o.matrix_world@r[1] for o in cl for r in [o.evaluated_get(dg).ray_cast(o.matrix_world.inverted()@Vector((x, off.y-1, z)), Vector((0, 1, 0)))] if r[0]]; return min(q.y for q in ys) if ys else None
-        nk = Vector(tr(h.head('neck_01')))+off; st = mat('st', dict(tanaka=(.02, .1, .35), suzuki=(.35, .03, .05), sato=(.02, .1, .35), yamamoto=(.02, .2, .12))[name], .6); zb = nk.z-.24
+        nk = Vector(tr(h.head('neck_01')))+off; st = mat('st', dict(tanaka=(.02, .1, .35), suzuki=(.35, .03, .05), sato=(.02, .1, .35), yamamoto=(.02, .2, .12), inoue=(.02, .1, .35), nakamura=(.35, .03, .05)).get(name, (.02, .2, .12)), .6); zb = nk.z-.24
         for s in (-1, 1):
             pts = []
             for i in range(7):
@@ -190,7 +190,7 @@ def hito(name, kao, z):
     if p['pose'] == 'memo':
         nb = mat('nb', (.03, .05, .12), .5); a = P3('middle_01_l'); b = P3('middle_01_r'); y = (a.y+b.y)/2-.02; zc = min(a.z, b.z)+.006; box(off.x-.01, y, zc, .21, .148, .012, nb, .003, G, (.28, 0, .03)); box(off.x-.01, y-.002, zc+.008, .2, .14, .006, pp, .001, G, (.28, 0, .03)); tube([tuple(P3('index_02_r')+Vector((0, -.01, .045))), tuple(P3('index_02_r')+Vector((.02, -.035, -.045)))], .0045, mat('pen3', (.02, .02, .02), .3), G)
     if p['pose'] == 'paper':
-        a, b = P3('index_01_l'), P3('index_01_r'); m = (a+b)/2; box(m.x, m.y-.055, m.z+.03, .297, .0015, .21, pp, 0, G, (-.8, 0, .04))
+        a, b = P3('index_01_l'), P3('index_01_r'); m = (a+b)/2; box(m.x, m.y-(.085 if name == 'kobayashi' else .06), m.z+.03, .297, .0015, .21, pp, 0, G, (-.8, 0, .04))
     HITO[(name, kao, z)] = G; print(name, 'head top', max((o.matrix_world@v.co).z for o in G if o.type == 'MESH' for v in o.data.vertices), 'waist', P3('spine_01'), 'neck', P3('neck_01'), 'head', P3('head')); return G
 FLIP = False
 # ---------- 焼く

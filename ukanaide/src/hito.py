@@ -98,7 +98,7 @@ def tint(src, out, f):
     return p
 hx = lambda c: np.array([int(c[i:i+2], 16)/255 for i in (1, 3, 5)])
 def hair(src, c):
-    a = np.asarray(Image.open(A+'textures/'+src).convert('RGBA')).astype(float)/255; m = (a[..., :3]@[.3, .6, .1])[a[..., 3] > .5].mean()
+    a = np.asarray(Image.open(A+'textures/'+src).convert('RGBA')).astype(float)/255; m = (a[..., :3]@[.3, .6, .1])[a[..., 3] > min(.5, a[..., 3].max()*.5)].mean()
     return tint(src, f'h_{c[1:]}_{src[:-5]}.png', lambda x: np.clip((x@[.3, .6, .1])/m, .35, 2.2)[..., None]*hx(c))
 def suit(c): return tint('male_elegantsuit01.jpg', f's_{c[1:]}.png', lambda x: (lambda l, k: x*(1-k)+k*(l/.165)[..., None]*hx(c))(x@[.3, .6, .1], (np.clip((.30-x.max(-1))/.06, 0, 1)*np.clip((.05-(x.max(-1)-x.min(-1)))/.02, 0, 1))[..., None]))
 def knit(c): return tint('toigo_fisherman_sweater.jpg', f'k_{c[1:]}.png', lambda x: (x.max(-1)/.66)[..., None]*hx(c))

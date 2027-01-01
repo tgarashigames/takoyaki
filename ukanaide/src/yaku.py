@@ -1,10 +1,12 @@
 """どの絵を、どの範囲で焼くかを並べる。 python yaku.py → /tmp/w/jobs/*.txt（4つに分ける）。範囲は 1400x2400 の中の点"""
 import os, sys
 SC = .975/540; px = lambda x, d=3.4: 700+x*3.4/d/SC; py = lambda z, d=3.4: 1221-(z-1.5)*3.4/d/SC
-X = dict(tanaka=-.74, suzuki=-.25, sato=.25, yamamoto=.74); TOP = dict(tanaka=1.321, suzuki=1.235, sato=1.294, yamamoto=1.222, bucho=1.309); ZL = dict(l=.2, h=.85); BZ = .93
+X = dict(tanaka=-.74, suzuki=-.25, inoue=-.25, nakamura=.0, sato=.25, yamamoto=.74, takahashi=-.74, ito=-.5, kobayashi=-.25, watanabe=.25, yoshida=.5, kato=.74)
+TOP = dict(tanaka=1.321, suzuki=1.235, inoue=1.312, nakamura=1.221, sato=1.294, yamamoto=1.222, takahashi=1.228, ito=1.299, kobayashi=1.304, watanabe=1.218, yoshida=1.302, kato=1.222, bucho=1.309); ZL = dict(l=.2, h=.85); BZ = .93
 def rect(n, z, face):
     d = 4.35 if n == 'bucho' else 3.4; x = X.get(n, 0); t = TOP[n]+z
-    a = (x-.165, x+.165, t+.035, t-.335) if face else (x-.56, x+.56, t+.035, z-.27); return [round(v) for v in (px(a[0], d), py(a[2], d), px(a[1], d), py(a[3], d))]
+    w, b = (.56, .27) if n in ('tanaka', 'suzuki', 'sato', 'yamamoto', 'bucho') else (.6, .34)
+    a = (x-.165, x+.165, t+.035, t-.335) if face else (x-w, x+w, t+.035, z-b); return [round(v) for v in (px(a[0], d), py(a[2], d), px(a[1], d), py(a[3], d))]
 def jobs(spp=40):
     J = []
     for n in X:
