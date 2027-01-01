@@ -1,19 +1,5 @@
 {
- "pending": {
-  "id": "qt:s-26",
-  "slot": "2027-01-02 13:00",
-  "at": "2027-01-02T04:00:00.000Z",
-  "quote": {
-   "of": "s-26",
-   "kind": "ask",
-   "slot": "2027-01-02 13:00",
-   "at": "2027-01-02T04:00:00.000Z",
-   "link": null,
-   "text": "氷を落とさないで、最後のひと口を飲みきるゲームを作りました。\n\n傾けすぎると、顔が冷たいです。\n\ntgarashigames.com/koori/\n\n#個人開発 #個人開発者と繋がりたい",
-   "media": "img/play/koori.mp4",
-   "ofText": ""
-  }
- },
+ "pending": null,
  "posts": [
   {
    "id": "k-01d",
@@ -1189,6 +1175,17 @@
    "media": null,
    "ofText": "個人開発、いつ完成なのか誰も教えてくれない\n\nみんなどこで完成ってことにしてんの\n\n#個人開発 #個人開発者と繋がりたい",
    "bufferId": "6b33dea88c7ad6599fd53487"
+  },
+  {
+   "of": "s-26",
+   "kind": "ask",
+   "slot": "2027-01-02 13:00",
+   "at": "2027-01-02T04:00:00.000Z",
+   "link": null,
+   "text": "氷を落とさないで、最後のひと口を飲みきるゲームを作りました。\n\n傾けすぎると、顔が冷たいです。\n\ntgarashigames.com/koori/\n\n#個人開発 #個人開発者と繋がりたい",
+   "media": "img/play/koori.mp4",
+   "ofText": "",
+   "bufferId": "6b3764c75871fb99d54f6296"
   }
  ],
  "metricsAt": "2026-12-26T22:59:43.674Z"
