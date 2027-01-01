@@ -1,8 +1,19 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
+<script async src="/lib/tg-ga.js"></script>
 <title>もう一歩ずつ、お詰めください</title>
-<meta name="claude:search" content="スマホで遊ぶ短いゲームの試作。通路に並ぶ50人の行列を、係員になって後ろから押し、45秒でどこまで短くできるかを競う。並んでいる人は全員しゃべり、「まだいけます」の言い方だけが限界の手がかり。A deadpan, fully voiced 3D game about pushing a 50-person queue until it is only centimetres long.">
-<meta name="robots" content="noindex">
+<meta name="claude:search" content="スマホで遊ぶ短いゲーム。通路に並ぶ50人の行列を、係員になって後ろから押し、45秒でどこまで短くできるかを競う。並んでいる人は全員しゃべり、「まだいけます」の言い方だけが限界の手がかり。A deadpan, fully voiced 3D game about pushing a 50-person queue until it is only centimetres long.">
+<meta name="description" content="もう一歩ずつ、お詰めください は、50人の行列を後ろから押して、45秒でどこまで短くできるかを競うゲーム。並んでいる人は全員しゃべる。「まだいけます」の言い方が苦しくなったら、はなす。">
+<meta property="og:title" content="もう一歩ずつ、お詰めください｜とうがらしGAMES">
+<meta property="og:description" content="50人の列を、後ろから押します。45秒で、何センチまで詰められますか。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://tgarashigames.com/tsumete/">
+<meta property="og:site_name" content="とうがらしGAMES">
+<meta property="og:image" content="https://tgarashigames.com/img/og/tsumete.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@tgarashigames">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#1d2b4f">
 <style>
@@ -17,44 +28,49 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #sec{width:92px;display:grid;place-content:center;text-align:center;background:#f5c518f5;color:#16181d;font-weight:800;font-size:31px;line-height:1;font-variant-numeric:tabular-nums}
 #sec i{display:block;font-style:normal;font-size:13px;margin-bottom:5px}
 #mute{position:absolute;right:10px;top:88px;height:44px;padding:0 14px;border:0;border-radius:22px;background:#ffffffd9;color:#1d2b4f;font-family:inherit;font-weight:700;font-size:14px;line-height:44px}
-#box.tall #mute{top:238px}
 .bub{position:absolute;left:0;top:0;width:max-content;padding:9px 15px 10px;border-radius:18px;background:#fff;font-weight:700;font-size:18px;line-height:1.35;box-shadow:0 2px 0 #0002;transform-origin:50% 100%;pointer-events:none;white-space:nowrap}
 .bub::after{content:"";position:absolute;left:var(--tip,50%);bottom:-9px;margin-left:-8px;border:8px solid transparent;border-top:10px solid #fff;border-bottom:0}
 .bub.l2{font-size:22px}.bub.l3{font-size:28px;background:#d9412f;color:#fff;font-weight:800}.bub.l3::after{border-top-color:#d9412f}
-#gs{position:absolute;left:0;right:0;bottom:0;background:#1d2b4ff5;color:#fff;font-weight:700;font-size:20px;line-height:1.4;padding:17px 18px calc(17px + env(safe-area-inset-bottom));text-align:center;text-wrap:balance;word-break:auto-phrase}
+#bot{position:absolute;left:0;right:0;bottom:0}
+#gs{background:#1d2b4ff5;color:#fff;font-weight:700;font-size:20px;line-height:1.4;padding:17px 18px calc(17px + env(safe-area-inset-bottom));text-align:center;text-wrap:balance;word-break:auto-phrase}
 #hint{position:absolute;left:0;right:0;bottom:78px;text-align:center;font-weight:800;font-size:19px;line-height:2;color:#16181d;pointer-events:none}
 #hint span{background:#f5c518;padding:5px 12px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 #top{position:absolute;inset:0}
-#top h1{position:absolute;left:0;right:0;top:0;margin:0;background:#1d2b4ff5;color:#fff;font-size:min(42px,11.2vw);line-height:1.28;font-weight:800;padding:26px 20px 24px;letter-spacing:.01em}
+#top h1{position:absolute;left:0;right:0;top:0;margin:0;background:#1d2b4ff5;color:#fff;font-size:min(42px,11.2vw);line-height:1.28;font-weight:800;padding:62px 20px 22px;letter-spacing:.01em}
 #top p{position:absolute;left:0;right:0;bottom:0;margin:0;padding:10px 12px;background:#fffc;font-size:13px;line-height:1.5;text-align:center}
 button.go{border:0;border-radius:10px;background:#f5c518;color:#16181d;font-family:inherit;font-weight:800;font-size:24px;line-height:1;padding:20px 0;box-shadow:0 5px 0 #b58c00}
 button.go:active{transform:translateY(3px);box-shadow:0 2px 0 #b58c00}
-#go{position:absolute;left:50%;bottom:96px;width:230px;margin-left:-115px}
-#res{position:absolute;left:0;right:0;top:0;background:#1d2b4ff5;color:#fff;padding:22px 20px 20px}
+#top .row{position:absolute;left:0;right:0;bottom:84px;display:flex;flex-direction:column;align-items:center;gap:14px}#go{width:230px}
+#top .row button:not(.go),#acts .sub button{border:0;border-radius:22px;height:44px;padding:0 20px;background:#fffffff2;color:#1d2b4f;font-family:inherit;font-weight:700;font-size:15px;line-height:1}
+#acts{display:flex;flex-direction:column;align-items:center;gap:12px;padding:0 12px 12px}#again{width:230px;padding:17px 0}#acts .sub{display:flex;gap:10px}#acts .tg-pair,#acts>.tg-next{margin-top:0}
+@media(max-height:720px){#acts{gap:9px;padding-bottom:8px}#again{padding:14px 0;font-size:22px}#res b{font-size:56px}#res p{line-height:1.45}}
+#acts .tg-next{color:#16181d;background:#fffffff2}
+body .tg-home{border:0;background:#ffffffe6;color:#1d2b4f;font-weight:700}body .tg-home[data-mini]{opacity:1}
+#res{position:absolute;left:0;right:0;top:0;background:#1d2b4ff5;color:#fff;padding:58px 20px 12px}
 #res p{white-space:pre-line;margin:0;font-size:17px;line-height:1.55;font-weight:700}
-#res b{display:block;font-size:74px;line-height:1.1;font-weight:800;color:#f5c518;font-variant-numeric:tabular-nums;letter-spacing:-.02em}#res b small{font-size:34px;margin-left:5px}
+#res b{display:block;font-size:66px;line-height:1.05;font-weight:800;color:#f5c518;font-variant-numeric:tabular-nums;letter-spacing:-.02em}#res b small{font-size:34px;margin-left:5px}
 #best{opacity:.85;font-size:15px!important}
-#again{position:absolute;left:50%;bottom:96px;width:230px;margin-left:-115px}
 button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 </style></head><body>
-<div id="box" class="tall"><canvas id="c"></canvas>
+<div id="box"><canvas id="c" aria-label="通路に並ぶ50人の行列を、後ろから見たところ"></canvas>
 <div id="hud" class="hide"><div id="len"></div><div id="sec"><i>残り</i><span id="sn">45</span></div></div>
 <div id="hint" class="hide"><span>長押しで、押す。</span><br><span>はなすと、みんな息をする。</span></div>
 <div id="pb"></div>
-<div id="gs" class="hide"></div>
 <div id="res" class="hide"><p>50人の列</p><b id="rl"></b><p id="rp"></p><p id="best"></p></div>
-<button id="again" class="go hide">もう一度押す</button>
-<div id="top"><h1>もう一歩ずつ、<br>お詰めください</h1><button id="go" class="go">押す</button>
-<p>声が出ます　VOICEVOX：青山龍星・玄野武宏・四国めたん・春日部つむぎ・雨晴はう・波音リツ・剣崎雌雄・白上虎太郎・ちび式じい・中部つるぎ</p></div>
+<div id="bot"><div id="gs" class="hide"></div><div id="acts" class="hide"><button id="again" class="go">もう一度押す</button><div class="sub"><button id="share">Xにシェア</button><button id="rank">ランキング</button></div></div></div>
+<div id="top"><h1>もう一歩ずつ、<br>お詰めください</h1><div class="row"><button id="go" class="go">押す</button></div>
+<p><span>声が出ます</span>　VOICEVOX：青山龍星・玄野武宏・四国めたん・春日部つむぎ・雨晴はう・波音リツ・剣崎雌雄・白上虎太郎・ちび式じい・中部つるぎ</p></div>
 <button id="mute" aria-pressed="false">音を消す</button>
 </div>
+<script src="../lib/tg-record.js" data-rank="#top .row" data-home="tl" data-home-mini="10,88"></script><script src="../lib/tg-lang.js"></script><script src="lang.js"></script>
 <script src="voice.js"></script><script src="sim.js"></script><script src="snd.js"></script><script src="gl.js"></script>
 <script>
 (()=>{'use strict';
-const $=i=>document.getElementById(i),box=$('box'),gl=GL.make($('c')),show=(i,v)=>$(i).classList.toggle('hide',!v);
+const J=TGL.t,$=i=>document.getElementById(i),box=$('box'),gl=GL.make($('c')),show=(i,v)=>$(i).classList.toggle('hide',!v);
 const fmt=L=>L>=1?[L.toFixed(2),'m']:[(L*100).toFixed(1),'cm'],put=(e,L)=>{const[a,b]=fmt(L);e.innerHTML=a+'<small>'+b+'</small>'};
-let s=TSU.make(),mode='top',T=0,L=25,tg=null,jobs=[],gEnd=0,lastG=-9,miles=[],best=0,early=0,heard={},tookOut=0;
-try{best=+localStorage.getItem('tsumete-best')||0}catch(e){}
+let s=TSU.make(),mode='top',T=0,L=25,tg=null,jobs=[],gEnd=0,lastG=-9,miles=[],early=0,heard={},tookOut=0,snap=false;
+const rec=TG.game('tsumete',{title:'もう一歩ずつ、お詰めください',tags:TGL.tags('한걸음씩더붙어주세요','OneMoreStepForward'),order:'low',rank:L=>Math.round(L*1000),unrank:r=>r/1000,format:L=>L==null?'―':fmt(L).join('')});   // ミリきざみの長さ。短いほど上
+TG.ui.next(rec,$('acts'));
 SND.now=()=>T;SND.load();
 const later=(d,f)=>jobs.push([T+d,f]);
 /* セリフえらび。頭の字（a b c=がまんの段 r=いつでも l=列が長いとき m=薄くなってから o=だれか飛び出したあと e=終わったあと p=飛び出した人）ごとに、
@@ -74,13 +90,13 @@ let line=[],busy=0,bubs=[];
 const put1=(pri,k,p,lv,wait=99,f)=>{line.push([pri,k,p,lv,T+wait,f]);line.sort((a,b)=>a[0]-b[0])};
 function guide(k,pri=1,wait=99,f){put1(pri,k,null,0,wait,f)}
 function speak(k,p,lv){const d=SND.dur(k);SND.say(k,p===null?'g':p==='all'?'x':'p',lv===3&&T<busy?.45:1);if(lv===3)busy=Math.max(busy,T+Math.min(d,.95));else{SND.soften();busy=Math.max(busy,T+d+.12)}
- if(p===null){$('gs').textContent=SND.text(k);show('gs',1);gEnd=T+d+.3;lastG=T;return}
+ if(p===null){$('gs').textContent=J(SND.text(k));show('gs',1);gEnd=T+d+.3;lastG=T;return}
  if(p==='all')p=gl.who(L>6?46:undefined);if(p==='near')p=voiced(k);
- const e=document.createElement('div');e.className='bub l'+lv;e.textContent=SND.text(k);$('pb').appendChild(e);{const w=box.clientWidth-16;if(e.offsetWidth>w)e.style.fontSize=Math.floor(parseFloat(getComputedStyle(e).fontSize)*(w-32)/(e.offsetWidth-30))+'px'}bubs.push({e,p,lv,end:T+d+.12,w:e.offsetWidth,h:e.offsetHeight})}
+ const e=document.createElement('div');e.className='bub l'+lv;e.textContent=J(SND.text(k));$('pb').appendChild(e);{const w=box.clientWidth-16;if(e.offsetWidth>w&&TGL.lang!=='ja')e.style.cssText='white-space:normal;text-wrap:balance;text-align:center;box-sizing:border-box;max-width:'+Math.min(w,320)+'px';else if(e.offsetWidth>w)e.style.fontSize=Math.floor(parseFloat(getComputedStyle(e).fontSize)*(w-32)/(e.offsetWidth-30))+'px'}bubs.push({e,p,lv,end:T+d+.12,w:e.offsetWidth,h:e.offsetHeight})}
 function unbub(){for(const b of bubs)b.e.remove();bubs=[]}
 function talk(){if(T<busy)return;for(let i=0;i<line.length;i++){const q=line[i];if(T>q[4]){line.splice(i--,1);continue}line.splice(i,1);if(q[5])q[5]();speak(q[1]||gab(),q[2],q[3]);if(q[0]===4)busy+=.8;return}}
 function start(){s=TSU.make();mode='wait';gl.reset();L=25;tg=null;jobs=[];line=[];unbub();miles=[[10,'g_m10'],[5,'g_m5'],[3,'g_m3'],[1,'g_m1'],[.5,'g_c50'],[.3,'g_c30']];early=0;
- box.classList.remove('tall');show('top',0);show('res',0);show('again',0);show('hud',1);show('hint',1);guide('g_start');put1(2,'hai','all',1)}
+ rec.start();panel('hud');show('acts',0);show('hint',1);guide('g_start');put1(2,'hai','all',1)}
 function down(){if(mode==='wait')mode='play';if(mode!=='play')return;s.down()}
 function up(){if(mode==='play')s.up()}
 let last3=null;
@@ -95,38 +111,51 @@ function ev(e){
   else if(!line.some(q=>q[0]===3))put1(3,null,'near',1,1.8)}
  if(e[0]==='pop'){SND.pop();const p=gl.pop(last3);gl.hold=p;tookOut=0;put1(0,next('p',sexOf(p)),p,1);if(s.pops%2)guide(next('g_pop'),1,4)}
  if(e[0]==='end')finish()}
-function finish(){mode='end';SND.strain(0);line=line.filter(q=>q[0]===0);const F=s.L;guide('g_end');
- guide(F<.6?'g_r1':F<3?'g_r2':'g_r3',1,99,()=>{const mm=F*1000/50,w=mm>=250?'ふつうに並んでいます。':mm>=100?'人にしては、薄めです。':mm>=40?'国語辞典くらいです。':mm>=18?'文庫本2冊くらいです。':mm>=10?'文庫本くらいです。':mm>=6?'スマホくらいです。':'えんぴつより細いです。';
-  put($('rl'),F);$('rp').textContent='ひとりあたり '+(mm>=100?(mm/10).toFixed(0)+'cm':mm.toFixed(1)+'mm')+'。\n'+w;
-  const nw=!best||F<best;if(nw){best=F;try{localStorage.setItem('tsumete-best',F)}catch(e){}}$('best').textContent=nw?'いままでで、いちばん短いです。':'いちばん短いとき '+fmt(best).join('');
-  show('hud',0);box.classList.add('tall');show('res',1);later(2.4,()=>show('again',1))});
+function finish(){mode='end';SND.strain(0);line=line.filter(q=>q[0]===0);const F=s.L,len=fmt(F).join('');fin=F;guide('g_end');
+ guide(F<.6?'g_r1':F<3?'g_r2':'g_r3',1,99,()=>{const mm=F*1000/50,w=mm>=250?J`ふつうに並んでいます。`:mm>=100?J`人にしては、薄めです。`:mm>=40?J`国語辞典くらいです。`:mm>=18?J`文庫本2冊くらいです。`:mm>=10?J`文庫本くらいです。`:mm>=6?J`スマホくらいです。`:J`えんぴつより細いです。`;
+  per=J`ひとりあたり ${mm>=100?(mm/10).toFixed(0)+'cm':mm.toFixed(1)+'mm'}。`;thick=w;snap=true;
+  const r=rec.finish(s.push?F:null);   // 1回も押さなかったときは、記録にしない
+  put($('rl'),F);$('rp').textContent=per+'\n'+w;$('best').textContent=r.best==null?'':r.isNew?J`いままでで、いちばん短いです。`:J`いちばん短いとき ${fmt(r.best).join('')}`;
+  panel('res');later(1.6,()=>show('acts',1))});
  guide('g_back',2);put1(3,'hai','all',1,99,()=>later(1,()=>{SND.back();tg=25}));
  /* 戻ったあとは、もう一度押すまで、1人ずつしゃべり続ける。終わったあとの3つを言ってから、まだ聞いていないひとことへ */
  chat=0}
+let fin=0,per='',thick='';
+/* 上の板（題名・メーター・結果）を1つだけ出して、音のボタンをその下に置く */
+let under=78;function panel(i){for(const k of['top','hud','res'])show(k,k===i);under=(i==='top'?$('top').querySelector('h1'):$(i)).offsetHeight;$('mute').style.top=(i==='res'?10:under+10)+'px'}
+/* シェアの絵。終わったときの列を、左に置く */
+const pic=document.createElement('canvas');pic.width=560;pic.height=675;
+function shoot(){const c=$('c'),k=Math.min(c.width/560,c.height/675),w=560*k,h=675*k;pic.getContext('2d').drawImage(c,(c.width-w)/2,(c.height-h)*.5,w,h,0,0,560,675)}
+function card(){const c=document.createElement('canvas'),g=c.getContext('2d');c.width=1200;c.height=675;g.fillStyle='#1d2b4f';g.fillRect(0,0,1200,675);g.drawImage(pic,0,0);
+ const t=(s,y,px,w,col)=>{let q=px;do g.font=w+' '+q+'px "Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Noto Sans CJK JP","Yu Gothic",sans-serif';while(g.measureText(s).width>560&&--q>20);g.fillStyle=col;g.fillText(s,604,y)};
+ t(J`50人の列`,150,46,700,'#fff');t(fmt(fin).join(''),305,150,800,'#f5c518');t(per,400,40,700,'#fff');t(thick,460,40,700,'#fff');t(J`もう一歩ずつ、お詰めください`,610,34,700,'#c9d2ea');return c}
 let chat=99;const chatter=()=>{if(mode==='end'&&tg&&L>20&&T>=busy&&!line.length&&chat<40){speak(next(chat<3?'e':'r'),'near',1);busy+=.8;chat++}};
 function tick(dt){T+=dt;
  for(const j of jobs.slice())if(T>=j[0]){jobs.splice(jobs.indexOf(j),1);j[1]()}
  if(mode==='play'){s.step(dt);for(const e of s.ev.splice(0))ev(e);if(mode==='play')SND.strain(s.P)}
  else if(mode==='end')s.P=Math.max(0,s.P-dt*3);
  if(tg){L+=(tg-L)*Math.min(1,dt*1.7)}else if(mode!=='top'&&mode!=='wait')L+=(s.L-L)*Math.min(1,dt*14);
- talk();chatter();gl.talkers=bubs.map(b=>b.p);gl.draw(dt,L,s.P,s.on,s.on?s.lv:0,mode==='end'?1:0);
+ talk();chatter();gl.talkers=bubs.map(b=>b.p);gl.draw(dt,L,s.P,s.on,s.on?s.lv:0,mode==='end'?1:0);if(snap){snap=false;shoot()}   // 描いた直後でないと、絵が取れない
+
  if(mode==='play'||mode==='wait'){put($('len'),L);$('sn').textContent=Math.ceil(TSU.TIME-s.t)}
  if(gEnd&&T>gEnd){gEnd=0;show('gs',0)}
  for(const b of bubs)if(T>b.end)b.e.remove();bubs=bubs.filter(b=>T<=b.end);
- let nw=null;const W=box.clientWidth,H=box.clientHeight,top=mode==='end'&&!$('res').classList.contains('hide')?292:138;
- for(const b of bubs.slice().reverse()){const[x,y]=gl.at(b.p),px=x*W,bx=Math.max(8,Math.min(W-b.w-8,px-b.w/2)),j=b.lv===3?3:b.lv===2?1:0;let by=Math.max(top,Math.min(H-190,y*H-b.h-4));
-  if(nw!==null&&by+b.h+10>nw[0]&&by<nw[0]+nw[1]+10){by=nw[0]-b.h-12;if(by<84)by=nw[0]+nw[1]+12}nw=[by,b.h];
+ let nw=null;const W=box.clientWidth,H=box.clientHeight,top=under+(mode==='end'?10:60),low=H-Math.max(112,$('bot').offsetHeight+40);
+ for(const b of bubs.slice().reverse()){const[x,y]=gl.at(b.p),px=x*W,bx=Math.max(8,Math.min(W-b.w-8,px-b.w/2)),j=b.lv===3?3:b.lv===2?1:0;let by=Math.max(top,Math.min(low-b.h,y*H-b.h-4));
+  if(nw!==null&&by+b.h+10>nw[0]&&by<nw[0]+nw[1]+10){by=nw[0]-b.h-12;if(by<under+6)by=nw[0]+nw[1]+12}nw=[by,b.h];
   b.e.style.setProperty('--tip',Math.max(18,Math.min(b.w-18,px-bx))+'px');b.e.style.transform=`translate(${bx+Math.sin(T*61)*j}px,${by+Math.cos(T*53)*j}px)`}}
 function size(){gl.size(box.clientWidth,box.clientHeight,Math.min(2,window.devicePixelRatio||1))}
-addEventListener('resize',size);size();
+addEventListener('resize',()=>{size();panel(mode==='top'?'top':$('res').classList.contains('hide')?'hud':'res')});size();panel('top');
 $('go').onclick=$('again').onclick=()=>{SND.unlock();start()};
-$('mute').onclick=()=>{const m=$('mute').getAttribute('aria-pressed')!=='true';$('mute').setAttribute('aria-pressed',m);$('mute').textContent=m?'音を出す':'音を消す';SND.mute(m)};
+$('mute').onclick=()=>{const m=$('mute').getAttribute('aria-pressed')!=='true';$('mute').setAttribute('aria-pressed',m);$('mute').textContent=m?J`音を出す`:J`音を消す`;SND.mute(m)};
 box.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;SND.unlock();down()});
 for(const k of['pointerup','pointercancel','blur'])addEventListener(k,up);
 addEventListener('keydown',e=>{if(e.code==='Space'&&!e.repeat&&mode!=='top'&&mode!=='end'){e.preventDefault();down()}});addEventListener('keyup',e=>{if(e.code==='Space')up()});
 addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('visibilitychange',()=>{up();SND.pause(document.hidden)});
-window.__g={gl,tick,down,up,start,get s(){return s},get mode(){return mode},log:SND.log,get T(){return T},auto:true,get busy(){return busy},bubs:()=>bubs.length,setL(x){s.L=x;L=x}};
+$('share').onclick=()=>rec.share(J`50人の列を、${fmt(fin).join('')}まで詰めました。${thick}`,{image:card()});
+$('rank').onclick=()=>TG.ui.ranking(rec);
+window.__g={rec,card,gl,tick,down,up,start,get s(){return s},get mode(){return mode},log:SND.log,get T(){return T},auto:true,get busy(){return busy},bubs:()=>bubs.length,setL(x){s.L=x;L=x}};
 let p0=0;(function loop(t){if(window.__g.auto){tick(Math.min(.05,(t-p0)/1000||.016));gl.pace(t-p0)}p0=t;requestAnimationFrame(loop)})(0);
 })();
 </script></body></html>
