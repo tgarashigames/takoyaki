@@ -5,14 +5,14 @@
    限界は数字では見せない。「まだいけます」の言い方（lv 1→2→3）だけが手がかり。3 が出てから限界までの間は毎回ちがう。 */
 (function(root){
 'use strict';
-const N=50,L0=25,FLOOR=.12,TIME=45,K=.33,R1=.10,R2=.40,NEAR=.9;
+const N=50,L0=25,FLOOR=.12,TIME=45,K=.36,R1=.03,R2=.33,NEAR=.9;
 function make(rnd){
   rnd=rnd||Math.random;
   const s={N,L:L0,P:0,t:0,on:false,lv:0,lock:0,over:false,pops:0,push:0,near:0,q:.7,T:3,squeeze:0,ev:[]};
   const tight=()=>Math.max(0,Math.min(1,Math.log(L0/s.L)/Math.log(L0/.4)));
   s.tight=tight;
   s.down=()=>{ if(s.over||s.on||s.lock>0)return false;
-    s.on=true;s.lv=0;s.push++;s.q=.62+.2*rnd();s.T=(3.1-1.15*tight())*(.9+.2*rnd());return true};
+    s.on=true;s.lv=0;s.push++;s.q=.62+.2*rnd();s.T=(3.3-.9*tight())*(.9+.2*rnd());return true};
   s.up=()=>{ if(!s.on)return; s.on=false;
     if(s.P>=NEAR){s.near++;s.squeeze=.13;s.ev.push(['near'])}
     else s.ev.push(['rest',s.P]);
