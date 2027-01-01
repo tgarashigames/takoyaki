@@ -3,7 +3,7 @@
 (()=>{const $=i=>document.getElementById(i),cv=$('c'),x=cv.getContext('2d'),box=$('box'),{make,judge,cl,PEN}=SIM,PP=PEOPLE,D=DIM,N=PP.length;
 const ss=(a,b,t)=>{t=cl((t-a)/(b-a),0,1);return t*t*(3-2*t)},mix=(a,b,t)=>a+(b-a)*t,pick=a=>a[Math.random()*a.length|0];
 for(const k in D)if(D[k].chin!==undefined)D[k].chin-=.065; /* 手前のフィルムに隠れるぶん */
-const IM={},load=(n)=>IM[n]||(IM[n]=(()=>{const i=new Image();i.decoding='async';i.src='img/'+n+'.webp';return i})());
+const IM={},load=(n)=>IM[n]||(IM[n]=(()=>{const i=new Image();i.decoding='async';i.src=(window.PICS||{})[n]||'img/'+n+'.webp';return i})());
 const KS=['u','uc','uo','ug','m','k1','k2','c','o'],loadP=i=>{if(PP[i])for(const k of KS)load(PP[i].id+'_'+k)};
 for(const k of['bg','near','lip','hand'])load(k);loadP(0);loadP(1);
 addEventListener('load',()=>setTimeout(()=>{for(let i=2;i<N;i++)loadP(i);for(const p of PP)load(p.id+'_s')},300));
