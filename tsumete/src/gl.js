@@ -143,7 +143,7 @@ function person(i){const f=rng()<.48,old=rng()<.2,puff=rng()<.3,o={skin:'s:'+pic
  const g=new Group();g.rotation.order='YXZ';const b=new Mesh(body(o),vm),hd=new Group(),hm=new Mesh(head(o),vm);b.castShadow=hm.castShadow=b.receiveShadow=hm.receiveShadow=true;
  const kind=old?'o':f?'f':rng()<.35?'g':'m',fm=new Mesh(faceG,fmat(kind,0));hd.add(hm,fm);
  const hp=new Group(),nk=new Mesh(merge([[cap(.043,.2),o.skin,0,0,0,0,0,Math.PI/2+.25]]),vm);nk.visible=false;hp.add(hd,nk);hp.position.y=1.5;g.add(b,hp);g.traverse(a=>a.layers.enable(1));
- return{g,hd,hp,nk,pk:0,fm,kind,h:f?R(.88,.97):R(.96,1.07),w:1,thr:rng(),ph:R(0,6.28),side:R(-.035,.035),ex:0,yaw:0,st:'q',t:0}}
+ return{g,f,hd,hp,nk,pk:0,fm,kind,h:f?R(.88,.97):R(.96,1.07),w:1,thr:rng(),ph:R(0,6.28),side:R(-.035,.035),ex:0,yaw:0,st:'q',t:0}}
 
 /* ---- 係員 ---- */
 function staff(){const navy='w:#18264a',gold='l:#d9a520',wh='t:#f4f4f0',q=[],g=new Group(),o={shoe:'l:#0d0d10'};

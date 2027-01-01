@@ -18,7 +18,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #sec i{display:block;font-style:normal;font-size:13px;margin-bottom:5px}
 #mute{position:absolute;right:10px;top:88px;height:44px;padding:0 14px;border:0;border-radius:22px;background:#ffffffd9;color:#1d2b4f;font-family:inherit;font-weight:700;font-size:14px;line-height:44px}
 #box.tall #mute{top:238px}
-.bub{position:absolute;left:0;top:0;max-width:72%;padding:9px 15px 10px;border-radius:18px;background:#fff;font-weight:700;font-size:18px;line-height:1.35;box-shadow:0 2px 0 #0002;transform-origin:50% 100%;pointer-events:none;white-space:nowrap}
+.bub{position:absolute;left:0;top:0;width:max-content;padding:9px 15px 10px;border-radius:18px;background:#fff;font-weight:700;font-size:18px;line-height:1.35;box-shadow:0 2px 0 #0002;transform-origin:50% 100%;pointer-events:none;white-space:nowrap}
 .bub::after{content:"";position:absolute;left:var(--tip,50%);bottom:-9px;margin-left:-8px;border:8px solid transparent;border-top:10px solid #fff;border-bottom:0}
 .bub.l2{font-size:22px}.bub.l3{font-size:28px;background:#d9412f;color:#fff;font-weight:800}.bub.l3::after{border-top-color:#d9412f}
 #gs{position:absolute;left:0;right:0;bottom:0;background:#1d2b4ff5;color:#fff;font-weight:700;font-size:20px;line-height:1.4;padding:17px 18px calc(17px + env(safe-area-inset-bottom));text-align:center;text-wrap:balance;word-break:auto-phrase}
@@ -53,38 +53,47 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 (()=>{'use strict';
 const $=i=>document.getElementById(i),box=$('box'),gl=GL.make($('c')),show=(i,v)=>$(i).classList.toggle('hide',!v);
 const fmt=L=>L>=1?[L.toFixed(2),'m']:[(L*100).toFixed(1),'cm'],put=(e,L)=>{const[a,b]=fmt(L);e.innerHTML=a+'<small>'+b+'</small>'};
-let s=TSU.make(),mode='top',T=0,L=25,tg=null,jobs=[],gEnd=0,lastG=-9,said={},miles=[],best=0,early=0,seq={};
+let s=TSU.make(),mode='top',T=0,L=25,tg=null,jobs=[],gEnd=0,lastG=-9,miles=[],best=0,early=0,heard={},tookOut=0;
 try{best=+localStorage.getItem('tsumete-best')||0}catch(e){}
 SND.now=()=>T;SND.load();
 const later=(d,f)=>jobs.push([T+d,f]);
-const next=(k,n)=>{if(!seq[k]||!seq[k].length){seq[k]=[...Array(n)].map((_,i)=>i+1);for(let i=n-1;i>0;i--){const j=Math.random()*(i+1)|0;[seq[k][i],seq[k][j]]=[seq[k][j],seq[k][i]]}}return k+seq[k].pop()};
-/* しゃべる順番。1人が言い終わるまで、次の人は待つ。例外は3段目の「い……け、ます……」だけで、限界の合図なので待たずに、小さめの声で重ねる。
+/* セリフえらび。頭の字（a b c=がまんの段 r=いつでも l=列が長いとき m=薄くなってから o=だれか飛び出したあと e=終わったあと p=飛び出した人）ごとに、
+   まだ聞いていない文から出す。全部聞いたら、いちばん前に聞いたものから。同じ文を何人かで録ったもの（「まだいけます」など）は、1つと数える。
+   聞いた順番は端末に覚えておくので、次に遊ぶときも続きから新しいものが出る */
+try{heard=JSON.parse(localStorage.getItem('tsumete-heard'))||{}}catch(e){}
+const KIND={};for(const k in VOICE)if(k!=='hai')(KIND[k.replace(/\d+$/,'')]=KIND[k.replace(/\d+$/,'')]||[]).push(k);
+const sexOf=p=>p.f?'f':'m';
+function next(c,sex){const t=k=>VOICE[k][2],all=KIND[c].filter(k=>!sex||VOICE[k][3]===sex),x=[...new Set(all.map(t))].sort((a,b)=>(heard[a]||0)-(heard[b]||0)),un=x.filter(a=>!heard[a]),pool=un.length?un:x.slice(0,Math.max(1,x.length>>2));
+ const w=pool[Math.random()*pool.length|0],ks=all.filter(k=>t(k)===w);heard[w]=heard.n=(heard.n||0)+1;try{localStorage.setItem('tsumete-heard',JSON.stringify(heard))}catch(e){}return ks[Math.random()*ks.length|0]}
+/* 声に合う人を、近くから選ぶ */
+function voiced(k){let p=gl.who();for(let i=0;i<40&&(sexOf(p)!==VOICE[k][3]||bubs.some(b=>b.p===p));i++)p=gl.who();return p}
+const gab=()=>{const c=s.pops&&!tookOut?'o':Math.random()<.6?(L>5?'l':L<2?'m':'r'):'r';if(c==='o')tookOut=1;return next(c)};
+/* しゃべる順番。1人が言い終わるまで、次の人は待つ。例外は3段目の（赤いふきだし）だけで、限界の合図なので待たずに、小さめの声で重ねる。
    line=[急ぎ(小さいほど先), 声, だれ(人/null=係員/'all'), 段, いつまで待つか, 言うときにすること] */
 let line=[],busy=0,bubs=[];
 const put1=(pri,k,p,lv,wait=99,f)=>{line.push([pri,k,p,lv,T+wait,f]);line.sort((a,b)=>a[0]-b[0])};
 function guide(k,pri=1,wait=99,f){put1(pri,k,null,0,wait,f)}
-function speak(k,p,lv){said[k]=1;const d=SND.dur(k);SND.say(k,p===null?'g':p==='all'?'x':'p',lv===3&&T<busy?.45:1);busy=Math.max(busy,T+d+.12);
+function speak(k,p,lv){const d=SND.dur(k);SND.say(k,p===null?'g':p==='all'?'x':'p',lv===3&&T<busy?.45:1);if(lv===3)busy=Math.max(busy,T+Math.min(d,.95));else{SND.soften();busy=Math.max(busy,T+d+.12)}
  if(p===null){$('gs').textContent=SND.text(k);show('gs',1);gEnd=T+d+.3;lastG=T;return}
- if(p==='all')p=gl.who(L>6?46:undefined);if(typeof p==='function')p=p();
- const e=document.createElement('div');e.className='bub l'+lv;e.textContent=SND.text(k);$('pb').appendChild(e);bubs.push({e,p,lv,end:T+d+.12,w:e.offsetWidth,h:e.offsetHeight})}
+ if(p==='all')p=gl.who(L>6?46:undefined);if(p==='near')p=voiced(k);
+ const e=document.createElement('div');e.className='bub l'+lv;e.textContent=SND.text(k);$('pb').appendChild(e);{const w=box.clientWidth-16;if(e.offsetWidth>w)e.style.fontSize=Math.floor(parseFloat(getComputedStyle(e).fontSize)*(w-32)/(e.offsetWidth-30))+'px'}bubs.push({e,p,lv,end:T+d+.12,w:e.offsetWidth,h:e.offsetHeight})}
 function unbub(){for(const b of bubs)b.e.remove();bubs=[]}
-function talk(){if(T<busy)return;for(let i=0;i<line.length;i++){const q=line[i];if(T>q[4]){line.splice(i--,1);continue}line.splice(i,1);if(q[5])q[5]();speak(q[1],q[2],q[3]);if(q[0]===4)busy+=.8;return}}
-const person=()=>gl.who();
-function start(){s=TSU.make();mode='wait';said={};gl.reset();L=25;tg=null;jobs=[];line=[];unbub();miles=[[10,'g_m10'],[5,'g_m5'],[3,'g_m3'],[1,'g_m1'],[.5,'g_c50'],[.3,'g_c30']];early=0;
+function talk(){if(T<busy)return;for(let i=0;i<line.length;i++){const q=line[i];if(T>q[4]){line.splice(i--,1);continue}line.splice(i,1);if(q[5])q[5]();speak(q[1]||gab(),q[2],q[3]);if(q[0]===4)busy+=.8;return}}
+function start(){s=TSU.make();mode='wait';gl.reset();L=25;tg=null;jobs=[];line=[];unbub();miles=[[10,'g_m10'],[5,'g_m5'],[3,'g_m3'],[1,'g_m1'],[.5,'g_c50'],[.3,'g_c30']];early=0;
  box.classList.remove('tall');show('top',0);show('res',0);show('again',0);show('hud',1);show('hint',1);guide('g_start');put1(2,'hai','all',1)}
 function down(){if(mode==='wait')mode='play';if(mode!=='play')return;s.down()}
 function up(){if(mode==='play')s.up()}
 let last3=null;
 function ev(e){
  if(e[0]==='lv'){const lv=e[1];if(lv>=2)show('hint',0);
-  if(lv===3){last3=gl.who();for(let g=0;g<9&&bubs.some(b=>b.p===last3);g++)last3=gl.who();speak(next('c',6),last3,3)}
-  else if(T>=busy&&!line.some(q=>q[0]<3))speak(next('ab'[lv-1],[7,6][lv-1]),gl.who(),lv)}
+  if(lv===3){last3=gl.who();for(let g=0;g<9&&bubs.some(b=>b.p===last3);g++)last3=gl.who();speak(next('c',sexOf(last3)),last3,3)}
+  else if(T>=busy&&!line.length){if(lv===2||s.push===1||Math.random()<.25)speak(heard.n?next('ab'[lv-1]):(heard.n=1,'a1'),'near',lv)}}
  if(e[0]==='rest'||e[0]==='near'){const P=e[1]||1;SND.breath(.5+P*.7);if(e[0]==='near')SND.near();
   let m=null;while(miles.length&&s.L<=miles[0][0])m=miles.shift();
-  if(m){line=line.filter(q=>!/^g_[mc]/.test(q[1]));guide(m[1])}
-  else if(e[0]==='rest'&&P<.6){early++;if(early%2===1&&T-lastG>2.5)guide(next('g_more',3),1,1.5)}
-  else if(!line.some(q=>q[1][0]==='r'))put1(3,next('r',11),person,1,2.2)}
- if(e[0]==='pop'){SND.pop();const p=gl.pop(last3);gl.hold=p;put1(0,next('p',5),p,1);if(s.pops%2)guide(next('g_pop',2),1,4)}
+  if(m){line=line.filter(q=>!/^g_[mc]/.test(q[1]||''));guide(m[1])}
+  else if(e[0]==='rest'&&P<.6){early++;if(early%2===1&&T-lastG>2.5)guide(next('g_more'),1,1.5)}
+  else if(!line.some(q=>q[0]===3))put1(3,null,'near',1,1.8)}
+ if(e[0]==='pop'){SND.pop();const p=gl.pop(last3);gl.hold=p;tookOut=0;put1(0,next('p',sexOf(p)),p,1);if(s.pops%2)guide(next('g_pop'),1,4)}
  if(e[0]==='end')finish()}
 function finish(){mode='end';SND.strain(0);line=line.filter(q=>q[0]===0);const F=s.L;guide('g_end');
  guide(F<.6?'g_r1':F<3?'g_r2':'g_r3',1,99,()=>{const mm=F*1000/50,w=mm>=250?'ふつうに並んでいます。':mm>=100?'人にしては、薄めです。':mm>=40?'国語辞典くらいです。':mm>=18?'文庫本2冊くらいです。':mm>=10?'文庫本くらいです。':mm>=6?'スマホくらいです。':'えんぴつより細いです。';
@@ -92,14 +101,15 @@ function finish(){mode='end';SND.strain(0);line=line.filter(q=>q[0]===0);const F
   const nw=!best||F<best;if(nw){best=F;try{localStorage.setItem('tsumete-best',F)}catch(e){}}$('best').textContent=nw?'いままでで、いちばん短いです。':'いちばん短いとき '+fmt(best).join('');
   show('hud',0);box.classList.add('tall');show('res',1);later(2.4,()=>show('again',1))});
  guide('g_back',2);put1(3,'hai','all',1,99,()=>later(1,()=>{SND.back();tg=25}));
- /* 戻ったあと、まだ言っていない人のひとことを、もう一度押すまで順に流す */
- const all=[1,2,3,4,5,6,7,8,9,10,11],rest=all.filter(n=>!said['r'+n]);(rest.length?rest:all).forEach((n,i)=>put1(4,'r'+n,person,1,999));seq.r=[]}
+ /* 戻ったあとは、もう一度押すまで、1人ずつしゃべり続ける。終わったあとの3つを言ってから、まだ聞いていないひとことへ */
+ chat=0}
+let chat=99;const chatter=()=>{if(mode==='end'&&tg&&L>20&&T>=busy&&!line.length&&chat<40){speak(next(chat<3?'e':'r'),'near',1);busy+=.8;chat++}};
 function tick(dt){T+=dt;
  for(const j of jobs.slice())if(T>=j[0]){jobs.splice(jobs.indexOf(j),1);j[1]()}
  if(mode==='play'){s.step(dt);for(const e of s.ev.splice(0))ev(e);if(mode==='play')SND.strain(s.P)}
  else if(mode==='end')s.P=Math.max(0,s.P-dt*3);
  if(tg){L+=(tg-L)*Math.min(1,dt*1.7)}else if(mode!=='top'&&mode!=='wait')L+=(s.L-L)*Math.min(1,dt*14);
- talk();gl.talkers=bubs.map(b=>b.p);gl.draw(dt,L,s.P,s.on,s.on?s.lv:0,mode==='end'?1:0);
+ talk();chatter();gl.talkers=bubs.map(b=>b.p);gl.draw(dt,L,s.P,s.on,s.on?s.lv:0,mode==='end'?1:0);
  if(mode==='play'||mode==='wait'){put($('len'),L);$('sn').textContent=Math.ceil(TSU.TIME-s.t)}
  if(gEnd&&T>gEnd){gEnd=0;show('gs',0)}
  for(const b of bubs)if(T>b.end)b.e.remove();bubs=bubs.filter(b=>T<=b.end);

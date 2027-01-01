@@ -1,7 +1,7 @@
 /* 音。声は voice.mp3 を1本だけ読み、voice.js の時刻で切り出して鳴らす。ほかの音はその場で作る */
 (function(){
 'use strict';
-const V=window.VOICE;let ac=null,master,buf=null,st=null,muted=false;const log=[];
+const V=window.VOICE;let ac=null,master,buf=null,lastC=null,st=null,muted=false;const log=[];
 const S=window.SND={log,now:()=>0,dur:k=>V[k][1],text:k=>V[k][2],
  load(){return fetch('voice.mp3').then(r=>r.arrayBuffer()).then(b=>{S.raw=b;if(ac)dec()}).catch(()=>{})},
  unlock(){if(ac){if(ac.state!=='running')ac.resume();return}
@@ -9,7 +9,9 @@ const S=window.SND={log,now:()=>0,dur:k=>V[k][1],text:k=>V[k][2],
  mute(m){muted=m;if(master)master.gain.value=m?0:1},
  pause(h){if(ac)h?ac.suspend():ac.resume()},
  /* 声。始めたら、かならず最後まで言わせる（途中で止めない） */
- say(k,who='p',vol=1){log.push([S.now(),k,who,vol]);if(!ac||!buf)return;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=buf;g.gain.value=vol;s.connect(g);g.connect(master);s.start(0,V[k][0],V[k][1]+.06);},
+ say(k,who='p',vol=1){log.push([S.now(),k,who,vol]);if(!ac||!buf)return;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=buf;g.gain.value=vol;s.connect(g);g.connect(master);s.start(0,V[k][0],V[k][1]+.06);if(k[0]==='c')lastC=g;},
+ /* 限界の声が残っているうちにひとことが始まるとき、限界の声を小さくする（ひとことを聞こえやすく。声は止めない） */
+ soften(){log.push([S.now(),'~','x',0]);if(lastC)lastC.gain.setTargetAtTime(.25,ac.currentTime,.06)},
  /* ぎゅうぎゅうの音。P 0〜1 */
  strain(P){if(!st)return;const t=ac.currentTime;st.g.gain.setTargetAtTime(P>.02?.012+P*P*.07:0,t,.04);st.f.frequency.setTargetAtTime(180+P*P*900,t,.05);st.o.frequency.setTargetAtTime(46+P*58+(P>.6?Math.random()*14:0),t,.05)},
  pop(){log.push([S.now(),'#pop','x',1]);tone(190,900,.09,.3,'sine');tone(900,140,.28,.22,'triangle',.08);noise(.1,.25,1800)},
