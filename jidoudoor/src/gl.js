@@ -73,6 +73,8 @@ export function make(cv){
  const api={ready:{},cast,load,cam,rd,sc,
   size(w,h,d){rd.setPixelRatio(d);rd.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()},
   hit(){shk=1},
+  /* 1コマだけ別の大きさと向きで描いて、2dの絵 g に写す */
+  snap(s,w,h,g){const a=[fov,yw,pt],pr=rd.getPixelRatio();api.size(w,h,1);first=true;api.draw(0,s);g.drawImage(cv,0,0,w,h);[fov,yw,pt]=a;rd.setPixelRatio(pr)},
   /* 画面の中の場所（0〜1） */
   at(x,y,z){v1.set(x,y,z).project(cam);return[(v1.x+1)/2,(1-v1.y)/2]},
   head(id){const c=cast[id];if(!c||!c.ok)return[.5,.3];c.B.Bip01_Head.getWorldPosition(v1);return api.at(v1.x,v1.y+.26,v1.z)},
