@@ -38,7 +38,8 @@ export function make(cv){
  const dl=panel(-1),dr=panel(1);
  const fogT=cvt(128,128,g=>{const l=g.createRadialGradient(64,64,4,64,64,62);l.addColorStop(0,'rgba(235,242,246,.95)');l.addColorStop(.5,'rgba(235,242,246,.5)');l.addColorStop(1,'rgba(235,242,246,0)');g.fillStyle=l;g.fillRect(0,0,128,128)}),fog=new Mesh(new PlaneGeometry(.34,.24),new MeshBasicMaterial({map:fogT,transparent:true,opacity:0,depthWrite:false,side:DoubleSide}));fog.renderOrder=6;sc.add(fog);
  /* ---- 人 ---- */
- const gl=new GLTFLoader();gl.setMeshoptDecoder(MeshoptDecoder);const cast={};
+ const gl=new GLTFLoader();gl.setMeshoptDecoder(MeshoptDecoder);gl.register(p=>{p.textureLoader=new TextureLoader(p.options.manager);return{name:'img'}});   // 絵は fetch でなく <img> で読む（blob: の fetch を断る場所でも動くように）
+ const cast={};
  function load(id,o={}){if(cast[id])return cast[id].p;const c=cast[id]={id,ok:false};c.p=fetch('a/'+id+'.glb').then(r=>r.arrayBuffer()).then(b=>gl.parseAsync(b,'')).then(g=>{
    const root=new Group();root.add(g.scene);sc.add(root);root.visible=false;const B={};g.scene.traverse(n=>{if(!B[n.name])B[n.name]=n;if(n.isMesh){n.castShadow=n.receiveShadow=true;n.frustumCulled=false;const m=n.material,k=m.name;m.envMapIntensity=1;m.metalness=0;
      if(k==='head'){m.roughness=.52;m.normalScale.set(.8,.8);skin(m)}else if(k==='opacity'){m.transparent=true;m.depthWrite=false;m.side=DoubleSide;m.alphaTest=.02;m.roughness=.55;n.renderOrder=1;n.castShadow=false}else m.roughness=.82}});
