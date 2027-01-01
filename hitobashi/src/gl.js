@@ -17,8 +17,8 @@ export async function make(cv,base,onp){
  const wait=p=>{all++;return p.then(v=>{done++;onp&&onp(done/all);return v})};
  const tx={},T=(n,srgb=1)=>tx[n]||(tx[n]=wait(TL.loadAsync(base+n+'.webp')).then(t=>{t.flipY=false;if(srgb)t.colorSpace=SRGBColorSpace;t.anisotropy=4;return t}));
  const pano=wait(TL.loadAsync(base+'tani.webp')).then(t=>{t.colorSpace=SRGBColorSpace;t.generateMipmaps=false;t.minFilter=LinearFilter;t.wrapS=RepeatWrapping;return t});
- const J=wait(fetch(base+'info.json').then(r=>r.json())),land=wait(fetch(base+'tani.bin').then(r=>r.arrayBuffer()));
- const g1=wait(GL_.loadAsync(base+'a1.glb')),g2=wait(GL_.loadAsync(base+'b1.glb'));
+ const J=wait(fetch(base+'info.json').then(r=>r.json())),KT=wait(fetch(base+'katachi.json').then(r=>r.json())),bin=k=>KT.then(o=>{const t=atob(o[k]),a=new Uint8Array(t.length);for(let i=0;i<t.length;i++)a[i]=t.charCodeAt(i);return a.buffer}),land=bin('tani'); // 形は、どこに置いても配れるように文字にして1つにまとめてある
+ const g1=wait(bin('a1').then(b=>GL_.parseAsync(b,''))),g2=wait(bin('b1').then(b=>GL_.parseAsync(b,'')));
  const names=new Set();for(const k in WHO){const w=WHO[k];names.add('cl_'+w[0]).add('sh_'+w[1]).add('ha_'+w[2]).add('br_'+w[3]).add('sk_'+w[4])}for(const n of['lash','eye','teeth'])names.add(n);
  const tex={};await Promise.all([...names].map(async n=>{tex[n]=await T(n)}));
  const PT=await pano,info=await J,[A,B]=[await g1,await g2];
