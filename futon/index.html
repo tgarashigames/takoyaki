@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<script async src="/lib/tg-ga.js"></script>
+<title>布団カバー</title>
+<meta name="claude:search" content="スマホで遊ぶ、本物みたいな見た目の短いゲーム。朝の和室で、布団カバーの上から中の布団の角をつまんで四すみに合わせ、最後にバサッと振る。早すぎても遅すぎても、1か所だけずれる。Realistic duvet cover game: match the four corners through the cover, then shake it out.">
+<meta name="description" content="布団カバー は、カバーの中でかたよった布団の四すみを合わせて、バサッと振って仕上げる速さを競うゲーム。急いで引くと隣の角が抜け、振るタイミングを外すと、開けたときに1か所だけずれている。">
+<meta property="og:title" content="布団カバー｜とうがらしGAMES">
+<meta property="og:description" content="四すみを合わせて、バサッと振る。開けたら、1か所だけずれている。何秒でそろえられる？">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://tgarashigames.com/futon/">
+<meta property="og:site_name" content="とうがらしGAMES">
+<meta property="og:image" content="https://tgarashigames.com/img/og/futon.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@tgarashigames">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#1b1a12">
+<style>
+html,body{margin:0;height:100%;background:#1b1a12;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Noto Sans CJK JP","Yu Gothic",sans-serif;color:#fbf9f2}
+#box{position:fixed;inset:0;margin:auto;max-width:62vh;max-width:62dvh;overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block;opacity:0;transition:opacity .6s}.on canvas{opacity:1}
+#box::before{content:"";position:absolute;z-index:1;left:0;right:0;top:0;height:120px;background:linear-gradient(#17160fcc,#17160f8c 55%,#17160f00);pointer-events:none}
+#msg{position:absolute;z-index:2;left:12px;right:12px;top:max(46px,calc(env(safe-area-inset-top) + 40px));text-align:center;font-size:16px;line-height:1.6;font-weight:600;pointer-events:none;opacity:0;transition:opacity .3s;text-shadow:0 1px 8px #000c,0 0 3px #0009}
+#msg.v{opacity:1}#msg b{display:block;font-size:clamp(24px,7.1vw,30px);line-height:1.35;font-weight:700}
+#clk{position:absolute;z-index:2;left:62px;top:max(2px,env(safe-area-inset-top));height:44px;line-height:44px;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;pointer-events:none;text-shadow:0 1px 5px #000c}
+#end{box-sizing:border-box;position:absolute;z-index:3;left:0;right:0;bottom:0;padding:90px 20px max(14px,calc(env(safe-area-inset-bottom) + 12px));text-align:center;background:linear-gradient(#12110b00,#12110bdd 46%);opacity:0;visibility:hidden;transition:opacity .5s}
+.end #end{opacity:1;visibility:visible}
+#txt{font-size:16px;line-height:1.7;font-weight:500}#txt b{display:block;font-weight:300;font-size:54px;line-height:1.2;font-variant-numeric:tabular-nums}#txt b.w{font-size:clamp(22px,6.6vw,30px);font-weight:600;line-height:1.6}#txt b small{font-size:20px;font-weight:400;margin-left:3px}
+button{border:0;background:none;color:inherit;font-family:inherit;font-size:16px;font-weight:600;line-height:1;min-height:48px;padding:0 22px}button:focus-visible{outline:2px solid currentColor}
+#again{background:#28527a;color:#fff;border-radius:3px;min-width:190px}#again{margin-top:10px}
+#go{background:#2b2a20c9;color:#fff;border-radius:3px;min-width:150px;position:absolute;z-index:2;left:50%;transform:translateX(-50%);bottom:max(20px,calc(env(safe-area-inset-bottom) + 12px));min-height:54px;font-size:18px;opacity:0;visibility:hidden;transition:opacity .3s;box-shadow:0 3px 14px #0006}
+#go.v{opacity:1;visibility:visible}
+#mute{position:absolute;z-index:2;right:0;top:max(2px,env(safe-area-inset-top));min-height:44px;font-size:13px;font-weight:500;padding:0 14px;text-shadow:0 1px 5px #000c}
+#share,#rank{font-size:15px;font-weight:500;min-height:44px;padding:0 12px;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px}
+#give{position:absolute;z-index:2;left:50%;transform:translateX(-50%);top:max(2px,env(safe-area-inset-top));min-height:44px;font-size:13px;font-weight:500;padding:0 14px;text-shadow:0 1px 5px #000c;opacity:0;visibility:hidden;transition:opacity .8s,visibility .8s}#give.on{opacity:1;visibility:visible}
+dialog.tg-dlg{border:0;border-radius:4px;background:#eeebe2;color:#1d1c16;font-family:inherit;box-shadow:0 20px 60px #000a}
+dialog.tg-dlg button,dialog.tg-dlg input{border:1px solid #1d1c1666;border-radius:3px;text-decoration:none}
+dialog.tg-dlg li.me,dialog.tg-dlg .tg-place{background:#bcd0e2}dialog.tg-dlg .tg-box{border:0;background:#e0dcd0;border-radius:3px}
+body .tg-home{border:0!important;background:none!important;color:#fbf9f2!important;min-height:44px!important;padding:0 8px;text-decoration:none;text-shadow:0 1px 6px #000,0 0 2px #000;top:max(2px,env(safe-area-inset-top))!important}body .tg-home[data-open]{background:#1b1a12!important;opacity:1}
+body .tg-toast{border:0;border-radius:4px;background:#eeebe2;box-shadow:0 8px 30px #0008;text-decoration:none}
+#err{position:absolute;inset:0;display:none;place-items:center;font-size:15px;padding:30px;text-align:center}
+</style></head><body>
+<div id="box"><canvas id="c" aria-label="畳に広げた布団カバー。口から、中の布団がはみ出している"></canvas>
+<div id="clk"></div><div id="msg" role="status"></div><button id="go">振る</button><div id="end" role="status"><div id="txt"></div><button id="again">もう一度</button><div><button id="share" hidden>Xにシェア</button><button id="rank" hidden>ランキング</button></div></div><button id="give">あきらめる</button><button id="mute">音を消す</button><div id="err">この端末では表示できませんでした。</div></div>
+<script src="../lib/tg-record.js" data-rank="160,4" data-home="tl"></script><script src="../lib/tg-lang.js"></script><script src="lang.js"></script><script src="sim.js"></script><script src="gl.js"></script><script src="snd.js"></script>
+<script>{
+const $ = i => document.getElementById(i), box = $('box'), cv = $('c'), J = TGL.t, cl = (v, a, b) => Math.min(b, Math.max(a, v)), H = 1/60;
+const rec = window.TG ? TG.game('futon', {title: J`布団カバー`, tags: TGL.tags('이불커버', 'DuvetCover'), order: 'low', rank: s => Math.max(1, Math.round(s*100)), unrank: r => r/100, format: s => s == null ? '―' : J`${s.toFixed(2)}秒`}) : null;   // 0.01秒きざみのタイム
+if (rec) { TG.ui.next(rec, $('end')); $('share').hidden = $('rank').hidden = false; $('rank').onclick = () => TG.ui.ranking(rec); }
+const snd = FutonSnd(), buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
+let opt = null, tries = 0, over = false, giveOn = false, time = null, shot = 0, gl, clk = 0, run = false, last = 0, acc = 0, slow = 16, late = 0, qual = 1, muted = false, sayT = 0, ptr = null, landed = false, lifted = false, hi = 0, pull = 0, dn = false;
+const say = (h, ms) => { clearTimeout(sayT); if (h) $('msg').innerHTML = h; $('msg').classList.toggle('v', !!h); if (ms) sayT = setTimeout(() => $('msg').classList.remove('v'), ms); };
+const Z = FutonSim((k, a, b) => {
+  if (k === 'grab') { snd.grab(); buzz(6); say(''); }
+  else if (k === 'seat') { snd.seat(); buzz(16); ptr = null; }
+  else if (k === 'strain') { pull = b; }
+  else if (k === 'pop') { snd.pop(); buzz([12, 30, 24]); }
+  else if (k === 'slip') { snd.slip(); buzz(18); ptr = null; }
+  else if (k === 'snap') { snd.wind(0); snd.snap(a); buzz([40, 30, 14, 26, 8]); say(''); run = false; }
+  else if (k === 'puff') { snd.puff(b); buzz(14); }
+  else if (k === 'flat') { if (!box.dataset.f) { box.dataset.f = 1; snd.flat(); } }
+  else if (k === 'result') { delete box.dataset.f; if (!a) done(); else { run = true; $('go').classList.add('v'); } }
+}), S = Z.S;
+
+function reset() { tries++; over = false; time = null; shot = 0; Z.reset(opt || {}); clk = 0; run = false; ptr = null; landed = lifted = false; $('clk').textContent = ''; $('go').classList.remove('v'); box.classList.remove('end'); say(`<b>${J`四すみが、合ってない。`}</b>`); wake(); }
+function show(html, ms) { over = true; run = false; if (ptr) up(ptr.id); $('go').classList.remove('v'); $('give').classList.toggle('on', giveOn = false); const s = tries; setTimeout(() => { if (s !== tries) return; say(''); $('clk').textContent = ''; $('txt').innerHTML = html(); box.classList.add('end'); }, ms); }
+const many = n => n === 1 ? J`1回振っただけで、四すみ全部。` : J`${n}回振って、四すみ全部。`;
+function done() {
+  time = Math.round(clk*100)/100; if (!shot) { gl.draw(); shoot(true); }
+  show(() => { const r = rec ? rec.finish(time) : {}; return `<b>${time.toFixed(2)}<small>${J`秒`}</small></b>${many(S.shakes)}<br>${r.isNew && !r.firstRecord ? J`自己ベスト更新。` : r.best != null && !r.isNew ? J`自己ベストは${r.best.toFixed(2)}秒。` : ''}`; }, 800);
+}
+// あきらめても、結果とシェアと「次はこれ」へ進める
+function giveUp() {
+  if (over || !run) return; const c = clk; if (!shot) { gl.draw(); shoot(true); } if (rec) rec.finish(null); try { window.tgEvent && tgEvent('give_up', {game_id: 'futon', play_sec: Math.round(c), shakes: S.shakes}); } catch (e) {}
+  show(() => `<b class="w">${J`ずれたまま、寝る。`}</b>${J`${c.toFixed(1)}秒、がんばった。`}`, 250);
+}
+// 結果の画像に使う場面。カバーがいちばんふくらんだところ
+const pic = document.createElement('canvas'); pic.width = 500; pic.height = 675;
+function shoot(any) {
+  if (!any && !(S.mode === 'shake' && (S.up > .3 && shot < 1 || S.up > .74 && shot < 2))) return; shot = any || S.up < .74 ? 1 : 2; const w = cv.width, h = cv.height, k = Math.min(w/500, h/675); pic.getContext('2d').drawImage(cv, (w - 500*k)/2, (h - 675*k)*(any ? .35 : .12), 500*k, 675*k, 0, 0, 500, 675);
+}
+function card() {
+  const c = document.createElement('canvas'), g = c.getContext('2d'), F = '"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Noto Sans CJK JP","Yu Gothic",sans-serif'; c.width = 1200; c.height = 675; g.fillStyle = '#1b1a12'; g.fillRect(0, 0, 1200, 675); g.drawImage(pic, 0, 0);
+  const t = (s, y, px, w, col = '#fbf9f2') => { let q = px; do g.font = `${w} ${q}px ${F}`; while (g.measureText(s).width > 590 && --q > 20); g.fillStyle = col; g.fillText(s, 556, y); };
+  if (time != null) { t(J`布団カバーの四すみを、`, 180, 60, 600); t(J`${time.toFixed(2)}秒`, 325, 132, 700); t(J`でそろえた。`, 425, 60, 600); t(many(S.shakes), 505, 36, 400, '#d3cfc2'); }
+  else { t(J`布団カバーの四すみが、合わない。`, 190, 60, 600); t(J`ずれたまま、寝る。`, 320, 92, 700); t(J`${clk.toFixed(1)}秒、がんばった。`, 420, 44, 400, '#d3cfc2'); }
+  t(J`布団カバー`, 620, 32, 600, '#d3cfc2'); return c;
+}
+$('share').onclick = () => rec && rec.share(time != null ? J`布団カバーの四すみを、${time.toFixed(2)}秒でそろえた。` : J`布団カバーの四すみが、合わない。ずれたまま、寝る。`, {image: card()});
+$('go').onclick = () => { if (S.mode !== 'in' || over) return; snd.start(); ptr = null; run = true; Z.out(); landed = lifted = dn = false; $('go').classList.remove('v'); say(''); wake(); };
+const pos = e => { const b = cv.getBoundingClientRect(); return [(e.clientX - b.left)/b.width*2 - 1, 1 - (e.clientY - b.top)/b.height*2]; };
+function down(id, p) {
+  if (!gl || over || ptr || S.mode === 'done' || S.mode === 'rest' || S.mode === 'fall') return; if (S.mode === 'shake') { ptr = {id, y: p[1]}; hi = p[1]; return; }
+  const w = gl.at(p, 10); if (w[1] > S.L + 34 || w[1] < -46) return; if (!Z.touch(w[0], w[1])) return; ptr = {id, p}; if (!run) { run = true; if (rec && !clk) rec.start(); } $('go').classList.add('v');
+}
+function move(id, p) { if (!ptr || ptr.id !== id) return; if (S.mode === 'shake') { if (!lifted) { ptr.y = Math.min(ptr.y, p[1]); Z.lift(88 + (p[1] - ptr.y)*200); if (p[1] - ptr.y > .16) { lifted = true; hi = p[1]; Z.lift(200); snd.up(); } } else { hi = Math.max(hi, p[1]); if (hi - p[1] > .14) dn = true; } } else ptr.p = p; }
+function up(id) { if (!ptr || ptr.id !== id) return; ptr = null; if (S.mode === 'in') Z.drop(); }
+cv.addEventListener('pointerdown', e => { e.preventDefault(); snd.start(); try { cv.setPointerCapture(e.pointerId); } catch (_) {} down(e.pointerId, pos(e)); wake(); });
+cv.addEventListener('pointermove', e => { e.preventDefault(); move(e.pointerId, pos(e)); });
+['pointerup', 'pointercancel', 'lostpointercapture'].forEach(n => cv.addEventListener(n, e => up(e.pointerId))); cv.addEventListener('contextmenu', e => e.preventDefault()); cv.addEventListener('touchstart', e => e.preventDefault(), {passive: false});
+function step() {
+  S.t += H; if (run) clk += H;  const m = S.mode;
+  if (m === 'in' && ptr && ptr.p) { const w = gl.at(ptr.p, 10); Z.move(w[0], w[1]); }
+  const gv = run && !over && S.mode === 'in' && (S.shakes > 2 || clk > 30); if (gv !== giveOn) $('give').classList.toggle('on', giveOn = gv);
+  Z.shake(H); Z.land(H); if (S.mode === 'in' || S.mode === 'shake') Z.carry(H); Z.duvet(H); Z.gaps(); Z.field(); Z.cover(H);
+  if (S.mode === 'in') { snd.rub(S.hand ? S.hv : 0, pull); pull = 0; }
+  if (S.mode === 'shake') { if (dn && S.up > .05) Z.lift(50); snd.rub(0, 0); snd.wind(S.hv2 || 0); }
+  if (S.mode === 'fall' && !landed && S.ft > .5) { landed = true; snd.land(); snd.wind(0); buzz(20); }
+}
+function wake() { if (!last && gl) { last = performance.now(); requestAnimationFrame(frame); } }
+function frame(now) {
+  const raw = now - last; last = now; if (raw < 200) { slow += (raw - slow)*.05; if (slow > 24 && qual > .42 && ++late > 24) { late = 0; slow = 16; qual *= .82; fit(); } else if (slow <= 24) late = 0; } // 重い端末では細かさを下げる
+  acc = Math.min(acc + raw/1000, .2); let n = 0; while (acc >= H - 1e-4 && n < 4) { step(); acc -= H; n++; } if (n === 4) { if (run) clk += Math.max(0, acc); acc = 0; } if (run) $('clk').textContent = clk.toFixed(1);
+  if (n && !document.hidden) { gl.camera(S.airK); gl.draw(); shoot(); } if (!window.__stop) requestAnimationFrame(frame);
+}
+function fit() { const b = box.getBoundingClientRect(); if (b.width < 2 || !gl) return; gl.resize(b.width, b.height, Math.min(window.devicePixelRatio || 1, 2.25)*qual); gl.camera(S.airK || 0); }
+$('again').onclick = reset; $('give').onclick = giveUp; $('mute').onclick = () => { muted = !muted; snd.mute(muted); $('mute').textContent = muted ? J`音を出す` : J`音を消す`; };
+const own = window.FUTON, img = u => new Promise((ok, ng) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ng(Error(u)); i.src = own ? own[u] : 'img/' + u + '.webp'; });
+Promise.all(['wrinkle', 'tatami', 'wall'].map(img)).then(([wrinkle, tatami, wall]) => { gl = FutonGL(cv, S, {wrinkle, tatami, wall}); if (!gl) throw Error('webgl2'); reset(); fit(); new ResizeObserver(fit).observe(box); box.classList.add('on'); }).catch(e => { console.error(e); window.__err = String(e); $('err').style.display = 'grid'; });
+cv.addEventListener('webglcontextlost', e => { e.preventDefault(); location.reload(); });
+if (/^(localhost|127\.)/.test(location.hostname)) window.__o = {Z, S, opt: o => { opt = o; }, step, down, move, up, reset, giveUp, card, pic, gl: () => gl, draw: () => { gl.camera(S.airK); gl.draw(); shoot(); }, get clk() { return clk; }, get run() { return run; }};
+}</script></body></html>
