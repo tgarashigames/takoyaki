@@ -25,6 +25,7 @@
 :root{--ink:#2a1630;--pap:#fff8ec;--red:#ef3b2d;--yel:#ffd23f}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;background:#ffb27a;overscroll-behavior:none}
+body{position:fixed;inset:0}
 body{font:16px/1.4 "Dela Gothic One","Hiragino Kaku Gothic StdN","Noto Sans JP",sans-serif;color:var(--ink);
  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
@@ -161,16 +162,24 @@ const rec=(window.TG&&TG.game)?TG.game('coaster',{title:$L`つぎたしコース
 
 const PL=window.TGPlaces,RD2=window.TGRiders;
 /* ---------- 画面 ---------- */
-let W=0,H=0,DPR=1,K=1,GY=0,CEIL=0,M=10,TU=1,SAT=0;   // TU：車両や人の絵の大きさ（動きの計算には使わない）
-function resize(){
+let W=0,H=0,DPR=1,K=1,GY=0,CEIL=0,M=10,TU=1,SAT=0;const BAND_M=50,VREF_M=44;let VC=1;   // VC：上下に引いたときのレール材の減り方（1で横と同じ）   // TU：車両や人の絵の大きさ（動きの計算には使わない）
+function resize(keep){
  DPR=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;
  cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);c.setTransform(DPR,0,0,DPR,0,0);
- K=Math.max(.62,Math.min(1.25,Math.min(H/780,W/420)));
+  /* 12月27日：遊んでいる途中に表示域が変わっても（Xの中のブラウザなど）、倍率は変えない */
+ if(!keep){K=Math.max(.62,Math.min(1.25,Math.min(H/780,W/420)));
  /* 12月19日：縦画面でも横画面くらい引いて、先のレールが見えるように（画面の幅に約70m入る大きさまで小さくする） */
- K=Math.min(K,Math.max(.5,W/700));GY=H-Math.max(56,H*.11);CEIL=Math.max(64,H*.1);M=10*K;TU=Math.max(K*1.2,Math.min(1.06,K*1.9));
+  K=Math.min(K,Math.max(.5,W/700));M=10*K;TU=Math.max(K*1.2,Math.min(1.06,K*1.9))}
+ GY=H-Math.max(56,H*.11);CEIL=Math.max(64,H*.1);
+ /* 12月28日：レールを描ける高さを、どの画面でも同じ約50mまでにする（縦長の画面では上が空のまま残る）。
+    縦と横で、レール材までの上下の距離や、坂の高さが変わらないように */
+ CEIL=Math.max(CEIL,GY-BAND_M*M);
+ /* 12月28日：上下に引いたときのレール材の減り方を、描ける高さに合わせる。
+    描ける高さが横画面（約44m）より高い画面では、上下1mあたりの減りを小さくする（画面の端から端まで引くと、どの画面でも同じくらい減る） */
+ VC=Math.min(1,VREF_M*M/Math.max(1,GY-CEIL));
  SAT=Math.max(0,snd.offsetTop-10);if(window.TGPlaces)TGPlaces.clearCache();
 }
-resize();addEventListener('resize',()=>{const oldGY=GY;resize();if(G.state==='intro')resetWorld();else shiftY(GY-oldGY);if(G.state==='side')sideLayout()});
+resize();addEventListener('resize',()=>{const oldGY=GY;resize(G.state!=='intro');if(G.state==='intro')resetWorld();else{const d=GY-oldGY;shiftY(d);if(draw){draw.oy+=d;draw.ty+=d;draw.py+=d}}if(G.state==='side')sideLayout()});
 
 /* ---------- 音（WebAudio で作る） ---------- */
 let AC=null,mute=false,rumble=null;
@@ -274,7 +283,7 @@ function pushPt(p){const L=T[T.length-1];const d=Math.hypot(p.x-L.x,p.y-L.y);if(
  if(G.state==='play'){
   if(ST.mat<=0){if(!ST.matOut){ST.matOut=1;pop($L`レール材がない！`,L.x,L.y-40*K,'#ffb020',1.2);SFX.panic()}draw=null;return}
   for(const o of obs)if(o.k==='uri'&&Math.hypot(p.x-o.x,p.y-o.by)<o.br){melt(o);return}
-  ST.mat=Math.max(0,ST.mat-d)}
+  ST.mat=Math.max(0,ST.mat-Math.hypot(p.x-L.x,(p.y-L.y)*VC))}
  T.push({x:p.x,y:p.y,s:L.s+d});smoothFresh()}
 /* 風船の束を通るレールは、とけてなくなる。描き直し */
 function melt(o){draw=null;o.hot=.5;const lim=car.s+40*K;let k=0;while(k<4&&T.length>2&&T[T.length-1].s>lim){T.pop();k++}
@@ -332,12 +341,17 @@ function move(e){
  {const q=toWorld(e),qx=q.x-camX,now=performance.now(),dtm=Math.max(8,now-draw.lt)/1000;
   draw.vx+=((qx-draw.lx)/dtm-draw.vx)*.5;draw.vy+=((q.y-draw.ly)/dtm-draw.vy)*.5;draw.lt=now;draw.lx=qx;draw.ly=q.y}
  for(const ev of (evs.length?evs:[e])){
-  const p=toWorld(ev);draw.fx=p.x-camX;draw.fy=p.y;draw.tx=draw.fx+draw.ox;draw.ty=draw.fy+draw.oy;
+  const p=toWorld(ev);draw.fx=p.x-camX;draw.fy=p.y;draw.tx=draw.fx+draw.ox;draw.ty=draw.fy+draw.oy;edgeDraw();
   /* 速く動かしたときの線を取りこぼさない（手ぶれは少しならす） */
   draw.px+=(draw.tx-draw.px)*.6;draw.py+=(draw.ty-draw.py)*.6;
   if(addTo({x:draw.px+camX,y:draw.py})){const n=performance.now();if(n-lastDrawSfx>150){lastDrawSfx=n;SFX.hammer()}}
  }
 }
+/* 12月27日：レールの先が上・下・左の端で止まったら、そのぶん起点をずらす。
+   指を戻したとき、端で止まっていた分を戻さなくてもすぐ先が動く（低い画面で描きにくかった） */
+function edgeDraw(){const lo=CEIL+6,hi=GY-8;
+ if(draw.ty>hi){draw.oy-=draw.ty-hi;draw.ty=hi}else if(draw.ty<lo){draw.oy+=lo-draw.ty;draw.ty=lo}
+ if(draw.tx<8){draw.ox+=8-draw.tx;draw.tx=8}}
 function up(e){if(G.state==='side'){sideUp(e);return}if(draw&&e.pointerId===draw.id){addTo({x:draw.tx+camX,y:draw.ty});draw=null}}
 function holdDraw(dt){
  if(!draw)return;
@@ -345,6 +359,8 @@ function holdDraw(dt){
  addTo({x:draw.px+camX,y:draw.py});
 }
 cv.addEventListener('pointerdown',down);
+/* 12月27日：Xなどのアプリの中のブラウザでも、なぞる動きでページや画面が動かないように */
+['touchstart','touchmove'].forEach(t=>cv.addEventListener(t,e=>{if(e.cancelable)e.preventDefault()},{passive:false}));
 cv.addEventListener('pointermove',move);
 cv.addEventListener('pointerup',up);
 cv.addEventListener('pointercancel',up);
@@ -444,6 +460,7 @@ const LINES=[
  [IT_SKIP,6.3,'en',$L`では、いってらっしゃい！`]
 ];
 function intro(short){
+ resize();   /* 遊ぶたびに、今の画面の大きさで倍率を決めなおす */
  resetWorld();G.state='intro';G.t=0;paused=false;bar.hidden=true;back.hidden=false;TG.home.show();$('book').hidden=false;R=null;bgmOff();
  G.short=!!short;G.it=short?IT_AGAIN:0;G.againLine=short?pick(AGAIN):'';camX=short?-Math.min(64*K,W*.16):-W*.6;
  say.textContent=short?$L`もう一回。まもなく出発`:$L`つぎたしコースター。オープニング中。タップでとばせます`;
@@ -558,7 +575,8 @@ function step(dt){
   obs=obs.filter(o=>obRight(o)>left);stars=stars.filter(s=>s.x>left&&!(s.got&&s.x<camX));
   if(T.length>2&&T[1].s<car.s-W*1.2){let i=0;while(i<T.length-2&&T[i+1].s<car.s-W*1.2)i++;for(let j=0;j<i;j++)FULL.push({x:T[j].x,h:GY-T[j].y});T.splice(0,i)}
   /* カメラ */
-  const fx=lerp(.34,.2,clamp((car.v-BASE())/(400*K),0,1));
+  /* 12月28日：縦長の画面では車両を左に寄せて、先が見える距離を横画面に近づける */
+  const fx=lerp(.34,.2,clamp((car.v-BASE())/(400*K),0,1))*(H>W?.5:1);
   const tx=car.x-W*fx;
   /* 本当に左へ描いているあいだ（指かレールの先が左向き）だけ、画面の進みをゆっくりにする（ループが描きやすい）。
      上や下へ描くだけでは変えない。車両は画面の外へ出さない */
@@ -1104,7 +1122,13 @@ function drawResult(){
 function wrap(s,x,y,w,lh){let line='',yy=y;for(const ch of TGL.chunks(s)){if(c.measureText(line+ch).width>w){c.fillText(line,x,yy);line=ch;yy+=lh}else line+=ch}c.fillText(line,x,yy)}
 function drawPops(){for(const p of pops){c.globalAlpha=Math.min(1,(p.life-p.age)*3);txt(p.t,clamp(p.x-camX,70,W-70),p.y,Math.max(15+p.sz*3,(15+p.sz*5)*K)*Math.min(1,.6+p.age*4),p.col);c.globalAlpha=1}}
 function drawParts(){for(const p of parts){c.globalAlpha=1-p.age/p.life;c.fillStyle=p.c;if(p.streak){c.fillRect(p.x-camX,p.y,14*K,1.5*K)}else{c.beginPath();c.arc(p.x-camX,p.y,p.r,0,7);c.fill()}c.globalAlpha=1}}
-function world(){bg();drawStation();drawTrack();drawObs();drawTrain();drawFly();drawParts()}
+/* 12月28日：縦長の画面では、レールを描ける高さの上に線を出す（見えない壁にしない） */
+function drawCeil(){if(CEIL<H*.2||G.state!=='play')return;
+ const near=draw&&draw.ty<CEIL+40,a=near?.75:.35;
+ c.save();c.fillStyle=`rgba(42,22,48,${near?.12:.06})`;c.fillRect(0,0,W,CEIL);
+ c.strokeStyle=`rgba(255,248,236,${a})`;c.lineWidth=2;c.setLineDash([10,8]);c.lineDashOffset=camX%18;c.beginPath();c.moveTo(0,CEIL);c.lineTo(W,CEIL);c.stroke();c.setLineDash([]);
+ c.globalAlpha=a;txt($L`レールはここまで`,W-70,CEIL-12,11,'#fff8ec','center',0);c.restore()}
+function world(){bg();drawCeil();drawStation();drawTrack();drawObs();drawTrain();drawFly();drawParts()}
 /* 車両をまん中に、z倍で見える範囲の左上 */
 function view(z,vw,vh){const w=(vw||W)/z,h2=(vh||H)/z,f=G.abd?{x:G.abd.x,y:(G.abd.y+car.fy)/2}:{x:car.fx-CSP()*.8*Math.cos(car.a),y:car.fy-12*TU};return{x:clamp(f.x-camX-w/2,0,Math.max(0,W-w)),y:clamp(f.y-h2/2,0,Math.max(0,H-h2)),w,h:h2}}
 function render(){
