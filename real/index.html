@@ -35,6 +35,7 @@ body{margin:0;color:#e9e2d8;background:var(--ie);font:500 15px/1.8 var(--hon);ov
 #ie.on canvas{opacity:1}
 .home{position:absolute;z-index:3;left:6px;top:2px;display:flex;align-items:center;gap:7px;min-height:44px;padding:0 10px;color:#fff;text-decoration:none;font:14px/1 var(--fude);text-shadow:0 1px 3px rgba(0,0,0,.75)}
 .home img{height:18px;width:auto}
+#ie tg-lang{position:absolute;z-index:3;right:6px;top:4px;color:#fff;filter:drop-shadow(0 1px 3px rgba(0,0,0,.75))}
 .home:hover{color:#fff}
 /* さわれる所。見た目は canvas に描いてあるので、ここは透明 */
 .mono{position:absolute;z-index:2;color:transparent;text-decoration:none;-webkit-tap-highlight-color:transparent;overflow:hidden;font-size:12px;border-radius:6px}
@@ -74,7 +75,7 @@ footer.foot{margin-top:0;background:none;color:#b7ada1;border-image:none;border-
 </div></footer>
 
 <script src="games.js"></script>
-<script src="lib/tg-lang.js"></script>
+<script src="lib/tg-lang.js" data-lang="#ie"></script>
 <script src="real/lang.js"></script>
 <script src="real/gl.js"></script>
 </body>
