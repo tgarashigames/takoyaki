@@ -5,7 +5,7 @@ TGL.add({
 '谷にかかった吊り橋。床板のかわりに、人が並んで寝ている':['계곡에 걸린 출렁다리. 발판 대신 사람이 나란히 누워 있다','A rope bridge over a gorge. Instead of planks, people are lying side by side'],
 '足の影が、足あとに重なったら、':['발 그림자가 발자국에 겹치면','When your foot’s shadow meets'],'押す':['탭','the footprint, tap'],
 '点':['점',' pts'],'人':['명',' people'],'苦情':['민원','Complaints'],'渡る':['건너기','Cross'],'もう一度渡る':['다시 건너기','Cross again'],'押すと、結果へ':['탭하면 결과로','Tap for the results'],
-'準備中':['준비 중','Getting ready'],'準備中 {0}%':['준비 중 {0}%','Getting ready {0}%'],'読みこめませんでした':['불러오지 못했습니다','Couldn’t load'],
+'準備中':['준비 중','Getting ready'],'準備中 {0}%':['준비 중 {0}%','Getting ready {0}%'],'もう一度読みこむ':['다시 불러오기','Load again'],
 '声が出ます　VOICEVOX：青山龍星・玄野武宏・春日部つむぎ・ちび式じい・四国めたん・白上虎太郎・波音リツ・剣崎雌雄・雨晴はう':['소리가 납니다 (음성은 일본어)　VOICEVOX：青山龍星・玄野武宏・春日部つむぎ・ちび式じい・四国めたん・白上虎太郎・波音リツ・剣崎雌雄・雨晴はう','Sound on. Voices are in Japanese.　VOICEVOX：青山龍星・玄野武宏・春日部つむぎ・ちび式じい・四国めたん・白上虎太郎・波音リツ・剣崎雌雄・雨晴はう'],
 'ソフトタッチ':['소프트 터치','Soft touch'],'着地':['착지','Landed'],'苦情　早い':['민원: 빨라요','Complaint: early'],'苦情　遅い':['민원: 늦어요','Complaint: late'],'{0}秒 早い':['{0}초 빠름','{0}s early'],'{0}秒 遅い':['{0}초 늦음','{0}s late'],'くしゃみ止め +50 ふくむ':['재채기 막기 +50 포함','Sneeze stopped, +50'],'{0}人つづけて':['{0}명 연속','{0} in a row'],'ちょっと早い':['조금 빠름','a bit early'],'ちょっと遅い':['조금 늦음','a bit late'],
 '渡った点数':['건넌 점수','Your score'],'{0}<small>点</small>':['{0}<small>점</small>','{0}<small>pts</small>'],'{0}人、{1}m 進みました。':['{0}명, {1}m 나아갔습니다.','{0} people, {1} m across.'],

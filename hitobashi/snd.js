@@ -3,7 +3,7 @@
 'use strict';
 const V=window.VOICE;let ac=null,master,buf=[],raw=[],muted=false,nb;
 const S=window.SND={dur:k=>V[k][1],text:k=>V[k][2],log:[],base:'',
- load(n){return fetch(S.base+`voice${n}.mp3`).then(r=>r.arrayBuffer()).then(b=>{raw[n]=b;if(ac)dec(n)}).catch(()=>{})},
+ load(n,c=1){return fetch(S.base+`voice${n}.mp3`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>{raw[n]=b;if(ac)dec(n)}).catch(()=>{if(c<4)setTimeout(()=>S.load(n,c+1),1500*c)})},
  unlock(){if(ac){if(ac.state!=='running')ac.resume();return}const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac=new A();master=ac.createGain();master.gain.value=muted?0:1;master.connect(ac.destination);ac.resume();dec(0);dec(1);
   nb=ac.createBuffer(1,ac.sampleRate*4,ac.sampleRate);const x=nb.getChannelData(0);let b=0;for(let i=0;i<x.length;i++){b=b*.97+(Math.random()*2-1)*.24;x[i]=b}for(let i=0;i<2000;i++)x[i]=x[i]*i/2000+x[x.length-2000+i]*(1-i/2000);river()},
  mute(m){muted=m;if(master)master.gain.value=m?0:1},pause(h){if(ac)h?ac.suspend():ac.resume()},
