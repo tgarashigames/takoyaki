@@ -9,6 +9,7 @@ const S=window.SND={dur:k=>V[k][1],text:k=>V[k][2],log:[],base:'',
  mute(m){muted=m;if(master)master.gain.value=m?0:1},pause(h){if(ac)h?ac.suspend():ac.resume()},
  say(k,vol=1,pan=0){S.log.push(k);if(!ac||!buf)return;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=buf;g.gain.value=vol;s.connect(g);let o=g;if(ac.createStereoPanner){const p=ac.createStereoPanner();p.pan.value=pan;g.connect(p);o=p}o.connect(master);s.start(0,V[k][0],V[k][1]+.06)},
  thud(v){const a=Math.min(1,v/1.1);hit(.16+a*.1,.10+.75*a,120+40*a);burst(.10,.10+.25*a,700);if(a>.4)S.creak(.7*a)},
+ rin(){if(!ac)return;const t=ac.currentTime;for(const[f,v]of[[2093,.05],[5270,.02]]){const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0004,t+.9);o.connect(g);g.connect(master);o.start(t);o.stop(t+1)}},
  lift(){burst(.16,.05,1500)},creak(v=.3){if(!ac)return;const t=ac.currentTime;for(let i=0;i<9;i++)burst(.02,.13*v*(1-i/12),500+Math.random()*500,i*.045+Math.random()*.02)},
  splash(){burst(.9,.30,900,1.15);burst(1.4,.14,2600,1.2)}};
 function dec(){ac.decodeAudioData(S.raw.slice(0),b=>{buf=b},()=>{})}
