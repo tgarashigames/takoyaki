@@ -1,7 +1,7 @@
 # 声を作る。VOICEVOX core 0.16.4 と音声モデル（/tmp/vv/vvm と /tmp/vv/dl。dl は voicevox_vvm の 0.16.1）がいる。
 #   python voice.py <作業フォルダ> → wav を1本ずつ。  python voice.py <作業フォルダ> <出力先> → voice.mp3 と voice.js にまとめる
 # 声の主は、商用でも使える人だけ（玄野武宏、青山龍星、白上虎太郎、四国めたん、ちび式じい）
-import re,json,sys,wave,subprocess,os
+import io,re,json,sys,wave,subprocess,os
 import numpy as np
 M,MS,G,A,Bb,O=11,41,13,12,2,42   # 看板の人、その苦しい声、点検の人、トイレの男の人、トイレの女の人、交代の人
 # 名前: [せりふ, 声, 速さ, 高さ, 抑揚, （字幕が違うときだけ）字幕]
@@ -86,6 +86,21 @@ add('rl',M,1.15,0,1,'指、もう、離して大丈夫です。','離しても�
 add('wl',Bb,1.15,0,1,'指、見えてますよ。','その指、どなたのですか。')
 add('ma',G,1.08,0,.95,'遠目なら、非常口です。','逃げようとは、してますね。','惜しい、非常口です。','今夜は、これで、いいです。','急いでは、いないんですね。')
 add('yy',G,1.08,0,.95,'指が、写っています。','この指は、備品ですか。')
+# まれに起きることのセリフ。vx は廊下の人、zx は看板の中の人、wx と tx はトイレの2人、bx はお兄さん
+def x(k,who,sp,pi,inn,l,c=None): L[k]=[l,who,sp,pi,inn]+([c] if c else [])
+x('bxani1',M,1.0,-.06,.9,'忘れ物、取りに来た。');x('zxani1',M,1.1,0,1,'兄です。')
+x('vxsuberi1',G,1.08,0,.95,'床、みがいたので。','床、磨いたので。');x('zxsuberi1',M,1.1,0,1,'いま、歩いてませんでしたよ。')
+x('wxkyukei1',Bb,1.1,0,1,'となり、いま、休憩です。','隣、いま、休憩です。');x('txkyukei1',A,1.1,0,1,'戻りました。')
+x('txhashiru1',A,1.1,0,1,'一度、やってみたかったんです。');x('wxhashiru1',Bb,1.1,0,1,'これ、けっこう、きますね。');x('zxhashiru1',M,1.1,0,1,'それ、毎日、やってます。')
+x('vxtenjo1',G,1.08,0,.95,'上から、失礼します。');x('zxtenjo1',M,1.1,0,1,'あれ、降りられるんですかね。')
+x('vxookii1',G,1.0,-.03,.95,'ここ、天井、低いですね。');x('zxookii1',M,1.1,0,1,'制服、あるんですね。')
+x('zxkin1',M,1.08,0,1,'昇進しました。');x('vxkin1',G,1.08,0,.95,'金色、よし。');x('zxkin2',M,1.1,0,1,'重いんですよ、これ。')
+x('vxgyaku1',M,1.08,0,1,'今日は、わたしが見ます。');x('vxgyaku2',M,1.08,0,1,'毎日やると、慣れますよ。');x('zxgyaku1',G,1.08,0,1.1,'思ったより、きついですね。')
+x('vxkenshu1',G,1.08,0,.95,'今日は、研修です。');x('vxkenshu2',G,1.0,0,.9,'異常なし。');x('zxkenshu1',M,1.1,0,1,'全員、同じ顔でしたね。')
+x('zxhonki1',M,1.08,0,1,'今日は、ほんとに、逃げます。');x('wxhonki1',Bb,1.1,0,1,'あ、逃げた。');x('txhonki1',A,1.1,0,1,'足、上がってましたね。')
+x('zxsoto1',M,1.0,0,1,'出口、ほんとに、あったんですね。');x('zxsoto2',M,1.05,0,1,'でも、勤務中なので。')
+x('zxkazoku1',M,1.1,0,1,'すみません、家族が、見に来てて。');x('vxkazoku1',G,1.08,0,.95,'多いですね。');x('zxkazoku2',M,1.1,0,1,'下の子が、いちばん、上手でした。')
+CHOIR={'vxkenshu2':[(G,1.0,.03),(G,1.03,-.05),(A,.98,0),(M,1.02,-.03),(G,.96,.05)]}   # 何人もで言う
 def main(out):
     from voicevox_core.blocking import Onnxruntime,OpenJtalk,Synthesizer,VoiceModelFile
     os.makedirs(out,exist_ok=True)
@@ -96,6 +111,14 @@ def main(out):
         if os.path.exists(f'{out}/{k}.wav'): continue
         t,i,sp,pi,inn=l[:5]; q=s.create_audio_query(t,i); q.speed_scale=sp;q.pitch_scale=pi;q.intonation_scale=inn;q.pre_phoneme_length=.03;q.post_phoneme_length=.06;q.pause_length_scale=.6
         print(k,t,'|',q.kana,flush=True);open(f'{out}/{k}.wav','wb').write(s.synthesis(q,i))
+        if k in CHOIR: choir(s,out,k,t)
+def choir(s,out,k,t):
+    ws=[]
+    for n,(i,sp,pi) in enumerate(CHOIR[k]):
+        q=s.create_audio_query(t,i);q.speed_scale=sp;q.pitch_scale=pi;q.pre_phoneme_length=.03+.018*n;q.post_phoneme_length=.06
+        w=wave.open(io.BytesIO(s.synthesis(q,i)));ws.append(np.frombuffer(w.readframes(w.getnframes()),np.int16)/32768.)
+    m=np.zeros(max(map(len,ws)));[m.__setitem__(slice(0,len(a)),m[:len(a)]+a*.4) for a in ws]
+    w=wave.open(f'{out}/{k}.wav','wb');w.setnchannels(1);w.setsampwidth(2);w.setframerate(24000);w.writeframes((np.clip(m,-1,1)*32767).astype(np.int16).tobytes());w.close()
 # 始める前に読む声。ほかは voice2.mp3 に入れて、始まってから読む
 FIRST=re.compile(r'^(start|m[1-7]$|h|lo|hi|in|s|c|g|p|k|x|xh|y|yy|ma|rl|w|a)[0-9]*$')
 def pack(out,dst):
