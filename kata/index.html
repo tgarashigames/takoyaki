@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>電球を替えるので、肩をお借りします</title>
+<meta name="claude:search" content="スマホで遊ぶ短い3Dゲーム。切れた電球を替えるために、肩車で1人ずつ積む。揺れる塔が電球のひもの真下に来た瞬間にタップして乗せる。乗るたびに天井が遠くなるので終わりがなく、くずれたときの高さが記録。全員しゃべる。A deadpan, fully voiced, realistic endless timing game about stacking people on shoulders to change a light bulb.">
+<meta name="description" content="電球を替えるので、肩をお借りします は、肩車で1人ずつ積んで、切れた電球に手をのばすゲーム。乗るたびに天井が遠くなる。記録は高さ。">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#3a2415">
+<style>
+html,body{margin:0;height:100%;background:#1a1410;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Noto Sans CJK JP","Yu Gothic",sans-serif;color:#fff}
+#box{position:fixed;inset:0;margin:auto;max-width:64vh;max-width:64dvh;overflow:hidden;background:#2a2019;touch-action:none}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#box::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(115% 80% at 50% 46%,#0000 55%,#0a060470)}#box>*{z-index:1}#box>canvas{z-index:0}
+.hide{display:none!important}
+#hud{position:absolute;left:0;right:0;top:0;height:58px;background:#3a2415f2;display:flex;align-items:center;justify-content:center;gap:14px;font-variant-numeric:tabular-nums;font-weight:800;line-height:1}
+#hud b{font-size:36px;letter-spacing:-.02em}#hud b small{font-size:19px;margin-left:3px}#hud span{font-size:16px;color:#ffffffc4}
+#mute{position:absolute;right:10px;top:68px;height:44px;padding:0 14px;border:0;border-radius:22px;background:#0009;color:#fff;font-family:inherit;font-weight:700;font-size:14px;line-height:44px}
+#cap{min-height:84px;box-sizing:border-box;padding:13px 16px calc(16px + env(safe-area-inset-bottom));background:linear-gradient(#0000,#000b 26%,#000d);text-align:center}
+#cap b{display:inline-block;font-size:12px;line-height:20px;padding:0 9px;border-radius:3px;background:#1d5fa8;color:#fff;font-weight:700}#cap.g b{background:#fff;color:#16181d}
+#cap p{margin:5px 0 0;font-size:21px;line-height:1.4;font-weight:700;text-wrap:balance;word-break:auto-phrase}
+#hint{position:absolute;left:0;right:0;bottom:124px;text-align:center;font-weight:800;font-size:19px;line-height:2;pointer-events:none}#hint span{background:#ffd23f;color:#16181d;padding:5px 12px}
+#stamp{position:absolute;left:0;right:0;bottom:120px;text-align:center;pointer-events:none;text-shadow:0 2px 12px #000d,0 0 3px #000a}
+#stamp b{display:block;font-size:44px;line-height:1.1;font-weight:800;font-variant-numeric:tabular-nums}#stamp span{display:block;margin-top:4px;font-size:18px;font-weight:800}
+#stamp.in b{animation:st .2s cubic-bezier(.2,1.6,.4,1)}@keyframes st{from{transform:scale(1.4);opacity:0}}#stamp.p b{color:#ffd23f}#stamp.o b{color:#ffab94}
+#top{position:absolute;inset:0}
+#top h1{position:absolute;left:0;right:0;top:0;margin:0;background:#3a2415f2;font-size:min(40px,10.4vw,6.5vh);line-height:1.26;font-weight:800;padding:60px 20px 16px}#top h1 small{display:block;font-size:.56em;font-weight:700;color:#f3dfc3}
+#top .row{position:absolute;left:0;right:0;bottom:78px;display:flex;flex-direction:column;align-items:center;gap:14px}#acts .sub button{border:0;border-radius:22px;height:44px;padding:0 20px;background:#fffffff2;color:#3a2415;font-family:inherit;font-weight:700;font-size:15px;line-height:1}
+#top p{position:absolute;left:0;right:0;bottom:0;margin:0;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#000b;font-size:12px;line-height:1.55;text-align:center}
+button.go{border:0;border-radius:10px;background:#ffd23f;color:#16181d;font-family:inherit;font-weight:800;font-size:25px;line-height:1;padding:20px 0;width:230px;box-shadow:0 5px 0 #a88400}button.go:active{transform:translateY(3px);box-shadow:0 2px 0 #a88400}button.go:disabled{background:#d8d6cc;box-shadow:0 5px 0 #8a897f;font-size:18px;padding:23px 0}
+#res{position:absolute;left:0;right:0;top:0;background:#3a2415f2;padding:56px 20px 12px}#res p{margin:0;font-size:17px;font-weight:700;line-height:1.5}#res b{display:block;font-size:72px;line-height:1.08;font-weight:800;color:#ffd23f;letter-spacing:-.03em;font-variant-numeric:tabular-nums}#res b small{font-size:34px;margin-left:5px}
+#bot{position:absolute;left:0;right:0;bottom:0}#acts{display:flex;flex-direction:column;align-items:center;gap:11px;padding:0 12px calc(12px + env(safe-area-inset-bottom))}#acts .sub{display:flex;gap:10px}#acts .tg-pair,#acts>.tg-next{margin-top:0}#acts .tg-next{color:#16181d;background:#fffffff2}body .tg-home{border:0;background:#ffffffe6;color:#3a2415;font-weight:700}body .tg-home[data-mini]{opacity:1}
+#fade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .25s;z-index:2!important}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@media(max-height:720px){#res b{font-size:56px}#res p{font-size:15px}#acts{gap:8px;padding-bottom:8px}#again{padding:15px 0;font-size:22px}#top .row{bottom:70px}}
+</style></head><body>
+<div id="box"><canvas id="c" aria-label="公民館の部屋。電話中の会社員の肩に、人が次々と肩車で乗っている。上に切れた電球がある"></canvas>
+<div id="hud" class="hide"><b></b><span></span></div>
+<div id="stamp" class="hide"><b></b><span></span></div>
+<div id="hint" class="hide"><span>頭が、赤いひもの真下に来たら、</span><br><span>タップで、乗せる。</span></div>
+<div id="res" class="hide"><p id="rn"></p><b id="rl"></b><p id="rb"></p></div>
+<div id="bot"><div id="cap" class="hide"><b></b><p></p></div><div id="acts" class="hide"><button id="again" class="go">もう一度、借りる</button><div class="sub"><button id="share">Xにシェア</button></div></div></div>
+<div id="top"><h1><small>電球を替えるので、</small>肩をお借りします</h1><div class="row"><button id="go" class="go" disabled>準備中</button></div>
+<p><span>声が出ます</span>　VOICEVOX：玄野武宏・雀松朱司・春日部つむぎ・四国めたん・中部つるぎ・波音リツ・白上虎太郎・剣崎雌雄・青山龍星・ちび式じい</p></div>
+<button id="mute" aria-pressed="false">音を消す</button><div id="fade"></div>
+</div>
+<script src="../lib/tg-record.js" data-home="tl" data-home-mini="10,68"></script><script src="../lib/tg-lang.js"></script>
+<script src="voice.js"></script><script src="sim.js"></script><script src="snd.js"></script><script src="gl.js"></script>
+<script>
+(()=>{'use strict';
+const J=TGL.t,$=i=>document.getElementById(i),box=$('box'),gl=GL.make($('c'),window.CAST),show=(i,v)=>$(i).classList.toggle('hide',!v),cl=(x,a=0,b=1)=>x<a?a:x>b?b:x,mix=(a,b,t)=>a+(b-a)*t,ss=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)},R=Math.random;
+const NAME={kaisha:'いちばん下の人',murasaki:'紫の人',momo:'ももいろの人',parka:'パーカーの人',beige:'ベージュの人',naka:'部長',musubi:'髪を結んだ人',jersey:'ジャージの人',hishi:'ひし形の人',jii:'おじいさん',mensetsu:'面接の人'},ids=Object.keys(NAME).slice(1),FIRST=['mensetsu','hishi'];
+const rec=TG.game('kata',{title:'電球を替えるので、肩をお借りします',auto:false,format:a=>a==null?'―':a.toFixed(2)+'m'});
+TG.ui.next&&TG.ui.next(rec,$('acts'));
+let T=0,mode='load',phase='',pt=0,g=null,seq=[],cb=null,jobs=[],line=[],busy=0,now=null,ceil=2.95,ceilTo=2.95,shown=0,fly=null,flew=0,reach=0,pn=0,heard={},bowP=0,bowT=9,quiet=0,crk=0,stT=0,pic=null,climbT=0;
+const later=(d,f)=>jobs.push([T+d,f]);
+try{heard=JSON.parse(localStorage.getItem('kata-heard'))||{}}catch(e){}
+function pick(id,k){const a=Object.keys(VOICE[id]).filter(x=>x.replace(/\d+$/,'')===k),h=x=>heard[id+x]||0,m=Math.min(...a.map(h)),b=a.filter(x=>h(x)===m),x=b[R()*b.length|0];heard[id+x]=m+1;try{localStorage.setItem('kata-heard',JSON.stringify(heard))}catch(e){}return x}
+/* 1人が言い終わるまで、次の人は待つ。key は、塔の何番目の人か */
+const talk=(key,id,k,f,top)=>{const q=[key,id,k,f];top?line.unshift(q):line.push(q)};
+function voice(){if(now&&T>=now.end+.3&&!line.length){now=null;show('cap',0)}if(T<busy||!line.length)return;const[key,id,k,f]=line.shift(),x=VOICE[id][k]?k:pick(id,k),v=VOICE[id][x];SND.say(id,x);busy=T+v[1]+.14;quiet=0;now={key,t:T,end:T+v[1],m:v[3]};const c=$('cap');c.className=id==='kaisha'?'':'g';c.firstChild.textContent=J(NAME[id])+(id==='kaisha'?J`（電話中）`:'');c.lastChild.textContent=J(v[2]);if(f)f()}
+const lips=()=>{const o={};if(now&&T<now.end){const i=(T-now.t)*20,a=+now.m[i|0]||0,b=+now.m[(i|0)+1]||0;o[now.key]=cl(mix(a,b,i%1)/5)}return o};
+const ready=id=>gl.cast[id]&&gl.cast[id].ok,fetchOne=id=>{SND.load(id);return gl.load(id)};
+/* 登る順。10人でひと回り。まだ読めていない人は、あとに回す */
+function who(i){if(!seq[i]){const lap=seq.slice(Math.floor(i/ids.length)*ids.length),left=ids.filter(x=>!lap.includes(x)),ok=left.filter(x=>ready(x)&&x!==seq[i-1]),p=i<2&&!rec.plays?FIRST.filter(x=>left.includes(x)):[];const a=p.length?p:ok.length?ok:ids.filter(ready);seq[i]=a[p.length?0:R()*a.length|0]}return seq[i]}
+const nth=i=>{let k=0;for(let j=0;j<i;j++)if(seq[j]===seq[i])k++;return k};
+Promise.all(['kaisha',...FIRST].map(fetchOne)).then(()=>{title();mode='top';const b=$('go');b.disabled=false;b.textContent=J`肩を借りる`;(async()=>{gl.warm();for(const id of ids.slice().sort(()=>R()-.5))await fetchOne(id).catch(()=>{})})()}).catch(()=>{$('go').textContent=J`読みこめませんでした`});
+function fresh(){seq=[];g=KATA.game(who,R);fly=null;cb=null;ceil=ceilTo=2.95;shown=g.height();reach=0;bowT=9;pn=0}
+function title(){fresh();g.wait=true;for(let i=0;i<2;i++){seq[i]=FIRST[i];g.x=0;g.wait=true;g.drop()}g.A=g.At=.06;ceil=ceilTo=g.height()+1.0;reach=1}
+function start(){if(mode!=='top'&&mode!=='end')return;rec.start();$('fade').style.opacity=1;mode='wait';later(.28,()=>{fresh();mode='play';line=[];now=null;busy=0;for(const i of['top','res','acts','stamp','cap'])show(i,0);show('hud',1);$('mute').style.top='68px';$('fade').style.opacity=0;SND.chime();hud();phase='intro';pt=0;talk(0,'kaisha','s')})}
+function hud(){const h=$('hud');h.firstChild.innerHTML=shown.toFixed(2)+'<small>m</small>';h.lastChild.textContent=J`${g.count()}人`}
+function stamp(a,b,c){const s=$('stamp');s.firstChild.textContent=a;s.lastChild.textContent=b;s.className='';void s.offsetWidth;s.className='in '+c;stT=T+1.15}
+function climb(){phase='climb';pt=0;const i=g.count()-1,id=who(i);cb={id,k:nth(i),key:i+1,side:1,sit:0,tilt:0};climbT=Math.max(.62,.95-.012*i);}
+function wait(){phase='wait';pt=0;g.wait=true;const i=cb.key,n=g.count();if(n<=3&&!rec.plays)show('hint',1);
+ if(n===g.nextBow){g.nextBow+=3+(R()*3|0);line.length=0;talk(0,'kaisha','w',()=>{g.bow();bowT=0},1)}
+ else if(line.length<1&&T>=busy-.6)talk(i,cb.id,cb.k>0?'r':'a')}
+function tap(){if(mode!=='play'||phase!=='wait')return;const r=g.drop();if(!r)return;show('hint',0);phase='seat';pt=0;cb.r=r;reach=0;
+ if(r==='x'){SND.seat('o');return}
+ const key=cb.key,t=g.top(),gain=t.head-g.s[g.count()-2].head,d=Math.round(Math.abs(g.err)*100);later(.3,()=>{SND.seat(r);stamp('+'+Math.round(gain*100)+'cm',r==='p'?J`ぴったり`:J(g.err<0?'左へ{0}cm':'右へ{0}cm').replace('{0}',d),r==='p'?'p':r==='o'?'o':'')});
+ later(.62,()=>{ceilTo=g.height()+1.0;SND.up();if(line.length<1&&T>=busy-.5){const z=R();if(r==='p'&&z<.75)talk(key,t.id,'g');else if(r==='o'&&z<.8)talk(key,t.id,'o');else if(z<.5)talk(key,t.id,'c');else phoneTalk()}})}
+function phoneTalk(){const a=Object.keys(VOICE.kaisha).filter(x=>x[0]==='p');talk(0,'kaisha',a[pn++%a.length])}
+/* くずれる。みんな1人ずつ落ちて、マットに寝る。下の人だけ、電話を続ける */
+function bust(){mode='fall';phase='lean';pt=0;show('hint',0);show('stamp',0);line.length=0;SND.creak(1);shot();
+ if(cb&&phase!=='seat'&&!g.s.some((p,i)=>i===cb.key))cb.hold=true}
+function launch(){phase='fly';pt=0;SND.fall();const s=stack(),n=s.length,d=Math.sign(g.x)||1;fly=[];const all=s.slice(1);if(cb&&cb.hold)all.push({id:cb.id,k:cb.k,key:cb.key,x:cbx(),y:cb.y,tilt:0});
+ all.forEach((p,i)=>{const t0=(all.length-1-i)*Math.min(.07,1.1/all.length),y=p.y,ft=Math.sqrt(2*y/8.5);let a=R()*2-1,tx=(.42+.9*Math.abs(a))*Math.sign(R()<.62?d:-d),tz=-.25+R()*1.75;if(i%3===0){tx=(R()-.5)*1.5;tz=1.15+R()*.8}fly.push({id:p.id,k:p.k,key:p.key,a:p,t0,ft,tx,tz,yaw:(R()-.5)*5,back:R()<.72?-1:1,r:R(),ly:.26+Math.min(.5,i*.028)*(.5+.5*R()),p:{x:p.x,y,z:0},q:null,land:0})})}
+const qx=(x,y,z,w)=>({x,y,z,w});
+function fly1(p){const t=pt-p.t0;if(t<=0){p.q=qx(0,0,-Math.sin(p.a.tilt/2),Math.cos(p.a.tilt/2));p.p.y=p.a.y;return}const u=cl(t/p.ft),e=ss(0,1,u*1.02),th=p.back*Math.PI/2*ss(.15,1,u)/1,ya=p.yaw*e;
+ p.p.x=mix(p.a.x,p.tx,u);p.p.z=mix(0,p.tz,u);p.p.y=Math.max(p.ly,p.a.y-4.25*t*t);if(u>=1){if(!p.hit){p.hit=1;flew++;SND.thud(.5+.5*R())}const b=t-p.ft;p.p.y=p.ly+.09*Math.exp(-b*5)*Math.abs(Math.sin(b*9))}p.land=ss(.75,1.06,t/p.ft);
+ const a=Math.sin(ya/2),b=Math.cos(ya/2),c=Math.sin(th/2),d=Math.cos(th/2);p.q=qx(b*c,a*d,-a*c,b*d)}
+const cbx=()=>g.x*ratio(g.count());
+/* 塔の曲がり。上ほど大きく動く。ずれて乗った分は、そのまま残る */
+const ratio=i=>Math.pow(i/Math.max(1,g.count()),1.45);
+function stack(){const s=g.s,n=s.length,x=g.x*(phase==='lean'&&mode==='fall'?1+pt*pt*1.8:1),xs=s.map((p,i)=>x*(i===0?0:Math.pow(i/Math.max(1,n-1),1.45)*(n===1?0:1))+(i?p.off*.35*Math.max(0,1-(n-1-i)*.18):0));if(n>1)xs[n-1]=x;
+ return s.map((p,i)=>{const b=i===n-1?i-1:i,hx=n===1?x:xs[b+1]-xs[b],hy=n===1?.8:s[b+1].seat-s[b].seat;return{id:p.id,k:i?nth(i-1):0,key:i,x:xs[i],y:p.seat,tilt:cl(Math.atan2(hx,hy)*(i===n-1&&n>1?.6:1),-.5,.5),pitch:i?bowP*.25*Math.max(0,Math.sin(Math.min(3.14,(bowT-.04*i)*3))):bowP,em:mode==='play'?.25+Math.min(.7,Math.abs(g.x)*1.8):.25,rise:mode==='fall'&&phase==='lean'&&i?1:0}})}
+const VH=3.44,fovFor=()=>38;
+function camFor(h){const H=box.clientHeight;if(mode==='top'||mode==='load'){const y=h-.12;return{x:0,y:y-.55,look:y-.12,z:5.6,fov:38,k:9}}
+ if(mode==='fall'&&(phase==='lean'||pt<.75)){const t=h+1.25,z=Math.max(5,(t/2+.25)/Math.tan(19/57.3)-.2);return{x:0,y:t/2*.9,look:t/2,z,fov:38,k:4.5}}
+ if(mode==='fall')return{x:0,y:2.1,look:1.0,z:6.8,fov:38,k:3.2};
+ if(mode==='end')return{x:0,y:2.5,look:.86,z:8.3,fov:38,k:2.5};
+ const l=Math.max(1.62,h-.52);return{x:g.x*.12,y:l-.3,look:l,z:5,fov:38,k:phase==='intro'?9:3.4}}
+function shot(){try{const s=scene(0);const t=g.height()+1.15;s.cam={x:0,y:t/2*.9,look:t/2,z:(t/2+.2)/Math.tan(19/57.3),fov:38,k:99};const c=document.createElement('canvas');c.width=520;c.height=675;gl.snap(s,520,675,c.getContext('2d'));size();pic=c}catch(e){pic=null}}
+function scene(){const t=stack(),n=t.length,o={tower:fly?t.slice(0,1):t,lips:lips(),ceil,reach:mode==='fall'&&!cb?1:reach,cam:camFor(g.height())};if(fly){o.tower[0].tilt=0;o.fly=fly}
+ const hd=g.height();o.string=Math.min(hd-.2,ceil-1.0);if(cb&&!fly){const top=g.s[n-1],nx=g.x;let tx,ty,tilt;if(phase==='seat'&&cb.r&&n-1===cb.key){o.tower=t.slice(0,-1);const me=t[n-1];tx=me.x;ty=me.y;tilt=me.tilt;cb.x=o.tower[n-2].x;cb.y=(cb.y??ty)}else{cb.x=t[n-1].x;cb.y=top.neck-.28-(phase==='climb'?(1-ss(0,1,pt/climbT))*2.3:0);tx=cb.x;ty=cb.y;tilt=0}Object.assign(cb,{tx,ty,tilt,hand:phase==='climb'?.5:0});o.climb=cb}
+ return o}
+function finish(){mode='end';phase='';const h=g.height(),n=g.count()-(g.why==='miss'?1:0),sc=Math.round((g.why==='miss'?g.s[g.count()-2].head:h)*100)/100;fin=sc;finN=n;const q=rec.finish(sc);$('rn').textContent=J`${n}人で、ここまで`;$('rl').innerHTML=sc.toFixed(2)+'<small>m</small>';$('rb').innerHTML=q.isNew?J`いままでで、いちばん高いです。<br>電球は、まだです。`:J`いちばん高いとき ${rec.format(q.best)}`;show('hud',0);show('res',1);$('mute').style.top=$('res').offsetHeight+10+'px';later(.9,function w(){now||line.length?later(.1,w):show('acts',1)})}
+let fin=0,finN=0;
+function frame(dt){T+=dt;pt+=dt;quiet+=dt;for(const j of jobs.slice())if(T>=j[0]){jobs.splice(jobs.indexOf(j),1);j[1]()}
+ if(!g)return;voice();if(stT&&T>stT){stT=0;show('stamp',0)}bowT+=dt;bowP=bowT<1.5?.5*Math.sin(cl(bowT/1.5)*3.1416):0;
+ if(mode==='top'){g.step(dt);g.A=.05;g.x=.05*Math.sin(T*2)}
+ if(mode==='play'){g.step(phase==='seat'?dt*.35:dt);
+  if(phase==='intro'&&pt>.5)climb();
+  if(phase==='climb'){if(Math.floor(pt/.2)!==Math.floor((pt-dt)/.2))SND.climb();if(pt>=climbT&&ready(cb.id))wait()}
+  if(phase==='wait'&&quiet>2.6&&T>busy&&!line.length)phoneTalk();
+  if(phase==='seat'){cb.sit=cl(pt/.4);if(cb.r==='x'&&pt>.34){cb=null;g.over=true;bust();g.x+=Math.sign(g.err)*.12}else if(pt>=.4&&cb.sit===1){cb=null;phase='hold';pt=0}}
+  if(phase==='hold'&&pt>.34)climb();
+  if(mode==='play'){if(Math.abs(g.x)>.27&&T>crk){crk=T+.5;SND.creak(cl((Math.abs(g.x)-.27)/.17))}if(g.over&&phase!=='seat')bust()}
+  const h=mode==='play'&&phase!=='seat'?g.height():shown;if(Math.abs(h-shown)>.002){shown+=(h-shown)*Math.min(1,dt*9);if(Math.abs(h-shown)<.006)shown=h;hud()}
+  reach+=((phase==='hold'||phase==='climb'||phase==='wait')&&g.count()>1?1-reach:-reach)*Math.min(1,dt*6)}
+ if(mode==='fall'){if(phase==='lean'&&pt>.62)launch();if(phase==='fly'){fly.forEach(fly1);const end=Math.max(0,...fly.map(p=>p.t0+p.ft));if(pt>end+.7&&!fly.said){fly.said=1;talk(0,'kaisha','f');later(.5,finish)}}}
+ if(mode==='end'&&fly)fly.forEach(fly1);
+ ceil+=(ceilTo-ceil)*Math.min(1,dt*4.2);gl.draw(dt,scene())}
+function card(){const c=document.createElement('canvas'),x=c.getContext('2d');c.width=1200;c.height=675;x.fillStyle='#3a2415';x.fillRect(0,0,1200,675);if(pic)x.drawImage(pic,0,0);const t=(s,y,px,w,col)=>{let q=px;do x.font=w+' '+q+'px "Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Noto Sans CJK JP","Yu Gothic",sans-serif';while(x.measureText(s).width>600&&--q>18);x.fillStyle=col;x.fillText(s,565,y)};
+ t(J`電球を替えるので、`,120,44,700,'#f3dfc3');t(J`肩をお借りします`,185,58,800,'#fff');t(fin.toFixed(2)+'m',385,170,800,'#ffd23f');t(J`${finN}人で肩車`,465,48,700,'#fff');t(J`電球は、まだです。`,590,42,700,'#f3dfc3');return c}
+function size(){gl.size(box.clientWidth,box.clientHeight,Math.min(2,window.devicePixelRatio||1))}addEventListener('resize',size);size();
+$('go').onclick=$('again').onclick=()=>{SND.unlock();start()};
+$('share').onclick=()=>rec.share(J`電球を替えるために${finN}人で肩車して、${fin.toFixed(2)}mまで行きました。電球は、まだです。`,{image:card()});
+$('mute').onclick=()=>{const m=$('mute').getAttribute('aria-pressed')!=='true';$('mute').setAttribute('aria-pressed',m);$('mute').textContent=m?J`音を出す`:J`音を消す`;SND.mute(m)};
+$('mute').style.top=$('top').querySelector('h1').offsetHeight+10+'px';
+box.addEventListener('pointerdown',e=>{if(e.target.closest('button,a'))return;SND.unlock();tap()});
+addEventListener('keydown',e=>{if((e.code==='Space'||e.code==='Enter')&&!e.repeat&&mode==='play'){e.preventDefault();tap()}});
+addEventListener('contextmenu',e=>e.preventDefault());document.addEventListener('visibilitychange',()=>SND.pause(document.hidden));SND.now=()=>T;
+window.__g={rec,card,frame,tap,start,gl,auto:true,get g(){return g},get mode(){return mode},get phase(){return phase},get T(){return T},get ceil(){return ceil}};
+let p0=0;(function loop(t){if(__g.auto&&t)frame(Math.min(.05,(t-p0)/1000||.016));p0=t;requestAnimationFrame(loop)})(0);
+})();
+</script></body></html>
