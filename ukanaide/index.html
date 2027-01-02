@@ -64,7 +64,7 @@ button:focus-visible{outline:3px solid #1b66c9;outline-offset:2px}
 <script>
 (()=>{'use strict';
 const J=TGL.t,$=i=>document.getElementById(i),box=$('box'),D=DRAW($('c')),show=(i,v)=>$(i).classList.toggle('hide',!v),W='tkinsyhocwda',NAME={t:'田中',k:'鈴木',i:'井上',n:'中村',s:'佐藤',y:'山本',h:'高橋',o:'伊藤',c:'小林',w:'渡辺',d:'設備の吉田',a:'加藤',b:'部長',p:'上の上の階の人'};
-let s=UKI.make(),mode='top',T=0,jobs=[],line=[],busy=0,now=null,heard={},hinted=false,bossN=0,bossAt=0,free=null,chat=0,R=null,nx=null,hush=0,pic=null;
+let s=UKI.make(),mode='top',T=0,jobs=[],line=[],busy=0,now=null,heard={},hinted=false,bossN=0,bossAt=0,free=null,chat=0,R=null,nx=null,hush=0,pic=null,over=[];
 try{heard=JSON.parse(localStorage.getItem('uki-heard'))||{}}catch(e){}
 const rec=TG.game('ukanaide',{title:'会議中は浮かないでください',tags:TGL.tags('회의중에는떠오르지말아주세요','PleaseDoNotFloat'),format:n=>J`${Math.round(n)}点`});TG.ui.next(rec,$('acts'));
 SND.now=()=>T;
@@ -76,13 +76,19 @@ function say(pri,c,wait=99,ok,f,who){if(hush&&pri>-2)return;if(R&&R.line&&c.leng
 /* まれに起きる演出（rare.js）。次の会議で使う声と絵を、先に読む */
 function prep(id){let last;try{last=localStorage.getItem('uki-last')}catch(e){}id=id||(nx?nx.id:RARE.roll(undefined,last));if(!id)return Promise.resolve();const n=nx=nx&&nx.id===id?nx:{id};return RARE.load(id,{D,SND}).then(()=>{n.ok=1},()=>{if(nx===n)nx=null})}
 const no=()=>{};SND.get(0).catch(no).then(()=>prep()).then(()=>SND.get(1)).catch(no);
-const G={D,SND,later,ev:e=>ev(e),get s(){return s},say:(p,k,f,who)=>say(p,k,99,null,f,who),quiet:v=>{hush=v;if(v)line=line.filter(q=>q[0]<-1)},done:d=>later(d,()=>results()),
- note:(i,h,y)=>pop(i,y??(i<0?box.clientHeight*.4:D.ceil(i)+26),h==='あいさつ中'?J`あいさつ中`:h,'top'),
+const G={D,SND,later,react,drop:()=>{line=line.filter(q=>q[1][1]!=='x')},ev:e=>ev(e),get s(){return s},say:(p,k,f,who)=>say(p,k,99,null,f,who),quiet:v=>{hush=v;if(v)line=line.filter(q=>q[0]<-1)},done:d=>later(d,()=>results()),
+ note:(i,h,y)=>{if(h==='あいさつ中'){if(T<(noted[i]||0))return;noted[i]=T+1}pop(i,y??(i<0?box.clientHeight*.4:D.ceil(i)+26),h==='あいさつ中'?J`あいさつ中`:h,'top')},
  snap:(k,n,sky)=>later(0,()=>{const c=document.createElement('canvas');c.width=560;c.height=675;const[see,oy]=D.see();snapAt=()=>{D.shot(c.getContext('2d'),560,675,sky?oy+see*.05:D.fx.tile?oy+see*.2:D.fx.cam?oy+see*.3:300);pic={c,who:n||NAME[k[0]],k}}}),
  /* 大ぜいで、いっせいに言う */
- uni:(a,n)=>{a=a.map((x,i)=>typeof x==='string'?[x,i*.035,i?.45:1]:x);for(const[k,w,v]of a)SND.say(k,false,v,w);const k=a[0][0],d=SND.dur(k);now={k,t:T,end:T+d+.3,uni:a.map(x=>x[0][0])};busy=T+d+.3;tell(n,k)}};let snapAt=null;
+ uni:(a,n)=>{a=a.map((x,i)=>typeof x==='string'?[x,i*.035,i?.45:1]:x);for(const[k,w,v]of a)SND.say(k,false,v,w);const k=a[0][0],d=SND.dur(k);now={k,t:T,end:T+d+.3,uni:a.map(x=>x[0][0])};busy=T+d+.3;tell(n,k)}};let snapAt=null,noted={};
 function tell(n,k){const e=document.createElement('b');e.textContent=J(n);$('sub').replaceChildren(e,J`「${J(SND.text(k)).replace(/[。.]$/,'')}」`)}
-function talk(){if(now&&T>now.end){now=null;$('sub').textContent='';s.w=1}if(T<busy)return;
+/* 押したときの返事。だれかが話していても、重ねてすぐ言う。2人が返事をしている間と、本人が話している間は、言わない（ためない） */
+function react(k,i){if(k.length===2){if(R&&R.line)k=R.line(k[0],k[1])||k;if(k.length===2)k=pick(k)}if(over.length>1||mouth(i)!==null)return false;
+ SND.say(k,k[1]==='g'&&i<6||k==='bxkai4'&&i<6);over.push({k,i,t:T,end:T+SND.dur(k)+.05});tell(NAME[k[0]],k);return true}
+/* いま話している人の、口の大きさ。話していなければ null */
+function mouth(i){const o=over.find(o=>o.i===i);return o?SND.lip(o.k,T-o.t):speak(i)?SND.lip(now.k,T-now.t):null}
+function talk(){if(over.length){const n=over.length;over=over.filter(o=>T<o.end);if(n!==over.length){const o=over[over.length-1]||now;if(o&&!o.uni)tell(NAME[o.k[0]],o.k);else if(!o)$('sub').textContent=''}}
+ if(now&&T>now.end){now=null;if(!over.length)$('sub').textContent='';s.w=1}if(T<busy)return;
  if(mode==='play'&&staff>=2&&T>bossAt&&!hush){boss();staff=0}
  for(let i=0;i<line.length;i++){const q=line[i];if(T>q[2]||q[3]&&!q[3]()){line.splice(i--,1);continue}line.splice(i,1);const k=q[1].length>2?q[1]:pick(q[1]),d=SND.dur(k),p=W.indexOf(k[0]);
   SND.say(k,k[1]==='g'&&W.indexOf(k[0])<6||k[0]==='b'&&R&&R.in);now={k,t:T,end:T+d+.05,i:q[5]};busy=T+d+(mode==='play'?.14:.45);tell(NAME[k[0]],k);if(k[1]==='H')s.w=0;staff=k[0]==='b'?0:staff+1;if(q[4])q[4]();return}
@@ -94,13 +100,13 @@ function pop(i,top,txt,cls){const e=document.createElement('div'),x=i<0?box.clie
 const ups=()=>s.p.filter(p=>p.st==='up');
 function ev(e){const i=e[1],c=W[i];if(R&&R.ev)R.ev(e);
  if(e[0]==='up'){SND.up();if(Math.random()<.35)say(6,c+'f',1.2,()=>s.p[i].st==='up'&&s.gap(s.p[i])>45)}
- if(e[0]==='save'){const g=e[2],[,y]=D.pos(i,s.p[i].z);SND.sit(g);if(g<=8)SND.good();pop(i,Math.max(D.ceil(i)+2,y-50)+(i%2)*13,`<b>${g<10?g.toFixed(1):Math.round(g)}cm</b>+${e[3]}`,g<=8?'top':'');line=line.filter(q=>q[1]!==c+'u'&&q[1]!==c+'f'||q[0]<0);say(g<=8?1:3,c+(g<=8?'S':'s'),1.5);hint(0)}
- if(e[0]==='bump'){SND.bump();D.bump(i);if(!s.p[i].free)pop(i,D.ceil(i)+26,'<b>0cm</b>−30','bad');line=line.filter(q=>q[1]!==c+'u'&&q[1]!==c+'f'||q[0]<0);if(!s.p[i].free)say(0,c+'g',2.4,()=>s.p[i].st==='stuck')}
+ if(e[0]==='save'){const g=e[2],[,y]=D.pos(i,s.p[i].z);SND.sit(g);if(g<=8)SND.good();pop(i,Math.max(D.ceil(i)+2,y-50)+(i%2)*13,`<b>${g<10?g.toFixed(1):Math.round(g)}cm</b>+${e[3]}`,g<=8?'top':'');line=line.filter(q=>q[1]!==c+'u'&&q[1]!==c+'f'||q[0]<0);react(c+(g<=8?'S':'s'),i);hint(0)}
+ if(e[0]==='bump'){SND.bump();D.bump(i);if(!s.p[i].free)pop(i,D.ceil(i)+26,'<b>0cm</b>−30','bad');line=line.filter(q=>q[1]!==c+'u'&&q[1]!==c+'f'||q[0]<0);if(!s.p[i].free)react(c+'g',i)}
  if(e[0]==='pull')SND.sit(99);
  if(e[0]==='seat')D.seat=T;
  if(e[0]==='end')finish()}
 function hint(v){if(!v)hinted=true;show('hint',v)}
-function start(){s=UKI.make();mode='play';free=null;jobs=[];line=[];busy=Math.max(T,busy);bossN=0;bossAt=T+1;hush=0;pic=snapAt=null;D.clear();R=null;if(nx&&nx.ok){const id=nx.id;nx=null;try{localStorage.setItem('uki-last',id)}catch(e){}R=RARE.make(id,G)}size();show('top',0);show('res',0);$('sub').classList.remove('end');rec.start();for(const e of document.querySelectorAll('.game'))e.classList.remove('hide');SND.bell();say(0,R&&R.first||'bA0');if(!hinted&&!s.calm)hint(1)}
+function start(){s=UKI.make();mode='play';free=null;jobs=[];line=[];busy=Math.max(T,busy);bossN=0;bossAt=T+1;hush=0;noted={};pic=snapAt=null;over=[];D.clear();R=null;if(nx&&nx.ok){const id=nx.id;nx=null;try{localStorage.setItem('uki-last',id)}catch(e){}R=RARE.make(id,G)}size();show('top',0);show('res',0);$('sub').classList.remove('end');rec.start();for(const e of document.querySelectorAll('.game'))e.classList.remove('hide');SND.bell();say(0,R&&R.first||'bA0');if(!hinted&&!s.calm)hint(1)}
 let results=()=>{};
 function finish(){mode='end';hint(0);hush=0;if(R&&R.end0)R.end0();prep();for(const e of document.querySelectorAll('.game'))e.classList.add('hide');line=line.filter(q=>q[0]<2);SND.bell();const n=s.score,r=rec.finish(s.saves&&n?n:null);   // 1回も座らせなかったときは、記録にしない
  /* 「解散」と言われると、座っていた全員が、ゆっくり浮いていく */
@@ -111,8 +117,8 @@ function finish(){mode='end';hint(0);hush=0;if(R&&R.end0)R.end0();prep();for(con
 function floatAway(dt){if(!free){for(const p of s.p){if(p.st==='sit')continue;if(p.st==='stuck'&&R&&R.keep)continue;p.st='down';p.free=0;p.v=(p.v>0?p.v:0)+dt*6;p.z=Math.max(0,p.z-p.v*dt);if(!p.z){p.st='sit';p.v=0}}return}
  s.p.forEach((p,i)=>{const f=free[i];f.d-=dt;if(f.d>0||p.st==='stuck')return;p.st='up';p.v=Math.min(.34,(p.st==='up'?p.v:0)+dt*.25);p.z+=p.v*dt;if(p.z>=p.top){p.z=p.top;p.st='stuck';p.t=0;SND.bump();D.bump(i)}});
  if(!now&&T>=busy&&!line.length&&chat<16){const i=(chat*5+6)%12,p=s.p[i];chat++;say(5,W[i]+(p.st==='stuck'?'g':chat%3?'e':'f'))}}
-const speak=i=>now&&(now.uni?now.uni.includes(i===12?'b':W[i]):now.i!=null?now.i===i:D.fx.all?i===12&&now.k[0]==='t':now.k[0]===(i===12?'b':W[i]));
-function pose(p,i){const me=speak(i),g=s.gap(p);return{z:p.z,st:p.st,top:p.top,hole:p.st==='stuck'&&p.t>.14,lip:me?SND.lip(now.k,T-now.t):0,
+const speak=i=>now&&(i===13?now.k[0]==='p':now.uni?now.uni.includes(i===12?'b':W[i]):now.i!=null?now.i===i:D.fx.all?i===12&&now.k[0]==='t':now.k[0]===(i===12?'b':W[i]));
+function pose(p,i){const g=s.gap(p);return{z:p.z,st:p.st,top:p.top,hole:p.st==='stuck'&&p.t>.14,lip:mouth(i)||0,
  face:R&&R.up?'u':p.st==='stuck'?'z':p.st==='down'?'i':p.st==='up'?(g<34?'u':p.z>.18?'i':'n'):(Math.sin(T*.37+i*2)>.55?'i':'n')}}
 function tick(dt){T+=dt;for(const j of jobs.slice())if(T>=j[0]){jobs.splice(jobs.indexOf(j),1);j[1]()}
  if(R&&mode!=='top')R.step(dt);
@@ -122,8 +128,8 @@ function tick(dt){T+=dt;for(const j of jobs.slice())if(T>=j[0]){jobs.splice(jobs
  else if(mode==='end')floatAway(dt);
  else{const k=(1-Math.cos(T*.55))/2;const f=(i,z)=>{s.p[i].z=z;s.p[i].st='up'};f(1,.62*k);f(5,.5*(1-Math.cos(T*.43+1))/2);f(8,.3*(1-Math.cos(T*.5+2))/2);f(3,.7*(1-Math.cos(T*.37+2.5))/2)}   // 題名の画面でも、もう浮いている
  for(const p of s.p)if(mode==='end'&&p.st==='stuck')p.t+=dt;
- talk();const lip=now?SND.lip(now.k,T-now.t):0;if(R&&R.lip)for(const c of'tkinsyhocwdabp')R.lip(c,now&&now.k[0]===c?lip:0);
- D.draw(dt,{p:s.p.map(pose),boss:{lip:speak(12)?lip:0,f:R&&R.boss_||0,w:s.w}});if(snapAt){snapAt();snapAt=null}}
+ talk();if(R&&R.lip)[...'tkinsyhocwdabp'].forEach((c,i)=>R.lip(c,mouth(i)||0));
+ D.draw(dt,{p:s.p.map(pose),boss:{lip:mouth(12)||0,f:R&&R.boss_||0,w:s.w}});if(snapAt){snapAt();snapAt=null}}
 function size(){D.size(box.clientWidth,box.clientHeight,Math.min(3,window.devicePixelRatio||1));box.style.setProperty('--st',D.y(1040)+'px')}
 addEventListener('resize',size);size();for(const e of document.querySelectorAll('.game'))e.classList.add('hide');
 $('go').onclick=$('again').onclick=()=>{SND.unlock();start()};
