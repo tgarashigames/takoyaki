@@ -23,6 +23,8 @@ const S=window.SND={log,now:()=>0,dur:k=>V[k][1],text:k=>V[k][2],
 /* 24kHz のまま広げる（場所を半分にする） */
 function dec(i){const r=raws[i];if(!(r instanceof ArrayBuffer))return;raws[i]=1;let c=ac;try{c=new(window.OfflineAudioContext||window.webkitOfflineAudioContext)(1,1,24000)}catch(e){}c.decodeAudioData(r,b=>{bufs[i]=b},()=>{raws[i]=0})}
 /* 限界が近いときの、きしむ音。k 0〜1 */
+S.off=()=>{tone(120,60,.12,.25,'square');noise(.06,.3,700)};   // 停電のスイッチ
+S.shut=d=>{for(let i=0;i<d*14;i++)setTimeout(()=>{noise(.06,.22,900+Math.random()*900);tone(150,110,.05,.08,'square')},i*70)};   // シャッター
 S.creak=k=>{log.push([S.now(),'#creak','x',k]);const f=260+k*520+Math.random()*120;tone(f,f*.72,.05+.03*Math.random(),.05+.1*k,'sawtooth');noise(.05,.05+.1*k,1400+k*1600)};
 function strain0(){const o=ac.createOscillator(),f=ac.createBiquadFilter(),g=ac.createGain();o.type='sawtooth';f.type='bandpass';f.Q.value=5;g.gain.value=0;o.connect(f);f.connect(g);g.connect(master);o.start();st={o,f,g}}
 function tone(a,b,d,v,ty,w=0){if(!ac)return;const t=ac.currentTime+w,o=ac.createOscillator(),g=ac.createGain();o.type=ty;o.frequency.setValueAtTime(a,t);o.frequency.exponentialRampToValueAtTime(b,t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(master);o.start(t);o.stop(t+d+.02)}
