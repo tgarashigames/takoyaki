@@ -28,9 +28,9 @@ function game(order,rnd){
     g.x=g.c+g.A*Math.sin(g.ph)+k; g.v=(g.x-(g.px??g.x))/Math.max(dt,1e-4); g.px=g.x;
     if(Math.abs(g.x)>FALL){g.over=true;g.why='sway'} };
   /* 乗せる。戻り値: 'p' ぴったり 'g' だいたい 'o' ずれた 'x' くずれる */
-  g.drop=()=>{ if(g.over||!g.wait)return ''; g.wait=false; const e=g.err=g.x,a=Math.abs(e),id=g.next(),d=dim(id),t=g.top();
+  g.drop=()=>{ if(g.over||!g.wait)return ''; g.wait=false; const e=g.err=g.x,a=Math.abs(e),id=g.next(),z=g.sc||1,o=dim(id),d={nk:o.nk*z,hd:o.hd*z},t=g.top();g.sc=0;
     if(a>MISS){g.over=true;g.why='miss'; }
-    const r=a>MISS?'x':a<PERFECT?'p':a<GOOD?'g':'o',seat=t.neck+UP+(r==='p'?STRETCH:0)+(g.lift||0);g.lift=0;
+    const r=a>MISS?'x':a<PERFECT?'p':a<GOOD?'g':'o',seat=t.neck+UP*(z>1?1.7:1)+(r==='p'?STRETCH:0)+(g.lift||0);g.lift=0;
     s.push({id,off:e*.55,seat,neck:seat+d.nk,head:seat+d.hd,r});
     if(r==='p'){g.perfect++;g.ct*=.45;g.At=Math.max(base(s.length),g.At*.55)} else {g.ct+=e*.5;g.At=Math.max(base(s.length),g.At*.8+a*.3)}
     return r};

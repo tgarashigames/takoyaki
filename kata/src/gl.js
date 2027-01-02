@@ -11,7 +11,7 @@ import ANIM from '../../jidoudoor/src/anim.json';
 import HDR from '../../jidoudoor/src/env.hdr';
 const cl=(x,a=0,b=1)=>x<a?a:x>b?b:x,mix=(a,b,t)=>a+(b-a)*t,ss=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)};
 const V=(x,y,z)=>new Vector3(x,y,z),X=V(1,0,0),Y=V(0,1,0),Z=V(0,0,1),v1=V(),v2=V(),v3=V(),v4=V(),q1=new Quaternion(),q2=new Quaternion(),q3=new Quaternion(),m1=new Matrix4(),m2=new Matrix4();
-const FLOOR=3.2,WZ=-1.05,RW=1.8,IDLE='m_idle_neutral_01';
+const FLOOR=3.2,WZ=-1.05,RW=1.8,IDLE='m_idle_neutral_01',WALK='m_walk_neutral_01';
 function dataTex(t){const D=new DataTexture(t.data,t.width,t.height,RGBAFormat,t.type||HalfFloatType);D.minFilter=D.magFilter=LinearFilter;D.mapping=EquirectangularReflectionMapping;D.colorSpace=LinearSRGBColorSpace;D.flipY=true;D.needsUpdate=true;return D}
 export function make(cv,CAST='../jidoudoor/a/'){
  const rd=new WebGLRenderer({canvas:cv,antialias:true});rd.outputColorSpace=SRGBColorSpace;rd.toneMapping=AgXToneMapping;rd.toneMappingExposure=1.35;rd.shadowMap.enabled=true;rd.shadowMap.type=PCFSoftShadowMap;
@@ -45,6 +45,8 @@ export function make(cv,CAST='../jidoudoor/a/'){
  const HANG=.405,cord=add(lamp,new CylinderGeometry(.0042,.0042,1,8),std('#7a1f16',.7)),knob=add(lamp,new LatheGeometry([[0,0],[.011,.002],[.015,.012],[.012,.03],[.005,.045],[0,.046]].map(p=>new Vector2(...p)),20),std('#c8281c',.3));
  const fresh=mkBulb('#fff6df',.96);fresh.children[0].material.emissive.set('#ffe9b8');fresh.children[0].material.emissiveIntensity=.12;sc.add(fresh);
  const mkPhone=()=>{const phone=new Group();add(phone,new BoxGeometry(.072,.15,.009),std('#15161a',.25));add(phone,new BoxGeometry(.066,.143,.002),std('#0a0b10',.08),0,0,.005);sc.add(phone);return phone},phones=[mkPhone(),mkPhone()];
+ /* 長い脚立（レア）。原点はいちばん上 */
+ const tall=new Group();{const al=std('#c9ccd0',.3,.85);for(const x of[-.2,.2])add(tall,new CylinderGeometry(.019,.019,60,12),al,x,-30,0);const r=new CylinderGeometry(.014,.014,.4,10);for(let i=0;i<50;i++)add(tall,r,al,0,-i*.3,0).rotation.z=Math.PI/2}sc.add(tall);const fresh2=mkBulb('#fff6df',.96);sc.add(fresh2);
  /* 脚立（レア）。原点は下の人の肩、高さ LAD */
  const LAD=.9,lad=new Group();{const al=std('#c9ccd0',.3,.85),rod=(a,b,r)=>{const d=b.clone().sub(a),m=add(lad,new CylinderGeometry(r,r,d.length(),12),al);m.position.copy(a).add(b).multiplyScalar(.5);m.quaternion.setFromUnitVectors(Y,d.normalize())};for(const z of[-1,1]){for(const x of[-1,1])rod(V(x*.2,0,z*.2),V(x*.14,LAD,z*.05),.016);for(const k of[.42,.68])rod(V(-.2+.06*k,LAD*k,z*(.2-.15*k)),V(.2-.06*k,LAD*k,z*(.2-.15*k)),.013)}add(lad,new BoxGeometry(.34,.03,.16),al,0,LAD)}sc.add(lad);
  /* 電球がつく（レア） */
@@ -80,8 +82,8 @@ export function make(cv,CAST='../jidoudoor/a/'){
   for(const[n,y]of[['LInnerEyebrow',em*.35+rise*.5],['RInnerEyebrow',em*.35+rise*.5],['LOuterEyebrow',-em*.3+rise*.5],['ROuterEyebrow',-em*.3+rise*.5],['MMiddleEyebrow',em*.15+rise*.4],['LMouthCorner',-em*.35],['RMouthCorner',-em*.35]])shift(c,'Bip01_'+n,0,y*s,0)}
  function blink(c,dt){c.bt-=dt;if(c.bt<0)c.bt=2+Math.random()*3.5;return c.bt<.16?Math.sin(c.bt/.16*3.14):0}
  /* 体を置く。pel=おしりの場所、tilt=左右の傾き、q=からだごとの向き */
- function place(c,dt,pel,tilt,q){c.root.visible=true;c.t+=dt;c.root.position.set(0,0,0);c.root.quaternion.identity();if(q)c.root.quaternion.copy(q);else c.root.quaternion.setFromAxisAngle(Z,-tilt);clip(c,IDLE,c.t/3,1);c.root.updateMatrixWorld(true);c.B.Bip01_Pelvis.getWorldPosition(v1);c.root.position.copy(pel).sub(v1);c.root.updateMatrixWorld(true)}
- const loc=(c,x,y,z)=>V(x,y,z).applyQuaternion(c.root.quaternion);
+ function place(c,dt,pel,tilt,q,z=1,wk){c.root.scale.setScalar(z);c.root.visible=true;c.t+=dt;c.root.position.set(0,0,0);c.root.quaternion.identity();if(q)c.root.quaternion.copy(q);else c.root.quaternion.setFromAxisAngle(Z,-tilt);clip(c,wk!=null?WALK:IDLE,wk!=null?wk:c.t/3,1);c.root.updateMatrixWorld(true);c.B.Bip01_Pelvis.getWorldPosition(v1);c.root.position.copy(pel).sub(v1);c.root.updateMatrixWorld(true)}
+ const loc=(c,x,y,z)=>V(x,y,z).multiplyScalar(c.root.scale.x).applyQuaternion(c.root.quaternion);
  function legs(c,th,ca,w=1){for(const s of['L','R']){const k=s==='L'?1:-1,T=c.B[`Bip01_${s}_Thigh`],C=c.B[`Bip01_${s}_Calf`],F=c.B[`Bip01_${s}_Foot`],a=T.quaternion.clone(),b=C.quaternion.clone();dirTo(T,C,loc(c,th[0]*k,th[1],th[2]));dirTo(C,F,loc(c,ca[0]*k,ca[1],ca[2]));if(w<1){T.quaternion.copy(a.slerp(T.quaternion,w));C.quaternion.copy(b.slerp(C.quaternion,w));T.updateMatrixWorld(true)}}}
  const SIT=[[.4,-.2,.88],[-.14,-1,-.12]],CLIMB=[[.1,-.85,.5],[0,-.9,-.35]];
  function head(c,yaw,pitch){turn(c.B.Bip01_Neck,X,pitch*.4);turn(c.B.Bip01_Neck,Y,yaw*.4);turn(c.B.Bip01_Head,X,pitch*.6);turn(c.B.Bip01_Head,Y,yaw*.6)}
@@ -94,7 +96,7 @@ export function make(cv,CAST='../jidoudoor/a/'){
   /* 寸法を測る（sim.js の BODY に書き写す） */
   measure(id){const c=inst(id,0);place(c,0,V(0,0,0),0);legs(c,...SIT);const o={nk:+wp(c.B.Bip01_Neck).y.toFixed(3),nz:+wp(c.B.Bip01_Neck).z.toFixed(3)};let top=0;c.root.traverse(n=>{if(n.isSkinnedMesh&&n.material.name!=='body'){const p=n.geometry.attributes.position;for(let i=0;i<p.count;i++){n.getVertexPosition(i,v1);v1.applyMatrix4(n.matrixWorld);top=Math.max(top,v1.y)}}});o.hd=+top.toFixed(3);let lo=9;place(c,0,V(0,0,0),0);c.root.traverse(n=>{if(n.isSkinnedMesh){const p=n.geometry.attributes.position;for(let i=0;i<p.count;i+=3){n.getVertexPosition(i,v1);v1.applyMatrix4(n.matrixWorld);lo=Math.min(lo,v1.y)}}});o.lo=+lo.toFixed(3);return o},
   /* s: {tower:[{id,k,x,y(おしり),tilt,pitch}], climb:{id,k,x,y,side,sit 0〜1,from}, fly:[{id,k,p:Vector3,q,land}], lips, top:頭の高さ, ceil, cam:{x,y,look,z,fov,k}, reach} */
-  draw(dt,s){T+=dt;for(const id in cast)for(const c of cast[id].pool)if(c)c.root.visible=false;
+  draw(dt,s){T+=dt;for(const id in cast)for(const c of cast[id].pool)if(c)c.root.visible=false;const ht=s.hat||0;lamp.position.z=mix(LZ,.035,ht);cord.visible=knob.visible=ht<.25;
    const V0=s.cam,f=first?1:1-Math.exp(-dt*(V0.k||4));first=false;cx+=(V0.x-cx)*f;cy+=(V0.y-cy)*f;cz+=(V0.z-cz)*f;cf+=(V0.fov-cf)*f;lk+=(V0.look-lk)*f;cam.fov=cf;cam.position.set(cx,cy,cz);cam.lookAt(cx,lk,0);cam.updateProjectionMatrix();cam.updateMatrixWorld();
    const half=(cz+1)*Math.tan(cf/2*Math.PI/180)+.9,mid=(cy+lk)/2+(lk-cy)*.5,vis=y=>y>mid-half-1&&y<mid+half+.6;
    if(api.skip)return;
@@ -103,28 +105,33 @@ export function make(cv,CAST='../jidoudoor/a/'){
    const sy=Math.max(1.2,lk-.2);key.target.position.set(0,sy,0);key.position.set(-2.4,sy+3.2,4);const big=cl(cz/6,1,3);if(key.shadow.camera.top!==2.6*big){Object.assign(key.shadow.camera,{left:-2.2*big,right:2.2*big,top:2.6*big,bottom:-2.6*big,far:12*big});key.shadow.camera.updateProjectionMatrix()}shw.position.set(0,sy,WZ+.003);
    ceilY=s.ceil;ceil.position.y=ceilY;const L=ceilY-HANG-s.string;cord.scale.y=L;cord.position.set(.0,-HANG-L/2+.14,.06);knob.position.set(0,-HANG-L+.1,.06);
    // からだ
-   const A=[],tw=s.tower;tw.forEach((p,i)=>{if(!vis(p.y))return;const c=inst(p.id,p.k);if(!c)return;A[i]=c;const top=i===tw.length-1;
-     place(c,dt,V(p.x,p.y,i?PZ:0),i?p.tilt:0);
+   const A=[],tw=s.tower;tw.forEach((p,i)=>{if(p.hide||!vis(p.y))return;const c=inst(p.id,p.k);if(!c)return;A[i]=c;const top=i===tw.length-1;
+     place(c,dt,V(p.x,p.y,i?(p.sc>1?-.16:PZ):0),i?p.tilt:0,p.walk!=null?q3.setFromAxisAngle(Y,-Math.PI/2*ss(0,.25,p.turn)).clone():null,p.sc,p.turn>.1?p.walk:null);
      if(i){legs(c,...SIT);turn(c.B.Bip01_Spine,X,.05+(p.pitch||0))}else{turn(c.B.Bip01_Spine,Z,-(p.tilt||0));if(p.pitch){turn(c.B.Bip01_Spine,X,p.pitch);turn(c.B.Bip01_Neck,X,p.pitch*.8)}}
      c.lt-=dt;if(c.lt<0){c.lt=1.2+Math.random()*3;c.lw=(Math.random()-.5)*.9;c.lp=Math.random()<.3?-.25:.04}const yw=top&&s.reach>0?0:c.lw||0;c.look+=(yw-c.look)*Math.min(1,dt*3);c.pi=(c.pi||0)+((top&&s.reach>0?-.42*s.reach:c.lp||0)-(c.pi||0))*Math.min(1,dt*4);head(c,i?c.look:c.look*.3,i?c.pi:.05)});
    let cm=null;const C=s.climb;if(C){cm=inst(C.id,C.k);if(cm){const t=tw[tw.length-1],k=C.sit,e=ss(0,1,k),bx=C.x+C.side*.25,by=C.y,px=mix(bx,C.tx,e),py=mix(by,C.ty,e)+Math.sin(e*3.14)*.14,pz=mix(-.34,PZ,ss(.35,1,k));
-     place(cm,dt,V(px,py,pz),mix(-C.side*.16,C.tilt,e));legs(cm,...CLIMB);if(k>0)legs(cm,...SIT,ss(.3,.95,k));head(cm,mix(-C.side*.2,0,e),mix(-.05,-.1,e))}}
+     place(cm,dt,V(px,py,C.sc>1?mix(-.55,-.16,ss(.35,1,k)):pz),mix(-C.side*.16,C.tilt,e),null,C.sc);legs(cm,...CLIMB);if(k>0)legs(cm,...SIT,ss(.3,.95,k));head(cm,mix(-C.side*.2,0,e),mix(-.05,-.1,e))}}
    // 手（上の人のすねを持つ。いちばん上は電球をかざす）
    fresh.visible=false;let ph=0;phones.forEach(p=>p.visible=false);lad.visible=false;const isP=p=>p.key===0||p.ph;
-   const call=c=>{const H=c.B.Bip01_Head,h=wp(H).add(loc(c,-.155,-.055,.1)),phone=phones[ph++];arm(c,'R',h,V(-.8,-.8,.1),1,V(.12,.8,-.1),V(.5,-.1,.9));curl(c,'R',.55);if(!phone)return;phone.visible=true;phone.position.copy(wp(H)).add(loc(c,-.108,.035,.085));phone.rotation.set(-.5,-.95,-.1)},hung=i=>tw[i+1]?tw[i+1].lad:cm&&C.lad&&C.sit>.6;
+   const call=c=>{const H=c.B.Bip01_Head,h=wp(H).add(loc(c,-.155,-.055,.1)),phone=phones[ph]||(phones[ph]=mkPhone());ph++;arm(c,'R',h,loc(c,-.8,-.8,.1),1,loc(c,.12,.8,-.1),loc(c,.5,-.1,.9));curl(c,'R',.55);if(!phone)return;phone.visible=true;phone.position.copy(wp(H)).add(loc(c,-.108,.035,.085));phone.quaternion.copy(c.root.quaternion).multiply(q1.setFromEuler(new Euler(-.5,-.95,-.1)))},hung=i=>tw[i+1]?tw[i+1].lad:cm&&C.lad&&C.sit>.6;
    {const li=tw.findIndex(p=>p.lad),b=li>0?A[li-1]:C&&C.lad&&cm?A[tw.length-1]:null;if(b){const at=wp(b.B.Bip01_Neck).add(loc(b,0,.03,-.02)),e=li>0?1:ss(0,1,C.sit);lad.visible=true;lad.position.copy(at);lad.quaternion.copy(b.root.quaternion);if(e<1){const q=cm.B.Bip01_Pelvis.getWorldPosition(v1);lad.position.lerp(v3.set(q.x+.3,q.y-.1,q.z+.1),1-e)}}}
    const up=i=>A[i+1]||(i===tw.length-1&&cm&&C.sit>.6?cm:null);
    tw.forEach((p,i)=>{const c=A[i];if(!c)return;const u=up(i),top=i===tw.length-1;
      if(isP(p))call(c);
-     if(u){for(const sd of isP(p)?['L']:['L','R']){const k=sd==='L'?1:-1;arm(c,sd,hung(i)?wp(c.B.Bip01_Neck).add(loc(c,k*.2,.14,.2)):calf(u,sd,.42).add(loc(c,k*.055,0,.055)),loc(c,k,-.7,-.1),1,loc(c,-k*.75,.25,.1),loc(c,-k*.1,-.9,-.1));curl(c,sd,.5)}}
+     if(u&&p.walk==null){for(const sd of isP(p)?['L']:['L','R']){const k=sd==='L'?1:-1;arm(c,sd,hung(i)?wp(c.B.Bip01_Neck).add(loc(c,k*.2,.14,.2)):calf(u,sd,.42).add(loc(c,k*.055,0,.055)),loc(c,k,-.7,-.1),1,loc(c,-k*.75,.25,.1),loc(c,-k*.1,-.9,-.1));curl(c,sd,.5)}}
      else if(top&&i>0){const r=s.reach||0,h=wp(c.B.Bip01_Head);if(!p.ph){arm(c,'R',h.clone().add(loc(c,-.1+.02*Math.sin(T*3),.36+.05*Math.sin(T*2.3),.16)),loc(c,-1,0,.2),r,loc(c,.1,1,.1),loc(c,.2,0,1));curl(c,'R',.5*r);
        if(r>.3){fresh.visible=true;const a=wp(c.B.Bip01_R_Finger2),b=wp(c.B.Bip01_R_Hand),d=a.clone().sub(b).normalize();fresh.position.copy(a).addScaledVector(d,.02).add(V(0,-.02,.03));fresh.quaternion.setFromUnitVectors(Y,d)}}
        const kn=wp(c.B.Bip01_L_Calf).add(loc(c,-.01,.085,-.05));arm(c,'L',kn,loc(c,1,-.1,-.5),1,loc(c,-.15,-.35,1),loc(c,1,0,.15))}});
    if(cm){const c=A[tw.length-1],k=C.sit;if(c&&k<1){for(const sd of['L','R']){const q=sd==='L'?1:-1,sh=wp(c.B[`Bip01_${sd}_UpperArm`]).add(V(-q*.03,.075+(C.hand||0)*Math.max(0,Math.sin(T*9+q*1.57)),.02));arm(cm,sd,sh,loc(cm,q,-.5,-.3),1-ss(.3,.9,k),V(-q*.1,-.2,1),V(q,0,0))}}}
    if(cm&&C.ph&&C.sit<1)call(cm);
    // 落ちる人、寝ている人
-   for(const p of s.fly||[]){if(p.lad){lad.visible=true;lad.position.copy(p.p);lad.quaternion.copy(p.q);continue}const c=inst(p.id,p.k);if(!c||!vis(p.p.y))continue;place(c,dt,p.p,0,p.q);const w=p.land||0;legs(c,[mix(.35,.22,w),-.6-.35*w,mix(.5,.12+p.r*.3,w)],[.05,-1,mix(-.7,-.12-p.r*.5,w)]);
+   for(const p of s.fly||[]){if(p.lad){lad.visible=true;lad.position.copy(p.p);lad.quaternion.copy(p.q);continue}const c=inst(p.id,p.k);if(!c||!vis(p.p.y))continue;place(c,dt,p.p,0,p.q,p.sc);const w=p.land||0;legs(c,[mix(.35,.22,w),-.6-.35*w,mix(.5,.12+p.r*.3,w)],[.05,-1,mix(-.7,-.12-p.r*.5,w)]);
      for(const sd of['L','R']){const k=sd==='L'?1:-1,a=wp(c.B[`Bip01_${sd}_UpperArm`]);arm(c,sd,a.add(loc(c,k*mix(.28,.36,w),mix(.38+.1*Math.sin(T*11+k+p.r*9),-.2+.3*p.r,w),mix(.15,.1,w))),loc(c,k,0,-.4),1)}c.bl=blink(c,dt);face(c,s.lips[p.key]||0,Math.max(c.bl,p.shut||0),.5,1-w)}
+   // 逆さの塔（レア）。天井から、頭を下にして下りてくる
+   fresh2.visible=false;if(s.inv){const I=s.inv.map(p=>{const c=vis(p.y)&&inst(p.id,p.k);if(!c)return null;place(c,dt,V(p.x,p.y,PZ),0,new Quaternion().setFromAxisAngle(Z,Math.PI));legs(c,...SIT);return c});I.forEach((c,i)=>{if(!c)return;const u=I[i+1];if(u)for(const sd of['L','R']){const k=sd==='L'?1:-1;if(i===0&&sd==='R')continue;arm(c,sd,calf(u,sd,.42).add(loc(c,k*.055,0,.055)),loc(c,k,-.7,-.1),1,loc(c,-k*.75,.25,.1),loc(c,-k*.1,-.9,-.1));curl(c,sd,.5)}
+     if(i===0){arm(c,'R',wp(c.B.Bip01_Head).add(loc(c,-.16,.34+.03*Math.sin(T*2.5),.18)),loc(c,-1,0,.2),1,loc(c,.1,1,.1),loc(c,.2,0,1));curl(c,'R',.5);const a=wp(c.B.Bip01_R_Finger2),d=a.clone().sub(wp(c.B.Bip01_R_Hand)).normalize();fresh2.visible=true;fresh2.position.copy(a).addScaledVector(d,.02).add(V(0,0,.03));fresh2.quaternion.setFromUnitVectors(Y,d)}c.bl=blink(c,dt);face(c,s.lips[s.inv[i].key]||0,c.bl,.2,.3)})}
+   // 替えてくれた人（レア）。長い脚立に立っている
+   tall.visible=!!s.side;if(s.side){const p=s.side;tall.position.set(p.x,p.y-.92,-.42);if(vis(p.y)){const c=inst(p.id,p.k);if(c){place(c,dt,V(p.x,p.y,-.34),0);head(c,-.35,.02);arm(c,'R',wp(c.B.Bip01_Head).add(loc(c,-.3,mix(-.3,.3,p.up),.25)),loc(c,-1,-.3,0),p.up,loc(c,-.3,1,.1),loc(c,.2,0,1));c.bl=blink(c,dt);face(c,s.lips[p.key]||0,c.bl,.1,.2)}}}
    A.forEach((c,i)=>{const p=tw[i];c.bl=blink(c,dt);face(c,s.lips[p.key]||0,Math.max(c.bl,p.bl||0),p.em??.3,p.rise||0)});if(cm){cm.bl=blink(cm,dt);face(cm,s.lips[C.key]||0,cm.bl,.1,.3)}
    rd.render(sc,cam)}};
  return api}
