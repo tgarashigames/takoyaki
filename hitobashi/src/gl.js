@@ -85,21 +85,25 @@ ${hole?'float d=length((vO-vec3(.026,-.045,.176))*vec3(1.,1.,.85))+.0016*sin(ata
  const V3=a=>new Vector3(...a),JH=V3(info.J.hip),JK=V3(info.J.knee),JA=V3(info.J.ankle),l1=JH.distanceTo(JK),l2=JK.distanceTo(JA);
  const mirror=g=>{const o=g.clone();for(const n of['position','normal']){const a=o.attributes[n];for(let i=0;i<a.count;i++)a.setX(i,-a.getX(i))}const ix=Array.from(o.index.array);for(let i=0;i<ix.length;i+=3){const t=ix[i];ix[i]=ix[i+1];ix[i+1]=t}o.setIndex(ix);return o};
  const SG=geo.me_sock,SGm=mirror(SG);
+ const hara=new Mesh(new SphereGeometry(1,28,18),P({map:tex.cl_jak,bumpMap:tex.cl_jak,bumpScale:1.2,roughness:.9,color:'#c4cad4'}));hara.scale.set(.18,.085,.13);{const a=hara.geometry.attributes,p=a.position;for(let i=0;i<p.count;i++)a.uv.setXY(i,.075+.14*(p.getX(i)+1)/2,.66+.2*(p.getZ(i)+1)/2)}sc.add(hara);
+ const CUT=.02; // 腰の切れ端は、上から見えるので使わない
  function leg(s){const o_=-s,G=(o_>0?geo.me_leg:mirror(geo.me_leg)).clone(),c=G.attributes.color,n=c.count,si=new Uint16Array(n*4),sw=new Float32Array(n*4);for(let i=0;i<n;i++){si.set([0,1,2,0],i*4);const a=c.getX(i),b=c.getY(i),d=c.getZ(i),t=a+b+d||1;sw.set([a/t,b/t,d/t,0],i*4)}G.deleteAttribute('color');G.setAttribute('skinIndex',new BufferAttribute(si,4));G.setAttribute('skinWeight',new BufferAttribute(sw,4));
+  {const ps=G.attributes.position,ix=G.index.array,o=[];for(let i=0;i<ix.length;i+=3)if(Math.max(ps.getY(ix[i]),ps.getY(ix[i+1]),ps.getY(ix[i+2]))<JH.y-CUT)o.push(ix[i],ix[i+1],ix[i+2]);G.setIndex(o)}
   const m=new SkinnedMesh(G,jm),b=[0,1,2].map(()=>new Bone()),f=v=>new Vector3(v.x*o_,v.y,v.z),j=[f(JH),f(JK),f(JA)];b.forEach((x,i)=>{x.position.copy(j[i]);sc.add(x);x.updateMatrixWorld(true)});m.bind(new Skeleton(b),new Matrix4());m.frustumCulled=false;m.castShadow=m.receiveShadow=true;sc.add(m);
   const k=new Mesh(o_>0?SG:SGm,sockM(s>0?1:0));k.castShadow=k.receiveShadow=true;sc.add(k);
-  const d1=j[1].clone().sub(j[0]).normalize(),d2=j[2].clone().sub(j[1]).normalize(),Y=new Vector3(0,1,0),turn=new Quaternion().setFromAxisAngle(Y,Math.PI),q=new Quaternion();
-  return{s,m,k,show(v){m.visible=k.visible=v},put(H,An,pitch){ // ひざは前（-z）へ曲がる
+  /* ズボンの切り口から中が見えないように、ももを詰める */
+  const mo=new Mesh(hara.geometry,hara.material);mo.scale.set(.088,.15,.088);sc.add(mo);
+  const d1=j[1].clone().sub(j[0]).normalize(),d2=j[2].clone().sub(j[1]).normalize(),Y=new Vector3(0,1,0),tv=new Vector3(),turn=new Quaternion().setFromAxisAngle(Y,Math.PI),q=new Quaternion();
+  return{s,m,k,show(v){m.visible=k.visible=mo.visible=v},put(H,An,pitch){ // ひざは前（-z）へ曲がる
     const D=An.clone().sub(H),L=Math.min(D.length(),l1+l2-.002),u=D.normalize(),A0=H.clone().addScaledVector(u,L),ca=(l1*l1+L*L-l2*l2)/(2*l1*L),sa=Math.sqrt(Math.max(0,1-ca*ca)),fw=new Vector3(s*.10,0,-1);fw.addScaledVector(u,-fw.dot(u)).normalize();const K=H.clone().addScaledVector(u,l1*ca).addScaledVector(fw,l1*sa);
     const set=(b,p,d0,dir)=>{b.position.copy(p);const dd=d0.clone().applyQuaternion(turn);b.quaternion.setFromUnitVectors(dd,dir).multiply(turn);b.updateMatrixWorld(true)};
-    set(b[0],H,d1,K.clone().sub(H).normalize());set(b[1],K,d2,A0.clone().sub(K).normalize());b[2].position.copy(A0);q.setFromAxisAngle(new Vector3(1,0,0),pitch);b[2].quaternion.copy(q).multiply(turn);b[2].updateMatrixWorld(true);k.position.copy(A0);k.quaternion.copy(b[2].quaternion)}}}
+    set(b[0],H,d1,K.clone().sub(H).normalize());set(b[1],K,d2,A0.clone().sub(K).normalize());mo.position.copy(H).addScaledVector(tv.copy(K).sub(H).normalize(),.07);mo.quaternion.setFromUnitVectors(Y,tv);b[2].position.copy(A0);q.setFromAxisAngle(new Vector3(1,0,0),pitch);b[2].quaternion.copy(q).multiply(turn);b[2].updateMatrixWorld(true);k.position.copy(A0);k.quaternion.copy(b[2].quaternion)}}}
  /* turn で前後を裏返すと左右も入れかわるので、左足には右の形を使う */
  const legs={L:leg(-1),R:leg(1)};
  let SB=9;{const a=SG.attributes.position;for(let i=0;i<a.count;i++)SB=Math.min(SB,a.getY(i))} // 足首から足の裏まで
  /* 最後に自分を踏む人 */
  const cross=new Group();{const k='x',w=WHO.x,a=(n,m)=>{const o=new Mesh(geo['x_'+n],m);o.castShadow=o.receiveShadow=true;o.frustumCulled=false;cross.add(o);return o};a('cl',P({map:tex.cl_sara,roughness:.85,side:DoubleSide}));const sk=a('skin',P({map:tex['sk_'+w[4]],roughness:.55}));sk.updateMorphTargets();a('hair',P({map:tex['ha_'+w[2]],alphaTest:.42,side:DoubleSide,roughness:.5}));a('brow',P({map:tex.br_1,transparent:true,depthWrite:false}));a('lash',P({map:tex.lash,transparent:true,side:DoubleSide,depthWrite:false}));a('eye',P({map:tex.eye,roughness:.12}));
   ['L','R'].forEach((s,i)=>{const o=new Mesh(i?SGm:SG,sockM(0));o.position.set(...info.cross['foot.'+s]);const r=info.rot[i],M=new Matrix4().set(r[0][0],r[0][1],r[0][2],0,r[1][0],r[1][1],r[1][2],0,r[2][0],r[2][1],r[2][2],0,0,0,0,1);o.quaternion.setFromRotationMatrix(M);o.castShadow=true;cross.add(o)});cross.rotation.y=Math.PI;cross.visible=false;sc.add(cross)}
- const hara=new Mesh(new SphereGeometry(1,28,18),P({map:tex.cl_jak,bumpMap:tex.cl_jak,bumpScale:1.2,roughness:.9,color:'#c4cad4'}));hara.scale.set(.18,.085,.13);{const a=hara.geometry.attributes,p=a.position;for(let i=0;i<p.count;i++)a.uv.setXY(i,.075+.14*(p.getX(i)+1)/2,.66+.2*(p.getZ(i)+1)/2)}sc.add(hara);
  const api={R,sc,cam,legs,hara,top,people:[],cross,info,SB,BX,sagY,sun,bri,
   set(list){for(const p of api.people)if(p)sc.remove(p.g);api.people=list.map((k,i)=>{const p=person(k),f=i%2?-1:1;p.side=f;p.z=slotZ(i,list.length);p.y=sagY(p.z)+.085;p.g.position.set(-f*BX,p.y,p.z);p.g.rotation.y=f>0?0:Math.PI;p.ph=Math.random()*6.28;p.per=3.3+Math.random()*1.1;p.fall=0;p.top=top[k];p.dent=p.dv=p.v=p.vv=0;p.want={};p.talk=0;sc.add(p.g);return p})},
   head(p){return new Vector3((info.head[p.k]-.12)*p.side-p.side*BX,p.g.position.y+.1,p.z)},
