@@ -6,7 +6,7 @@
 2. `e/` を `/tmp/t` に写し、`sprites.py`（人）、`hand.py`（手）、`lab.py` と `bg.py`（箱と部屋）、`chin.py`（あごの高さ）を動かす。使い方は `pack.py` が読む名前（near / front / bg / hand .png）に合わせる。
    - 手：`hand.py -- 300 32 hand.png 4`
    - 人：`sprites.py -- 0,1,2 1 <出力>`
-   - 笑顔と半目とバンザイ：`sprites.py -- 0,1,2 1 <出力> ok`、最初のティッシュ：`tis.py -- 24`（tissue.png）
+   - 笑顔と半目とバンザイ：`sprites.py -- 0,1,2 1 <出力> ok`、最初のティッシュ：`tis.py -- 24`（tissue.png）、みかん：`mikan.py -- 40`（mikan.png）
    - 部屋：`bg.py -- all 330 24 bg.png`、近くの帯：`bg.py -- all 620 30 near.png -.72,.2`、手前のふち：`bg.py -- front 700 6 front.png`
 3. `pack.py <人の絵> <ほかの絵>` で `img/` と `dims.js` を作る。
 4. 声：`voice.py`（VOICEVOX）。むずかしさは `bot.cjs`、通しの画面は `play.cjs <出力> <幅> <高さ>`、指の動きと音は `real.cjs <フォルダ>` で確かめる。

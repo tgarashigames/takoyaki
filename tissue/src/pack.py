@@ -24,4 +24,7 @@ hd=Image.open(B+'/hand.png').convert('RGBA');W,H=hd.size;e=2.6/H;bb=hd.getchanne
 # 最初の1枚（ふつうのティッシュ）。絵は 幅1.2m 高さ1.5m、下の端が -0.05m
 t=Image.open(B+'/tissue.png').convert('RGBA');W,H=t.size;e=1.5/H;bb=t.getchannel('A').point(lambda v:255 if v>6 else 0).getbbox();t.crop(bb).save(G+'tissue_u.webp',quality=60,alpha_quality=70,method=6)
 D['tissue']=dict(chin=.72,foot=.02,grip=.98,ank=.1,img={'u':[r(-.6+bb[0]*e),r(-.05+(H-bb[3])*e),r((bb[2]-bb[0])*e),r((bb[3]-bb[1])*e)]})
+# みかん。絵は .5m 四方、下の端が -0.05m
+t=Image.open(B+'/mikan.png').convert('RGBA');W,H=t.size;e=.5/H;bb=t.getchannel('A').point(lambda v:255 if v>6 else 0).getbbox();t.crop(bb).save(G+'mikan_u.webp',quality=72,alpha_quality=70,method=6)
+D['mikan']=dict(chin=.095,foot=0,grip=.23,ank=.02,img={'u':[r(-.25+bb[0]*e),r(-.05+(H-bb[3])*e),r((bb[2]-bb[0])*e),r((bb[3]-bb[1])*e)]})
 open(O+'/dims.js','w').write('/* src/pack.py が作る。絵の置き場所 [左, 下, 幅, 高さ] m */\nwindow.DIM='+json.dumps(D)+';\n');print(sum(os.path.getsize(p) for p in glob.glob(G+'*'))//1024,'KB')
