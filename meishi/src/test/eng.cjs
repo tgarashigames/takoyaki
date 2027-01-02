@@ -1,0 +1,4 @@
+// 絵だけの確認。 node eng.cjs out.png '<JSの式：状態の配列>'
+const H=require('./h.cjs'),R='/home/claude/takoyaki/meishi';(async()=>{const w=+(process.env.W||390),h=+(process.env.HH||844);const b=H.boot({root:R,w,h});b.eval(R+'/data.js');b.eval(R+'/gl.js');const M=b.win.MDATA,g=b.win.GL.make(b.win.document.getElementById('c'),M);g.size(w,h,1);const A=eval('('+process.argv[3]+')')(M);const o=H.napi.createCanvas(A.length*(w+6),h),x=o.getContext('2d');
+ for(let i=0;i<A.length;i++){const s=A[i];for(const id of new Set(['me',s.op&&s.op.id,...(s.load||[])].filter(Boolean)))await g.load(id);for(const j of s.strips||[])await g.loadStrip(j);if(s.cm)g.cards[0].set(M.PEOPLE.me.card);if(s.op)g.cards[1].set(M.PEOPLE[s.op.id].card,s.op.len||1);for(let k=0;k<(s.n||2);k++)g.draw(1/30,s);x.drawImage(b.shot(null),i*(w+6),0)}
+ require('fs').writeFileSync(process.argv[2],o.toBuffer('image/png'));console.log(b.errors.slice(0,4));process.exit()})().catch(e=>{console.error(e);process.exit(1)})

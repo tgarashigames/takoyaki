@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>名刺は、下から失礼します（試作）</title>
+<meta name="claude:search" content="スマホの縦画面で遊ぶ3Dゲームの試作。会社員が向かい合って名刺を低く出し合い、床を抜けて地下、地球の裏側、宇宙まで沈んでいく。指で上下に動かし、相手の名刺のすこし下を保つ。全員しゃべる。A deadpan, fully voiced endless game about holding your business card lower than the other person, prototype.">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#14161b">
+<style>
+html,body{margin:0;height:100%;background:#0c0d11;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Noto Sans CJK JP","Yu Gothic",sans-serif;color:#fff}
+#box{position:fixed;inset:0;margin:auto;max-width:60vh;max-width:60dvh;overflow:hidden;background:#04050a;touch-action:none}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hide{display:none!important}
+#hud{position:absolute;left:0;right:0;top:0;padding:calc(8px + env(safe-area-inset-top)) 12px 26px;background:linear-gradient(#000b,#0007 62%,#0000);display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}
+#dep span{display:block;font-size:13px;font-weight:700;line-height:1.5;color:#ffd640}
+#dep b{display:block;font-size:34px;line-height:1.08;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.01em;white-space:nowrap}#dep b small{font-size:17px;margin-left:3px;letter-spacing:0}#dep b i{font-style:normal;font-size:17px;margin-right:5px;letter-spacing:0}
+#liv{display:flex;gap:5px;margin-top:7px}#liv i{width:25px;height:15px;background:#fdfcf7;border-radius:1px;box-shadow:0 1px 3px #0009;position:relative;transition:transform .5s,opacity .5s}#liv i::after{content:"";position:absolute;left:4px;right:4px;top:6px;height:3px;background:#16181d}#liv i.x{transform:translateY(38px) rotate(50deg);opacity:0}
+#opc{width:min(43%,172px);aspect-ratio:91/55;box-sizing:border-box;background:#fdfcf7;color:#16181d;border-radius:2px;box-shadow:0 3px 12px #000a;padding:8px 11px;position:relative;transition:transform .45s cubic-bezier(.3,1.3,.5,1),opacity .3s}
+#opc p{margin:0;font-size:10.5px;line-height:1.3;font-weight:600;white-space:nowrap}#opc p+p{margin-top:8px;text-align:center;font-weight:500;white-space:normal;line-height:1.25;font-size:10.5px}#opc b{display:block;text-align:center;font-size:17px;line-height:1.25;font-weight:700;white-space:nowrap}#opc.long p+p{margin-top:3px;font-size:9px}#opc.long b{font-size:14px}
+#opc.out{transform:translate(-118%,26px) scale(.16) rotate(-14deg);opacity:0}#opc.in{transform:translateY(-130%);opacity:0;transition:none}
+#cap{position:absolute;left:0;right:0;bottom:0;box-sizing:border-box;min-height:88px;padding:14px 16px calc(15px + env(safe-area-inset-bottom));background:linear-gradient(#0000,#000b 28%,#000d);text-align:center;pointer-events:none}
+#cap b{display:inline-block;font-size:12px;line-height:20px;padding:0 9px;border-radius:2px;background:#fdfcf7;color:#16181d;font-weight:700}#cap.me b{background:#b3201a;color:#fff}#cap.far b{background:#2c5ea8;color:#fff}
+#cap p{margin:5px 0 0;font-size:20px;line-height:1.38;font-weight:700;text-wrap:balance;word-break:auto-phrase}
+#hint{position:absolute;left:0;right:0;bottom:104px;text-align:center;font-weight:800;font-size:19px;line-height:2;pointer-events:none}#hint span{background:#ffd640;color:#16181d;padding:5px 12px}
+#hand{position:absolute;left:50%;bottom:170px;width:46px;height:46px;margin-left:-23px;border:4px solid #ffd640;border-radius:50%;box-sizing:border-box;animation:hd 1.5s ease-in-out infinite;pointer-events:none}@keyframes hd{0%{transform:translateY(-86px);opacity:0}25%{opacity:1}80%{transform:translateY(0);opacity:1}100%{transform:translateY(0);opacity:0}}
+#call{position:absolute;left:0;right:0;top:40%;text-align:center;pointer-events:none;font-weight:800;font-size:30px;line-height:1.35;text-shadow:0 2px 14px #000,0 0 3px #000}#call span{background:#b3201a;padding:5px 14px}#call.ok span{background:#fdfcf7;color:#16181d;text-shadow:none}#call.in{animation:cl .2s cubic-bezier(.2,1.6,.4,1)}@keyframes cl{from{transform:scale(1.4);opacity:0}}
+#top{position:absolute;inset:0}#top h1{position:absolute;left:0;right:0;top:0;margin:0;padding:calc(30px + env(safe-area-inset-top)) 18px 46px;background:linear-gradient(#000d,#000a 66%,#0000);font-size:min(43px,11.3vw);line-height:1.26;font-weight:800;letter-spacing:.01em}
+.row{position:absolute;left:0;right:0;bottom:86px;display:flex;flex-direction:column;align-items:center;gap:13px}
+#top small{position:absolute;left:0;right:0;bottom:0;padding:9px 12px calc(9px + env(safe-area-inset-bottom));background:#000b;font-size:11.5px;line-height:1.5;text-align:center;box-sizing:border-box;min-height:66px}
+button.go{border:0;border-radius:4px;background:#fdfcf7;color:#16181d;font-family:inherit;font-weight:800;font-size:24px;line-height:1;padding:21px 0;width:236px;box-shadow:0 5px 0 #a9a596,0 10px 24px #0008}button.go:active{transform:translateY(3px);box-shadow:0 2px 0 #a9a596}button.go:disabled{color:#16181d99;font-size:18px;padding:24px 0}
+.pick{display:flex;align-items:center;gap:8px;background:#000b;border-radius:4px;padding:6px 8px 6px 12px;font-size:13px;font-weight:700}.pick select{font:inherit;font-size:16px;height:40px;border:0;border-radius:3px;background:#fdfcf7;color:#16181d;padding:0 8px}
+#res{position:absolute;left:0;right:0;top:0;background:linear-gradient(#000e,#000c 78%,#0000);padding:calc(20px + env(safe-area-inset-top)) 20px 44px}#res p{margin:0;font-size:16px;line-height:1.5;font-weight:700}#res b{display:block;font-size:min(56px,14.4vw);line-height:1.14;font-weight:800;color:#ffd640;font-variant-numeric:tabular-nums;letter-spacing:-.02em}#res b small{font-size:.48em;margin-left:5px;letter-spacing:0}#res b i{font-style:normal;font-size:.48em;margin-right:8px;letter-spacing:0}
+#res ol{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(10,1fr);gap:3px}#res li{height:7px;background:#fff3}#res li.y{background:#ffd640}
+#mute{position:absolute;right:10px;top:calc(128px + env(safe-area-inset-top));height:40px;padding:0 13px;border:0;border-radius:20px;background:#0009;color:#fff;font-family:inherit;font-weight:700;font-size:13px}
+#fade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .22s}
+button:focus-visible,select:focus-visible{outline:3px solid #ffd640;outline-offset:3px}
+@media(max-height:700px){#cap{min-height:76px}#cap p{font-size:18px}#top h1{font-size:min(36px,10.4vw);padding-top:20px}.row{bottom:76px;gap:9px}button.go{padding:17px 0;font-size:21px}#opc{width:140px;padding:6px 9px}#opc p+p{margin-top:4px}#opc b{font-size:14px}#mute{top:108px}#dep b{font-size:28px}}
+@media(prefers-reduced-motion:reduce){#hand,#call.in{animation:none}}
+</style></head><body>
+<div id="box"><canvas id="c" aria-label="2人の会社員が向かい合って、名刺を低く出し合っている"></canvas>
+<div id="hud" class="hide"><div id="dep"><span></span><b></b><div id="liv"><i></i><i></i><i></i></div></div><div id="opc"><p></p><p></p><b></b></div></div>
+<div id="call" class="hide"><span></span></div>
+<div id="hand" class="hide"></div><div id="hint" class="hide"><span>指で、名刺を下げる。</span><br><span>相手の、すこし下に。</span></div>
+<div id="res" class="hide"><p id="rw"></p><b id="rd"></b><p id="rb"></p><ol id="rl"></ol></div>
+<div id="cap" class="hide"><b></b><p></p></div>
+<div id="top"><h1>名刺は、<br>下から<br>失礼します</h1><small>声が出ます　VOICEVOX：青山龍星・四国めたん・春日部つむぎ・雨晴はう・もち子さん・小夜/SAYO<br>人の形：Microsoft Rocketbox（MIT）</small></div>
+<div id="btns" class="row"><button id="go" class="go" disabled>準備中</button><label class="pick">試作だけ：始める層<select id="lay"></select></label></div>
+<button id="mute" aria-pressed="false">音を消す</button><div id="fade"></div>
+</div>
+<script src="data.js"></script><script src="voice.js"></script><script src="sim.js"></script><script src="snd.js"></script><script src="gl.js"></script><script src="game.js"></script>
+</body></html>

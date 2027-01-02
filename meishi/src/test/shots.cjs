@@ -1,0 +1,8 @@
+// 1枚ずつの大きな絵。 node shots.cjs W H dpr out L:sec:opts ...
+const H=require('./h.cjs'),fs=require('fs'),R='/home/claude/takoyaki/meishi';const[,,W,HH,D,OUT,...Q]=process.argv,w=+W,h=+HH;
+(async()=>{const html=fs.readFileSync(R+'/index.html','utf8').replace(/<script src=[^>]*><\/script>/g,'');const b=H.boot({root:R,html,w,h,dpr:+D});const win=b.win;win.Element.prototype.getBoundingClientRect=()=>({left:0,top:0,width:w,height:h});win.__noloop=1;win.requestAnimationFrame=()=>0;for(const f of['data.js','voice.js','sim.js','snd.js','gl.js','game.js'])b.eval(R+'/'+f);const m=win.__m,sl=ms=>new Promise(r=>setTimeout(r,ms));for(let i=0;i<200&&m.st().mode!=='top';i++)await sl(50);
+ for(let i=0;i<10;i++)for(let k=0;k<400&&!m.ok[i];k++)await sl(25);for(const p of['hishi','momo','kiroku','nitto'])for(let k=0;k<400&&!(m.gl.cast[p]&&m.gl.cast[p].ok);k++)await sl(25);
+ const save=n=>{const x=win.document.getElementById('box').cloneNode(true);fs.writeFileSync(`${OUT}_${n}.html`,x.innerHTML)};for(let i=0;i<20;i++)m.step(1/30),m.frame(1/30);b.shot(OUT+'_t.png');save('t');
+ for(const q of Q){const[L,sec,ev,lose]=q.split(':');win.document.getElementById('lay').value=L;m.start();for(let i=0;i<100&&m.st().mode!=='play';i++)await sl(20);let done=0;for(let t=0;t<+sec;t+=1/60){const g=m.st().g,e=g.m;const d=Math.max(-.035,Math.min(.035,(e.o+g.G*.42-g.p)*.4));if(!(lose&&t>+lose))m.drag(d);if(ev&&!done&&t>+sec-1.6){done=1;console.log(ev,m.event(ev))}m.step(1/60);if(t>+sec-.5)m.frame(1/60)}m.frame(1/60);const n=`${L}_${sec}`;b.shot(`${OUT}_${n}.png`);save(n);
+  if(m.st().mode==='play'){for(let t=0;t<60&&m.st().mode!=='end';t+=1/60)m.step(1/60)}}
+ console.log(b.errors.slice(0,3));process.exit()})().catch(e=>{console.error(e);process.exit(1)})
