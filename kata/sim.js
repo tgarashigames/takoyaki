@@ -17,11 +17,11 @@ function game(order,rnd){
   const g={s,A:.07,c:0,At:.07,ct:0,ph:rnd()*6.28,t:0,x:0,over:false,wait:false,bows:[],nextBow:4+(rnd()*2|0),err:0,perfect:0};
   g.top=()=>s[s.length-1]; g.next=()=>order(s.length-1); g.count=()=>s.length;
   g.height=()=>g.top().head;
-  const base=n=>Math.min(.27,.065+.011*n);
-  g.period=()=>Math.max(1.1,2.4-.07*(s.length-1));
+  const base=n=>Math.min(.27,.065+.0095*n);
+  g.period=()=>Math.max(1.0,1.75-.03*(s.length-1));
   g.bow=()=>{g.bows.push({t:-.35,d:rnd()<.5?-1:1,k:Math.min(.2,.1+.005*s.length)})};
   g.step=dt=>{ if(g.over)return; g.t+=dt;
-    if(g.wait)g.At+=dt*(.016+.0012*s.length);
+    if(g.wait)g.At+=dt*(.03+.002*s.length);
     g.A+=(g.At-g.A)*Math.min(1,dt*5); g.c+=(g.ct-g.c)*Math.min(1,dt*5);
     g.ph+=dt*6.2832/g.period()*(1+.22*Math.sin(g.t*.83)+.1*Math.sin(g.t*2.1));
     let k=0; for(const b of g.bows){b.t+=dt;if(b.t>0)k+=b.d*b.k*Math.sin(b.t*5.2)*Math.exp(-b.t*1.15)} g.bows=g.bows.filter(b=>b.t<4);

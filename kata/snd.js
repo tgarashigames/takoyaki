@@ -12,7 +12,7 @@ const S=window.SND={log,now:()=>0,
  seat(r){noise(.16,.22,900);tone(130,72,.13,.4,'sine',.02);if(r==='p'){tone(1568,1568,.1,.09,'sine',.05);tone(2093,2093,.4,.09,'sine',.14)}else if(r==='o'){tone(190,150,.2,.07,'sawtooth',.06)}},
  climb(){noise(.07,.1,1400);tone(210,160,.05,.05,'triangle')},
  /* 天井が、すーっと上がる */
- up(){noise(.75,.09,240);tone(52,66,.7,.13,'sine');tone(92,70,.1,.2,'sine',.72)},
+ up(){noise(.32,.09,240);tone(52,70,.3,.13,'sine');tone(92,70,.08,.18,'sine',.3)},
  /* 揺れすぎたときの、きしみ */
  creak(v){tone(170+60*v,120+30*v,.16,.05+.05*v,'sawtooth');noise(.1,.06,700)},
  fall(){noise(1.1,.3,600,.1);tone(420,90,1.0,.08,'triangle',.1)},
