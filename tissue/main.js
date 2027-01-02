@@ -116,7 +116,7 @@ const grabShot=p=>{if(p<SP)return;SP=p;const c=SHOT||document.createElement('can
 const rollShot=q=>{const c=document.createElement('canvas'),g=c.getContext('2d');c.width=SW;c.height=SH;g.fillStyle='#0b0908';g.fillRect(0,0,SW,SH);g.textBaseline='middle';q.forEach((a,k)=>{const y=54+k*54;g.textAlign='right';fitText(g,a[0],SW*.56,y,24,500,SW*.52,'#cfc9c0');g.textAlign='left';fitText(g,a[1],SW*.61,y,24,700,SW*.36,'#fff')});SHOT=c;SP=3};
 /* 毎コマ、かいたあとに見る */
 const watch=()=>{if(SP>2)return;if(mode==='end'){if(E==='kazoku'&&pt>2.6)grabShot(3);return}const ok=Q&&Q.shot&&good(Q.j)&&ph==='idle',t=ok?Q.t-.5:0;if(mode==='you'){if(E==='te'&&yt>YT()+.3)grabShot(3);return}
- if(mode==='play'&&E==='iwai'&&party>0&&party<4.1)return grabShot(3);
+ if(mode==='play'&&E==='iwai'&&party>0&&party<4.1){if(now&&now.who==='ev')return grabShot(3);if(SP<2)return grabShot(2)}
  if(mode!=='play'||!ok||t<.5||t>.62||Q.seen)return;Q.seen=1;const big=BIG.includes(E);if(E==='hako')return grabShot(PP[Q.k].id==='hakoko'?3:1);if(E==='kyojin')return grabShot(gy>.85?2:1);if(E==='kokoro'&&!$('cap').textContent)return grabShot(1);
  if(big&&!['te','roll','kazoku','iwai'].includes(E))return grabShot(Q.k>=3?2:1);grabShot(PP[Q.k].obj||PP[Q.k].odd?1.5:Q.j==='just'?1.2:1)};
 const shareCard=()=>{const c=document.createElement('canvas'),g=c.getContext('2d');c.width=1200;c.height=675;g.fillStyle='#fff';g.fillRect(0,0,1200,675);if(SHOT)g.drawImage(SHOT,0,0);else{const k=Math.max(SW/cv.width,SH/cv.height);g.drawImage(cv,(cv.width-SW/k)/2,(cv.height-SH/k)/2,SW/k,SH/k,0,0,SW,SH)}
