@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>レシートのお返しです（試作）</title>
+<meta name="claude:search" content="スマホで遊ぶ短いゲームの試作。レジの印刷機から出続けるレシートを、ちぎれないように指で引き続け、長さを競う。店員は、昔のことまで全部読み上げる。A deadpan 3D game about pulling an endless receipt without tearing it while the cashier reads your whole life aloud.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#20231f">
+<style>
+html,body{margin:0;height:100%;background:#15170f;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Noto Sans CJK JP","Yu Gothic",sans-serif;color:#26262c}
+#box{position:fixed;inset:0;margin:auto;max-width:64vh;max-width:64dvh;overflow:hidden;background:#20231f;touch-action:none;cursor:grab}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#box::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 80% at 50% 46%,#0000 55%,#0a0c0866)}#box>*{z-index:1}#box>canvas{z-index:0}
+.hide{display:none!important}
+#hud{position:absolute;left:0;right:0;top:0;padding:10px 16px 34px;background:linear-gradient(#0a0f0be0,#0a0f0b99 62%,#0000);color:#fff;pointer-events:none}
+#len{font-weight:800;font-size:50px;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em;text-shadow:0 1px 5px #0009}#len small{font-size:24px;margin-left:4px}
+#cap{margin-top:8px;min-height:52px;text-shadow:0 1px 4px #000c}#cap b{display:inline-block;font-size:12px;line-height:19px;padding:0 8px;border-radius:3px;background:#0e6b3f;color:#fff;text-shadow:none}#cap.g b{background:#fff;color:#26262c}
+#cap p{margin:3px 0 0;font-size:19px;line-height:1.35;font-weight:700;word-break:auto-phrase}
+#mute{position:absolute;right:10px;top:12px;height:44px;padding:0 14px;border:0;border-radius:22px;background:#0009;color:#fff;font-family:inherit;font-weight:700;font-size:14px;line-height:44px}
+#hint{position:absolute;left:0;right:0;bottom:calc(34px + env(safe-area-inset-bottom));text-align:center;font-weight:800;font-size:20px;line-height:2;pointer-events:none}
+#hint span{background:#0e6b3f;color:#fff;padding:5px 12px;border-radius:4px}#hint i{display:block;width:34px;height:46px;margin:0 auto 6px;animation:dn 1.1s ease-in infinite}#hint i::before{content:"";display:block;width:0;margin:auto;border:17px solid #0000;border-top:22px solid #0e6b3f;border-bottom:0}
+@keyframes dn{from{transform:translateY(-22px);opacity:0}30%{opacity:1}to{transform:translateY(16px);opacity:0}}
+/* 題名と結果は、レシートの紙 */
+.slip{position:absolute;left:50%;top:0;width:min(330px,86%);transform:translateX(-50%);box-sizing:border-box;background:#f8f6f0;padding:22px 20px 26px;text-align:center;filter:drop-shadow(0 6px 10px #0007);
+ --z:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/14px 100%;-webkit-mask:var(--z);mask:var(--z)}
+.slip h1{margin:0;font-size:min(41px,10.8vw);line-height:1.22;font-weight:800;letter-spacing:.01em}.slip p{margin:0;font-size:15px;line-height:1.6;font-weight:600}
+.slip hr{border:0;border-top:2px dashed #26262c;margin:11px 0}.slip .r{display:flex;justify-content:space-between;gap:12px;font-size:15px;font-weight:700;line-height:1.55;text-align:left}.slip .r span:last-child{text-align:right}
+#top{padding-top:26px}
+#rl{display:block;font-size:66px;line-height:1.05;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}#rl small{font-size:30px;margin-left:4px}
+#rw{font-size:17px;font-weight:800}
+.bot{position:absolute;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:12px}
+button.go{border:0;border-radius:10px;background:#0e7a46;color:#fff;font-family:inherit;font-weight:800;font-size:23px;line-height:1;padding:21px 0;width:244px;box-shadow:0 5px 0 #074526}button.go:active{transform:translateY(3px);box-shadow:0 2px 0 #074526}button.go:disabled{background:#8b9189;box-shadow:0 5px 0 #5d625b}
+#cr{position:absolute;left:0;right:0;bottom:0;margin:0;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:#000a;color:#fff;font-size:12px;line-height:1.5;text-align:center}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@media(max-height:700px){#len{font-size:42px}#cap p{font-size:17px}#rl{font-size:54px}.slip{padding:14px 18px 20px}.slip hr{margin:7px 0}}
+@media(prefers-reduced-motion:reduce){#hint i{animation:none}}
+</style></head><body>
+<div id="box"><canvas id="c" aria-label="店のレジ。店員の前の印刷機から、レシートが手前へのびている"></canvas>
+<div id="hud" class="hide"><div id="len"></div><div id="cap"></div></div>
+<div id="hint" class="hide"><i></i><span>下へ引いて、受け取る。</span><br><span>たるむと詰まる。張ると切れる。</span></div>
+<div id="top" class="slip"><h1>レシートの<br>お返しです</h1><hr><div class="r"><span>お買上げ</span><span>おにぎり 1点</span></div><div class="r"><span>レシート</span><span>切れるまで</span></div></div>
+<div id="res" class="slip hide"><p>受け取ったレシート</p><b id="rl"></b><p id="rw"></p><hr><div id="rr"></div><hr><p id="rb"></p></div>
+<div class="bot" id="b1"><button id="go" class="go" disabled>準備中</button></div><div class="bot hide" id="b2"><button id="again" class="go">もう一度、受け取る</button></div>
+<p id="cr">声が出ます　VOICEVOX：四国めたん・玄野武宏・ちび式じい・中部つるぎ・青山龍星</p>
+<button id="mute" aria-pressed="false">音を消す</button>
+</div>
+<script src="voice.js"></script><script src="sim.js"></script><script src="paper.js"></script><script src="snd.js"></script><script src="gl.js"></script>
+<script>
+(()=>{'use strict';
+const $=i=>document.getElementById(i),box=$('box'),gl=GL.make($('c')),show=(i,v)=>$(i).classList.toggle('hide',!v),cl=(x,a=0,b=1)=>x<a?a:x>b?b:x,mix=(a,b,t)=>a+(b-a)*t;
+const GUESTS=[['kaisha',150],['jii',350],['parka',600],['bucho',900],['hishi',1300]];   // のぞきこみに来る長さ（cm）
+const SIZE=[[150,'傘2本ぶんです。'],[250,'たたみを、越えました。'],[400,'軽自動車を、越えました。'],[550,'キリンを、越えました。'],[800,'レジから、外に出ました。'],[1200,'路線バスを、越えました。'],[1700,'テニスコートの幅を、越えました。'],[2000,'電車1両を、越えました。'],[2500,'プールを、泳ぎきりました。'],[3500,'クジラを、越えました。'],[5000,'50メートル走、完走です。'],[1e9,'人生より、長いです。']];
+let T=0,mode='load',s=RSM.make(),blocks=[],marks=[],end=0,best=0,fall=0,line=[],busy=0,now=null,last=null,guests=[],sad=0,look=0,zoomed=0,heard={},rate=1,nextCreak=0,jobs=[];
+const later=(d,f)=>jobs.push([T+d,f]);
+try{best=+localStorage.getItem('receipt-best')||0;heard=JSON.parse(localStorage.getItem('receipt-heard'))||{}}catch(e){}
+const fmt=c=>(c/100).toFixed(2);
+/* まだ聞いていないものから出す */
+function pick(ks){const h=k=>heard[k]||0,m=Math.min(...ks.map(h)),p=ks.filter(k=>h(k)===m),k=p[Math.random()*p.length|0];heard[k]=m+1;return k}
+const keys=p=>Object.keys(VOICE).filter(k=>k.startsWith(p)&&/^\d+$/.test(k.slice(p.length)));
+/* ---- 中身を、出る少し先まで作る ---- */
+let plan=null,fillN=0,fills=[];
+const put=(b,f)=>{b.c0=end;end+=b.h;blocks.push(b);if(f)marks.push([b.c0+b.h*.45,f])};
+const gap=h=>{put({h,draw(){}})};
+const nextFill=()=>{if(!fills.length)fills=PAPER.fill.map((f,i)=>i).sort(()=>Math.random()-.5);return PAPER.fill[fills.pop()](++fillN)};
+function pad(len){let L=0;while(L<len){const b=nextFill();put(b);gap(.9);L+=b.h+.9}}
+/* 読み終わるころに次が出るように、すきまを埋める。出る速さは、いまより少し先の速さで見る */
+const paceOf=()=>Math.max(9,s.base+1);
+const secs=k=>VOICE[k][2]/rate+.25;
+function voiced(b,k,f){const h0=end;put(b,()=>{talk(k);if(f)f()});gap(.9);pad(Math.max(0,secs(k)*paceOf()-(end-h0)))}
+function* story(){
+ let n=0,lap=0;
+ for(;;){
+  for(let i=0;i<SECS.length;i++){const[t,it]=SECS[i];
+   voiced(PAPER.head(t),'h'+i);yield;
+   let ks=it.map((_,j)=>'i'+i+'_'+j);const m=lap?ks.length:Math.min(ks.length,i<3?2:i<6?3:4);
+   for(let q=0;q<m;q++){const k=pick(ks);ks=ks.filter(x=>x!==k);n++;const x=it[+k.split('_')[1]];
+    /* 言いよどむ（印刷が止まる）か、どっと出る */
+    if(n>2&&Math.random()<Math.min(.62,.34+n*.02)){const w=pick(keys('w'));put(PAPER.dots(),()=>{const d=Math.max(.9+Math.random()*.9,Math.min(2,secs(w)*.8));talk(w,1);s.stop(d);look=T+d});gap(1)}
+    else if(n>4&&Math.random()<.3){const u=pick(keys('u'));put({h:1.5,draw(){}},()=>{talk(u,1);later(.7,()=>{if(mode==='play')s.burst(1.2+Math.random()*.9)})});pad(8)}
+    voiced(PAPER.item(x[0],x[1]),k,()=>{last=[t,x[0]]});yield;
+    if(guests.length&&n%2===0){const g=guests[Math.random()*guests.length|0],gk=pick(keys(g.id+'_'));const h0=end;put({h:1,draw(){}},()=>talk(gk));pad(secs(gk)*paceOf()*.8);yield}}
+   if(i===6&&!lap){voiced(PAPER.fill[1](),'z0');yield}}
+  lap++;voiced(PAPER.head('うら面'),'z1');yield}}
+const fillTo=c=>{while(end<c)plan.next()};
+gl.painter((g,k)=>{const C=GL.CH;if(plan)fillTo(k*C+C+2);PAPER.base(g,k);for(const b of blocks)if(b.c0<k*C+C&&b.c0+b.h>k*C){const y=(k*C+C-b.c0-b.h)*PAPER.S;g.save();g.translate(0,y);b.draw(g);g.restore()}PAPER.worn(g,k)});
+{const c=document.createElement('canvas');c.width=440;c.height=1408;const g=c.getContext('2d');PAPER.base(g,0);g.fillRect(0,0,440,1408);let y=10;for(let i=0;y<1300;i++){const b=PAPER.fill[i%PAPER.fill.length](i+3);g.save();g.translate(0,y);b.draw(g);g.restore();y+=(b.h+1)*PAPER.S}gl.heapTex(c)}
+function reset(){s=RSM.make();blocks=[];marks=[];fillN=0;fills=[];line=[];last=['きょうのぶん','おにぎり'];guests=[];sad=0;fall=0;rate=1;jobs=[];
+ const h=PAPER.top.reduce((a,b)=>a+b.h,0);end=RSM.START-h-.5;for(const b of PAPER.top)put({h:b.h,draw:b.draw});plan=story();gl.repaint();gl.pile(0)}
+/* ---- 声 ---- 1人が言い終わるまで、次の人は待つ */
+function talk(k,pri=0){pri?line.unshift(k):line.push(k)}
+const who=k=>{const m=/^([a-z]+)_/.exec(k);return m&&gl.cast[m[1]]?m[1]:'beige'};
+function voice(){if(now&&T>=now.end+.5&&!line.length){now=null;$('cap').innerHTML=''}
+ if(T<busy||!line.length)return;const k=line.shift(),v=VOICE[k],g=who(k),r=g==='beige'?rate:1;SND.say(k,r);now={g,t:T,end:T+v[2]/r,m:v[4],r};busy=now.end+.14;
+ const c=$('cap');c.className=g==='beige'?'':'g';c.innerHTML='<b></b><p></p>';c.firstChild.textContent=g==='beige'?'店員':'うしろのお客さま';c.lastChild.textContent=v[3]}
+const lips=()=>{const o={};if(now&&T<now.end){const i=(T-now.t)*now.r*20,a=+now.m[i|0]||0,b=+now.m[(i|0)+1]||0;o[now.g]=cl(mix(a,b,i%1)/5)}return o};
+/* ---- 進み ---- */
+Promise.all([gl.load('beige',{apron:1}),SND.load(0)]).then(()=>{mode='top';$('go').disabled=false;$('go').textContent='受け取る';SND.load(1);SND.load(2);(async()=>{for(const[g]of GUESTS)await gl.load(g).catch(()=>{})})()}).catch(()=>{$('go').textContent='読みこめませんでした'});
+reset();
+function start(){if(mode!=='top'&&mode!=='end')return;SND.unlock();reset();mode='play';for(const i of['top','res','b1','b2','cr'])show(i,0);show('hud',1);show('hint',1);muteAt();$('cap').innerHTML='';now=null;busy=0;talk('s0');SND.bell()}
+function over(k){mode='over';show('hint',0);navigator.vibrate&&navigator.vibrate(k==='tear'?60:[30,40,30]);SND.run(0,0,0);line=[];look=T+99;
+ if(k==='tear'){SND.tear();gl.rip(s.out)}else SND.jam();
+ const L=s.len,isNew=L>best;if(isNew){best=L;try{localStorage.setItem('receipt-best',L)}catch(e){}}try{localStorage.setItem('receipt-heard',JSON.stringify(heard))}catch(e){}
+ later(.9,()=>{const g=guests[guests.length-1];if(g)talk(pick(keys(g.id+'_e')));talk(pick(keys(k==='tear'?'x':'j')))});
+ later(1.9,()=>{$('rl').innerHTML=fmt(L)+'<small>m</small>';$('rw').textContent=SIZE.find(x=>L<x[0])===SIZE[0]?'まだ、おにぎりのぶんです。':SIZE[SIZE.findIndex(x=>L<x[0])-1][1];
+  const r=$('rr');r.textContent='';for(const[a,b]of[['さいごの明細',last[0]],['',last[1]],['おわりかた',k==='tear'?'ちぎれ':'紙づまり'],['聞いていた人',guests.length+'人']]){const d=document.createElement('div');d.className='r';for(const x of[a,b]){const e=document.createElement('span');e.textContent=x;d.append(e)}r.append(d)}
+  $('rb').textContent=isNew?'いままでで、いちばん長いです。':'いちばん長いとき '+fmt(best)+'m';show('hud',0);show('res',1);muteAt();mode='end0'});
+ later(2.5,()=>{mode='end';show('b2',1)})}
+function frame(dt){T+=dt;for(const j of jobs.slice())if(T>=j[0]){jobs.splice(jobs.indexOf(j),1);j[1]()}
+ voice();
+ if(mode==='play'){s.step(dt);rate=1+Math.min(.22,s.t/400);
+  for(let i=0;i<marks.length;i++)if(s.out>=marks[i][0]){const f=marks[i][1];marks.splice(i--,1);f()}
+  blocks=blocks.filter(b=>b.c0+b.h>s.len-90);
+  if(s.len>45)show('hint',0);
+  const q=GUESTS[guests.length];if(q&&s.len>q[1]&&gl.cast[q[0]]&&gl.cast[q[0]].ok){guests.push({id:q[0],t:0});SND.step()}
+  SND.run(s.feed,s.vp,s.ten);if(s.ten>.35&&T>nextCreak){SND.creak(s.ten);nextCreak=T+.11-.06*s.ten}
+  const m=fmt(s.len);$('len').innerHTML=m+'<small>m</small>';gl.pile(s.len/100);
+  for(const e of s.ev.splice(0))over(e)}
+ else if(mode!=='top'&&mode!=='load'&&s.over){if(s.over==='tear')fall=Math.min(1,fall+dt*1.5);sad=Math.min(1,sad+dt*1.2);s.ten=Math.max(0,s.ten-dt*6)}
+ for(const g of guests)g.t+=dt;
+ const jam=s.over==='jam'?Math.sin(T*50)*Math.exp(-sad*5)*.6:0;
+ gl.draw(dt,{out:s.out,slack:s.slack+jam,ten:s.ten,fall,lips:lips(),look:mode==='play'?(T<look?1:0):1,guests,sad,zoom:0})}
+const muteAt=()=>{const e=[$('top'),$('res')].find(e=>!e.classList.contains('hide'));$('mute').style.top=(e?e.offsetHeight+12:12)+'px'};
+function size(){muteAt();gl.size(box.clientWidth,box.clientHeight,Math.min(2,window.devicePixelRatio||1))}addEventListener('resize',size);size();
+/* 引く。どの指でも、下へ動いた分だけ紙が来る。両手で交互に引いてもいい */
+const pt=new Map();
+box.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;SND.unlock();pt.set(e.pointerId,e.clientY);try{box.setPointerCapture(e.pointerId)}catch(x){}});
+box.addEventListener('pointermove',e=>{const y=pt.get(e.pointerId);if(y===undefined)return;const d=e.clientY-y;pt.set(e.pointerId,e.clientY);if(mode==='play'&&d>0)s.pull(d*gl.cmpx)});
+for(const k of['pointerup','pointercancel'])addEventListener(k,e=>pt.delete(e.pointerId));
+$('go').onclick=$('again').onclick=start;
+$('mute').onclick=()=>{const m=$('mute').getAttribute('aria-pressed')!=='true';$('mute').setAttribute('aria-pressed',m);$('mute').textContent=m?'音を出す':'音を消す';SND.mute(m)};
+addEventListener('contextmenu',e=>e.preventDefault());document.addEventListener('visibilitychange',()=>SND.pause(document.hidden));SND.now=()=>T;
+window.__g={frame,start,gl,auto:true,get s(){return s},get mode(){return mode},get T(){return T},get line(){return line.length},get guests(){return guests},get now(){return now}};
+let p0=0;(function loop(t){if(__g.auto&&t)frame(Math.min(.05,(t-p0)/1000||.016));p0=t;requestAnimationFrame(loop)})(0);
+})();
+</script></body></html>
