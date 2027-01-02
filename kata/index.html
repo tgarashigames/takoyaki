@@ -1,9 +1,19 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
+<script async src="/lib/tg-ga.js"></script>
 <title>電球を替えるので、肩をお借りします</title>
 <meta name="claude:search" content="スマホで遊ぶ短い3Dゲーム。切れた電球を替えるために、肩車で1人ずつ積む。揺れる塔が電球のひもの真下に来た瞬間にタップして乗せる。乗るたびに天井が遠くなるので終わりがなく、くずれたときの高さが記録。全員しゃべる。A deadpan, fully voiced, realistic endless timing game about stacking people on shoulders to change a light bulb.">
 <meta name="description" content="電球を替えるので、肩をお借りします は、肩車で1人ずつ積んで、切れた電球に手をのばすゲーム。乗るたびに天井が遠くなる。記録は高さ。">
-<meta name="robots" content="noindex">
+<meta property="og:title" content="電球を替えるので、肩をお借りします｜とうがらしGAMES">
+<meta property="og:description" content="肩車で、1人ずつ積みます。乗るたびに、天井が遠くなります。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://tgarashigames.com/kata/">
+<meta property="og:site_name" content="とうがらしGAMES">
+<meta property="og:image" content="https://tgarashigames.com/img/og/kata.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@tgarashigames">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#3a2415">
 <style>
@@ -23,8 +33,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #stamp b{display:block;font-size:44px;line-height:1.1;font-weight:800;font-variant-numeric:tabular-nums}#stamp span{display:block;margin-top:4px;font-size:18px;font-weight:800}
 #stamp.in b{animation:st .2s cubic-bezier(.2,1.6,.4,1)}@keyframes st{from{transform:scale(1.4);opacity:0}}#stamp.p b{color:#ffd23f}#stamp.o b{color:#ffab94}
 #top{position:absolute;inset:0}
-#top h1{position:absolute;left:0;right:0;top:0;margin:0;background:#3a2415f2;font-size:min(40px,10.4vw,6.5vh);line-height:1.26;font-weight:800;padding:60px 20px 16px}#top h1 small{display:block;font-size:.56em;font-weight:700;color:#f3dfc3}
-#top .row{position:absolute;left:0;right:0;bottom:78px;display:flex;flex-direction:column;align-items:center;gap:14px}#acts .sub button{border:0;border-radius:22px;height:44px;padding:0 20px;background:#fffffff2;color:#3a2415;font-family:inherit;font-weight:700;font-size:15px;line-height:1}
+#top h1{position:absolute;left:0;right:0;top:0;margin:0;background:#3a2415f2;font-size:min(40px,10.4vw,6.5vh);line-height:1.26;font-weight:800;padding:60px 20px 16px}html[lang=en] button.go{font-size:22px}html[lang=en] #top h1{font-size:min(36px,9.4vw,6vh)}#top h1 small{display:block;font-size:.56em;font-weight:700;color:#f3dfc3}
+#top .row{position:absolute;left:0;right:0;bottom:78px;display:flex;flex-direction:column;align-items:center;gap:14px}#top .row button:not(.go),#acts .sub button{border:0;border-radius:22px;height:44px;padding:0 20px;background:#fffffff2;color:#3a2415;font-family:inherit;font-weight:700;font-size:15px;line-height:1}
 #top p{position:absolute;left:0;right:0;bottom:0;margin:0;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#000b;font-size:12px;line-height:1.55;text-align:center}
 button.go{border:0;border-radius:10px;background:#ffd23f;color:#16181d;font-family:inherit;font-weight:800;font-size:25px;line-height:1;padding:20px 0;width:230px;box-shadow:0 5px 0 #a88400}button.go:active{transform:translateY(3px);box-shadow:0 2px 0 #a88400}button.go:disabled{background:#d8d6cc;box-shadow:0 5px 0 #8a897f;font-size:18px;padding:23px 0}
 #res{position:absolute;left:0;right:0;top:0;background:#3a2415f2;padding:56px 20px 12px}#res p{margin:0;font-size:17px;font-weight:700;line-height:1.5}#res b{display:block;font-size:72px;line-height:1.08;font-weight:800;color:#ffd23f;letter-spacing:-.03em;font-variant-numeric:tabular-nums}#res b small{font-size:34px;margin-left:5px}
@@ -38,18 +48,18 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 <div id="stamp" class="hide"><b></b><span></span></div>
 <div id="hint" class="hide"><span>頭が、赤いひもの真下に来たら、</span><br><span>タップで、乗せる。</span></div>
 <div id="res" class="hide"><p id="rn"></p><b id="rl"></b><p id="rb"></p></div>
-<div id="bot"><div id="cap" class="hide"><b></b><p></p></div><div id="acts" class="hide"><button id="again" class="go">もう一度、借りる</button><div class="sub"><button id="share">Xにシェア</button></div></div></div>
+<div id="bot"><div id="cap" class="hide"><b></b><p></p></div><div id="acts" class="hide"><button id="again" class="go">もう一度、借りる</button><div class="sub"><button id="share">Xにシェア</button><button id="rank">ランキング</button></div></div></div>
 <div id="top"><h1><small>電球を替えるので、</small>肩をお借りします</h1><div class="row"><button id="go" class="go" disabled>準備中</button></div>
 <p><span>声が出ます</span>　VOICEVOX：玄野武宏・雀松朱司・春日部つむぎ・四国めたん・中部つるぎ・波音リツ・白上虎太郎・剣崎雌雄・青山龍星・ちび式じい</p></div>
 <button id="mute" aria-pressed="false">音を消す</button><div id="fade"></div>
 </div>
-<script src="../lib/tg-record.js" data-home="tl" data-home-mini="10,68"></script><script src="../lib/tg-lang.js"></script>
+<script src="../lib/tg-record.js" data-rank="#top .row" data-home="tl" data-home-mini="10,68"></script><script src="../lib/tg-lang.js"></script><script src="lang.js"></script>
 <script src="voice.js"></script><script src="sim.js"></script><script src="snd.js"></script><script src="gl.js"></script>
 <script>
 (()=>{'use strict';
 const J=TGL.t,$=i=>document.getElementById(i),box=$('box'),gl=GL.make($('c'),window.CAST),show=(i,v)=>$(i).classList.toggle('hide',!v),cl=(x,a=0,b=1)=>x<a?a:x>b?b:x,mix=(a,b,t)=>a+(b-a)*t,ss=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)},R=Math.random;
 const NAME={kaisha:'いちばん下の人',murasaki:'紫の人',momo:'ももいろの人',parka:'パーカーの人',beige:'ベージュの人',naka:'部長',musubi:'髪を結んだ人',jersey:'ジャージの人',hishi:'ひし形の人',jii:'おじいさん',mensetsu:'面接の人'},ids=Object.keys(NAME).slice(1),FIRST=['mensetsu','hishi'];
-const rec=TG.game('kata',{title:'電球を替えるので、肩をお借りします',auto:false,format:a=>a==null?'―':a.toFixed(2)+'m'});
+const rec=TG.game('kata',{title:J`電球を替えるので、肩をお借りします`,tags:TGL.tags('어깨좀빌리겠습니다','MayIBorrowYourShoulders'),rank:a=>Math.round(a*100),unrank:r=>r/100,format:a=>a==null?'―':a.toFixed(2)+'m'});   // 1センチきざみの高さ。高いほど上
 TG.ui.next&&TG.ui.next(rec,$('acts'));
 let T=0,mode='load',phase='',pt=0,g=null,seq=[],cb=null,jobs=[],line=[],busy=0,now=null,ceil=2.95,ceilTo=2.95,shown=0,fly=null,flew=0,reach=0,pn=0,heard={},bowP=0,bowT=9,quiet=0,crk=0,stT=0,pic=null,climbT=0;
 const later=(d,f)=>jobs.push([T+d,f]);
@@ -61,13 +71,12 @@ let chorus=-9;function cap(a,b,blue){const c=$('cap');show('cap',1);c.className=
 function voice(){if(now&&T>=now.end+.3&&!line.length){now=null;show('cap',0)}if(T<busy||!line.length)return;const[key,id,k,f]=line.shift(),x=VOICE[id][k]?k:pick(id,k),v=VOICE[id][x];SND.say(id,x);busy=T+v[1]+.14;quiet=0;now={key,t:T,end:T+v[1],m:v[3]};cap(key===-2?J`天井の人`:key===-3?J`通りがかりの人`:key&&id==='kaisha'?J`上に来た人（電話中）`:J(NAME[id])+(id==='kaisha'?J`（電話中）`:''),J(v[2]),id==='kaisha');if(f)f()}
 const lips=()=>{const o={};if(now&&T<now.end){const i=(T-now.t)*20,a=+now.m[i|0]||0,b=+now.m[(i|0)+1]||0;o[now.key]=cl(mix(a,b,i%1)/5)}if(T-chorus<1.5)for(let i=0;i<g.s.length;i++)o[i]=.35+.35*Math.sin(T*24+i);return o};
 /* めずらしいこと（レア）。1回の遊びに多くて1つ。段ごとの出やすさは TIER（1回遊ぶごと）。出る前にくずれたら、次の回へ持ちこす。
-   #rare-1〜10 を付けて開くと、かならず出る（確かめ用。公開の前に消す）
    0 脚立ごと乗る 1 電話の相手が本人 2 全員おじいさん｜3 電球がつく 4 天井が来る 5 全員電話中｜6 替えてくれた人 7 大きいおじいさん｜8 逆さの塔 9 下の人が外へ出る */
 const TIER=[[1/10000,[8,9]],[1/1000,[6,7]],[1/100,[3,4,5]],[1/4,[0,1,2]]],EV=[3,4,5,6,8,9],NEED={0:'hishi',2:'jii',6:'naka',7:'jii'};
 let rare=-1,rareAt=0,rareOn=0,lit=0,ev=null,hat=0,side=null,inv=null,gone=0,walk=0,photo=null,litStay=0;
 const sto=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){return null}};
 function roll(z){const last=+(sto('kata-last')??-1);for(const[p,l]of TIER){if((z-=p)<0){const a=l.filter(x=>x!==last);return a[R()*a.length|0]}}return -1}
-function deal(){rareOn=0;lit=hat=gone=walk=litStay=0;ev=side=inv=photo=null;const m=/^#rare-(\d+)$/.exec(location.hash),q=sto('kata-next');rare=m?Math.min(9,m[1]-1):q!=null&&q!==''?+q:roll(R());if(!m&&rare>=0&&rare<3&&!rec.plays)rare=-1;rareAt=rare<0?99:rare<3?3+(R()*3|0):2+(R()*2|0);if(m)rareAt=rare<3?3:2;if(rare>=0&&!m)sto('kata-next',rare)}
+function deal(){rareOn=0;lit=hat=gone=walk=litStay=0;ev=side=inv=photo=null;const q=sto('kata-next');rare=q!=null&&q!==''?+q:roll(R());if(rare>=0&&rare<3&&!rec.plays)rare=-1;rareAt=rare<0?99:rare<3?3+(R()*3|0):2+(R()*2|0);if(rare>=0)sto('kata-next',rare)}
 function met(){if(rareOn)return;rareOn=1;sto('kata-next',null);sto('kata-last',rare)}
 /* 止めて見せるもの。t が進むあいだ、塔は揺れない */
 function startEv(){met();ev={k:rare,t:0,h:g.height()};line.length=0;cb=null;if(rare===4){ceilTo=ev.h+.33}else if(rare===8)ceilTo=ev.h+4.2;else if(rare===3||rare===6)ceilTo=ev.h+(rare===3?.72:.95);else ceilTo=ev.h+1}
@@ -149,7 +158,7 @@ function card(){const c=document.createElement('canvas'),x=c.getContext('2d');c.
  t(J`電球を替えるので、`,120,44,700,'#f3dfc3');t(J`肩をお借りします`,185,58,800,'#fff');t(fin.toFixed(2)+'m',385,170,800,'#ffd23f');t(J`${finN}人で肩車`,465,48,700,'#fff');t(said(),590,42,700,'#f3dfc3');return c}
 function size(){gl.size(box.clientWidth,box.clientHeight,Math.min(2,window.devicePixelRatio||1))}addEventListener('resize',size);size();
 $('go').onclick=$('again').onclick=()=>{SND.unlock();start()};
-$('share').onclick=()=>rec.share(J`電球を替えるために${finN}人で肩車して、${fin.toFixed(2)}mまで行きました。`+said(),{image:card()});
+$('share').onclick=()=>rec.share(J`電球を替えるために${finN}人で肩車して、${fin.toFixed(2)}mまで行きました。`+said(),{image:card()});$('rank').onclick=()=>TG.ui.ranking(rec);
 $('mute').onclick=()=>{const m=$('mute').getAttribute('aria-pressed')!=='true';$('mute').setAttribute('aria-pressed',m);$('mute').textContent=m?J`音を出す`:J`音を消す`;SND.mute(m)};
 $('mute').style.top=$('top').querySelector('h1').offsetHeight+10+'px';
 box.addEventListener('pointerdown',e=>{if(e.target.closest('button,a'))return;SND.unlock();tap()});
