@@ -72,7 +72,23 @@ window.TG_GAMES = [
    hook:'泡だらけの手を洗っていると、袖が落ちてくる。さわれないので、あごとひじで上げ直す。手を上げると、水が袖へ流れてくる。',
    tags:['こする','ギリギリ']}]},
 
- {id:'tsumete', big:['もう一歩ずつ、','お詰めください'], lead:'50人の列を後ろから押して、45秒で何センチまで詰められるか。', title:'もう一歩ずつ、お詰めください', url:'tsumete/', live:true, added:'2027-01-01', mark:'詰', color:'#1d2b4f', icon:'img/icon-tsumete.webp', short:'50人の列を押す', clip:true,
+ {id:'kata', big:['電球を替えるので、','肩をお借りします'], lead:'肩車で1人ずつ積んで、切れた電球に手をのばす。', title:'電球を替えるので、肩をお借りします', url:'kata/', live:true, added:'2027-01-03', mark:'肩', color:'#3a2415', icon:'img/icon-kata.webp', short:'肩車で1人ずつ積む', clip:true,
+  hook:'切れた電球を替えるために、肩車で1人ずつ積む。頭が赤いひもの真下に来たら、タップで乗せる。乗るたびに、天井が遠くなる。くずれたときの高さが記録。全員しゃべる。',
+  tags:['タイミング','積む']},
+
+ {id:'hijouguchi', big:['非常口の人、','足が下がっています'], lead:'点検が来る直前に、非常口の人の足を、元の角度へ戻す。', title:'非常口の人、足が下がっています', url:'hijouguchi/', live:true, added:'2027-01-02', mark:'非', color:'#00804a', icon:'img/icon-hijouguchi.webp', short:'足を元の角度へ', clip:true,
+  hook:'非常口の看板の中の人は、勤務中。点検の人が明かりを向ける直前に、下がってきた足と手を引き上げて、指をはなす。全員しゃべる。',
+  tags:['タイミング','引っぱる']},
+
+ {id:'ukanaide', big:['会議中は','浮かないで','ください'], lead:'浮いていく社員12人を、天井につく直前に座らせる。', title:'会議中は浮かないでください', url:'ukanaide/', live:true, added:'2027-01-02', mark:'浮', color:'#b3160f', icon:'img/icon-ukanaide.webp', short:'天井の直前で座らせる', clip:true,
+  hook:'会議中に、社員12人が次々と浮く。天井につく直前にタップして、座らせる。ぎりぎりほど点が高い。下の階で止めそこねると、上の階の床から頭が出る。全員しゃべる。',
+  tags:['タイミング','ギリギリ']},
+
+ {id:'jidoudoor', big:['自動ドアは','自動です'], lead:'客の鼻がガラスにつく直前に、手で開ける。自動なので。', title:'自動ドアは自動です', url:'jidoudoor/', live:true, added:'2027-01-02', mark:'自', color:'#0b5c3e', icon:'img/icon-jidoudoor.webp', short:'鼻先で、手で開ける', clip:true,
+  hook:'自動ドアの中の人になって、客の鼻がガラスにつく直前に、手で開ける。6人の鼻先まで、平均何センチ？ 客も中の人も、全員しゃべる。',
+  tags:['タイミング','ギリギリ']},
+
+ {id:'tsumete', big:['もう一歩ずつ、','お詰めください'], lead:'50人の列を後ろから押して、45秒で何センチまで詰められるか。', title:'もう一歩ずつ、お詰めください', url:'tsumete/', live:true, added:'2027-01-01', mark:'詰', color:'#1f3a30', icon:'img/icon-tsumete.webp', short:'50人の列を押す', clip:true,
   hook:'50人の列を、後ろから押す。長押しで詰めて、はなすとみんなが息をする。45秒で何センチまで短くできるか。並んでいる人は、全員しゃべる。',
   tags:['長押し','ギリギリ']},
 

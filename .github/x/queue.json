@@ -1551,115 +1551,163 @@
   {
    "id": "s-26",
    "only": "2027-01-02 13:00",
-   "text": "氷を落とさないで、最後のひと口を飲みきるゲームを作りました。\n\n傾けすぎると、顔が冷たいです。\n\ntgarashigames.com/koori/\n\n#個人開発 #個人開発者と繋がりたい",
-   "media": "img/play/koori.mp4"
+   "text": "裏地を噛んだファスナーを外すゲームを作りました。\n\n無理に引っぱると、もっと噛みます。\n\ntgarashigames.com/zipper/\n\n#個人開発 #個人開発者と繋がりたい",
+   "media": "img/play/x-zipper.mp4"
   },
   {
-   "id": "s-27",
+   "id": "s-35",
+   "only": "2027-01-03 21:00",
+   "text": "50人の列を、後ろから押して詰めるゲームを作りました。\n\n25メートルの列が、28センチになりました。\n\ntgarashigames.com/tsumete/\n\n#個人開発 #個人開発者と繋がりたい",
+   "media": "img/play/x-tsumete.mp4"
+  },
+  {
+   "id": "s-17",
    "only": "2027-01-04 13:00",
-   "text": "手を洗ってると袖が落ちてくるので、あごで上げるゲームを作りました。\n\nほっとくと、袖がびしょびしょになります。\n\ntgarashigames.com/sode/\n\n#個人開発 #個人開発者と繋がりたい",
-   "media": "img/play/sode.mp4"
+   "text": "こたつから出ないで、足だけでリモコンを取るゲームを作りました。\n\n足がつると負けです。\n\ntgarashigames.com/kotatsu/\n\n#個人開発 #個人開発者と繋がりたい",
+   "media": "img/play/kotatsu.mp4"
+  },
+  {
+   "id": "s-31",
+   "only": "2027-01-05 21:00",
+   "text": "非常口の人の足を、元の角度に戻すゲームを作りました。\n\nずっとあの姿勢なので、だんだん下がってきます。\n\ntgarashigames.com/hijouguchi/\n\n#個人開発 #個人開発者と繋がりたい",
+   "media": "img/play/x-hijouguchi.mp4"
+  },
+  {
+   "id": "s-32",
+   "only": "2027-01-06 13:00",
+   "text": "サインの途中で、ペンのインクが切れるゲームを作りました。\n\n配達の人が、ずっと待ってます。\n\ntgarashigames.com/pen/\n\n#個人開発 #個人開発者と繋がりたい",
+   "media": "img/play/x-pen.mp4"
+  },
+  {
+   "id": "s-33",
+   "only": "2027-01-07 21:00",
+   "text": "会議中に浮いていく社員を、座らせるゲームを作りました。\n\nほっとくと、天井に刺さります。\n\ntgarashigames.com/ukanaide/\n\n#個人開発 #個人開発者と繋がりたい",
+   "media": "img/play/x-ukanaide.mp4"
+  },
+  {
+   "id": "s-34",
+   "only": "2027-01-08 13:00",
+   "text": "コートのもう片方の袖が見つからないゲームを作りました。\n\n無理に腕を回すと、肩が痛くなります。\n\ntgarashigames.com/katasode/\n\n#個人開発 #個人開発者と繋がりたい",
+   "media": "img/play/x-katasode.mp4"
+  },
+  {
+   "id": "s-29",
+   "only": "2027-01-09 21:00",
+   "text": "自動ドアを、中から手で開けるゲームを作りました。\n\nお客さんの鼻がつく直前まで、開けません。\n\ntgarashigames.com/jidoudoor/\n\n#個人開発 #個人開発者と繋がりたい",
+   "media": "img/play/x-jidoudoor.mp4"
+  },
+  {
+   "id": "s-36",
+   "only": "2027-01-10 13:00",
+   "text": "カバーの中でぐちゃぐちゃになった布団を、直すゲームを作りました。\n\n急ぐと、さっき入れた角が抜けます。\n\ntgarashigames.com/futon/\n\n#個人開発 #個人開発者と繋がりたい",
+   "media": "img/play/x-futon.mp4"
   },
   {
    "id": "s-19",
-   "only": "2027-01-03 21:00",
+   "only": "2027-01-11 21:00",
    "text": "랩 끝을 찾는 게임을 만들었습니다.\n\n집에서도 할 수 있습니다.\n\ntgarashigames.com/wrap/\n\n#인디게임 #1인개발",
    "media": "img/play/wrap.mp4"
   },
   {
-   "id": "s-20",
-   "only": "2027-01-18 13:00",
-   "text": "地味に困ることだけ集めたページを作りました。\n\nラップの端が消えたり、お札が戻ってきたりします。\n\ntgarashigames.com/real/\n\n#個人開発 #個人開発者と繋がりたい",
-   "media": "img/play/real.mp4"
+   "id": "s-27",
+   "only": "2027-01-12 13:00",
+   "text": "手を洗ってると袖が落ちてくるので、あごで上げるゲームを作りました。\n\nほっとくと、袖がびしょびしょになります。\n\ntgarashigames.com/sode/\n\n#個人開発 #個人開発者と繋がりたい",
+   "media": "img/play/sode.mp4"
   },
   {
    "id": "s-18",
-   "only": "2027-01-05 21:00",
+   "only": "2027-01-13 21:00",
    "text": "お札を入れても入れても戻ってくるゲームを作りました。\n\n自販機でもできます。\n\ntgarashigames.com/osatsu/\n\n#個人開発 #個人開発者と繋がりたい",
    "media": "img/play/osatsu.mp4"
   },
   {
    "id": "s-28",
-   "only": "2027-01-06 13:00",
+   "only": "2027-01-14 13:00",
    "text": "たこ焼きを12個いっぺんに焼くゲームを作りました。\n\n60秒で閉店します。\n\ntgarashigames.com/takoyaki/\n\n#個人開発 #個人開発者と繋がりたい",
    "media": "img/play/takoyaki.mp4"
   },
   {
    "id": "s-12",
    "text": "じゃんけんに負けた人が、ルール追加できるゲームを作りました\nマジでこれみんなでやんない？レート戦もあるよ\n\ntgarashigames.com/janken/\n\n#個人開発 #個人開発者と繋がりたい",
-   "only": "2027-01-07 21:00",
+   "only": "2027-01-15 21:00",
    "media": "img/play/janken.mp4"
   },
   {
-   "id": "s-17",
-   "only": "2027-01-08 13:00",
-   "text": "こたつから出ないで、足だけでリモコンを取るゲームを作りました。\n\n足がつると負けです。\n\ntgarashigames.com/kotatsu/\n\n#個人開発 #個人開発者と繋がりたい",
-   "media": "img/play/kotatsu.mp4"
+   "id": "s-30",
+   "only": "2027-01-16 13:00",
+   "text": "氷を落とさないで、最後のひと口を飲みきるゲームを作りました。\n\n傾けすぎると、顔が冷たいです。\n\ntgarashigames.com/koori/\n\n#個人開発 #個人開発者と繋がりたい",
+   "media": "img/play/koori.mp4"
   },
   {
    "id": "s-22",
-   "only": "2027-01-09 21:00",
+   "only": "2027-01-17 21:00",
    "text": "くたびれたお札5枚、15.08秒で自販機に入れきった人がいます。\n\nこれ抜ける人いる？\n\ntgarashigames.com/osatsu/\n\n#個人開発 #個人開発者と繋がりたい",
    "media": "img/play/osatsu.mp4"
   },
   {
    "id": "s-24",
-   "only": "2027-01-10 13:00",
+   "only": "2027-01-18 13:00",
    "text": "描いた形がそのまま風船になって飛んでいくゲームを作りました。\n\n1000mまで上がると、月に着きます。\n\ntgarashigames.com/fusen/\n\n#個人開発 #個人開発者と繋がりたい",
    "media": "img/play/fusen.mp4"
   },
   {
    "id": "s-25",
-   "only": "2027-01-11 21:00",
+   "only": "2027-01-19 21:00",
    "text": "行列を描くゲームで、1123人並ばせた人がいます。\n\nこれ抜ける人いる？\n\ntgarashigames.com/saikoubi/\n\n#個人開発 #個人開発者と繋がりたい",
    "media": "img/play/saikoubi.mp4"
   },
   {
    "id": "s-10",
    "text": "閉じた広告を見返せる図鑑を作りました。\n\n36種類あります。\n\ntgarashigames.com/batsu/\n\n#個人開発 #個人開発者と繋がりたい",
-   "only": "2027-01-12 13:00",
+   "only": "2027-01-20 13:00",
    "media": "img/play/batsu.mp4"
   },
   {
    "id": "s-04",
    "text": "株価のグラフの上を走るゲームを作りました。\n\n途中で社長が逃げます。\n\ntgarashigames.com/chartsurf/\n\n#個人開発 #個人開発者と繋がりたい",
-   "only": "2027-01-13 21:00",
+   "only": "2027-01-21 21:00",
    "media": "img/play/chartsurf.mp4"
   },
   {
    "id": "s-14",
    "text": "瓶の中に、いまいる部屋が入っている脱出ゲームを作りました。\n\n自分も入っています。\n\ntgarashigames.com/bottle/\n\n#個人開発 #個人開発者と繋がりたい",
-   "only": "2027-01-14 13:00",
+   "only": "2027-01-22 13:00",
    "media": "img/play/bottle.mp4"
   },
   {
    "id": "s-16",
    "text": "あかって青い字で書いてある金魚すくいを作りました。\n\nまちがえると、京都弁で怒られます。\n\ntgarashigames.com/kingyo/\n\n#個人開発 #個人開発者と繋がりたい",
-   "only": "2027-01-15 21:00",
+   "only": "2027-01-23 21:00",
    "media": "img/play/kingyo.mp4"
   },
   {
    "id": "s-15",
    "text": "屋台の人の方言が全員ちがうお祭りを作りました。\n\nたこ焼きが大阪で、金魚が京都です。\n\ntgarashigames.com/matsuri/\n\n#個人開発 #個人開発者と繋がりたい",
-   "only": "2027-01-16 13:00",
+   "only": "2027-01-24 13:00",
    "media": "img/play/matsuri.mp4"
   },
   {
    "id": "s-07",
    "text": "脱出ゲームだけ集めたページを作りました。\n\ntgarashigames.com/dasshutsu/\n\n#個人開発 #個人開発者と繋がりたい",
-   "only": "2027-01-17 21:00",
+   "only": "2027-01-25 21:00",
    "media": "img/play/dasshutsu.mp4"
   },
   {
+   "id": "s-20",
+   "only": "2027-01-26 13:00",
+   "text": "地味に困ることだけ集めたページを作りました。\n\nラップの端が消えたり、お札が戻ってきたりします。\n\ntgarashigames.com/real/\n\n#個人開発 #個人開発者と繋がりたい",
+   "media": "img/play/real.mp4"
+  },
+  {
    "id": "s-23",
-   "only": "2027-01-19 21:00",
+   "only": "2027-01-27 21:00",
    "text": "こたつのリモコン、足だけで4.0秒で取った人がいます。\n\nどうやってんの\n\ntgarashigames.com/kotatsu/\n\n#個人開発 #個人開発者と繋がりたい",
    "media": "img/play/kotatsu.mp4"
   },
   {
    "id": "s-08",
    "text": "サボってる園長を撮ると、園長の給料が3万円減るゲームを作りました。\n\n珍しいサボり方だと、7万円減ります。\n\ntgarashigames.com/kanransha/\n\n#個人開発 #個人開発者と繋がりたい",
-   "only": "2027-01-20 13:00",
+   "only": "2027-01-28 13:00",
    "media": "img/play/kanransha.mp4"
   }
  ]

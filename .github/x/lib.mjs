@@ -108,6 +108,7 @@ export function pickExtra(slot, posts, asks, sent, log, cfg) {
   if (timed) return timed;
   const intro = slot.kind === 'ask' && (ready.find(a => a.only) || ready[0]);
   if (intro) return intro;
+  if (cfg.introOnly) return null;
   const src = pickQuote(introOk(slot.day, null, posts, asks, log, cfg) ? sent : sent.filter(p => !p.game), log, slot.at, cfg);
   return src && { kind: 'quote', of: src.id, text: src.qt, src };
 }
@@ -141,7 +142,7 @@ export function schedulePage(posts, log, scheduled, now, cfg, asks = []) {
   const taken = new Set(log.posts.map(p => p.slot));
   const plan = { posts: [...log.posts], quotes: [...(log.quotes || [])], failed: log.failed };
   const later = [];
-  for (const slot of nextSlots(now, { ...cfg, lookaheadDays: 60 })) {
+  for (const slot of cfg.introOnly ? [] : nextSlots(now, { ...cfg, lookaheadDays: 60 })) {
     if (taken.has(slot.key) || !isFree(slot.at, times, cfg)) continue;
     const item = pickNext(posts, plan, slot, asks, cfg);
     if (!item) break;
@@ -150,7 +151,7 @@ export function schedulePage(posts, log, scheduled, now, cfg, asks = []) {
     rows.push({ at: slot.at, text: item.text, media: item.media, quoted: null });
     later.push({ id: item.id, at: slot.at, link: '予定', text: item.text, game: item.game, qt: item.game && !isVideo(item.media) ? null : item.qt });
   }
-  const last = Math.max(0, ...rows.map(r => r.at));
+  const last = cfg.introOnly ? Infinity : Math.max(0, ...rows.map(r => r.at));
   const booked = new Set(plan.quotes.map(q => q.slot));
   const sources = [...quotable(posts, log).map(p => ({ ...p, link: p.link || '予定' })), ...later];
   for (const slot of quoteSlots(now, cfg, 60)) {
