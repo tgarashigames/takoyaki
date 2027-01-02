@@ -1,4 +1,4 @@
-"""2階建ての会議室を焼く（切り口の見える、たて長の絵）。  K=1 python heya.py 階|種類|出力.png|サンプル数 ...   階 u=上 d=下 ／ 種類 plate=部屋 table=手前の机だけ（透明）
+"""2階建ての会議室を焼く（切り口の見える、たて長の絵）。  K=1 python heya.py 階|種類|出力.png|サンプル数 ...   階 u=上 d=下 ／ 種類 plate=部屋 table=手前の机だけ（透明） isu=佐藤のいすだけ nuki=佐藤のいすのない部屋
 部品（材質・箱・ろくろ・管・文字・いす）は scene.py のものを使う。カメラは原点の真上 1.5m、人は D=5m、手前 4.1m で切ってある。1m=346点（人のいる所）"""
 import os, sys, math
 # 文字は、すこし太くする
@@ -6,7 +6,7 @@ J = [a.split('|') for a in sys.argv[1:]]; sys.argv = sys.argv[:1]
 HERE = os.path.dirname(os.path.abspath(__file__)); __file__ = os.path.join(HERE, 'scene.py')
 exec(open(__file__).read().split('# ---------- 部屋')[0].replace('D, BY, CZ = 3.4, 5.0, 2.35; HALF = .975; RX = 1.34', 'D, BY, CZ = 5.0, 6.6, 2.2; HALF = 540/346; RX = 1.85'))
 exec('def chair('+open(__file__).read().split('\ndef chair(')[1].split('\ndef table(')[0])
-c.clip_start = 4.08; HX = [(i-2.5)*.52 for i in range(6)]; CUT = 4.1; ONLY = {'u': [], 'd': []}
+c.clip_start = 4.08; HX = [(i-2.5)*.52 for i in range(6)]; CUT = 4.1; ONLY = {'u': [], 'd': []}; CH = []
 text0 = text
 def text(*a, **k): o = text0(*a, **k); o.data.offset = a[4]*.022; return o
 import mathutils; wallrot = lambda x, y, z: mathutils.Matrix.Translation((x, y, z))@mathutils.Matrix.Rotation(math.pi/2, 4, 'X')
@@ -28,7 +28,8 @@ def both():
     for j in range(-6, 5): box(0, D+.52*(j-.5), CZ+.0035, 4, .024, .008, bar, .001)
     # 切り口。床の厚み
     box(0, CUT+.05, -.215, 4.4, .1, .4, con, 0)
-    [chair(x, D+.12, blk, alu) for x in HX]
+    for x in HX: CH.append(len(ROOM)); chair(x, D+.12, blk, alu)
+    CH.append(len(ROOM))
 def upper():
     # 天井裏。ダクト、つりボルト、電線
     dk = mat('dk', (.17, .165, .155), .95); bump(dk, 25, .8, .01, 8); zn = mat('zn', (.5, .52, .53), .38, Metallic=.9); bump(zn, 40, .1, .002); Z0 = 3.17
@@ -76,6 +77,9 @@ for fl, (hide, td) in {'u': (L_, TD), 'd': (U+ONLY['u'], TU)}.items():
     hz, y0, y1 = (705, 0, 1385) if fl == 'u' else (1680, 1385, 2400); c.shift_y = -(H/2-hz)/W; S.render.use_border = S.render.use_crop_to_border = True; S.render.border_min_x, S.render.border_max_x, S.render.border_min_y, S.render.border_max_y = 0, 1, 1-y1/H, 1-y0/H
     for j in J:
         if j[0] != fl: continue
-        for o in ROOM: o.visible_camera = j[1] == 'plate'
+        isu = ROOM[CH[4]:CH[5]]   # まれに浮く、佐藤のいす。isu=そのいすだけ（透明） nuki=そのいすのない部屋
+        for o in ROOM: o.visible_camera = j[1] in ('plate', 'nuki')
+        if j[1] in ('isu', 'nuki'):
+            for o in isu: o.visible_camera = j[1] == 'isu'; o.hide_render = j[1] == 'nuki'
         for o in TABLE: o.visible_camera = j[1] == 'table'
-        S.render.film_transparent = j[1] == 'table'; S.cycles.samples = int(j[3]); S.render.filepath = j[2]; bpy.ops.render.render(write_still=True); print('OK', j)
+        S.render.film_transparent = j[1] in ('table', 'isu'); S.cycles.samples = int(j[3]); S.render.filepath = j[2]; bpy.ops.render.render(write_still=True); print('OK', j)
