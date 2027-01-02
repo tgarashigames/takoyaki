@@ -2,7 +2,7 @@
 <html lang="ja"><head><meta charset="utf-8">
 <title>この橋は人でできています</title>
 <meta name="claude:search" content="スマホで遊ぶ短い3Dゲーム。谷の吊り橋に床板のかわりに並んで寝ている人の上を、タイミングよく押して渡る。ずれると、乗られた人から苦情が来る。苦情が三件で、自分が橋になる。A deadpan, fully voiced realistic 3D game about gently walking across a bridge made of people.">
-<meta name="description" content="並んで寝ている人の上を、そっと渡るゲーム。おなかがふくらみきる瞬間に押すと、そっと乗れる。ずれると苦情。全員しゃべる。">
+<meta name="description" content="並んで寝ている人の上を、そっと渡るゲーム。自分の足の影が、足あとの札に重なった瞬間に押すと、そっと乗れる。ずれると苦情。全員しゃべる。">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex"><meta name="theme-color" content="#2b3a33">
 <style>
@@ -111,7 +111,7 @@ function results(){if(mode!=='lie')return;mode='res';const n=s.i,a=s.total,m=a/M
 const hit=()=>{if(mode==='play'&&s.tap())for(const e of s.ev.splice(0))ev(e)};
 box.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;SND.unlock();hit()});
 addEventListener('keydown',e=>{if((e.code==='Space'||e.code==='Enter'||e.code==='ArrowDown')&&mode==='play'&&!e.repeat){e.preventDefault();hit()}});
-const br=p=>p.fall?0:Math.sin(T*6.283/p.per+p.ph)*.5+.5,brv=p=>Math.cos(T*6.283/p.per+p.ph)*.5*6.283/p.per,BA=.047;
+const br=p=>p.fall?0:Math.sin(T*6.283/p.per+p.ph)*.5+.5,brv=p=>Math.cos(T*6.283/p.per+p.ph)*.5*6.283/p.per,BA=.026;
 const surf=p=>p.y+p.top+br(p)*p.amp*BA*.85+(p.bump||0); // おなかの高さ
 function people(dt){const P=G.people;for(let i=0;i<P.length;i++){const p=P[i];
   const on=mode==='play'&&((foot.L.p===p.i||foot.R.p===p.i)),rest=p.press?p.press:on?.030:0;
@@ -127,10 +127,10 @@ function walk(dt){const c=G.cam;if(c.fov!==90){c.fov=90;c.updateProjectionMatrix
  if(go){s.step(dt);for(const e of s.ev.splice(0))ev(e)}
  const i=s.i,tp=who(i),sz=i?who(i-1).z:3.35,u=go?cl(s.u(),0,1.25):0,stp=sz-tp.z;
  for(const p of G.people){if(p.i<i-2&&(!p.fall||p.fall>1)){G.roll(p);hush(p);p.up=0}p.far(p.i>i+7);p.near=go&&p===tp&&u>.5;const S=p.u.uS.value,j=p.i;S.x=p.side*FX[side(j)];S.y=p.side;S.z=1;S.w=go&&p===tp?u:0}
- /* 次の人のおなかは、ぴったりの時にいちばん高くなる */
- for(const p of G.people)p.bump=go&&p===tp?.12*ss(.15,1,u)*(s.sn?1.5:1)*(1-.6*ss(1,1.3,u)):(p.bump||0)*Math.exp(-dt*7);
+ /* おなかは、息をする分だけ少し動く。合図は影 */
+ for(const p of G.people)p.bump=go&&p===tp?.012*ss(.15,1,u)*(s.sn?2:1):(p.bump||0)*Math.exp(-dt*7);
  const a=go?foot[side(i)]:null;
- if(a){if(a.fi!==i){a.fi=i;SND.suu(Math.max(.15,s.tb-s.T));a.from=[a.z,a.y];a.p=-1}const w=cl(u,0,1);/* 足は手前で待つ。先に影だけが札に届く */a.z=mix(a.from[0],tp.z+.40,ss(0,.7,w));a.y=mix(a.from[1],tp.y+tp.top-.02,ss(0,.6,w))+Math.sin(Math.min(1,w/.95)*3.1416)*.05;a.pitch=.55*Math.sin(w*3.14)*(1-w)-.12*w}
+ if(a){if(a.fi!==i){a.fi=i;a.from=[a.z,a.y];a.p=-1}const w=cl(u,0,1);/* 足は手前で待つ。先に影だけが札に届く */a.z=mix(a.from[0],tp.z+.40,ss(0,.7,w));a.y=mix(a.from[1],tp.y+tp.top-.02,ss(0,.6,w))+Math.sin(Math.min(1,w/.95)*3.1416)*.05;a.pitch=.55*Math.sin(w*3.14)*(1-w)-.12*w}
  for(const k of['L','R']){const q=foot[k];if(q.p>=0){const p=G.people[q.p%M];if(p.i===q.p&&!p.fall){q.lt=(q.lt||0)+dt;const g=surf(p)-p.dent+.004,m=Math.min(1,q.lt/.09);q.z=mix(q.z0??p.z,p.z,m);q.y=mix(q.y0??g,g,m);q.pitch=0}}}
  const tb=sz-(go?stp*(Math.min(1,u)-.5):stp*-.0)*.96;if(body==null)body=sz;body+=(tb-body)*Math.min(1,dt*11);
  const st=i?who(i-1):null,sup=st&&!st.fall?st.y+st.top:.03,bob=go?Math.cos(u*6.283)*-.018:0;eye.z=body+.30;eye.y+=(1.56+sup*.9-eye.y)*Math.min(1,dt*5);eye.x+=((side(i)==='L'?.07:-.07)-eye.x)*Math.min(1,dt*4);shake*=Math.exp(-dt*6);

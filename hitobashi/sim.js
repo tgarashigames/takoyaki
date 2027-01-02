@@ -1,7 +1,7 @@
 /* 「この橋は人でできています」の決まり（絵も音も持たない）
-   次の人のおなかが、ふくらみきる瞬間に押すと、そっと乗れる。早くても遅くても苦情。
+   自分の足の影が、次の人の足あとの札に重なった瞬間に押すと、そっと乗れる。早くても遅くても苦情。
    苦情が3件で終わり。歩くほど、次の人までの間が短くなる。
-   くしゃみの出る人は、いつもより早くふくらみきる。間に合えば、くしゃみが止まっておまけがつく。
+   くしゃみの出る人は、影がいつもより速く来る。間に合えば、くしゃみが止まっておまけがつく。
    ソフトタッチが8人つづくと、苦情が1件、取り下げになる */
 (function(root){
 'use strict';
@@ -12,7 +12,7 @@ function make(rnd){
  rnd=rnd||Math.random;
  const s={i:0,T:0,t0:0,tb:2.6,total:0,kujo:0,fallen:0,soft:0,ren:0,best:0,sn:false,ev:[],over:false};let lastS=0;
  const next=(ok,base)=>{s.i++;if(s.kujo>=3){s.over=true;s.ev.push(['end']);return}
-  s.sn=s.i===6||(s.i>6&&s.i-lastS>3&&rnd()<.13);if(s.sn)lastS=s.i;s.t0=s.T;s.tb=base+gap(s.i)*(s.sn?.74:1)+(ok?0:.55);if(s.sn)s.ev.push(['mae',s.i])};
+  s.sn=s.i===6||(s.i>6&&s.i-lastS>3&&rnd()<.13);if(s.sn)lastS=s.i;s.t0=s.T;s.tb=base+gap(s.i)*(s.sn?.62:1)+(ok?0:.55);if(s.sn)s.ev.push(['mae',s.i])};
  const miss=(r,d)=>{s.kujo++;s.ren=0;if(r==='oso'&&s.i>0){s.fallen++;s.ev.push(['fall',s.i-1])}s.ev.push(['land',s.i,0,r,d,s.sn]);next(false,s.T)};
  s.u=()=>(s.T-s.t0)/(s.tb-s.t0);                          // 0=足を上げた 1=ぴったり
  s.tap=()=>{if(s.over||s.u()<.3)return false;const d=s.T-s.tb,w=win(s.i),a=Math.abs(d);if(a>w[1]){miss(d<0?'haya':'oso',d);return true}
