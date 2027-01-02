@@ -313,15 +313,15 @@ def pack(out,dst):
         for r in range(2): o=int(24000*(.02+.045*((i*5+r*7)%11))); z[o:o+len(h)]+=h*(.5-.2*r)
     clips={k:rd(k) for k in L if k[0]!='h'}; clips['hai']=z[:int(24000*1.3)]
     T={}
-    for fi,name in enumerate(['voice','voice2']):
+    for fi,name in enumerate(['voice','voice2','voice3']):
         buf,pos=[],0
         for k,c in clips.items():
-            if (k in X)!=bool(fi): continue
+            if (2 if k[:2]=='x_' else int(k in X))!=fi: continue   # voice3 は、たまにしか出ない演出の声
             r=np.sqrt((c[np.abs(c)>.01]**2).mean()); c=np.clip(c*(.13 if k[0]!='c' else .11)/r,-.97,.97)
-            T[k]=[round(pos/24000,3),round(len(c)/24000,3),'はい……' if k=='hai' else (L[k][5] if len(L[k])>5 else L[k][0]),'' if k=='hai' else 'f' if L[k][1] in F else 'm']+([1] if fi else [])
+            T[k]=[round(pos/24000,3),round(len(c)/24000,3),'はい……' if k=='hai' else (L[k][5] if len(L[k])>5 else L[k][0]),'' if k=='hai' else 'f' if L[k][1] in F else 'm']+([fi] if fi else [])
             gap=np.zeros(int(24000*.15)); buf+=[c,gap]; pos+=len(c)+len(gap)
         x=(np.concatenate(buf)*32767).astype(np.int16); w=wave.open(f'{out}/all.wav','wb');w.setnchannels(1);w.setsampwidth(2);w.setframerate(24000);w.writeframes(x.tobytes());w.close()
         subprocess.run(['ffmpeg','-y','-loglevel','error','-i',f'{out}/all.wav','-b:a','32k',f'{dst}/{name}.mp3'],check=True); print(name,pos/24000)
-    open(f'{dst}/voice.js','w').write('/* src/voice.py が作る。名前:[始まり秒, 長さ秒, 字幕, f=女の人 m=男の人, 1=voice2.mp3 に入っている] */\nwindow.VOICE='+json.dumps(T,ensure_ascii=False,indent=0)+';\n')
+    open(f'{dst}/voice.js','w').write('/* src/voice.py が作る。名前:[始まり秒, 長さ秒, 字幕, f=女の人 m=男の人, 1=voice2.mp3 2=voice3.mp3 に入っている] */\nwindow.VOICE='+json.dumps(T,ensure_ascii=False,indent=0)+';\n')
 if __name__=='__main__':
     pack(sys.argv[1],sys.argv[2]) if len(sys.argv)>2 else main(sys.argv[1])

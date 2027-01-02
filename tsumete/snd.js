@@ -1,13 +1,15 @@
-/* 音。声は voice.mp3（基本）と voice2.mp3（追加のひとこと。遊び始めてから読む）を、voice.js の時刻で切り出して鳴らす。ほかの音はその場で作る */
+/* 音。声は voice.mp3（基本）と voice2.mp3（追加のひとこと。遊び始めてから読む）、voice3.mp3（演出の声。題名の画面で読む）を、voice.js の時刻で切り出して鳴らす。ほかの音はその場で作る */
 (function(){
 'use strict';
 const V=window.VOICE;let ac=null,master,bufs=[],raws=[],lastC=null,st=null,muted=false;const log=[];
 const S=window.SND={log,now:()=>0,dur:k=>V[k][1],text:k=>V[k][2],
- load(i=0){if(raws[i]||bufs[i])return;raws[i]=1;return fetch(['voice.mp3','voice2.mp3'][i]).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>{raws[i]=b;if(ac)dec(i)}).catch(()=>{raws[i]=0})},
+ load(i=0){if(raws[i]||bufs[i])return;raws[i]=1;return fetch(['voice.mp3','voice2.mp3','voice3.mp3'][i]).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>{raws[i]=b;if(ac)dec(i)}).catch(()=>{raws[i]=0})},
  /* もう鳴らせる声か。追加の分は、読み終わるまで選ばせない */
- has:k=>!V[k][4]||!!bufs[1]||S.all,
+ has:k=>!V[k][4]||!!bufs[V[k][4]]||S.all,
+ /* 読み終わっているか（声に戻すのは、始めたあとの数秒で間に合う） */
+ got:i=>!!bufs[i]||raws[i]instanceof ArrayBuffer||S.all,
  unlock(){if(ac){if(ac.state!=='running')ac.resume();return}
-  const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac=new A();master=ac.createGain();master.gain.value=muted?0:1;master.connect(ac.destination);ac.resume();dec(0);dec(1);strain0()},
+  const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac=new A();master=ac.createGain();master.gain.value=muted?0:1;master.connect(ac.destination);ac.resume();dec(0);dec(1);dec(2);strain0()},
  mute(m){muted=m;if(master)master.gain.value=m?0:1},
  pause(h){if(ac)h?ac.suspend():ac.resume()},
  /* 声。始めたら、かならず最後まで言わせる（途中で止めない） */

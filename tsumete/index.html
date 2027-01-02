@@ -106,7 +106,7 @@ let last3=null,creak=0;
 const RARE=[[.25,['gyaku','hiban','teiden','mina','go1']],[.01,['nagai','oshi','akeru']],[.001,['onaji','zenin','kakariren']],[.0001,['hiraku','hitori','tenjou']]];
 const XV={gyaku:'x_gy',hiban:'x_hi',nagai:'x_na',onaji:'x_on',zenin:'x_ze',kakariren:'x_re',tenjou:'x_tj'};
 let rk=null,rt=0,rn=0,rw=0,rp=null,quote='';
-function roll(){const f=window.__g&&window.__g.rare;rk=null;if(f)rk=f;else if(SND.has('x_on1')){let u=Math.random();for(const[p,a]of RARE.slice().reverse()){if(u<p){rk=a[Math.random()*a.length|0];break}u-=p}}
+function roll(){const f=window.__g&&window.__g.rare;rk=null;if(f)rk=f;else if(SND.got(2)){let u=Math.random();for(const[p,a]of RARE.slice().reverse()){if(u<p){rk=a[Math.random()*a.length|0];break}u-=p}}
  rt=rn=0;rw=f?4:9+Math.random()*12;quote='';rp=gl.rare(rk)||null}
 /* 演出のせりふ。最初の1つのところで、写真をとる */
 function xsay(k,p='near',first){put1(1,k,p,p===null?0:1,9,()=>{if(first&&!RARE[0][1].includes(rk))later(.7,()=>{quote=J(SND.text(k));snap=2})})}
@@ -166,7 +166,7 @@ function tick(dt){T+=dt;rare(dt);
 function size(){gl.size(box.clientWidth,box.clientHeight,Math.min(2,window.devicePixelRatio||1))}
 addEventListener('resize',()=>{size();panel(mode==='top'?'top':$('res').classList.contains('hide')?'hud':'res')});size();panel('top');
 /* 人の形と絵を読み終えてから始める。だめだったら、押したときに読み直す */
-let bad=false;gl.ready.catch(()=>bad=true);
+let bad=false;gl.ready.then(()=>SND.load(2),()=>bad=true);
 $('go').onclick=$('again').onclick=()=>{SND.unlock();if(bad)return location.reload();if(gl.ok)return start();$('go').disabled=true;gl.ready.then(()=>{$('go').disabled=false;start()},()=>$('go').disabled=false)};
 $('mute').onclick=()=>{const m=$('mute').getAttribute('aria-pressed')!=='true';$('mute').setAttribute('aria-pressed',m);$('mute').textContent=m?J`音を出す`:J`音を消す`;SND.mute(m)};
 box.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;SND.unlock();down()});

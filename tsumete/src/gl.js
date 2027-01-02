@@ -125,9 +125,9 @@ export function make(cv,base=''){
   ps.push({g,c,n,f,f0:f,i,ty:1,sg:1,h:R(.95,1.035),w:1,thr:rng(),ph:R(0,6.28),side:R(-.035,.035),yaw:0,pk:0,op:0,sr:0,nod:0,st:'q',t:0,top:n?TOP[(i*5+(rng()*3|0))%12]:null,bot:n&&!SKIRT[CAST[c]]?pick(BOT):null})}
  const S0={g:new Object3D(),yaw:0,pk:0,op:0,sr:0,nod:0,ln:0};let im=null,sm=null,hz=[-.6,-.73];
  const ready=load(base).then(C=>{const cc=new Color();im=CAST.map((k,i)=>{const c=C.find(x=>x.n===k),mine=ps.filter(p=>p.c===i),o=bodies(c,i===JI?N:mine.length);o.n0=o.count=mine.length;if(i===JI)for(let j=mine.length;j<N;j++){cc.set(TOP[j*5%12]);o.T.setXYZ(j,cc.r,cc.g,cc.b);cc.set(BOT[j%6]);o.U.setXYZ(j,cc.r,cc.g,cc.b)}mine.forEach((p,j)=>{p.ht=c.top;for(const[a,v]of[[o.T,p.top],[o.U,p.bot]]){if(v){cc.set(v);a.setXYZ(j,cc.r,cc.g,cc.b)}else a.setXYZ(j,-1,0,0)}});sc.add(o);return o});
-  const k=C.find(x=>x.n==='kakari');hz=k.hz;sm=bodies(k,N+1,1);sm.count=1;sc.add(sm);api.ok=true});
+  const k=C.find(x=>x.n==='kakari');hz=k.hz;sm=bodies(k,N+1,1);sm.count=1;sc.add(sm);sc.traverse(o=>{if(o.isMesh&&o.frustumCulled){o.frustumCulled=false;cull.push(o)}});warm=2;api.ok=true});   // 隠れている物も一度描いて、途中で止まらないようにする
  /* たまにしか出ない演出。RK はいまの演出の名前。点数には関わらない */
- const JI=2,ZERO=new Matrix4().makeScale(0,0,0),FL=new Matrix4().makeRotationZ(Math.PI).setPosition(0,CH,0),rear=[1,2,3].map(()=>({g:new Object3D(),yaw:0,pk:0,op:0,sr:0,nod:0,sg:1,f:false,ht:1.84}));let RK=null,one=null,pusher=null,dk=0,shK=0,wide=0,sv=0,view5=null;
+ const cull=[],JI=2,ZERO=new Matrix4().makeScale(0,0,0),FL=new Matrix4().makeRotationZ(Math.PI).setPosition(0,CH,0),rear=[1,2,3].map(()=>({g:new Object3D(),yaw:0,pk:0,op:0,sr:0,nod:0,sg:1,f:false,ht:1.84}));let warm=0,RK=null,one=null,pusher=null,dk=0,shK=0,wide=0,sv=0,view5=null;
  const mat=p=>{p.g.updateMatrix();if(RK==='tenjou')p.g.matrix.premultiply(FL);return p.g.matrix};
  let q=ps.slice(),out=[],W=1,H=1,T=0,stz=25.6,cz=null,shake=0,Pw=Array(N).fill(0),dpr0=1,slow=0,lv=0,len=25,fr=0;const v=new Vector3(),la=new Vector3();
  const pickNear=()=>{const n=q.length,m=cl(Math.round(2.3/(len/n)),3,n*.55);return cl(Math.floor(n-1-R(.5,m)),0,n-1)}; // 画面に映っている人から選ぶ（列が長いうちは、うしろの数人）
@@ -138,7 +138,7 @@ export function make(cv,base=''){
   c2m.fov=cam.fov;c2m.aspect=cam.aspect;c2m.near=cam.near;c2m.far=30;c2m.updateProjectionMatrix();c2m.position.set(cam.position.x,-cam.position.y,cam.position.z);la.set(view5[3],-view5[4],view5[5]);c2m.up.set(0,-1,0);c2m.lookAt(la);c2m.updateMatrixWorld();
   U.uM.value.set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1).multiply(c2m.projectionMatrix).multiply(c2m.matrixWorldInverse);
   rd.setRenderTarget(rt);rd.render(sc,c2m);rd.setRenderTarget(null)}
- const api={cam,ps,ready,ok:false,talkers:[],quiet:false,info:()=>rd.info.render,level:()=>lv,
+ const api={cam,ps,ready,ok:false,talkers:[],quiet:false,info:()=>({p:rd.info.programs.length,t:rd.info.memory.textures,g:rd.info.memory.geometries}),level:()=>lv,
   size(w,h,dpr){W=w;H=h;dpr0=dpr;setSize();cam.aspect=w/h;cam.updateProjectionMatrix()},
   /* 重い端末では、映りこみ→解像度の順に落とす。ms は1コマにかかった時間 */
   pace(ms){if(ms>200)return;slow=slow*.97+(ms>27?1:0)*.03;if(slow>.6&&lv<3){lv++;slow=0;U.uK.value=0;setSize()}},
@@ -188,14 +188,14 @@ export function make(cv,base=''){
    // シャッターが動く間は、列のうしろから、シャッターのほうを見る
    sv+=((api.shut?1:0)-sv)*Math.min(1,dt*3);const S=sv*sv*(3-2*sv),w=(i,a)=>mix(cz[i],a,S),C=[w(0,2.15),w(1,1.75),w(2,Math.max(L,1)+3.3),w(3,-.1),w(4,1.25),w(5,-.9)];
    const jt=shake*shake*.05+(on?.03*ss(.82,1,P):0);cam.position.set(C[0],C[1]+jt*Math.sin(T*57),C[2]+jt*Math.sin(T*49));cam.lookAt(C[3],C[4],C[5]);view5=C;cam.updateMatrixWorld();
-   right.forEach(o=>o.visible=C[0]<WR-.12);
+   right.forEach(o=>o.visible=warm>0||C[0]<WR-.12);
    sun.position.set(cz[3]+1.9,6.5,cz[5]+1.5);sun.target.position.set(0,.5,cz[5]);const r=mix(7,2.6,k),sh=sun.shadow.camera;if(Math.abs(sh.right-r)>.2){sh.left=-r;sh.right=r;sh.top=r;sh.bottom=-r;sh.near=.5;sh.far=22;sh.updateProjectionMatrix()}
    // 停電、シャッター
    dk+=(api.dark-dk)*Math.min(1,dt*(api.dark?40:9));const fk=api.dark?dk:dk>.05&&Math.sin(T*70)>.2?1:dk;rd.toneMappingExposure=1.05*(1-.95*fk);tube.color.copy(tc).multiplyScalar(1-fk);
-   shK+=(api.shut-shK)*Math.min(1,dt*(api.shut>.5?1.6:3));for(const o of shut)o.position.y=o.userData.y+shK*2.4;back.forEach(o=>o.visible=api.shut>.5||shK>.15);glow.visible=shK>.004&&!back[0].visible;
+   shK+=(api.shut-shK)*Math.min(1,dt*(api.shut>.5?1.6:3));for(const o of shut)o.position.y=o.userData.y+shK*2.4;back.forEach(o=>o.visible=warm>0||api.shut>.5||shK>.15);glow.visible=warm>0||shK>.004&&!back[0].visible;
    U.uL.value=L;if(api.quiet)return;
    if(im){const same=RK==='onaji',all=RK==='zenin';im.forEach((o,i)=>{o.visible=!all&&(!same||i===JI);o.count=same?N:o.n0});sm.count=all?N+1:RK==='kakariren'?4:RK==='hiban'?2:1;
     for(const p of ps){mat(p);const st=all||(RK==='hiban'&&p===api.sp);if(one&&p!==one){if(!all)im[p.c].setMatrixAt(p.n,ZERO)}else if(st){put(sm,all?p.i+1:1,p,.1);if(!all)im[p.c].setMatrixAt(p.n,ZERO)}else if(same)put(im[JI],p.i,p);else put(im[p.c],p.n,p)}
     if(RK==='kakariren')rear.forEach((p,i)=>{mat(p);put(sm,i+1,p,S0.ln)});S0.sg=RK==='tenjou'?-1:1;mat(S0);S0.yaw*=1;put(sm,0,S0,S0.ln);for(const o of[...im,sm])for(const a of[o.instanceMatrix,o.A,o.B])a.needsUpdate=true}
-   fr++;if(U.uK.value>0){rd.shadowMap.autoUpdate=lv<2||fr%2===0;mirror()}rd.shadowMap.autoUpdate=!(U.uK.value>0)&&(lv<2||fr%2===0);rd.render(sc,cam);api.tri=rd.info.render.triangles}};
+   fr++;if(U.uK.value>0){rd.shadowMap.autoUpdate=lv<2||fr%2===0;mirror()}rd.shadowMap.autoUpdate=!(U.uK.value>0)&&(lv<2||fr%2===0);rd.render(sc,cam);if(warm&&!--warm)for(const o of cull.splice(0))o.frustumCulled=true;api.tri=rd.info.render.triangles}};
  return api}
