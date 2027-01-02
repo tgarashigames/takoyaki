@@ -37,29 +37,29 @@ const talking=id=>now&&now.who===id&&now.t<now.d-.08&&Math.sin(now.t*23)+.5*Math
 /* i=いま引く人（0はティッシュ） res[k]=k番の人の写真の結果 Q=はなしたあとの流れ cards=飛んでいく写真 bits=舞うティッシュ */
 let T=0,mode='top',i=0,S=null,ph='idle',pt=0,base=0,res=[],PH=[],cards=[],bits=[],Q=null,combo=0,best=0,flash=0,kick=0,glow=9,flip=0,gone=null,cam={z:0,y:0},fx=0,lean=0,sx=0,sy=0,pid=null,raise=0,handIn=0,said=false,rest=0,fit=false,wasOver=false;
 const id=k=>PP[k].id,vo=k=>PP[k].v||PP[k].id,good=j=>j==='just'||j==='good',count=()=>res.slice(0,N).filter(good).length,full=k=>k+1<N?D[id(k+1)].grip+.07-D[id(k)].ank-D[id(k+1)].chin+D[id(k)].chin-base:D[id(k)].chin-D[id(k)].foot+.12-base;
-/* 得点: ぴったり100点、きれい60〜90点、少しのずれは10〜50点。10人で1000点満点。時間は、全員きれいに取れた回だけ残す */
-let pts=[],clock=0,run=false,crew=[],yt=0,seen=false,REC={s:0,t:0};try{REC=Object.assign(REC,JSON.parse(localStorage.getItem('tg_tissue')||'{}'))}catch(e){}
-const point=(j,e)=>{const a=Math.abs(e);return j==='just'?100:j==='good'?Math.round(mix(90,60,ss(.012,OK,a))):j==='over'||j==='under'?Math.round(mix(50,10,cl((a-OK)/.09,0,1))):0},total=()=>pts.reduce((a,b)=>a+(b||0),0),sec=t=>t.toFixed(1);
-const keep=()=>{const s=total(),all=count()===N-1,r={ns:s>REC.s,nt:all&&(!REC.t||clock<REC.t),all};if(r.ns)REC.s=s;if(r.nt)REC.t=+clock.toFixed(2);try{localStorage.setItem('tg_tissue',JSON.stringify(REC))}catch(e){}return r};
-const board=()=>{$('pt').textContent=total();$('tm').textContent=sec(clock)},besttext=()=>REC.s?`自己ベスト ${REC.s}点`+(REC.t?`　全員きれい ${sec(REC.t)}秒`:''):'';
+/* 得点: 正確さ（1人100点まで）＋速さ（1人50点まで）で、10人で1500点満点。速さは、つかんでからはなすまで。きれいに取れた人のぶんだけ入る */
+let pts=[],spd=[],took=0,crew=[],yt=0,seen=false,REC={s:0};try{REC=Object.assign(REC,JSON.parse(localStorage.getItem('tg_tissue2')||'{}'))}catch(e){}
+const point=(j,e)=>{const a=Math.abs(e);return j==='just'?100:j==='good'?Math.round(mix(90,60,ss(.012,OK,a))):j==='over'||j==='under'?Math.round(mix(50,10,cl((a-OK)/.09,0,1))):0},sum=a=>a.reduce((p,b)=>p+(b||0),0),total=()=>sum(pts)+sum(spd),fast=()=>S&&S.nx?Math.round(50*cl(1-(took/S.full*1.5-.8)/3.2,0,1)):0;
+const keep=()=>{const s=total(),n=s>REC.s;if(n){REC.s=s;try{localStorage.setItem('tg_tissue2',JSON.stringify(REC))}catch(e){}}return n};
+const board=()=>{$('pt').textContent=total()},besttext=()=>REC.s?`自己ベスト ${REC.s}点`:'';
 const set=p=>{ph=p;pt=0},buzz=a=>{try{if(!muted)navigator.vibrate&&navigator.vibrate(a)}catch(e){}};
-const begin=()=>{$('cap').style.marginBottom='';PP=deck();pts=[];clock=0;run=false;crew=[];i=0;res=[];PH=[];cards=[];bits=[];Q=null;combo=best=0;flip=Math.random()<.5?0:1;gone=null;base=0;mode='play';$('top').classList.add('hide');$('end').classList.add('hide');$('acts').classList.add('hide');$('mute').classList.remove('hide');$('hud').classList.remove('hide');board();S=make(full(0),PP[0],PP[1],slow(0),true);raise=0;handIn=0;set('idle');say('ann','start')};
+const begin=()=>{$('cap').style.marginBottom='';PP=deck();pts=[];spd=[];took=0;crew=[];i=0;res=[];PH=[];cards=[];bits=[];Q=null;combo=best=0;flip=Math.random()<.5?0:1;gone=null;base=0;mode='play';$('top').classList.add('hide');$('end').classList.add('hide');$('acts').classList.add('hide');$('mute').classList.remove('hide');$('hud').classList.remove('hide');board();S=make(full(0),PP[0],PP[1],slow(0),true);raise=0;handIn=0;set('idle');say('ann','start')};
 let hinted='';const hint=t=>{if(t===hinted)return;hinted=t;$('hint').classList.toggle('hide',!t);if(t)$('hint').firstChild.textContent=t};
-const jd=(a,b,ok)=>{const e=$('jd');e.className=ok?'ok':'';e.innerHTML='';e.append(a);const s=document.createElement('small');s.textContent=b;e.append(s);e.getAnimations().forEach(a=>a.cancel());e.animate(ok?[{opacity:0,transform:'scale(1.9)'},{opacity:1,transform:'scale(.94)',offset:.1},{opacity:1,transform:'scale(1)',offset:.16},{opacity:1,offset:.82},{opacity:0}]:[{opacity:0,transform:'translateY(-10px)'},{opacity:1,transform:'none',offset:.12},{opacity:1,offset:.82},{opacity:0}],{duration:1500})};
+const jd=(a,b,ok)=>{const e=$('jd');e.className=ok?'ok':'';e.innerHTML='';e.append(a);const s=document.createElement('small');s.innerHTML=b;e.append(s);e.getAnimations().forEach(a=>a.cancel());e.animate(ok?[{opacity:0,transform:'scale(1.9)'},{opacity:1,transform:'scale(.94)',offset:.1},{opacity:1,transform:'scale(1)',offset:.16},{opacity:1,offset:.82},{opacity:0}]:[{opacity:0,transform:'translateY(-10px)'},{opacity:1,transform:'none',offset:.12},{opacity:1,offset:.82},{opacity:0}],{duration:1500})};
 const ready=()=>(!Q||Q.t>1.15)&&!(S&&S.low&&rest<S.low+.4);
-const grab=()=>{if(mode!=='play'||ph!=='idle'||!S||!ready())return false;set('pull');run=true;S.hold=true;S.q=S.s;S.fresh=false;said=false;fit=wasOver=false;puff(3000,.12,.15)};
+const grab=()=>{if(mode!=='play'||ph!=='idle'||!S||!ready())return false;set('pull');S.hold=true;S.q=S.s;S.fresh=false;said=false;fit=wasOver=false;puff(3000,.12,.15)};
 const release=()=>{if(ph!=='pull')return;S.hold=false;if(!S.nx){if(S.s>S.full)away();else set('idle');return}
   if(judge(S.e)==='hold'){set('idle');return}if(Math.abs(S.e)<OK){kick=.6;tone(1760,0,.09,.2)}set('settle')};
 const away=two=>{for(const a of two?[i,i+1]:[i])if(a)crew.push({k:a,t:-.9});gone={k:i,t:0,y:S.s,b0:base,st:S.st,two};puff(900,.16,.5);puff(2600,.34,.4)};
 /* はなした。引いた人はすぐ連れていかれ、次の人があわてて整えて、0.5秒後に撮る */
-const settle=()=>{const e=S.e,j=judge(e),k=i+1;away(j==='two');Q={t:0,k,j,e,shot:false};
+const settle=()=>{const e=S.e,j=judge(e),k=i+1;away(j==='two');Q={t:0,k,j,e,shot:false,v:fast()};took=0;
   if(j==='two'){say(vo(k),'o');wait={who:'ann',n:choose('ann','two'),till:T+6};i+=2;base=0}else{i++;base=j==='sink'?0:cl(e,-.2,.25);if(j==='sink')say(vo(k),'s')}
   raise=j==='two'?0:1;handIn=0;rest=0;set('idle');if(i>=N){S=null;return}
   S=make(full(i),PP[i],PP[i+1],slow(i));S.fresh=true;S.low=j==='two'||j==='sink'?1.7:0;S.from=j==='sink'?e:-.34}; /* 戻った人や、2人取られたあとの人は、少し待って顔を出す */
-const snap=()=>{const{k,j,e}=Q,ok=good(j);Q.shot=true;flash=1;shutter();res[k]=j;pts[k]=point(j,e);PH[k]=photo(k,j,e);if(k+(j==='two')>=N-1)run=false;board();for(let a=0;a<crew.length;a++)if(good(j))for(let b=0;b<5;b++)setTimeout(()=>puff(1100+Math.random()*900,.05,.1,1.2),180+b*150+Math.random()*120);cards.push({k,t:0,ok});
+const snap=()=>{const{k,j,e}=Q,ok=good(j);Q.shot=true;flash=1;shutter();res[k]=j;pts[k]=point(j,e);spd[k]=ok?Q.v:0;PH[k]=photo(k,j,e);board();for(let a=0;a<crew.length;a++)if(good(j))for(let b=0;b<5;b++)setTimeout(()=>puff(1100+Math.random()*900,.05,.1,1.2),180+b*150+Math.random()*120);cards.push({k,t:0,ok});
   if(j==='two'&&k+1<N){res[k+1]='none';PH[k+1]=photo(k+1,'none',0);cards.push({k:k+1,t:-.35,ok:false})}
   if(ok){combo++;best=Math.max(best,combo);chime(combo,j==='just');buzz(j==='just'?[25,40,60]:40);kick=1;glow=0;puff(1300,.35,.3);burst(j==='just'?16:9);say(vo(k),'g')}else{combo=0;thud();if(j==='over'||j==='under')say(vo(k),'b')}
-  const M={just:['ぴったり！','顔が、わくのまんなか'],good:['きれい！','顔が、わくに入った'],over:['出しすぎ','首まで出た'],under:['足りない','顔が出きっていない'],sink:['戻ってしまった','はなすのが早い'],two:['2人取った','はなすのがおそい']}[j];jd(M[0],ok?`+${pts[k]}点`+(combo>1?`　${combo}人つづけて`:''):M[1]+(pts[k]?`　+${pts[k]}点`:''),ok)};
+  const M={just:['ぴったり！','顔が、わくのまんなか'],good:['きれい！','顔が、わくに入った'],over:['出しすぎ','首まで出た'],under:['足りない','顔が出きっていない'],sink:['戻ってしまった','はなすのが早い'],two:['2人取った','はなすのがおそい']}[j];jd(M[0],ok?`+${pts[k]}点　速さ +${spd[k]}`+(combo>1?`<br>${combo}人つづけて`:''):M[1]+(pts[k]?`　+${pts[k]}点`:''),ok)};
 const burst=n=>{for(let a=0;a<n;a++)bits.push({x:(Math.random()-.5)*.3,y:.05,vx:(Math.random()-.5)*1.9,vy:1.7+Math.random()*1.7,r:Math.random()*6,w:(Math.random()-.5)*7,s:.09+Math.random()*.07,t:0})};
 const rise=()=>S.fresh&&S.low&&rest<S.low+.5?mix(rest<S.low-.5?mix(S.from,-.34,ss(0,.35,rest)):-.34,0,ss(S.low,S.low+.5,rest)):0;
 const hop=()=>Q&&Q.shot&&good(Q.j)&&ph==='idle'?.2*Math.sin(Math.PI*cl((Q.t-.5)/.62,0,1)):0;
@@ -68,9 +68,9 @@ const YOU=3,you=()=>{mode='you';set('you');S=null;yt=0;hint('');$('jd').getAnima
 const youStep=dt=>{const a=yt;yt+=dt;const at=t=>a<t&&yt>=t;if(at(1.25))puff(1200,.5,.25);if(at(2.15)){puff(3000,.15,.5);thud()}if(at(2.3)){puff(700,.7,.7);puff(2400,.7,.4)}
  if(at(YOU)){flash=1;shutter();PH[N]=photo(N,'just',0);res[N]='just';cards.push({k:N,t:-.02,ok:true,slow:1});chime(8,true);kick=1;glow=0;burst(16);jd('ぴったり！','あなたの写真',true);say('ann','fin',4);for(const c of crew)for(let b=0;b<6;b++)setTimeout(()=>puff(1100+Math.random()*900,.05,.1,1.2),180+b*150+Math.random()*120)}
  if(yt>YOU+2.5){seen=true;finish()}};
-const finish=()=>{if(!PH[N]){PH[N]=photo(N,'just',0);res[N]='just'}mode='end';cards=[];$('cap').style.marginBottom='72px';$('jd').getAnimations().forEach(a=>a.cancel());set('end');hint('');$('mute').classList.add('hide');$('hud').classList.add('hide');const n=count(),M=N-1,w=res.filter(j=>j==='two').length,k=keep();
+const finish=()=>{if(!PH[N]){PH[N]=photo(N,'just',0);res[N]='just'}mode='end';cards=[];$('cap').style.marginBottom='72px';$('jd').getAnimations().forEach(a=>a.cancel());set('end');hint('');$('mute').classList.add('hide');$('hud').classList.add('hide');const n=count(),M=N-1,w=res.filter(j=>j==='two').length,nw=keep();
   const c=n===M?'全員の写真が、使える':w>1?`1人ずつなのに、${w}回も2人取った`:w?'1人ずつなのに、2人取った':n>=8?'残りの人は、目をつぶっていただけ':n>=5?'半分の人は、今の写真で我慢する':n>=1?'ほとんどの人が、撮り直しを希望':'だれの写真も、使えない';
-  const nw='<em>新記録</em>',e=$('end');e.innerHTML=`<div><b>${total()}<small>点</small>${k.ns?nw:''}</b><i>${M}人中${n}人、きれいに取れた<br>${k.all?`タイム ${sec(clock)}秒 ${k.nt?nw:''}`:c}</i><u>${besttext()}${REC.t?'':'<br>全員きれいに取ると、タイムが残る'}</u></div>`;e.classList.remove('hide');e.firstChild.animate([{transform:'scale(.7)',opacity:0},{transform:'scale(1.05)',opacity:1,offset:.7},{transform:'none'}],{duration:380});if(n>4||k.ns){chime(Math.max(n,3),k.ns);burst(n*2)}
+  const e=$('end');e.innerHTML=`<div><b>${total()}<small>点</small>${nw?'<em>新記録</em>':''}</b><i>正確さ ${sum(pts)} ＋ 速さ ${sum(spd)}<br>${M}人中${n}人、きれいに取れた</i><i>${c}</i><u>${besttext()}</u></div>`;e.classList.remove('hide');e.firstChild.animate([{transform:'scale(.7)',opacity:0},{transform:'scale(1.05)',opacity:1,offset:.7},{transform:'none'}],{duration:380});if(n>4||nw){chime(Math.max(n,3),nw);burst(n*2)}
   setTimeout(()=>$('acts').classList.remove('hide'),700);say('ann',n===M?'all':'end',6)};
 
 const pos=e=>{const r=box.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
@@ -85,7 +85,7 @@ const step=dt=>{T+=dt;pt+=dt;voiceStep(dt);if(gone&&(gone.t+=dt)>1.1)gone=null;l
  for(const c of cards){const a=c.t;c.t+=dt;if(a<1.35&&c.t>=1.35&&!c.slow)c.ok?tone(1568,0,.12,.13):tone(300,0,.08,.1)}cards=cards.filter(c=>c.t<(c.slow?9:1.35));
  for(const b of bits){b.t+=dt;b.vx*=1-1.6*dt;b.vy+=(-2.6-b.vy*1.5)*dt;b.x+=(b.vx+.35*Math.sin(b.t*5+b.r))*dt;b.y+=b.vy*dt;b.r+=b.w*dt*(1-Math.min(.8,b.t*.5))}bits=bits.filter(b=>b.t<2.6&&b.y>-1.3);
  if(rubG)rubG.gain.value=S?Math.min(.22,S.v*.12):0;if(rubF&&S)rubF.frequency.value=1500+Math.min(2600,S.v*1300);
- for(const c of crew)c.t+=dt;if(mode==='you'){youStep(dt);return}if(mode!=='play')return;if(run){clock+=dt;$('tm').textContent=sec(clock)}if(Q){Q.t+=dt;if(!Q.shot&&Q.t>=.5)snap()}if(i>=N){if(!gone&&!cards.length&&(!Q||Q.shot)&&!now)you();return}if(!S)return;
+ for(const c of crew)c.t+=dt;if(mode==='you'){youStep(dt);return}if(mode!=='play')return;if(ph==='pull')took+=dt;$('tm').textContent=S&&S.nx?'速さ +'+(ph==='idle'&&Q&&Q.t<1.15?(spd[Q.k]||0):fast()):'';if(Q){Q.t+=dt;if(!Q.shot&&Q.t>=.5)snap()}if(i>=N){if(!gone&&!cards.length&&(!Q||Q.shot)&&!now)you();return}if(!S)return;
  const learn=i<2;
  if(ph==='pull'){raise=Math.min(1,raise+dt/.16);handIn=Math.min(1,handIn+dt/.16);const e=S.e;if(raise>=1&&handIn>=1){S.step(dt);
    if(S.nx&&S.e>-.5&&!S.ear){S.ear=1;pop();if(i===0||(i+flip)%2)say(vo(i+1),'r',1.2)}
@@ -171,5 +171,5 @@ const crowd=()=>{const o=PP.map((p,k)=>k).slice(1),a=o.findIndex(k=>PP[k]===MI);
  for(let n=0;n<N;n++){const k=o[n],r=n<5?0:1,c=n-r*5,d=D[id(k)],ob=!d.img.s,s=(r?.58:.53)*(id(k)==='tissue'?.72:1),px=r?(c-2.5)*.325:(c-2)*.36,py=r?-.13:.27;if(pt<.07*k)continue;const b=Math.max(0,1-(pt-.07*k)*6),ok=good(res[k]),u=(pt*1.5+n*.37)%1,up=ok&&pt>.9,j=up?Math.abs(Math.sin(u*Math.PI))*.09:0,f=ob?'u':up?'sy':'s';x.save();x.translate(px,-py-b*.25);x.globalAlpha=1-b;x.fillStyle='rgba(25,18,14,.33)';x.beginPath();x.ellipse(.01,0,.15,.03,0,0,7);x.fill();x.translate(0,-j);x.scale(s,s);img(id(k)+'_'+f,d.img[f],-d.foot-.02);x.restore()}};
 $('rec').textContent=besttext();
 let pv=0;const loop=t=>{const dt=Math.min(.05,(t-pv)/1000||0);pv=t;if(!window.HOLD){step(dt);draw()}requestAnimationFrame(loop)};requestAnimationFrame(loop);
-window.G={step,draw,get s(){return{pts,clock,yt,REC,mode,i,ph,S,res,base,raise,now,Q,n:count(),ready:ready()}},press(){pid=1;grab()},pull(v){S.q=Math.max(S.s,S.q+v)},up(){pid=null;release()},begin,id};
+window.G={step,draw,get s(){return{pts,spd,yt,REC,mode,i,ph,S,res,base,raise,now,Q,n:count(),ready:ready()}},press(){pid=1;grab()},pull(v){S.q=Math.max(S.s,S.q+v)},up(){pid=null;release()},begin,id};
 })();

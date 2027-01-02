@@ -11,7 +11,7 @@ html,body{margin:0;height:100%;background:#8d8a86;overflow:hidden;overscroll-beh
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .hide{display:none!important}
 #safe{position:absolute;top:0;width:0;height:env(safe-area-inset-top);visibility:hidden}
-#hud{position:absolute;left:14px;top:calc(74px + env(safe-area-inset-top));color:#fff;font-weight:700;font-size:14px;line-height:1.25;text-shadow:0 0 3px #14110e,0 1px 5px #14110e;pointer-events:none;font-variant-numeric:tabular-nums}#hud b{font-size:24px;font-weight:800;margin-right:2px}#hud #tm{font-size:18px}
+#hud{position:absolute;left:14px;top:calc(74px + env(safe-area-inset-top));color:#fff;font-weight:700;font-size:14px;line-height:1.25;text-shadow:0 0 3px #14110e,0 1px 5px #14110e;pointer-events:none;font-variant-numeric:tabular-nums}#hud b{font-size:24px;font-weight:800;margin-right:2px}#hud #tm{font-size:16px}
 #mute{position:absolute;right:14px;top:calc(74px + env(safe-area-inset-top));height:44px;padding:0 14px;border:0;border-radius:6px;background:#fffffff0;color:#1d2b27;font-family:inherit;font-weight:700;font-size:14px}
 #cap{position:absolute;left:0;right:0;bottom:calc(26px + env(safe-area-inset-bottom));padding:0 16px;text-align:center;pointer-events:none}
 #cap span{display:inline-block;background:#14110ed9;color:#fff;font-weight:700;font-size:19px;line-height:1.5;padding:7px 15px;border-radius:4px;text-wrap:balance;word-break:auto-phrase}
@@ -40,7 +40,7 @@ button.go:active{background:#094a3a}
 <div id="box"><canvas id="c"></canvas>
 <div id="safe"></div>
 <button id="mute" class="hide">音を消す</button>
-<div id="hud" class="hide"><b id="pt">0</b>点<br><b id="tm">0.0</b>秒</div>
+<div id="hud" class="hide"><b id="pt">0</b>点<br><span id="tm"></span></div>
 <div id="jd"></div><div id="hint" class="hide"><span></span></div><div id="cap"></div>
 <div id="end" class="hide"></div><div id="acts" class="hide"><button class="go" id="again">もう1箱</button></div>
 <div id="top"><h1>ティッシュは<br>1人ずつ<br>お取りください</h1><div class="how">引っぱって、次の顔が<br>わくに入ったら、はなす<u id="rec"></u></div><button class="go" id="go">取る</button>

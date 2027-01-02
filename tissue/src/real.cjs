@@ -3,7 +3,7 @@ const{chromium}=require('playwright'),http=require('http'),fs=require('fs'),path
 const b=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']}),p=await b.newPage({viewport:{width:360,height:640},deviceScaleFactor:1});const errs=[],bad=[];p.on('pageerror',e=>errs.push(e.message));p.on('response',r=>r.status()>=400&&bad.push(r.url()));
 await p.addInitScript(()=>{const o=AudioBufferSourceNode.prototype.start;window.ST=[];AudioBufferSourceNode.prototype.start=function(...a){if(a.length>1)ST.push(a.slice(1).map(v=>+v.toFixed(2)));return o.apply(this,a)}});
 await p.goto('http://localhost:'+srv.address().port+'/');await p.click('#go');await p.waitForTimeout(2500);
-const st=()=>p.evaluate(()=>({m:G.s.mode,i:G.s.i,ph:G.s.ph,e:G.s.S&&+G.s.S.e.toFixed(3),n:G.s.n,r:G.s.ready,res:G.s.res.join()}));const t0=Date.now();
+const st=()=>p.evaluate(()=>({m:G.s.mode,i:G.s.i,ph:G.s.ph,e:G.s.S&&+G.s.S.e.toFixed(3),n:G.s.n,v:G.s.spd.join(),r:G.s.ready,res:G.s.res.join()}));const t0=Date.now();
 for(let k=0;k<14;k++){let s=await st();if(s.m!=='play')break;while(!s.r){await p.waitForTimeout(60);s=await st()}let y=600,i0=s.i;await p.mouse.move(180,y);await p.mouse.down();for(let j=0;j<400;j++){s=await st();if(s.ph!=='pull'&&j>3||s.e>-.03&&i0<10)break;y-=s.e>-.3&&i0<10?2.2:9;if(y<20){y=20;break}await p.mouse.move(180,y);await p.waitForTimeout(16)}await p.waitForTimeout(60);await p.mouse.up();if(k<2){await p.waitForTimeout(820);await p.screenshot({path:'/tmp/t/r'+k+'.png'})}await p.waitForTimeout(700);s=await st();console.log(Date.now()-t0,JSON.stringify(s))}
 await p.waitForTimeout(9500);await p.screenshot({path:'/tmp/t/r2.png'});await p.waitForTimeout(3000);
 console.log('voice',await p.evaluate(()=>JSON.stringify(ST)),errs,bad);
