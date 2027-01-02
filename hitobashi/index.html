@@ -79,7 +79,7 @@ const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a
 function deal(){const a=shuffle(ALL.slice());order=[...a,...a,...a].slice(0,M);G.set(order,1);G.view(1);G.time(0);for(const p of G.people){const S=p.u.uS.value;S.x=p.side*FX[side(p.i)];S.y=p.side;S.z=SIRO[p.k]||1}for(const p of G.people){p.blink=Math.random()*4;}}
 function idle(){for(const L of['L','R'])G.legs[L].show(true);G.hara.visible=true}
 function start(){s=HITO.make();deal();mode='play';foot={L:{z:3.28,y:.03,p:-1},R:{z:3.28,y:.03,p:-1}};body=null;day=0;rareOff();planRare(force);jibun=!!force;force=null;line=[];for(const b of[...bubs,...pops])b.e.remove();bubs=[];pops=[];busy=T;jobs=[];me=null;G.cross.visible=false;idle();fin=0;lie=0;$('blk').style.opacity=0;
- for(const i of['top','res','acts','gs','sel'])show(i,0);show('hud',1);show('hint',1);hud();kino=!!plan&&plan.k==='ki';if(kino){plan=null;jibun=false;for(const p of G.people)G.ita(p),p.say='ita'}put(1,kino?'g_ki1':'g_start1',null);put(1,'g_sotto1',null)}
+ for(const i of['top','res','acts','gs','sel'])show(i,0);show('hud',1);show('hint',1);hud();kino=!!plan&&plan.k==='ki';if(kino){plan=null;jibun=false;for(const p of G.people)G.ita(p),p.say='ita'}shita=plan&&plan.k==='shita'?1:0;if(shita){plan=null;jibun=false;G.shita(eye.z,1)}put(1,kino?'g_ki1':shita?'g_shita1':'g_start1',null);put(1,'g_sotto1',null)}
 const hud=()=>{$('n').textContent=s.i;$('pt').textContent=s.total;[...$('kj').children].forEach((e,i)=>e.classList.toggle('on',i<s.kujo))};
 /* 右足が先。次に下ろす足 */
 const side=i=>i%2?'L':'R',FX={L:-.095,R:.095};
@@ -99,8 +99,8 @@ function ev(e){const i=e[1],p=who(i||0);
  if(e[0]==='fall'){hush(p);if(p.itam){p.fall=1e-3;SND.splash();return}p.fall=1e-3;p.face='iya';SND.creak(1);SND.splash();put(0,pick(p.k,'d'),p,{over:T<busy})}
  if(e[0]==='end')finish()}
 /* めずらしいこと。1回遊ぶごとに、段ぜんぶの合計で 4分の1、100分の1、1000分の1、10000分の1。出ても、何も言わない */
-const DAI=[[1/4,{ita:'本物の板',taikou:'向こうから来る人',neru:'寝ている人',mae:'前の回の自分',hoshi:'流れ星（夜）'}],[1/100,{onaji:'同じ人が7人',zenin:'全員くしゃみ',hodou:'動く歩道'}],[1/1000,{hiru:'お昼休み',shita:'下の橋',kyojin:'となりの橋のお客さま'}],[1/10000,{noboru:'エレベーター',man:'一万人目のお客さま',ki:'木の橋'}]];
-let kino=false,yoru=0,rare=null,plan=null,jibun=false,ashi=null,me_={a:0,x:0,y:0};
+const DAI=[[1/4,{ita:'本物の板',taikou:'向こうから来る人',neru:'寝ている人',mae:'前の回の自分',hoshi:'流れ星（夜）'}],[1/100,{onaji:'同じ人が7人',zenin:'全員くしゃみ',hodou:'動く歩道'}],[1/1000,{hiru:'お昼休み',shita:'下の橋'}],[1/10000,{noboru:'エレベーター',man:'一万人目のお客さま',ki:'木の橋'}]];
+let kino=false,shita=0,yoru=0,rare=null,plan=null,jibun=false,ashi=null,me_={a:0,x:0,y:0};
 function planRare(force){plan=null;yoru=0;if(force){plan={k:force,at:3};if(force==='hoshi')yoru=day=35;return}let r=Math.random();for(const[p,o]of DAI.slice().reverse()){if(r<p){let a=Object.keys(o);a=a.filter(k=>k!=='hoshi'&&(k!=='mae'||best!=null));plan={k:rnd(a),at:6+(Math.random()*8|0)};return}r-=p}}
 const ahead=(k,a,b)=>G.people.filter(p=>(!k||p.k===k)&&p.i>=s.i+a&&p.i<=s.i+b&&!p.itam).sort((a,b)=>a.i-b.i)[0];
 /* 近くにその人がいなければ、遠くの1人と入れかえる */
@@ -112,12 +112,11 @@ function rareOn(k){const i=s.i;rare={k,t:0,i};
  if(k==='neru')call('deb','deb_e1').neru=1;
  if(k==='taikou'){const c=G.cross;c.rotation.y=0;c.visible=true;rare.z=eye.z-9.5;put(1,'g_taikou1',null)}
  if(k==='zenin')put(0,'g_zenin1',null);
- if(k==='hodou'||k==='hiru'||k==='kyojin'||k==='shita'||k==='man')put(0,`g_${k}1`,null);
- if(k==='hiru'||k==='kyojin'||k==='shita')s.pause=true;
- if(k==='kyojin')rare.z=eye.z-64,rare.w=0;if(k==='shita')rare.z=eye.z+2.5;
+ if(k==='hodou'||k==='hiru'||k==='man')put(0,`g_${k}1`,null);
+ if(k==='hiru')s.pause=true;
  if(k==='noboru')put(0,'g_noboru1',null)}
 /* 着地のたびに */
-function rareLand(i){if(kino)return;if(!rare){if(plan&&i+1>=plan.at&&!s.over){const k=plan.k;plan=null;rareOn(k)}else if(s.i%48===36&&Math.random()<.25)rareOn('hoshi');return}const k=rare.k;
+function rareLand(i){if(shita){if(shita===1&&i>=4){shita=2;put(0,'oji_e1',{x:1,ne:1},{})}return}if(kino)return;if(!rare){if(plan&&i+1>=plan.at&&!s.over){const k=plan.k;plan=null;rareOn(k)}else if(s.i%48===36&&Math.random()<.25)rareOn('hoshi');return}const k=rare.k;
  if(k==='ita'){if(i===rare.j-2)put(0,'g_ita1',null);if(i===rare.j)put(1,'g_ita2',null);if(i>rare.j)rare=null}
  else if(k==='onaji'){if(i===rare.j-1)put(0,'g_onaji1',null);if(i>=rare.j+6)rare=null}
  else if(k==='mae'||k==='neru'){if(k==='neru'&&i===rare.j-2)put(0,'g_neru1',null);if(i>=rare.j)rare=null}}
@@ -129,13 +128,10 @@ function rareStep(dt){const R=rare;let ang=0,x=0,y=0;if(R){const t0=R.t;R.t+=dt;
   if(at(3.2)){for(const p of ALLP(-1)){p.face='kuru';p.faceT=T+1;p.vv=5.5;p.dv=-1.2}shake=1.4;SND.thud(1);SND.creak(1);const u=new Set,a=shuffle(ALLP(0,8)).filter(p=>!u.has(p.k)&&u.add(p.k)).slice(0,5);a.forEach(p=>put(0,pick(p.k,'k'),p,{over:1}))}if(t>4.5)rare=null}
  if(k==='hodou'){if(at(3.6)){s.auto=12;s.sn=false}if(t>3.7&&!s.auto){put(0,'g_hodou2',null);rare=null}}
  if(k==='hiru'){const v=ss(2.2,3.6,t)*(1-ss(7,8.2,t));ang=-20*v;for(const p of G.people)if(p.i>=s.i)p.st=v*1;if(at(6.4))put(0,'g_hiru2',null);if(t>8.3){for(const p of G.people)p.st=0;s.pause=false;rare=null}}
- /* こっちへ来て、気づいて止まり、ゆずって、そのまま後ろへ下がる */
- if(k==='kyojin'){const sp=t<5.04?1:t<7.9?0:-1,w0=R.w;R.w+=sp*dt/.72;if(t0<5.04&&t>=5.04)R.w=7;const w=R.w;R.z=(R.z0=R.z0||R.z)+w*.2325*22;ang=-(44*ss(.2,1.4,t)-6*ss(8.5,11,t))*(1-ss(11.6,12.8,t));if(sp&&Math.floor(w0)!==Math.floor(w)){const q=Math.max(.15,1-Math.abs(R.z-eye.z)/80);shake=q;SND.thud(q*1.1)}if(at(5.9))put(0,'x_k1',{x:1,ny:.44},{over:1});G.kyojin(R.z,w);if(t>12.9){G.kyojin(null);s.pause=false;rare=null}}
- if(k==='shita'){const v=ss(.4,1.8,t)*(1-ss(7,8.2,t));x=1.5*v;y=.15*v;ang=17*v;G.shita(R.z);if(at(3.6))put(0,'oji_e1',{x:1,ne:1},{});if(t>8.4){s.pause=false;G.shita(null);rare=null}}
  if(k==='noboru'){const v=ss(2,11,t);if(t<11.1)G.noboru(v);if(at(11))put(0,'g_noboru2',null);if(t>12)rare=null}
  if(k==='man'){G.kami(t-1.2);if(at(1.6))['sara','bob','oba'].forEach(k=>{const p=ahead(k,0,9)||ahead('',1,9);put(0,k+'_v1',p,{over:1})});if(at(5.2))put(0,'g_man2',null);if(t>8.3)rare=null}}
  me_.a+=(ang-me_.a)*Math.min(1,dt*5);me_.x+=(x-me_.x)*Math.min(1,dt*5);me_.y+=(y-me_.y)*Math.min(1,dt*5)}
-function rareOff(){rare=null;me_={a:0,x:0,y:0};G.hoshi(-1);G.kami(-1);G.noboru(0);if(G.big)G.kyojin(null);if(G.ne)G.shita(null);if(mode!=='lie')G.cross.visible=false}
+function rareOff(){rare=null;me_={a:0,x:0,y:0};G.hoshi(-1);G.kami(-1);G.noboru(0);G.shita(null);if(mode!=='lie')G.cross.visible=false}
 const SIRO={bob:2,oji:2}; // 白い服の人は、足あとを緑にする
 const DAN=[10,18,26,38,48,64,84]; // 案内を入れる歩数
 function finish(){mode='out';rareOff();hud();show('hint',0);line=line.filter(q=>q.pri===0||q.pri===2);put(3,'g_owari1',null);put(3,'g_in1',null);later(7.4,()=>{$('blk').style.opacity=1});later(8.1,lieDown)}
@@ -168,7 +164,7 @@ function people(dt){const P=G.people;for(let i=0;i<P.length;i++){const p=P[i];
 const H=new V3(),A=new V3(),tmp=new V3();
 /* 1歩で1人ずつ進む。体は、歩く速さでずっと前へ動く */
 function walk(dt){const c=G.cam;if(c.fov!==90){c.fov=90;c.updateProjectionMatrix()}const B=G.SB,go=mode==='play';
- if(go){rareStep(dt);if(jibun&&!plan&&!rare)jibun=false;if(jibun&&s.T>=s.tb&&!s.pause)hit();s.step(dt);for(const e of s.ev.splice(0))ev(e)}
+ if(go){if(shita)G.shita(eye.z);rareStep(dt);if(jibun&&!plan&&!rare)jibun=false;if(jibun&&s.T>=s.tb&&!s.pause)hit();s.step(dt);for(const e of s.ev.splice(0))ev(e)}
  const i=s.i,tp=who(i),sz=i?who(i-1).z:3.35,u=go?cl(s.u(),0,1.25):0,stp=sz-tp.z;
  for(const p of G.people){if(p.i<i-2&&(!p.fall||p.fall>1)){G.roll(p);hush(p);p.up=0;if(kino){G.ita(p);p.say='ita'}}p.far(p.i>i+7);p.near=go&&p===tp&&u>.5;const S=p.u.uS.value,j=p.i;S.x=p.side*FX[side(j)];S.y=p.side;S.z=SIRO[p.k]||1;S.w=go&&p===tp?u:0}
  /* おなかは、息をする分だけ少し動く。合図は影 */
@@ -199,13 +195,13 @@ function lying(dt){const c=G.cam;if(c.fov!==84){c.fov=84;c.updateProjectionMatri
 function chatter(){if(mode==='play'&&T>quiet+1.5&&T>=busy&&!line.length&&!s.over&&HITO.gap(s.i)>.6){const o=G.people.filter(p=>p.i>s.i&&p.i<s.i+5&&!p.itam&&!p.say);if(o.length){const p=rnd(o);put(5,pick(p.k,'i',...(p.was?[]:['w'])),p,{wait:1})}quiet=T+.8}
  if(mode==='res'&&T>chat&&T>=busy&&!line.length){const o=G.people.filter((p,j)=>!p.me&&Math.abs(j-me.i)<=3),p=rnd(o);put(5,pick(p.k,'i','z'),p,{wait:2});chat=T+7}}
 function bubbles(){const W=box.clientWidth,Hh=box.clientHeight;for(const o of pops){const a=T-o.t,q=[.5,0];if(a>(o.bad?1.9:1))o.e.remove();else{o.e.style.transform=`translate(${W/2-o.w/2}px,${118-10*ss(0,.4,a)}px) scale(${1+.3*Math.exp(-a*14)})`;o.e.style.opacity=1-ss(o.bad?1.5:.7,o.bad?1.9:1,a)}}pops=pops.filter(o=>T-o.t<=(o.bad?1.9:1));for(const b of bubs)if(T>b.end)b.e.remove();bubs=bubs.filter(b=>T<=b.end);/* 下ろしている足と、乗るところは、ふきだしで隠さない */let zone=null;if(mode==='play'&&!s.over){const p=who(s.i),u=s.u(),q=G.screen(tmp.set(FX[side(s.i)]*.6,surf(p)+.01,p.z)),x=q[0]*W,y=q[1]*Hh;zone=[x-90,x+90,y-80,y+50]}let nw=null;const top=mode==='res'?$('res').offsetTop+$('res').offsetHeight+14:mode==='play'||mode==='out'?190:84;
- for(const b of bubs.slice().reverse()){let x=.5,y=.35;if(b.p.ne){x=.5;y=.62}else if(b.p.ny){x=.5;y=b.p.ny}else if(b.p.x){const q=G.screen(tmp.copy(G.cross.position).setY(G.cross.position.y+.72));if(q[2]){x=q[0];y=q[1]}}else{const q=G.screen(G.head(b.p));if(mode==='play'||mode==='out'){x=q[0];y=q[1]}else{x=b.p.z<me.z?.28:.72;if(me.side<0)x=1-x;y=.58}}
+ for(const b of bubs.slice().reverse()){let x=.5,y=.35;if(b.p.ne){x=.72;y=.42}else if(b.p.x){const q=G.screen(tmp.copy(G.cross.position).setY(G.cross.position.y+.72));if(q[2]){x=q[0];y=q[1]}}else{const q=G.screen(G.head(b.p));if(mode==='play'||mode==='out'){x=q[0];y=q[1]}else{x=b.p.z<me.z?.28:.72;if(me.side<0)x=1-x;y=.58}}
   const px=x*W,bx=cl(px-b.w/2,8,W-b.w-8);let by=cl(y*Hh-b.h-34,top,Hh-b.h-104);if(zone&&bx<zone[1]&&bx+b.w>zone[0]&&by+b.h>zone[2]&&by<zone[3])by=Math.max(top,zone[2]-b.h);if(nw&&by+b.h+12>nw[0]&&by<nw[0]+nw[1]+12){by=nw[0]-b.h-14;if(by<top)by=nw[0]+nw[1]+14}nw=[by,b.h];b.e.style.setProperty('--tip',cl(px-bx,18,b.w-18)+'px');b.e.style.transform=`translate(${bx}px,${by}px)`}}
 function tick(dt){T+=dt;for(const j of jobs.slice())if(T>=j[0]){jobs.splice(jobs.indexOf(j),1);j[1]()}
  people(dt);if(mode==='lie'||mode==='res')lying(dt);else if(mode==='top'){const c=G.cam;c.up.set(0,1,0);c.position.set(Math.sin(T*.2)*.12,1.75,4.5);tmp.set(0,.95,2.6);c.lookAt(tmp);G.follow(4.5);G.sun.target.position.set(0,0,2.2);if(T>quiet+4&&0)0}else walk(dt);
  talk();chatter();bubbles();if(gEnd&&T>gEnd){gEnd=0;show('gs',0)}G.render(T)}
 function size(){G.size(box.clientWidth,box.clientHeight,Math.min(window.HITO_DPR||2,devicePixelRatio||1));G.cam.fov=mode==='lie'||mode==='res'?84:mode==='top'?78:90;G.cam.updateProjectionMatrix()}
-addEventListener('resize',size);size();deal();for(const L of['L','R'])G.legs[L].show(false);G.hara.visible=false;
+addEventListener('resize',size);size();deal();G.warm();for(const L of['L','R'])G.legs[L].show(false);G.hara.visible=false;
 go.onclick=$('again').onclick=()=>{SND.unlock();start()};
 /* 試し用: 演出を選んで見る。公開するときは外す */
 {const L=$('lst');for(const[p,o]of[...DAI]){const t=document.createElement('h2');t.textContent=`${['レア','激レア','ウルトラレア','幻'][DAI.findIndex(d=>d[0]===p)]}（${Math.round(1/p)}回に1回）`;L.append(t);for(const k in o){const b=document.createElement('button');b.textContent=o[k];b.onclick=()=>{show('lst',0);SND.unlock();force=k;start()};L.append(b)}}const b=document.createElement('button');b.className='x';b.textContent='とじる';b.onclick=()=>show('lst',0);L.append(b);$('sel').onclick=()=>{L.scrollTop=0;show('lst',1)}}
