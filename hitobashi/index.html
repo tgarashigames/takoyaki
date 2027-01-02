@@ -2,7 +2,7 @@
 <html lang="ja"><head><meta charset="utf-8">
 <title>この橋は人でできています</title>
 <meta name="claude:search" content="スマホで遊ぶ短い3Dゲーム。谷の吊り橋に床板のかわりに並んで寝ている人の上を、タイミングよく押して渡る。ずれると、乗られた人から苦情が来る。苦情が三件で、自分が橋になる。A deadpan, fully voiced realistic 3D game about gently walking across a bridge made of people.">
-<meta name="description" content="並んで寝ている人の上を、そっと渡るゲーム。自分の足の影が、足あとの札に重なった瞬間に押すと、そっと乗れる。ずれると苦情。全員しゃべる。">
+<meta name="description" content="並んで寝ている人の上を、そっと渡るゲーム。自分の足の影が、足あとに重なった瞬間に押すと、そっと乗れる。ずれると苦情。全員しゃべる。">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex"><meta name="theme-color" content="#2b3a33">
 <style>
@@ -55,7 +55,7 @@ const go=$('go');let G;try{G=await GL.make($('c'),BASE,p=>{go.textContent='準�
 go.disabled=false;go.textContent='渡る';
 const N=12,M=18,who=j=>G.people[(j%M+M)%M],ALL=['sara','bob','oji','ol','jak','oba','deb','lon'];
 const V3=G.cam.position.constructor;
-let body=null,day=0,s,mode='top',T=0,order=[],foot,eye={x:0,y:1.7,z:4.2},look={x:0,y:0,z:2.2},heard={},line=[],busy=0,bubs=[],gEnd=0,quiet=0,warned=-1,fin=0,me=null,lie=0,jobs=[],lastI=-1,best=null;
+let aw=-13,body=null,day=0,s,mode='top',T=0,order=[],foot,eye={x:0,y:1.7,z:4.2},look={x:0,y:0,z:2.2},heard={},line=[],busy=0,bubs=[],gEnd=0,quiet=0,warned=-1,fin=0,me=null,lie=0,jobs=[],lastI=-1,best=null;
 try{heard=JSON.parse(localStorage.getItem('hitobashi-heard'))||{};best=JSON.parse(localStorage.getItem('hitobashi-best3'))}catch(e){}
 const later=(d,f)=>jobs.push([T+d,f]);
 /* 声。その人の、その種類のせりふから、いちばん聞いていないものを選ぶ */
@@ -73,7 +73,7 @@ const KAN={q:'ソフトタッチ',s:'着地'};
 let pops=[];function pop(p,r,pt,d,sn){const e=document.createElement('div'),bad=!pt;e.className='pop'+(bad?' lo':'');e.textContent=bad?(r==='haya'?'苦情　早い':'苦情　遅い'):KAN[r]+' +'+pt;e.style.fontSize=bad?'33px':r==='q'?'30px':'24px';
  const t=bad?`${Math.abs(d).toFixed(2)}秒 ${d<0?'早い':'遅い'}`:sn?'くしゃみ止め +50 ふくむ':r==='q'&&s.ren>=3?`${s.ren}人つづけて`:r==='s'?(d<0?'ちょっと早い':'ちょっと遅い'):'';if(t){const i=document.createElement('small');i.textContent=t;e.append(i)}$('pb').append(e);for(const o of pops)o.e.remove();pops=[];pops.push({e,p,bad,t:T,w:e.offsetWidth})}
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-function deal(){const a=shuffle(ALL.slice());order=[...a,...a,...a].slice(0,M);G.set(order,1);G.view(1);G.time(0);for(const p of G.people){const S=p.u.uS.value;S.x=p.side*FX[side(p.i)];S.y=p.side;S.z=1}for(const p of G.people){p.blink=Math.random()*4;}}
+function deal(){const a=shuffle(ALL.slice());order=[...a,...a,...a].slice(0,M);G.set(order,1);G.view(1);G.time(0);for(const p of G.people){const S=p.u.uS.value;S.x=p.side*FX[side(p.i)];S.y=p.side;S.z=SIRO[p.k]||1}for(const p of G.people){p.blink=Math.random()*4;}}
 function idle(){for(const L of['L','R'])G.legs[L].show(true);G.hara.visible=true}
 function start(){s=HITO.make();deal();mode='play';foot={L:{z:3.28,y:.03,p:-1},R:{z:3.28,y:.03,p:-1}};body=null;day=0;line=[];for(const b of[...bubs,...pops])b.e.remove();bubs=[];pops=[];busy=T;jobs=[];me=null;G.cross.visible=false;idle();fin=0;lie=0;$('blk').style.opacity=0;
  for(const i of['top','res','acts','gs'])show(i,0);show('hud',1);show('hint',1);hud();put(1,'g_start1',null);put(1,'g_sotto1',null)}
@@ -93,6 +93,7 @@ function ev(e){const i=e[1],p=who(i||0);
  if(e[0]==='mae'){p.face='kushami';p.faceT=T+1.2;put(0,pick(p.k,'m'),p,{over:T<busy})}
  if(e[0]==='fall'){hush(p);p.fall=1e-3;p.face='iya';SND.creak(1);SND.splash();put(0,pick(p.k,'d'),p,{over:T<busy})}
  if(e[0]==='end')finish()}
+const SIRO={bob:2,oji:2}; // 白い服の人は、足あとを緑にする
 const DAN=[10,18,26,38,48,64,84]; // 案内を入れる歩数
 function finish(){mode='out';hud();show('hint',0);line=line.filter(q=>q.pri===0||q.pri===2);put(3,'g_owari1',null);put(3,'g_in1',null);later(7.4,()=>{$('blk').style.opacity=1});later(8.1,lieDown)}
 /* 苦情が3件になった人は、橋になる */
@@ -102,8 +103,8 @@ function lieDown(){const z=6;mode='lie';lie=0;for(const b of bubs)b.e.remove();b
  for(const p of G.people){p.blink=Math.random()*4;p.faceT=0}for(const L of['L','R'])G.legs[L].show(false);G.hara.visible=false;
  G.cross.visible=true;show('hud',0);later(.5,()=>{$('blk').style.opacity=0});
  const nb=G.people.filter((p,i)=>Math.abs(i-z)<=2&&!p.me),nz=nb.filter(p=>KIND[p.k+'_z']);
- if(nz.length){const q=rnd(nz);put(2,pick(q.k,'z'),q,{wait:9})}put(3,'g_next1',null);later(5.4,()=>put(1,'x_a1',{x:1},{}));later(6.5,()=>{lie=1e-3});chat=T+13;
- later(9.4,()=>put(1,'x_b1',{x:1},{}));later(12,results)}
+ if(nz.length){const q=rnd(nz);put(2,pick(q.k,'z'),q,{wait:9})}put(3,'g_next1',null);later(5.9,()=>put(1,'x_a1',{x:1},{}));aw=-13;chat=T+15;
+ later(8.7,()=>put(1,'x_b1',{x:1},{}));later(13.2,results)}
 let chat=0,shake=0;
 function results(){if(mode!=='lie')return;mode='res';const n=s.i,a=s.total,m=a/Math.max(1,n),w=m>=90?'床より、やさしい足でした。':m>=72?'猫くらいの足でした。':m>=52?'ふつうに、人でした。':m>=25?'階段だと思って、渡りました。':'行進でした。';
  $('rs').innerHTML=a+'<small>点</small>';$('rw').innerHTML=`${n}人、${(n*.62).toFixed(1)}m 進みました。<br>${w}<br>ソフトタッチ ${s.soft}回${s.fallen?`、川に ${s.fallen}人`:''}`;const nw=best==null||a>best;if(nw){best=a;try{localStorage.setItem('hitobashi-best3',JSON.stringify(a))}catch(e){}}$('rb').textContent=nw?'いままでで、いちばん上です。':`いちばん上は ${best}点`;show('res',1);show('acts',1)}
@@ -126,11 +127,11 @@ const H=new V3(),A=new V3(),tmp=new V3();
 function walk(dt){const c=G.cam;if(c.fov!==90){c.fov=90;c.updateProjectionMatrix()}const B=G.SB,go=mode==='play';
  if(go){s.step(dt);for(const e of s.ev.splice(0))ev(e)}
  const i=s.i,tp=who(i),sz=i?who(i-1).z:3.35,u=go?cl(s.u(),0,1.25):0,stp=sz-tp.z;
- for(const p of G.people){if(p.i<i-2&&(!p.fall||p.fall>1)){G.roll(p);hush(p);p.up=0}p.far(p.i>i+7);p.near=go&&p===tp&&u>.5;const S=p.u.uS.value,j=p.i;S.x=p.side*FX[side(j)];S.y=p.side;S.z=1;S.w=go&&p===tp?u:0}
+ for(const p of G.people){if(p.i<i-2&&(!p.fall||p.fall>1)){G.roll(p);hush(p);p.up=0}p.far(p.i>i+7);p.near=go&&p===tp&&u>.5;const S=p.u.uS.value,j=p.i;S.x=p.side*FX[side(j)];S.y=p.side;S.z=SIRO[p.k]||1;S.w=go&&p===tp?u:0}
  /* おなかは、息をする分だけ少し動く。合図は影 */
  for(const p of G.people)p.bump=go&&p===tp?.012*ss(.15,1,u)*(s.sn?2:1):(p.bump||0)*Math.exp(-dt*7);
  const a=go?foot[side(i)]:null;
- if(a){if(a.fi!==i){a.fi=i;a.from=[a.z,a.y];a.p=-1}const w=cl(u,0,1);/* 足は手前で待つ。先に影だけが札に届く */a.z=mix(a.from[0],tp.z+.40,ss(0,.7,w));a.y=mix(a.from[1],tp.y+tp.top-.02,ss(0,.6,w))+Math.sin(Math.min(1,w/.95)*3.1416)*.05;a.pitch=.55*Math.sin(w*3.14)*(1-w)-.12*w}
+ if(a){if(a.fi!==i){a.fi=i;a.from=[a.z,a.y];a.p=-1}const w=cl(u,0,1);/* 足は手前で待つ。先に影だけが足あとに届く */a.z=mix(a.from[0],tp.z+.40,ss(0,.7,w));a.y=mix(a.from[1],tp.y+tp.top-.02,ss(0,.6,w))+Math.sin(Math.min(1,w/.95)*3.1416)*.05;a.pitch=.55*Math.sin(w*3.14)*(1-w)-.12*w}
  for(const k of['L','R']){const q=foot[k];if(q.p>=0){const p=G.people[q.p%M];if(p.i===q.p&&!p.fall){q.lt=(q.lt||0)+dt;const g=surf(p)-p.dent+.004,m=Math.min(1,q.lt/.09);q.z=mix(q.z0??p.z,p.z,m);q.y=mix(q.y0??g,g,m);q.pitch=0}}}
  const tb=sz-(go?stp*(Math.min(1,u)-.5):stp*-.0)*.96;if(body==null)body=sz;body+=(tb-body)*Math.min(1,dt*11);
  const st=i?who(i-1):null,sup=st&&!st.fall?st.y+st.top:.03,bob=go?Math.cos(u*6.283)*-.018:0;eye.z=body+.30;eye.y+=(1.56+sup*.9-eye.y)*Math.min(1,dt*5);eye.x+=((side(i)==='L'?.07:-.07)-eye.x)*Math.min(1,dt*4);shake*=Math.exp(-dt*6);
@@ -140,14 +141,17 @@ function walk(dt){const c=G.cam;if(c.fov!==90){c.fov=90;c.updateProjectionMatrix
  G.hara.position.set(eye.x*.35,eye.y+bob-.765,eye.z+.02);
  day+=(i-day)*Math.min(1,dt*.8);G.time(day);G.sun.target.position.set(0,0,eye.z-1.1);G.follow(eye.z)}
 let fin_t=0;
-function lying(dt){const c=G.cam;if(c.fov!==84){c.fov=84;c.updateProjectionMatrix()}const f=me.side,hx=.47*f;c.up.set(f*.5,1,0);if(lie)lie+=dt;
- /* 寝ている自分の目。足のほうと、上を見る */
- const a=lie?ss(0,1.0,lie):0,lk=ss(3.2,5,lie);shake*=Math.exp(-dt*5);
- c.position.set(hx,me.y+.27+br(me)*.008-shake*.02,me.z);tmp.set(hx-f*(.52+.2*lk),me.y+.27+.36+.40*lk+shake*.05,me.z+.02+.10*Math.sin(T*.4)*.3);c.lookAt(tmp);
- const sx=f>0?-.0:.0,leave=Math.max(0,lie-3.0),y=me.y+me.top+.0;
- const cy=.5719-G.SB; // 上げた足の裏の高さ（体の原点から）
- const step=(1-ss(0,1.0,lie||0))*.34;G.cross.position.set(-.1-0*f,y+cy+step-me.dent,me.z+.363+Math.max(0,.0)-leave*.55);G.cross.position.x=-.0997;G.cross.position.y+=leave?Math.abs(Math.sin(leave*3.2))*.03:0;if(leave>7)G.cross.visible=false;
- if(lie>=1&&!me.hit){me.hit=1;me.dv=.75;me.vv=.9;shake=1;SND.thud(.45);me.press=.042}if(leave>.5)me.press=0;G.sun.target.position.set(0,0,me.z)}
+function lying(dt){const c=G.cam;if(c.fov!==84){c.fov=84;c.updateProjectionMatrix()}const f=me.side,hx=.47*f;c.up.set(f*.5,1,0);lie+=dt;
+ /* 次に渡る人。岸で待っていて、歩いてきて、自分に乗って、少し止まって、行く。w=1 が自分に着いた時 */
+ const c0=G.cross,w0=aw;if(mode==='lie'||c0.visible){const t=lie-2.6,A=14*.37;aw=t<0?-13:t<A?-13+14*(t/A)**1.12:t<A+1.9?1+.3*ss(.2,1.9,t-A):1.3+(t-A-1.9)/.4}
+ const H2=.2325,bz=me.z+H2*(2-aw),hi=c0.walk(aw);c0.position.set(-.0997,me.y+me.top+.01-me.dent*(aw>1&&aw<3?1:0)+hi,bz);if(aw>22)c0.visible=false;
+ for(let k=Math.ceil(w0);k<=aw;k++)if(k>w0&&Math.abs(k%2)===1){const p=G.people[me.i-Math.round((1-k)/2)];if(p){const m=p===me;p.dv=m?.75:.5;if(m){p.vv=.9;shake=1}SND.thud(m?.45:Math.max(.08,.3-Math.abs(k-1)*.03))}}
+ me.press=aw>=1&&aw<2.9?.042:0;
+ /* 寝ている自分の目。来る人を見て、乗られたら足のほう、それから空 */
+ const lk=ss(3.5,8,aw),nr=1-ss(.45,1.9,bz-me.z);shake*=Math.exp(-dt*5);
+ c.position.set(hx,me.y+.27+br(me)*.008-shake*.02,me.z);tmp.set(hx-f*(.52+.2*lk),me.y+.27+.36+.40*lk+shake*.05,me.z+.02+.03*Math.sin(T*.4));
+ A.set(c0.position.x,c0.position.y+.12,bz).sub(c.position).normalize();H.copy(tmp).sub(c.position).normalize();H.lerp(A,1-nr).normalize();c.up.set(f*.5*nr,1,0);c.lookAt(tmp.copy(c.position).add(H));
+ G.sun.target.position.set(0,0,mix(me.z,Math.min(bz,1.5),.5*(1-nr)))}
 function chatter(){if(mode==='play'&&T>quiet+1.5&&T>=busy&&!line.length&&!s.over&&HITO.gap(s.i)>.6){const o=G.people.filter(p=>p.i>s.i&&p.i<s.i+5);if(o.length){const p=rnd(o);put(5,pick(p.k,'i',...(p.was?[]:['w'])),p,{wait:1})}quiet=T+.8}
  if(mode==='res'&&T>chat&&T>=busy&&!line.length){const o=G.people.filter((p,j)=>!p.me&&Math.abs(j-me.i)<=3),p=rnd(o);put(5,pick(p.k,'i','z'),p,{wait:2});chat=T+7}}
 function bubbles(){const W=box.clientWidth,Hh=box.clientHeight;for(const o of pops){const a=T-o.t,q=[.5,0];if(a>(o.bad?1.9:1))o.e.remove();else{o.e.style.transform=`translate(${W/2-o.w/2}px,${118-10*ss(0,.4,a)}px) scale(${1+.3*Math.exp(-a*14)})`;o.e.style.opacity=1-ss(o.bad?1.5:.7,o.bad?1.9:1,a)}}pops=pops.filter(o=>T-o.t<=(o.bad?1.9:1));for(const b of bubs)if(T>b.end)b.e.remove();bubs=bubs.filter(b=>T<=b.end);/* 下ろしている足と、乗るところは、ふきだしで隠さない */let zone=null;if(mode==='play'&&!s.over){const p=who(s.i),u=s.u(),q=G.screen(tmp.set(FX[side(s.i)]*.6,surf(p)+.01,p.z)),x=q[0]*W,y=q[1]*Hh;zone=[x-90,x+90,y-80,y+50]}let nw=null;const top=mode==='res'?$('res').offsetTop+$('res').offsetHeight+14:mode==='play'||mode==='out'?190:84;

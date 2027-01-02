@@ -93,6 +93,19 @@ class Hito:
         a=s.at('upperleg01.R');w=s.at('lowerleg01.R');s.turn('upperleg01.R',between(w-a,np.array([-.02,-.62,1.])))
         a=s.at('lowerleg01.R');w=s.at('foot.R');s.turn('lowerleg01.R',between(w-a,np.array([.03,-1,.12])))
         s.turn('neck01',rot([1,0,0],.3));s.turn('head',rot([1,0,0],.35))
+    def ashi(s,S,z,y,x=None,foot=0): # 片足の足首を (x,y,z) に置く。ひざは前へ曲がる
+        k=1 if S=='L' else -1;a=s.at('upperleg01.'+S);kn=s.at('lowerleg01.'+S);f=s.at('foot.'+S);l1=np.linalg.norm(kn-a);l2=np.linalg.norm(f-kn)
+        g=np.array([k*1.15 if x is None else x,y,z]);d=g-a;L=min(np.linalg.norm(d),l1+l2-.02);u=d/np.linalg.norm(d);c=(l1*l1+L*L-l2*l2)/(2*l1*L);fw=np.array([k*.08,0,1.]);fw-=u*(fw@u);fw/=np.linalg.norm(fw)
+        K=a+u*l1*c+fw*l1*np.sqrt(max(0,1-c*c));s.turn('upperleg01.'+S,between(kn-a,K-a));kn=s.at('lowerleg01.'+S);f=s.at('foot.'+S);s.turn('lowerleg01.'+S,between(f-kn,a+u*L-kn))
+        R=s.M['foot.'+S][:3,:3];s.turn('foot.'+S,rot([1,0,0],foot)@R.T)
+    def aruku(s,n): # 歩く4つの形。0=右足を前へ運ぶ 1=右足が着いた 2=左足を前へ運ぶ 3=左足が着いた
+        F,O=('R','L') if n<2 else ('L','R');y=s.at('foot.L')[1];h=2.325;sw=.45 if n%2 else 0
+        for k,S in((1,'L'),(-1,'R')):
+            g=sw*(-1 if S==F else 1);a=s.at('upperarm01.'+S);w=s.at('lowerarm01.'+S);s.turn('upperarm01.'+S,between(w-a,np.array([k*.28,-1,g-.02])))
+            a=s.at('lowerarm01.'+S);w=s.at('wrist.'+S);s.turn('lowerarm01.'+S,between(w-a,np.array([k*.1,-1,.28+g])))
+        if n%2:s.ashi(F,h,y+.37);s.ashi(O,-h,y+.62,foot=.35)
+        else:s.ashi(O,0,y+.03);s.ashi(F,1.7,y+1.75,foot=-.12)
+        s.turn('neck01',rot([1,0,0],.22));s.turn('head',rot([1,0,0],.25))
     def skin(s,co,w):
         A=np.stack([s.M[b] for b in BN]);M=np.einsum('vb,bij->vij',w,A);return np.einsum('vij,vj->vi',M,np.c_[co,np.ones(len(co))])[:,:3],M[:,:3,:3]
     def proxy(s,d,name=None):
@@ -132,7 +145,7 @@ def write(path,nodes):
             at=dict(POSITION=acc(p['p'].astype('<f4'),5126,'VEC3',34962,1),NORMAL=acc(p['n'].astype('<f4'),5126,'VEC3',34962),TEXCOORD_0=acc(p['uv'].astype('<f4'),5126,'VEC2',34962))
             if 'c' in p:at['COLOR_0']=acc(p['c'].astype('<f4'),5126,'VEC3',34962)
             pr=dict(attributes=at,indices=acc(p['i'].ravel().astype('<u4'),5125,'SCALAR',34963),material=len(mats))
-            if p['ex']:pr['targets']=[dict(POSITION=acc(x.astype('<f4'),5126,'VEC3',34962,1)) for x in p['ex'].values()]
+            if p['ex']:pr['targets']=[dict(POSITION=acc(x.astype('<f4'),5126,'VEC3',34962,1),**({'NORMAL':acc(p['en'][k].astype('<f4'),5126,'VEC3',34962)} if 'en' in p else {})) for k,x in p['ex'].items()]
             mats.append(dict(name=n+'_'+p['name'],doubleSided=True));m=dict(primitives=[pr],name=n+'_'+p['name'])
             if p['ex']:m['weights']=[0]*len(p['ex']);m['extras']=dict(targetNames=list(p['ex']))
             me.append(m);no.append(dict(mesh=len(me)-1,name=n+'_'+p['name']))

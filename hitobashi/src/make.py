@@ -16,7 +16,7 @@ def diff(d):
     for l in open(D+d+'/'+f):
         if l.startswith('diffuseTexture'):return D+d+'/'+l.split(None,1)[1].strip()
 def build(n,o,pose='lie',shoes=True):
-    h=Hito(o);getattr(h,pose)();dele=[]
+    h=Hito(o);h.aruku(pose) if isinstance(pose,int) else getattr(h,pose)();dele=[]
     for i,(c,_) in enumerate(o['cl']):
         nm=None
         if 'shoes' in c and not shoes:continue
@@ -77,7 +77,12 @@ if __name__=='__main__':
     for n,o in ALL.items():
         h=build(n,o);finish(h);R.append((n,h.parts))
     # 渡る人（最後に自分を踏む人）と、遊ぶ人の足
-    x=build('sara',{**ALL['sara'],'skin':'young_lightskinned_male_diffuse2','hair':'hair/short04','fat':0,'age':.3},'fumu',False);finish(x)
+    X=[build('sara',{**ALL['sara'],'skin':'young_lightskinned_male_diffuse2','hair':'hair/short04','fat':0,'age':.3},n,False) for n in range(4)];x=X[0]
+    for a,p in enumerate(x.parts): # 歩く形を、0番からの差として持たせる
+        p['ex']={};p['en']={}
+        if p['name'] in('cl','skin'):
+            for n in(1,2,3):q=X[n].parts[a];p['ex'][f'a{n}']=q['p']-p['p'];p['ex_n']=1;p['en'][f'a{n}']=q['n']-p['n']
+    sk_=next(p for p in x.parts if p['name']=='skin');E=dict(sk_['ex']);N_=sk_['en'];sk_['ex']={**E,**{'n'+k:v for k,v in N_.items()}};finish(x);sk_['en']={k:sk_['ex'].pop('n'+k) for k in E}
     me=Hito(dict(g='m',age=.2));V,Nn,F=sock(me);J={k:(me.jo[b+'.L']*.1).tolist() for k,b in(('hip','upperleg01'),('knee','lowerleg01'),('ankle','foot'))}
     sk=dict(name='sock',p=V-np.array(J['ankle']),n=Nn,uv=np.zeros((len(V),2)),i=F,ex={})
     jn=me.proxy('clothes/male_casualsuit05');c=jn['co'];hp=me.jo['upperleg01.L'];ok=((c[jn['t']][:,:,0]>-.02)&(c[jn['t']][:,:,1]<hp[1]+.6)&(c[jn['t']][:,:,1]>me.jo['foot.L'][1]+.75)).all(1)
@@ -85,11 +90,12 @@ if __name__=='__main__':
     # 上着のすそを外す: ズボンの絵の範囲だけ
     uv=jn['uv'][jt['u']];q=((1-uv[:,:,1]>.555)&(uv[:,:,0]<.6)).all(1);jt['t'],jt['u']=jt['t'][q],jt['u'][q]
     p=me.add('leg',jt);p['uv']=np.c_[p['uv'][:,0],1-p['uv'][:,1]];g=lambda f:sum(p['w'][:,BI[b]] for b in BN if f(b));sh=g(lambda b:b.startswith('lowerleg'));ft=g(lambda b:b.startswith(('foot','toe')));p['c']=np.c_[1-sh-ft,sh,ft]
-    an={b:(x.at(b)*.1).tolist() for b in('foot.L','foot.R','lowerleg01.L','lowerleg01.R')};dL=[(x.M['foot.'+s][:3,:3]).tolist() for s in 'LR']
+    an=[{s:(h_.at('foot.'+s)*.1).tolist() for s in 'LR'} for h_ in X];dL=[{s:h_.M['foot.'+s][:3,:3].tolist() for s in 'LR'} for h_ in X]
     json.dump(dict(J=J,cross=an,rot=dL,head={n:float(np.round(p_[2]['p'][:,0].max(),3)) for n,p_ in R}),open(W_+'info.json','w'))
     hard=('cl','skin','teeth')
-    write(W_+'a.glb',[(n,[q for q in ps if q['name'] in hard]) for n,ps in R]+[('x',[q for q in x.parts if q['name'] in hard])])
-    write(W_+'b.glb',[(n,[q for q in ps if q['name'] not in hard]) for n,ps in R]+[('x',[q for q in x.parts if q['name'] not in hard]),('me',[p,sk])])
+    write(W_+'a.glb',[(n,[q for q in ps if q['name'] in hard]) for n,ps in R])
+    write(W_+'b.glb',[(n,[q for q in ps if q['name'] not in hard]) for n,ps in R]+[('me',[p,sk])])
+    write(W_+'c.glb',[('x',x.parts)])
     pickle.dump(R,open('/tmp/w/h/all2.pkl','wb'));T=0
     for n,o in ALL.items():
         T+=save(cloth(n,o['cl'][0][0]),'cl_'+n,70)
