@@ -15,9 +15,14 @@ export async function make(cv,base,onp){
  const R=new WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});R.toneMapping=ACESFilmicToneMapping;R.toneMappingExposure=1.05;R.shadowMap.enabled=true;R.shadowMap.type=PCFSoftShadowMap;
  const sc=new Scene(),cam=new PerspectiveCamera(70,.5,.02,400),TL=new TextureLoader(),GL_=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);let done=0,all=0;
  const wait=p=>{all++;return p.then(v=>{done++;onp&&onp(done/all);return v})};
- const tx={},T=(n,srgb=1)=>tx[n]||(tx[n]=wait(TL.loadAsync(base+n+'.webp')).then(t=>{t.flipY=false;if(srgb)t.colorSpace=SRGBColorSpace;t.anisotropy=4;return t}));
- const pano=wait(TL.loadAsync(base+'tani.webp')).then(t=>{t.colorSpace=SRGBColorSpace;t.generateMipmaps=false;t.minFilter=LinearFilter;t.wrapS=RepeatWrapping;return t});
- const J=wait(fetch(base+'info.json').then(r=>r.json())),KT=wait(fetch(base+'katachi.json').then(r=>r.json())),bin=k=>KT.then(o=>{const t=atob(o[k]),a=new Uint8Array(t.length);for(let i=0;i<t.length;i++)a[i]=t.charCodeAt(i);return a.buffer}),land=bin('tani'); // 形は、どこに置いても配れるように文字にして1つにまとめてある
+ /* 読みこみ。1つ失敗しても、返事が来なくても、4回まで取り直す。通信が遅いだけのとき（どれかが少しずつ届いている間）は待つ */
+ let ugoki=performance.now();const get=async u=>{for(let n=1;;n++){const ac=new AbortController();let mine=performance.now();const t=setInterval(()=>{const q=performance.now();if(q-mine>30000||q-Math.max(mine,ugoki)>8000)ac.abort()},1000);
+  try{const r=await fetch(u,{signal:ac.signal,cache:n>1?'reload':'default'});if(!r.ok)throw Error(r.status+' '+u);const rd=r.body.getReader(),a=[];for(;;){const{done,value}=await rd.read();if(done)break;a.push(value);mine=ugoki=performance.now()}return new Blob(a,{type:r.headers.get('content-type')||''})}
+  catch(e){if(n>=4)throw e;await new Promise(f=>setTimeout(f,400*n))}finally{clearInterval(t)}}},
+  img=async n=>{const u=URL.createObjectURL(await get(base+n+'.webp'));try{return await TL.loadAsync(u)}finally{URL.revokeObjectURL(u)}},json=async n=>JSON.parse(await(await get(base+n+'.json')).text());
+ const tx={},T=(n,srgb=1)=>tx[n]||(tx[n]=wait(img(n)).then(t=>{t.flipY=false;if(srgb)t.colorSpace=SRGBColorSpace;t.anisotropy=4;return t}));
+ const pano=wait(img('tani')).then(t=>{t.colorSpace=SRGBColorSpace;t.generateMipmaps=false;t.minFilter=LinearFilter;t.wrapS=RepeatWrapping;return t});
+ const J=wait(json('info')),KT=wait(json('katachi')),bin=k=>KT.then(o=>{const t=atob(o[k]),a=new Uint8Array(t.length);for(let i=0;i<t.length;i++)a[i]=t.charCodeAt(i);return a.buffer}),land=bin('tani'); // 形は、どこに置いても配れるように文字にして1つにまとめてある
  const g1=wait(bin('a1').then(b=>GL_.parseAsync(b,''))),g2=wait(bin('b1').then(b=>GL_.parseAsync(b,''))),g3=wait(bin('c1').then(b=>GL_.parseAsync(b,'')));
  const names=new Set();for(const k in WHO){const w=WHO[k];names.add('cl_'+w[0]).add('sh_'+w[1]).add('ha_'+w[2]).add('br_'+w[3]).add('sk_'+w[4])}for(const n of['lash','eye','teeth'])names.add(n);
  const tex={};await Promise.all([...names].map(async n=>{tex[n]=await T(n)}));

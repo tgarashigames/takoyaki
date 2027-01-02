@@ -70,7 +70,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 const J=TGL.t,rec=TG.game('hitobashi',{title:J`この橋は人でできています`,tags:TGL.tags('이다리는사람으로되어있습니다','ThisBridgeIsMadeOfPeople'),rank:s=>s>0?Math.round(s):null});
 const $=i=>document.getElementById(i),show=(i,v)=>$(i).classList.toggle('hide',!v),box=$('box'),mix=(a,b,t)=>a+(b-a)*t,cl=(x,a,b)=>x<a?a:x>b?b:x,ss=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)},rnd=a=>a[Math.random()*a.length|0];
 const BASE=window.HITO_BASE||'a/';SND.load(0);TG.ui.next(rec,$('acts'));
-const go=$('go');let G;try{G=await GL.make($('c'),BASE,p=>{go.textContent=J`準備中 ${Math.round(p*100)}%`})}catch(e){go.textContent=J`読みこめませんでした`;console.error(e);return}
+const go=$('go');let G,dame=0;try{G=await GL.make($('c'),BASE,p=>{if(!dame)go.textContent=J`準備中 ${Math.round(p*100)}%`})}catch(e){dame=1;go.textContent=J`もう一度読みこむ`;go.disabled=false;go.onclick=()=>location.reload();console.error(e);return}
 SND.load(1);
 const N=12,M=18,who=j=>G.people[(j%M+M)%M],ALL=['sara','bob','oji','ol','jak','oba','deb','lon'];
 const V3=G.cam.position.constructor;
