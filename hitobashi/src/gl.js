@@ -34,17 +34,17 @@ export async function make(cv,base,onp){
  const pm=new PMREMGenerator(R);PT.mapping=EquirectangularReflectionMapping;const env=pm.fromEquirectangular(PT).texture;sc.environment=env;sc.environmentRotation.set(0,Math.PI/2,0);sc.environmentIntensity=.95;PT.mapping=300;
  const sun=new DirectionalLight('#fff0d8',3.3);const SD=new Vector3(-.45,.84,.30).normalize();sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-1.7,right:1.7,top:2.2,bottom:-2.2,near:.5,far:12});sun.shadow.bias=-.0006;sun.shadow.normalBias=.008;sun.shadow.radius=3;sc.add(sun,sun.target);
  /* 谷: 橋の真ん中から見た絵を、同じ形の粗い地形に貼る。歩くと奥行きが出る */
- const U={uT:{value:0},uP:{value:PT},uR:{value:0},uC:{value:new Vector3(1,1,1)},uM:{value:0},uF:{value:new Vector3()},uN:{value:0},uE:{value:0}},panoM=(sky)=>new ShaderMaterial({uniforms:U,side:sky?BackSide:DoubleSide,depthWrite:!sky,vertexShader:`varying vec3 vW,vP;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vP=position;gl_Position=projectionMatrix*viewMatrix*w;}`,
-  fragmentShader:`uniform sampler2D uP;uniform float uT,uR,uM,uN,uE;uniform vec3 uC,uF;varying vec3 vW,vP;float h(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+ const U={uT:{value:0},uP:{value:PT},uR:{value:0},uC:{value:new Vector3(1,1,1)},uM:{value:0},uF:{value:new Vector3()},uN:{value:0},uE:{value:0},uH:{value:0}},panoM=(sky)=>new ShaderMaterial({uniforms:U,side:sky?BackSide:DoubleSide,depthWrite:!sky,vertexShader:`varying vec3 vW,vP;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vP=position;gl_Position=projectionMatrix*viewMatrix*w;}`,
+  fragmentShader:`uniform sampler2D uP;uniform float uT,uR,uM,uN,uE,uH;uniform vec3 uC,uF;varying vec3 vW,vP;float h(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
   void main(){vec3 p=vP;${sky?'p=vW-cameraPosition;if(uR>.5)p=vec3(-p.z,p.y,p.x);':`float w=smoothstep(-12.35,-12.7,p.y);vec2 q=p.xz*vec2(1.1,2.4);float a=n(q+vec2(uT*2.2,0.))+.5*n(q*2.3+vec2(uT*3.4,uT*.3));float b=n(q+vec2(uT*2.2+40.,9.));p.xz+=w*(vec2(a,b)-.7)*.55;p-=vec3(0.,1.3,0.);`}
-  vec3 d=normalize(p);vec2 u=vec2(atan(d.x,-d.z)/6.2831853+.5,asin(clamp(d.y,-1.,1.))/3.14159265+.5);vec3 c=texture2D(uP,u).rgb;${sky?'':'c+=w*smoothstep(1.16,1.34,a)*vec3(.16,.2,.19);'}c*=1.12;float l=dot(c,vec3(.3,.6,.1)),up=clamp(d.y,0.,1.);
+  vec3 d=normalize(p);${sky?'float dy=d.y;if(uH>0.){float e=mix(asin(clamp(d.y,-1.,1.)),.98+.45*max(d.y,0.),smoothstep(0.,.6,uH));vec2 hz=normalize(d.xz)*cos(e);d=vec3(hz.x,sin(e),hz.y);}':''}vec2 u=vec2(atan(d.x,-d.z)/6.2831853+.5,asin(clamp(d.y,-1.,1.))/3.14159265+.5);vec3 c=texture2D(uP,u).rgb;${sky?'':'c+=w*smoothstep(1.16,1.34,a)*vec3(.16,.2,.19);'}c*=1.12;float l=dot(c,vec3(.3,.6,.1)),up=clamp(d.y,0.,1.);
   /* 絵の中の空のところだけ、空の色を変える。木と崖は、谷の色と霧 */
   float k=smoothstep(.10,.26,l)*smoothstep(.0,.05,d.y);
   vec3 so=mix(c,mix(vec3(1.25,.52,.2),vec3(.42,.36,.62),smoothstep(0.,.55,up))*(.45+.8*l),uE);
   so=mix(so,vec3(.010,.018,.05)+l*vec3(.018,.026,.05)+step(.9975,h(floor(d.xy/abs(d.z+.001*sign(d.z))*90.)))*vec3(.7)*smoothstep(.08,.4,up)*(1.-smoothstep(.35,.6,l)),uN);
   vec3 e=vW-cameraPosition;float ds=${sky?'70.':'length(e)'},hy=${sky?'70.*d.y':'vW.y'};
   vec3 gr=mix(c*uC,uF,uM*smoothstep(7.,75.,ds)*(1.-smoothstep(-6.,7.,hy)*.72));
-  c=mix(gr,so,k);c=mix(c,uF,uM*.4*k*(1.-smoothstep(0.,.10,up)));gl_FragColor=vec4(c,1.);
+  c=mix(gr,so,k);${sky?'if(uH>0.){vec2 cq=e.xz/max(.04,-dy)*.02+vec2(uT*.02,0.);float cb=n(cq*3.)*.6+n(cq*7.)*.4;c=mix(c,mix(uF*.72,uF*1.25,cb),smoothstep(.02,-.10,dy)*smoothstep(.3,.9,uH));}':''}c=mix(c,uF,uM*.4*k*(1.-smoothstep(0.,.10,up)));gl_FragColor=vec4(c,1.);
   #include <colorspace_fragment>
   }`});
  {const b=await land,h=new Uint32Array(b,0,2),g=new BufferGeometry();g.setAttribute('position',new BufferAttribute(new Float32Array(b,8,h[0]*3),3));g.setIndex(new BufferAttribute(new Uint16Array(b,8+h[0]*12,h[1]),1));const m=new Mesh(g,panoM(0));m.frustumCulled=false;sc.add(m);sc.userData.tani=m;const s=new Mesh(new SphereGeometry(300,32,20),panoM(1));s.frustumCulled=false;s.renderOrder=-1;sc.add(s);s.onBeforeRender=()=>{};sc.userData.sky=s}
@@ -122,24 +122,35 @@ ${hole?'float d=length((vO-vec3(.026,-.045,.176))*vec3(1.,1.,.85))+.0016*sin(ata
  const legs={L:leg(-1),R:leg(1)};
  let SB=9;{const a=SG.attributes.position;for(let i=0;i<a.count;i++)SB=Math.min(SB,a.getY(i))} // 足首から足の裏まで
  /* 最後に自分を踏む人 */
- const cross=new Group();{const k='x',w=WHO.x,a=(n,m)=>{const o=new Mesh(geo['x_'+n],m);o.castShadow=o.receiveShadow=true;o.frustumCulled=false;cross.add(o);return o};a('cl',P({map:tex.cl_sara,roughness:.85,side:DoubleSide}));a('skin',P({map:tex['sk_'+w[4]],roughness:.55}));a('hair',P({map:tex['ha_'+w[2]],alphaTest:.42,side:DoubleSide,roughness:.5}));a('brow',P({map:tex.br_1,transparent:true,depthWrite:false}));a('lash',P({map:tex.lash,transparent:true,side:DoubleSide,depthWrite:false}));a('eye',P({map:tex.eye,roughness:.12}));
+ const aruku=(big)=>{const cross=new Group();const k='x',w=WHO.x,a=(n,m)=>{const o=new Mesh(geo['x_'+n],m);o.castShadow=o.receiveShadow=true;o.frustumCulled=false;cross.add(o);if(big){m.fog=false;o.castShadow=o.receiveShadow=false}return o};a('cl',P({map:tex.cl_sara,roughness:.85,side:DoubleSide}));a('skin',P({map:tex['sk_'+w[4]],roughness:.55}));a('hair',P({map:tex['ha_'+w[2]],alphaTest:.42,side:DoubleSide,roughness:.5}));a('brow',P({map:tex.br_1,transparent:true,depthWrite:false}));a('lash',P({map:tex.lash,transparent:true,side:DoubleSide,depthWrite:false}));a('eye',P({map:tex.eye,roughness:.12}));
   /* 歩く形は4つ（src/hito.py の aruku）。0=右足を運ぶ 1=右足が着いた 2=左足を運ぶ 3=左足が着いた */
   const hoso=G=>{const o=G.clone(),a=o.attributes.position;for(let i=0;i<a.count;i++){const k=1-.6*ss(.0,.06,a.getY(i));a.setX(i,a.getX(i)*k);if(a.getZ(i)<.05)a.setZ(i,a.getZ(i)*k);if(a.getY(i)>.05)a.setY(i,.05)}return o}; // すそから出ないように、足首を細く
-  const ft=['L','R'].map((s,i)=>{const o=new Mesh(hoso(i?SGm:SG),sockM(0));o.castShadow=true;cross.add(o);return{o,p:info.cross.map(c=>new Vector3(...c[s])),q:info.rot.map(c=>{const r=c[s];return new Quaternion().setFromRotationMatrix(new Matrix4().set(r[0][0],r[0][1],r[0][2],0,r[1][0],r[1][1],r[1][2],0,r[2][0],r[2][1],r[2][2],0,0,0,0,1))})}});
+  const ft=['L','R'].map((s,i)=>{const o=new Mesh(hoso(i?SGm:SG),sockM(0));o.castShadow=!big;if(big)o.material.fog=false;cross.add(o);return{o,p:info.cross.map(c=>new Vector3(...c[s])),q:info.rot.map(c=>{const r=c[s];return new Quaternion().setFromRotationMatrix(new Matrix4().set(r[0][0],r[0][1],r[0][2],0,r[1][0],r[1][1],r[1][2],0,r[2][0],r[2][1],r[2][2],0,0,0,0,1))})}});
   const mm=cross.children.filter(o=>o.geometry.morphAttributes.position);mm.forEach(o=>o.updateMorphTargets());
   /* w: 半歩を1とした歩み。返すのは、腰から足の裏までの高さ */
   cross.walk=w=>{const a=((Math.floor(w)%4)+4)%4,b=(a+1)%4,t=w-Math.floor(w);for(const o of mm)for(let k=1;k<4;k++)o.morphTargetInfluences[k-1]=(k===a?1-t:0)+(k===b?t:0);let lo=0;for(const f of ft){f.o.position.lerpVectors(f.p[a],f.p[b],t);f.o.quaternion.slerpQuaternions(f.q[a],f.q[b],t);lo=Math.min(lo,f.o.position.y)}return-lo-SB};
-  cross.rotation.y=Math.PI;cross.visible=false;sc.add(cross)}
+  cross.rotation.y=Math.PI;cross.visible=false;sc.add(cross);return cross},cross=aruku();
  const SDn=SD.clone(),TOD=[ // c:谷の色 f:霧の色 m:霧の濃さ n:夜 e:夕焼け s,i:日の色と強さ v,h:まわりの明るさ l:ちょうちん
   {c:[1.08,1,.92],f:[.80,.83,.82],m:.95,n:0,e:.12,s:[1,.86,.68],i:3.1,v:.9,h:.35,l:0},
   {c:[1,1,1],f:[.62,.76,.86],m:.7,n:0,e:0,s:[1,.94,.85],i:3.3,v:.95,h:.35,l:0},
   {c:[1.05,.62,.42],f:[.78,.42,.26],m:.8,n:0,e:1,s:[1,.52,.25],i:3,v:.55,h:.3,l:.35},
   {c:[.10,.15,.27],f:[.030,.048,.092],m:.85,n:1,e:0,s:[.5,.65,1],i:.75,v:.13,h:.16,l:1}];
+ const itaG=new BoxGeometry(1.75,.11,.36);itaG.translate(.2,.065,0);
+ const hs=new Mesh(new BufferGeometry(),new MeshBasicMaterial({color:'#fff',transparent:true,opacity:0,fog:false,depthWrite:false,vertexColors:true,side:DoubleSide,blending:2}));hs.geometry.setAttribute('position',new Float32BufferAttribute([0,.16,0,0,-.16,0,-9,0,0],3));hs.geometry.setAttribute('color',new Float32BufferAttribute([1,1,1,1,1,1,0,0,0],3));hs.frustumCulled=false;hs.visible=false;sc.add(hs);
  const api={R,sc,cam,legs,hara,top,people:[],cross,info,SB,BX,sagY,sun,bri,
   /* flat: 先のほうも同じ高さにして、いくらでも続けられるようにする */
   set(list,flat){for(const p of api.people)if(p)sc.remove(p.g);api.people=list.map((k,i)=>{const p=person(k),f=i%2?-1:1;p.side=f;p.z=flat?slotZ(0,12)-i*HOHABA:slotZ(i,12);p.i=i;p.amp=1;p.was='';p.y=sagY(flat?Math.max(0,p.z):p.z)+.085;p.g.position.set(-f*BX,p.y,p.z);p.g.rotation.y=f>0?0:Math.PI;p.ph=Math.random()*6.28;p.per=3.3+Math.random()*1.1;p.fall=0;p.top=top[k];p.dent=p.dv=p.v=p.vv=0;p.want={};p.talk=0;sc.add(p.g);return p})},
+  /* めずらしいこと */
+  ita(p){const m=new Mesh(itaG,fx(P({map:woodT,bumpMap:woodT,bumpScale:1.4,roughness:.85}),p.u,'cl'));m.castShadow=m.receiveShadow=true;p.g.children.forEach(c=>c.visible=false);p.g.add(m);p.itam=m;p.far=()=>{};p.top=.12},
+  swap(p,k){const q=person(k);q.g.position.copy(p.g.position);q.g.rotation.copy(p.g.rotation);sc.remove(p.g);sc.add(q.g);if(!p.k0)p.k0=p.k;p.k=k;p.g=q.g;p.u=q.u;p.ms=q.ms;p.far=q.far;p.fv=undefined;p.set=q.set;p.top=top[k]},
+  kyojin(z,w){if(!api.big){api.big=aruku(1);api.big.scale.setScalar(22)}const b=api.big;b.visible=z!=null;if(b.visible){b.rotation.y=0;b.position.set(0,-12.9+b.walk(w)*22,z)}},
+  shita(z){if(!api.ne){const p=person('oji');p.g.scale.setScalar(15);p.g.rotation.y=Math.PI/2;p.g.traverse(o=>{if(o.material){o.material.fog=false;o.castShadow=o.receiveShadow=false}});sc.add(p.g);api.ne=p}const g=api.ne.g;g.visible=z!=null;if(g.visible)g.position.set(0,-7.2,z)},
+  noboru(h){U.uH.value=h;const m=sc.userData.tani;m.position.y=-70*h*h;m.visible=h<.98},
+  kami(t){if(!api.ka){const n=260,m=new InstancedMesh(new BoxGeometry(.022,.001,.03),new MeshBasicMaterial({color:'#fff'}),n),C=new Color();for(let i=0;i<n;i++)m.setColorAt(i,C.set(['#e8463a','#f4c430','#2f9e5b','#3b7dd8','#f7f4ea'][i%5]));m.frustumCulled=false;sc.add(m);api.ka=m;api.kr=Array.from({length:n},()=>[Math.random()*2.4-1.2,Math.random(),Math.random()*3.6,Math.random()*6])}
+   const m=api.ka;m.visible=t>=0&&t<7;if(!m.visible)return;const M=new Matrix4(),Q=new Quaternion(),E=new Vector3(),S=new Vector3(1,1,1),A=new Vector3();api.kr.forEach((k,i)=>{const y=2.6+k[1]*2.5-t*(.55+.3*k[1]);A.set(Math.sin(k[3]),Math.cos(k[3]),.4).normalize();Q.setFromAxisAngle(A,t*5+k[3]);E.set(k[0]+.12*Math.sin(t*3+k[3]),y,cam.position.z-.3-k[2]);m.setMatrixAt(i,M.compose(E,Q,S))});m.instanceMatrix.needsUpdate=true},
+  hoshi(t){hs.visible=t>=0&&t<1;if(hs.visible){hs.scale.setScalar(2.2);hs.position.set(cam.position.x-16+34*t,cam.position.y+10-5*t,cam.position.z-45);hs.rotation.z=-.12;hs.material.opacity=Math.sin(t*3.14)**.5}},
   /* 渡り終えた人を、いちばん先へ回す */
-  roll(p){p.was=p.fall?'f':'o';const n=api.people.length;p.i+=n;p.z-=n*HOHABA;p.y=sagY(0)+.085;p.g.position.set(-p.side*BX,p.y,p.z);p.g.rotation.x=0;p.fall=0;p.dent=p.dv=p.v=p.vv=p.fx=0;p.bump=0;p.faceT=0},
+  roll(p){p.was=p.fall?'f':'o';if(p.itam)p.k0=p.k0||p.k;if(p.k0){const k=p.k0;p.itam=null;p.neru=0;api.swap(p,k);p.k0='';p.was=''}p.say='';p.neru=0;p.st=0;const n=api.people.length;p.i+=n;p.z-=n*HOHABA;p.y=sagY(0)+.085;p.g.position.set(-p.side*BX,p.y,p.z);p.g.rotation.x=0;p.fall=0;p.dent=p.dv=p.v=p.vv=p.fx=0;p.bump=0;p.faceT=0},
   /* 見え方。1=谷にそって、どこまでも続く橋（遊ぶとき） 0=対岸へ渡す橋（自分が橋になったあと） */
   view(v){U.uR.value=v;const t=sc.userData.tani;t.rotation.y=v*Math.PI/2;t.position.z=0;bri.visible=!v;naga.visible=!!v;naga.position.z=0;sc.environmentRotation.y=Math.PI/2*(1+v);SDn.set(...(v?[.30,.84,.45]:[-.45,.84,.30])).normalize();if(!v){api.time(12);sc.fog.near=1e4;sc.fog.far=2e4;U.uM.value=0}},
   follow(z){const k=Math.min(0,z-.2);naga.position.z=-Math.floor(-k/1)*1;const d=3.5-z;sc.userData.tani.position.z=z-(3.5-9*(1-Math.exp(-Math.max(0,d)/16)))},

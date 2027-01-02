@@ -32,6 +32,8 @@ button.go{border:0;border-radius:8px;background:#1f5a3c;color:#fff;font-family:i
 button.go:active{transform:translateY(3px);box-shadow:0 1px 0 #123824,0 0 0 3px #f6f3ea}button.go:disabled{background:#6d7d74}
 #top p{margin:22px 0 0;padding:9px 12px calc(9px + env(safe-area-inset-bottom));background:#f6f3eae0;font-size:12px;line-height:1.5}
 #blk{position:absolute;inset:0;background:#0b0f0d;opacity:0;pointer-events:none;transition:opacity .55s}
+#sel{position:absolute;left:10px;top:calc(10px + env(safe-area-inset-top));height:44px;padding:0 13px;border:0;border-radius:22px;background:#f6f3eae6;color:#1c1f1c;font:700 14px/44px inherit;font-family:inherit}
+#lst{position:absolute;inset:0;background:#f6f3ea;overflow:auto;padding:16px 14px 30px;touch-action:pan-y}#lst h2{font-size:16px;margin:16px 0 6px}#lst button{display:block;width:100%;margin:0 0 7px;padding:12px 14px;border:2px solid #1f5a3c;border-radius:8px;background:#fff;color:#1c1f1c;font:700 16px/1.3 inherit;font-family:inherit;text-align:left}#lst button.x{border:0;background:#1f5a3c;color:#fff;text-align:center}
 #res{position:absolute;left:14px;right:14px;top:calc(64px + env(safe-area-inset-top));padding:18px 16px 15px;text-align:center}
 #res p{margin:0;font-weight:700;font-size:16px;line-height:1.6}#res b{display:block;font-size:64px;line-height:1.1;font-weight:800;color:#1f5a3c;font-variant-numeric:tabular-nums}#res b small{font-size:28px;margin-left:4px}
 #acts{position:absolute;left:0;right:0;bottom:calc(84px + env(safe-area-inset-bottom));display:flex;justify-content:center}
@@ -45,6 +47,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 <div id="res" class="ita hide"><p>渡った点数</p><b id="rs"></b><p id="rw"></p><p id="rb"></p></div>
 <div id="acts" class="hide"><button id="again" class="go">もう一度渡る</button></div>
 <div id="top"><h1 class="ita">この橋は<br>人でできています</h1><div class="lo"><button id="go" class="go" disabled>準備中</button><p>声が出ます　VOICEVOX：青山龍星・玄野武宏・春日部つむぎ・ちび式じい・四国めたん・白上虎太郎・波音リツ・剣崎雌雄・雨晴はう</p></div></div>
+<button id="sel">演出を選ぶ</button><div id="lst" class="hide"></div>
 <button id="mute" aria-pressed="false">音を消す</button></div>
 <script src="voice.js"></script><script src="sim.js"></script><script src="snd.js"></script><script src="gl.js"></script>
 <script>
@@ -55,7 +58,7 @@ const go=$('go');let G;try{G=await GL.make($('c'),BASE,p=>{go.textContent='準�
 go.disabled=false;go.textContent='渡る';
 const N=12,M=18,who=j=>G.people[(j%M+M)%M],ALL=['sara','bob','oji','ol','jak','oba','deb','lon'];
 const V3=G.cam.position.constructor;
-let aw=-13,body=null,day=0,s,mode='top',T=0,order=[],foot,eye={x:0,y:1.7,z:4.2},look={x:0,y:0,z:2.2},heard={},line=[],busy=0,bubs=[],gEnd=0,quiet=0,warned=-1,fin=0,me=null,lie=0,jobs=[],lastI=-1,best=null;
+let force=null,aw=-13,body=null,day=0,s,mode='top',T=0,order=[],foot,eye={x:0,y:1.7,z:4.2},look={x:0,y:0,z:2.2},heard={},line=[],busy=0,bubs=[],gEnd=0,quiet=0,warned=-1,fin=0,me=null,lie=0,jobs=[],lastI=-1,best=null;
 try{heard=JSON.parse(localStorage.getItem('hitobashi-heard'))||{};best=JSON.parse(localStorage.getItem('hitobashi-best3'))}catch(e){}
 const later=(d,f)=>jobs.push([T+d,f]);
 /* 声。その人の、その種類のせりふから、いちばん聞いていないものを選ぶ */
@@ -75,8 +78,8 @@ let pops=[];function pop(p,r,pt,d,sn){const e=document.createElement('div'),bad=
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 function deal(){const a=shuffle(ALL.slice());order=[...a,...a,...a].slice(0,M);G.set(order,1);G.view(1);G.time(0);for(const p of G.people){const S=p.u.uS.value;S.x=p.side*FX[side(p.i)];S.y=p.side;S.z=SIRO[p.k]||1}for(const p of G.people){p.blink=Math.random()*4;}}
 function idle(){for(const L of['L','R'])G.legs[L].show(true);G.hara.visible=true}
-function start(){s=HITO.make();deal();mode='play';foot={L:{z:3.28,y:.03,p:-1},R:{z:3.28,y:.03,p:-1}};body=null;day=0;line=[];for(const b of[...bubs,...pops])b.e.remove();bubs=[];pops=[];busy=T;jobs=[];me=null;G.cross.visible=false;idle();fin=0;lie=0;$('blk').style.opacity=0;
- for(const i of['top','res','acts','gs'])show(i,0);show('hud',1);show('hint',1);hud();put(1,'g_start1',null);put(1,'g_sotto1',null)}
+function start(){s=HITO.make();deal();mode='play';foot={L:{z:3.28,y:.03,p:-1},R:{z:3.28,y:.03,p:-1}};body=null;day=0;rareOff();planRare(force);jibun=!!force;force=null;line=[];for(const b of[...bubs,...pops])b.e.remove();bubs=[];pops=[];busy=T;jobs=[];me=null;G.cross.visible=false;idle();fin=0;lie=0;$('blk').style.opacity=0;
+ for(const i of['top','res','acts','gs','sel'])show(i,0);show('hud',1);show('hint',1);hud();kino=!!plan&&plan.k==='ki';if(kino){plan=null;jibun=false;for(const p of G.people)G.ita(p),p.say='ita'}put(1,kino?'g_ki1':'g_start1',null);put(1,'g_sotto1',null)}
 const hud=()=>{$('n').textContent=s.i;$('pt').textContent=s.total;[...$('kj').children].forEach((e,i)=>e.classList.toggle('on',i<s.kujo))};
 /* 右足が先。次に下ろす足 */
 const side=i=>i%2?'L':'R',FX={L:-.095,R:.095};
@@ -84,30 +87,70 @@ const hush=p=>{bubs=bubs.filter(b=>b.p!==p||(b.e.remove(),0))};
 function ev(e){const i=e[1],p=who(i||0);
  if(e[0]==='land'){const pt=e[2],r=e[3],d=e[4],sn=e[5],f=foot[side(i)],n=who(i+1),bad=!pt,v=bad?1:r==='q'?.12:.45;show('hint',0);hush(p);SND.thud(v);if(r==='q')SND.rin();p.dv=Math.min(1.1,.12+v*.9);p.vv=bad?2.6:0;f.p=p.i;f.y0=f.y;f.z0=f.z;f.lt=0;p.fx=p.side*FX[side(i)];shake=v*.9;hud();
   p.face=bad?'kuru':'';p.faceT=T+2.2;pop(p,r,pt,d,sn);line=line.filter(q=>q.pri<2);
-  const c=sn&&!bad?['t']:{q:['q','s'],s:['n',side(i)],haya:['h'],oso:['h']}[r];
+  const say=p.say;p.say='';const c=sn&&!bad?['t']:{q:['q','s'],s:['n',side(i)],haya:['h'],oso:['h']}[r];
   if(s.over)return;
-  if(sn&&bad){p.vv=3;put(0,pick(p.k,'k'),p,{over:T<busy})}else if(r!=='oso'||!i)put(1,pick(p.k,...c),p,{wait:.5});
-  if(bad)put(1,(r==='haya'?'g_hayai':'g_mata')+s.kujo,null,{wait:4});else if(n.was&&Math.random()<.3)put(3,pick(n.k,n.was),n,{wait:1});
+  if(say){if(p.neru)p.neru=2;if(say==='ita'){SND.creak(.9);p.dv=p.vv=0}else put(0,say,p,{wait:1.6})}else if(sn&&bad){p.vv=3;put(0,pick(p.k,'k'),p,{over:T<busy})}else if(r!=='oso'||!i)put(1,pick(p.k,...c),p,{wait:.5});
+  rareLand(i);
+  if(bad)put(1,(r==='haya'?'g_hayai':'g_mata')+s.kujo,null,{wait:4});else if(n.was&&!n.itam&&!n.say&&Math.random()<.3)put(3,pick(n.k,n.was),n,{wait:1});
   const q=DAN.indexOf(i+1);if(q>=0)put(0,'g_dan'+(q+1),null)}
+ if(e[0]==='hodou'){hud();return}
  if(e[0]==='tori'){hud();put(1,'g_tori1',null,{wait:5})}
  if(e[0]==='mae'){p.face='kushami';p.faceT=T+1.2;put(0,pick(p.k,'m'),p,{over:T<busy})}
- if(e[0]==='fall'){hush(p);p.fall=1e-3;p.face='iya';SND.creak(1);SND.splash();put(0,pick(p.k,'d'),p,{over:T<busy})}
+ if(e[0]==='fall'){hush(p);if(p.itam){p.fall=1e-3;SND.splash();return}p.fall=1e-3;p.face='iya';SND.creak(1);SND.splash();put(0,pick(p.k,'d'),p,{over:T<busy})}
  if(e[0]==='end')finish()}
+/* めずらしいこと。1回遊ぶごとに、段ぜんぶの合計で 4分の1、100分の1、1000分の1、10000分の1。出ても、何も言わない */
+const DAI=[[1/4,{ita:'本物の板',taikou:'向こうから来る人',neru:'寝ている人',mae:'前の回の自分',hoshi:'流れ星（夜）'}],[1/100,{onaji:'同じ人が7人',zenin:'全員くしゃみ',hodou:'動く歩道'}],[1/1000,{hiru:'お昼休み',shita:'下の橋',kyojin:'となりの橋のお客さま'}],[1/10000,{noboru:'エレベーター',man:'一万人目のお客さま',ki:'木の橋'}]];
+let kino=false,yoru=0,rare=null,plan=null,jibun=false,ashi=null,me_={a:0,x:0,y:0};
+function planRare(force){plan=null;yoru=0;if(force){plan={k:force,at:3};if(force==='hoshi')yoru=day=35;return}let r=Math.random();for(const[p,o]of DAI.slice().reverse()){if(r<p){let a=Object.keys(o);a=a.filter(k=>k!=='hoshi'&&(k!=='mae'||best!=null));plan={k:rnd(a),at:6+(Math.random()*8|0)};return}r-=p}}
+const ahead=(k,a,b)=>G.people.filter(p=>(!k||p.k===k)&&p.i>=s.i+a&&p.i<=s.i+b&&!p.itam).sort((a,b)=>a.i-b.i)[0];
+/* 近くにその人がいなければ、遠くの1人と入れかえる */
+function call(k,say){let p=ahead(k,3,12);if(!p){p=who(s.i+9);G.swap(p,k)}p.say=say;rare.j=p.i;s.ban=p.i;return p}
+function rareOn(k){const i=s.i;rare={k,t:0,i};
+ if(k==='ita'){const p=who(i+9);G.ita(p);p.say='ita';rare.j=p.i;s.ban=p.i}
+ if(k==='onaji'){for(let j=0;j<7;j++){const p=who(i+9+j);G.swap(p,'oji');p.say='oji_r'+(j+1)}rare.j=i+9}
+ if(k==='mae')call('jak','jak_e1');
+ if(k==='neru')call('deb','deb_e1').neru=1;
+ if(k==='taikou'){const c=G.cross;c.rotation.y=0;c.visible=true;rare.z=eye.z-9.5;put(1,'g_taikou1',null)}
+ if(k==='zenin')put(0,'g_zenin1',null);
+ if(k==='hodou'||k==='hiru'||k==='kyojin'||k==='shita'||k==='man')put(0,`g_${k}1`,null);
+ if(k==='hiru'||k==='kyojin'||k==='shita')s.pause=true;
+ if(k==='kyojin')rare.z=eye.z-64,rare.w=0;if(k==='shita')rare.z=eye.z+2.5;
+ if(k==='noboru')put(0,'g_noboru1',null)}
+/* 着地のたびに */
+function rareLand(i){if(kino)return;if(!rare){if(plan&&i+1>=plan.at&&!s.over){const k=plan.k;plan=null;rareOn(k)}else if(s.i%48===36&&Math.random()<.25)rareOn('hoshi');return}const k=rare.k;
+ if(k==='ita'){if(i===rare.j-2)put(0,'g_ita1',null);if(i===rare.j)put(1,'g_ita2',null);if(i>rare.j)rare=null}
+ else if(k==='onaji'){if(i===rare.j-1)put(0,'g_onaji1',null);if(i>=rare.j+6)rare=null}
+ else if(k==='mae'||k==='neru'){if(k==='neru'&&i===rare.j-2)put(0,'g_neru1',null);if(i>=rare.j)rare=null}}
+const ALLP=(a=0,b=14)=>G.people.filter(p=>p.i>=s.i+a&&p.i<=s.i+b&&!p.itam&&!p.fall);
+function rareStep(dt){const R=rare;let ang=0,x=0,y=0;if(R){const t0=R.t;R.t+=dt;const t=R.t,k=R.k,at=v=>t0<v&&t>=v;
+ if(k==='hoshi'){const u=(t-.45)/.9;ang=-24*ss(0,.3,t)*(1-ss(1.2,1.8,t));G.hoshi(u);if(at(.9))put(0,'g_hoshi1',null);if(t>1.9){const p=ahead('lon',0,8);if(p)put(2,'lon_e1',p,{wait:5});rare=null}}
+ if(k==='taikou'){const c=G.cross,sp=.95;R.z+=sp*dt;const d=eye.z-R.z;c.position.set(.12+.36*ss(4.5,1.6,d),G.people[0].y+.09+c.walk(t*sp/.2325),R.z);if(d<3.4&&!R.a){R.a=1;put(0,'x_c1',{x:1},{over:T<busy})}if(d<-.6){c.visible=false;rare=null}}
+ if(k==='zenin'){if(at(2.2)){for(const p of ALLP(-1)){p.face='kushami';p.faceT=T+1}const a=shuffle(ALLP(0,7)).slice(0,3);a.forEach((p,j)=>put(0,pick(p.k,'m'),p,{over:j>0}))}
+  if(at(3.2)){for(const p of ALLP(-1)){p.face='kuru';p.faceT=T+1;p.vv=5.5;p.dv=-1.2}shake=1.4;SND.thud(1);SND.creak(1);const u=new Set,a=shuffle(ALLP(0,8)).filter(p=>!u.has(p.k)&&u.add(p.k)).slice(0,5);a.forEach(p=>put(0,pick(p.k,'k'),p,{over:1}))}if(t>4.5)rare=null}
+ if(k==='hodou'){if(at(3.6)){s.auto=12;s.sn=false}if(t>3.7&&!s.auto){put(0,'g_hodou2',null);rare=null}}
+ if(k==='hiru'){const v=ss(2.2,3.6,t)*(1-ss(7,8.2,t));ang=-20*v;for(const p of G.people)if(p.i>=s.i)p.st=v*1;if(at(6.4))put(0,'g_hiru2',null);if(t>8.3){for(const p of G.people)p.st=0;s.pause=false;rare=null}}
+ /* こっちへ来て、気づいて止まり、ゆずって、そのまま後ろへ下がる */
+ if(k==='kyojin'){const sp=t<5.04?1:t<7.9?0:-1,w0=R.w;R.w+=sp*dt/.72;if(t0<5.04&&t>=5.04)R.w=7;const w=R.w;R.z=(R.z0=R.z0||R.z)+w*.2325*22;ang=-(44*ss(.2,1.4,t)-6*ss(8.5,11,t))*(1-ss(11.6,12.8,t));if(sp&&Math.floor(w0)!==Math.floor(w)){const q=Math.max(.15,1-Math.abs(R.z-eye.z)/80);shake=q;SND.thud(q*1.1)}if(at(5.9))put(0,'x_k1',{x:1,ny:.44},{over:1});G.kyojin(R.z,w);if(t>12.9){G.kyojin(null);s.pause=false;rare=null}}
+ if(k==='shita'){const v=ss(.4,1.8,t)*(1-ss(7,8.2,t));x=1.5*v;y=.15*v;ang=17*v;G.shita(R.z);if(at(3.6))put(0,'oji_e1',{x:1,ne:1},{});if(t>8.4){s.pause=false;G.shita(null);rare=null}}
+ if(k==='noboru'){const v=ss(2,11,t);if(t<11.1)G.noboru(v);if(at(11))put(0,'g_noboru2',null);if(t>12)rare=null}
+ if(k==='man'){G.kami(t-1.2);if(at(1.6))['sara','bob','oba'].forEach(k=>{const p=ahead(k,0,9)||ahead('',1,9);put(0,k+'_v1',p,{over:1})});if(at(5.2))put(0,'g_man2',null);if(t>8.3)rare=null}}
+ me_.a+=(ang-me_.a)*Math.min(1,dt*5);me_.x+=(x-me_.x)*Math.min(1,dt*5);me_.y+=(y-me_.y)*Math.min(1,dt*5)}
+function rareOff(){rare=null;me_={a:0,x:0,y:0};G.hoshi(-1);G.kami(-1);G.noboru(0);if(G.big)G.kyojin(null);if(G.ne)G.shita(null);if(mode!=='lie')G.cross.visible=false}
 const SIRO={bob:2,oji:2}; // 白い服の人は、足あとを緑にする
 const DAN=[10,18,26,38,48,64,84]; // 案内を入れる歩数
-function finish(){mode='out';hud();show('hint',0);line=line.filter(q=>q.pri===0||q.pri===2);put(3,'g_owari1',null);put(3,'g_in1',null);later(7.4,()=>{$('blk').style.opacity=1});later(8.1,lieDown)}
+function finish(){mode='out';rareOff();hud();show('hint',0);line=line.filter(q=>q.pri===0||q.pri===2);put(3,'g_owari1',null);put(3,'g_in1',null);later(7.4,()=>{$('blk').style.opacity=1});later(8.1,lieDown)}
 /* 苦情が3件になった人は、橋になる */
 function lieDown(){const z=6;mode='lie';lie=0;for(const b of bubs)b.e.remove();bubs=[];
  /* 自分の体は、上着とズボンの人。頭は描かない */
  const ks=order.slice(0,N);ks[z]='jak';for(let i=0;i<N;i++)if(i!==z&&Math.abs(i-z)<3&&ks[i]==='jak')ks[i]=ks[(i+5)%N]==='jak'?'sara':ks[(i+5)%N];G.set(ks);G.view(0);me=G.people[z];me.me=1;me.i=z;me.g.children.forEach((c,i)=>{if(i>1&&c!==me.g.children[2])c.visible=false});me.g.children[2].visible=false;
  for(const p of G.people){p.blink=Math.random()*4;p.faceT=0}for(const L of['L','R'])G.legs[L].show(false);G.hara.visible=false;
- G.cross.visible=true;show('hud',0);later(.5,()=>{$('blk').style.opacity=0});
+ G.cross.visible=true;G.cross.rotation.y=Math.PI;show('hud',0);later(.5,()=>{$('blk').style.opacity=0});
  const nb=G.people.filter((p,i)=>Math.abs(i-z)<=2&&!p.me),nz=nb.filter(p=>KIND[p.k+'_z']);
  if(nz.length){const q=rnd(nz);put(2,pick(q.k,'z'),q,{wait:9})}put(3,'g_next1',null);later(5.9,()=>put(1,'x_a1',{x:1},{}));aw=-13;chat=T+15;
  later(8.7,()=>put(1,'x_b1',{x:1},{}));later(13.2,results)}
 let chat=0,shake=0;
 function results(){if(mode!=='lie')return;mode='res';const n=s.i,a=s.total,m=a/Math.max(1,n),w=m>=90?'床より、やさしい足でした。':m>=72?'猫くらいの足でした。':m>=52?'ふつうに、人でした。':m>=25?'階段だと思って、渡りました。':'行進でした。';
- $('rs').innerHTML=a+'<small>点</small>';$('rw').innerHTML=`${n}人、${(n*.62).toFixed(1)}m 進みました。<br>${w}<br>ソフトタッチ ${s.soft}回${s.fallen?`、川に ${s.fallen}人`:''}`;const nw=best==null||a>best;if(nw){best=a;try{localStorage.setItem('hitobashi-best3',JSON.stringify(a))}catch(e){}}$('rb').textContent=nw?'いままでで、いちばん上です。':`いちばん上は ${best}点`;show('res',1);show('acts',1)}
+ $('rs').innerHTML=a+'<small>点</small>';$('rw').innerHTML=`${n}人、${(n*.62).toFixed(1)}m 進みました。<br>${w}<br>ソフトタッチ ${s.soft}回${s.fallen?`、川に ${s.fallen}人`:''}`;const nw=best==null||a>best;if(nw){best=a;try{localStorage.setItem('hitobashi-best3',JSON.stringify(a))}catch(e){}}$('rb').textContent=nw?'いままでで、いちばん上です。':`いちばん上は ${best}点`;show('res',1);show('acts',1);show('sel',1)}
 /* 押すだけ。画面のどこでもいい */
 const hit=()=>{if(mode==='play'&&s.tap())for(const e of s.ev.splice(0))ev(e)};
 box.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;SND.unlock();hit()});
@@ -118,28 +161,29 @@ function people(dt){const P=G.people;for(let i=0;i<P.length;i++){const p=P[i];
   const on=mode==='play'&&((foot.L.p===p.i||foot.R.p===p.i)),rest=p.press?p.press:on?.030:0;
   p.dv+=((rest-p.dent)*260-p.dv*17)*dt;p.dent+=p.dv*dt;p.dent=cl(p.dent,-.02,.085);p.vv+=(-p.v*70-p.vv*9)*dt;p.v=cl(p.v+p.vv*dt,0,.5);
   const u=p.g.userData.u=p.u;u.uD.value.x=p.fz||0;u.uD.value.y=p.dent;u.uD.value.z=p.me?0:p.fx||0;u.uB.value=br(p)*p.amp*BA+(p.bump||0);u.uV.value=p.v;
-  p.blink-=dt;if(p.blink<-.16)p.blink=2+Math.random()*4;const bl=p.blink<0?1:0,f=T<p.faceT?p.face:'',E=p.ex,k=Math.min(1,dt*11);E.kuru+=((f==='kuru'?1:0)-E.kuru)*k;E.iya+=((f==='iya'?1:p.near?.45:0)-E.iya)*k;E.blink+=((E.kuru>.3?0:f==='kushami'?.6:bl)-E.blink)*Math.min(1,dt*30);
+  p.blink-=dt;if(p.blink<-.16)p.blink=2+Math.random()*4;const bl=p.blink<0?1:0,f=T<p.faceT?p.face:'',E=p.ex,k=Math.min(1,dt*11);E.kuru+=((f==='kuru'?1:0)-E.kuru)*k;E.iya+=((f==='iya'?1:p.near?.45:0)-E.iya)*k;E.blink+=((E.kuru>.3?0:p.neru===1||p.neru===2?1:f==='kushami'?.6:bl)-E.blink)*Math.min(1,dt*30);
   const sp=T<p.talk?Math.abs(Math.sin(T*13)*.6+Math.sin(T*21.7)*.4)*(.75-.45*E.kuru):0;E.open+=((f==='kushami'?.55+.3*Math.sin(T*17):sp)-E.open)*Math.min(1,dt*24);p.set();
   if(p.fall){p.fall+=dt;const t=Math.max(0,p.fall-.55),y=Math.max(-12.7,-.5*9.8*t*t*.8);p.g.position.y=p.y-Math.min(.1,p.fall*.18)+y;p.g.rotation.x=Math.min(.5,t*.5)*(y>-12.6?1:0);if(y<=-12.69)p.g.position.x+=dt*1.1}
-  else{p.up=Math.min(1,(p.up??1)+dt*2.5);p.g.position.y=p.y-p.dent*.25-(1-p.up)**2*.9}}}
+  else{p.up=Math.min(1,(p.up??1)+dt*2.5);const q=p.st||0;p.g.position.y=p.y-p.dent*.25-(1-p.up)**2*.9+q*.88;p.g.position.x=-p.side*.215*(1-q);p.g.rotation.z=q*1.5708;p.g.rotation.y=mix(p.side>0?0:Math.PI,1.5708,q)}}}
 const H=new V3(),A=new V3(),tmp=new V3();
 /* 1歩で1人ずつ進む。体は、歩く速さでずっと前へ動く */
 function walk(dt){const c=G.cam;if(c.fov!==90){c.fov=90;c.updateProjectionMatrix()}const B=G.SB,go=mode==='play';
- if(go){s.step(dt);for(const e of s.ev.splice(0))ev(e)}
+ if(go){rareStep(dt);if(jibun&&!plan&&!rare)jibun=false;if(jibun&&s.T>=s.tb&&!s.pause)hit();s.step(dt);for(const e of s.ev.splice(0))ev(e)}
  const i=s.i,tp=who(i),sz=i?who(i-1).z:3.35,u=go?cl(s.u(),0,1.25):0,stp=sz-tp.z;
- for(const p of G.people){if(p.i<i-2&&(!p.fall||p.fall>1)){G.roll(p);hush(p);p.up=0}p.far(p.i>i+7);p.near=go&&p===tp&&u>.5;const S=p.u.uS.value,j=p.i;S.x=p.side*FX[side(j)];S.y=p.side;S.z=SIRO[p.k]||1;S.w=go&&p===tp?u:0}
+ for(const p of G.people){if(p.i<i-2&&(!p.fall||p.fall>1)){G.roll(p);hush(p);p.up=0;if(kino){G.ita(p);p.say='ita'}}p.far(p.i>i+7);p.near=go&&p===tp&&u>.5;const S=p.u.uS.value,j=p.i;S.x=p.side*FX[side(j)];S.y=p.side;S.z=SIRO[p.k]||1;S.w=go&&p===tp?u:0}
  /* おなかは、息をする分だけ少し動く。合図は影 */
  for(const p of G.people)p.bump=go&&p===tp?.012*ss(.15,1,u)*(s.sn?2:1):(p.bump||0)*Math.exp(-dt*7);
  const a=go?foot[side(i)]:null;
  if(a){if(a.fi!==i){a.fi=i;a.from=[a.z,a.y];a.p=-1}const w=cl(u,0,1);/* 足は手前で待つ。先に影だけが足あとに届く */a.z=mix(a.from[0],tp.z+.40,ss(0,.7,w));a.y=mix(a.from[1],tp.y+tp.top-.02,ss(0,.6,w))+Math.sin(Math.min(1,w/.95)*3.1416)*.05;a.pitch=.55*Math.sin(w*3.14)*(1-w)-.12*w}
- for(const k of['L','R']){const q=foot[k];if(q.p>=0){const p=G.people[q.p%M];if(p.i===q.p&&!p.fall){q.lt=(q.lt||0)+dt;const g=surf(p)-p.dent+.004,m=Math.min(1,q.lt/.09);q.z=mix(q.z0??p.z,p.z,m);q.y=mix(q.y0??g,g,m);q.pitch=0}}}
+ if(s.auto){for(const k of['L','R']){const q=foot[k];q.z=eye.z-(k==='L'?.36:.30);q.y=mix(q.y,tp.y+tp.top,.2);q.p=-1;q.pitch=0}if(a)a.fi=-1}
+ else for(const k of['L','R']){const q=foot[k];if(q.p>=0){const p=G.people[q.p%M];if(p.i===q.p&&!p.fall){q.lt=(q.lt||0)+dt;const g=surf(p)-p.dent+.004,m=Math.min(1,q.lt/.09);q.z=mix(q.z0??p.z,p.z,m);q.y=mix(q.y0??g,g,m);q.pitch=0}}}
  const tb=sz-(go?stp*(Math.min(1,u)-.5):stp*-.0)*.96;if(body==null)body=sz;body+=(tb-body)*Math.min(1,dt*11);
  const st=i?who(i-1):null,sup=st&&!st.fall?st.y+st.top:.03,bob=go?Math.cos(u*6.283)*-.018:0;eye.z=body+.30;eye.y+=(1.56+sup*.9-eye.y)*Math.min(1,dt*5);eye.x+=((side(i)==='L'?.07:-.07)-eye.x)*Math.min(1,dt*4);shake*=Math.exp(-dt*6);
- fin_t=go?0:fin_t+dt;const lk=ss(1.5,4.5,fin_t),ang=mix(37,8,lk)*.01745;
- c.position.set(eye.x,eye.y+bob-shake*.05*Math.cos(T*40),eye.z);c.up.set(eye.x*.25,1,0);tmp.set(eye.x*.5,c.position.y-Math.sin(ang),eye.z-Math.cos(ang));c.lookAt(tmp);
+ fin_t=go?0:fin_t+dt;const lk=ss(1.5,4.5,fin_t),ang=(mix(37,8,lk)+me_.a)*.01745;
+ c.position.set(eye.x+me_.x,eye.y+me_.y+bob-shake*.05*Math.cos(T*40),eye.z);c.up.set(eye.x*.25,1,0);tmp.set(eye.x*.5+me_.x,c.position.y-Math.sin(ang),eye.z-Math.cos(ang));c.lookAt(tmp);
  for(const q of['L','R']){const f=foot[q],x=FX[q];A.set(x+eye.x*.15,f.y-B,f.z+.07);H.set(x+eye.x*.35,eye.y+bob-.72,eye.z+.03);G.legs[q].put(H,A,f.pitch||0)}
  G.hara.position.set(eye.x*.35,eye.y+bob-.765,eye.z+.02);
- day+=(i-day)*Math.min(1,dt*.8);G.time(day);G.sun.target.position.set(0,0,eye.z-1.1);G.follow(eye.z)}
+ day+=(i+yoru-day)*Math.min(1,dt*.8);G.time(day);G.sun.target.position.set(0,0,eye.z-1.1);G.follow(eye.z)}
 let fin_t=0;
 function lying(dt){const c=G.cam;if(c.fov!==84){c.fov=84;c.updateProjectionMatrix()}const f=me.side,hx=.47*f;c.up.set(f*.5,1,0);lie+=dt;
  /* 次に渡る人。岸で待っていて、歩いてきて、自分に乗って、少し止まって、行く。w=1 が自分に着いた時 */
@@ -152,10 +196,10 @@ function lying(dt){const c=G.cam;if(c.fov!==84){c.fov=84;c.updateProjectionMatri
  c.position.set(hx,me.y+.27+br(me)*.008-shake*.02,me.z);tmp.set(hx-f*(.52+.2*lk),me.y+.27+.36+.40*lk+shake*.05,me.z+.02+.03*Math.sin(T*.4));
  A.set(c0.position.x,c0.position.y+.12,bz).sub(c.position).normalize();H.copy(tmp).sub(c.position).normalize();H.lerp(A,1-nr).normalize();c.up.set(f*.5*nr,1,0);c.lookAt(tmp.copy(c.position).add(H));
  G.sun.target.position.set(0,0,mix(me.z,Math.min(bz,1.5),.5*(1-nr)))}
-function chatter(){if(mode==='play'&&T>quiet+1.5&&T>=busy&&!line.length&&!s.over&&HITO.gap(s.i)>.6){const o=G.people.filter(p=>p.i>s.i&&p.i<s.i+5);if(o.length){const p=rnd(o);put(5,pick(p.k,'i',...(p.was?[]:['w'])),p,{wait:1})}quiet=T+.8}
+function chatter(){if(mode==='play'&&T>quiet+1.5&&T>=busy&&!line.length&&!s.over&&HITO.gap(s.i)>.6){const o=G.people.filter(p=>p.i>s.i&&p.i<s.i+5&&!p.itam&&!p.say);if(o.length){const p=rnd(o);put(5,pick(p.k,'i',...(p.was?[]:['w'])),p,{wait:1})}quiet=T+.8}
  if(mode==='res'&&T>chat&&T>=busy&&!line.length){const o=G.people.filter((p,j)=>!p.me&&Math.abs(j-me.i)<=3),p=rnd(o);put(5,pick(p.k,'i','z'),p,{wait:2});chat=T+7}}
 function bubbles(){const W=box.clientWidth,Hh=box.clientHeight;for(const o of pops){const a=T-o.t,q=[.5,0];if(a>(o.bad?1.9:1))o.e.remove();else{o.e.style.transform=`translate(${W/2-o.w/2}px,${118-10*ss(0,.4,a)}px) scale(${1+.3*Math.exp(-a*14)})`;o.e.style.opacity=1-ss(o.bad?1.5:.7,o.bad?1.9:1,a)}}pops=pops.filter(o=>T-o.t<=(o.bad?1.9:1));for(const b of bubs)if(T>b.end)b.e.remove();bubs=bubs.filter(b=>T<=b.end);/* 下ろしている足と、乗るところは、ふきだしで隠さない */let zone=null;if(mode==='play'&&!s.over){const p=who(s.i),u=s.u(),q=G.screen(tmp.set(FX[side(s.i)]*.6,surf(p)+.01,p.z)),x=q[0]*W,y=q[1]*Hh;zone=[x-90,x+90,y-80,y+50]}let nw=null;const top=mode==='res'?$('res').offsetTop+$('res').offsetHeight+14:mode==='play'||mode==='out'?190:84;
- for(const b of bubs.slice().reverse()){let x=.5,y=.35;if(b.p.x){const q=G.screen(tmp.copy(G.cross.position).setY(G.cross.position.y+.72));if(q[2]){x=q[0];y=q[1]}}else{const q=G.screen(G.head(b.p));if(mode==='play'||mode==='out'){x=q[0];y=q[1]}else{x=b.p.z<me.z?.28:.72;if(me.side<0)x=1-x;y=.58}}
+ for(const b of bubs.slice().reverse()){let x=.5,y=.35;if(b.p.ne){x=.5;y=.62}else if(b.p.ny){x=.5;y=b.p.ny}else if(b.p.x){const q=G.screen(tmp.copy(G.cross.position).setY(G.cross.position.y+.72));if(q[2]){x=q[0];y=q[1]}}else{const q=G.screen(G.head(b.p));if(mode==='play'||mode==='out'){x=q[0];y=q[1]}else{x=b.p.z<me.z?.28:.72;if(me.side<0)x=1-x;y=.58}}
   const px=x*W,bx=cl(px-b.w/2,8,W-b.w-8);let by=cl(y*Hh-b.h-34,top,Hh-b.h-104);if(zone&&bx<zone[1]&&bx+b.w>zone[0]&&by+b.h>zone[2]&&by<zone[3])by=Math.max(top,zone[2]-b.h);if(nw&&by+b.h+12>nw[0]&&by<nw[0]+nw[1]+12){by=nw[0]-b.h-14;if(by<top)by=nw[0]+nw[1]+14}nw=[by,b.h];b.e.style.setProperty('--tip',cl(px-bx,18,b.w-18)+'px');b.e.style.transform=`translate(${bx}px,${by}px)`}}
 function tick(dt){T+=dt;for(const j of jobs.slice())if(T>=j[0]){jobs.splice(jobs.indexOf(j),1);j[1]()}
  people(dt);if(mode==='lie'||mode==='res')lying(dt);else if(mode==='top'){const c=G.cam;c.up.set(0,1,0);c.position.set(Math.sin(T*.2)*.12,1.75,4.5);tmp.set(0,.95,2.6);c.lookAt(tmp);G.follow(4.5);G.sun.target.position.set(0,0,2.2);if(T>quiet+4&&0)0}else walk(dt);
@@ -163,9 +207,11 @@ function tick(dt){T+=dt;for(const j of jobs.slice())if(T>=j[0]){jobs.splice(jobs
 function size(){G.size(box.clientWidth,box.clientHeight,Math.min(window.HITO_DPR||2,devicePixelRatio||1));G.cam.fov=mode==='lie'||mode==='res'?84:mode==='top'?78:90;G.cam.updateProjectionMatrix()}
 addEventListener('resize',size);size();deal();for(const L of['L','R'])G.legs[L].show(false);G.hara.visible=false;
 go.onclick=$('again').onclick=()=>{SND.unlock();start()};
+/* 試し用: 演出を選んで見る。公開するときは外す */
+{const L=$('lst');for(const[p,o]of[...DAI]){const t=document.createElement('h2');t.textContent=`${['レア','激レア','ウルトラレア','幻'][DAI.findIndex(d=>d[0]===p)]}（${Math.round(1/p)}回に1回）`;L.append(t);for(const k in o){const b=document.createElement('button');b.textContent=o[k];b.onclick=()=>{show('lst',0);SND.unlock();force=k;start()};L.append(b)}}const b=document.createElement('button');b.className='x';b.textContent='とじる';b.onclick=()=>show('lst',0);L.append(b);$('sel').onclick=()=>{L.scrollTop=0;show('lst',1)}}
 $('mute').onclick=()=>{const m=$('mute').getAttribute('aria-pressed')!=='true';$('mute').setAttribute('aria-pressed',m);$('mute').textContent=m?'音を出す':'音を消す';SND.mute(m)};
 addEventListener('contextmenu',e=>e.preventDefault());document.addEventListener('visibilitychange',()=>SND.pause(document.hidden));
-window.__g={G,tick,start,lieDown,get s(){return s},get mode(){return mode},get T(){return T},get me(){return me},auto:true,bubs:()=>bubs.map(b=>b.e.textContent),foot:()=>foot};
+window.__g={planRare,get plan(){return plan},rare:rareOn,G,tick,start,lieDown,get s(){return s},get mode(){return mode},get T(){return T},get me(){return me},auto:true,bubs:()=>bubs.map(b=>b.e.textContent),foot:()=>foot};
 /* 重いスマホでは、絵の細かさを下げる */
 let slow=0,dpr=Math.min(2,devicePixelRatio||1);function pace(ms){if(document.hidden||mode==='top'||ms>400)return;slow=slow*.97+ms*.03;if(slow>38&&dpr>1){dpr=Math.max(1,dpr-.35);slow=16;window.HITO_DPR=dpr;size()}}
 let p0=0;(function loop(t){pace(t-p0);if(window.__g.auto)tick(Math.min(.05,(t-p0)/1000||.016));p0=t;requestAnimationFrame(loop)})(0);
