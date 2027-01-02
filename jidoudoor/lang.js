@@ -732,6 +732,18 @@ TGL.add({
 "자동문 안의 사람이 되어, 손님 코끝까지 평균 {0}에서 열었습니다. “{1}”",
 "I was the man inside an automatic door. I opened it an average of {0} from each customer’s nose. “{1}”"
 ],
+"更新しています": [
+"업데이트하고 있습니다",
+"Working on updates"
+],
+"自動ドアの電源を切らないでください": [
+"자동문의 전원을 끄지 마세요",
+"Don’t turn off your automatic door"
+],
+"ロボット": [
+"로봇",
+"Robot"
+],
 "いちばん近かった鼻先": [
 "가장 가까웠던 코끝",
 "Closest nose"

@@ -3,11 +3,17 @@
 'use strict';
 const V=window.VOICE,raw={},buf={};let ac=null,master,muted=false,hum=null;const log=[];
 const S=window.SND={log,now:()=>0,
- load(id){if(raw[id])return raw[id];return raw[id]=fetch('a/'+id+'.mp3').then(r=>r.arrayBuffer()).then(b=>{raw[id].b=b;if(ac)dec(id)}).catch(()=>{})},
- unlock(){if(ac){if(ac.state!=='running')ac.resume();return}const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac=new A();master=ac.createGain();master.gain.value=muted?0:1;master.connect(ac.destination);ac.resume();for(const id in raw)if(raw[id].b)dec(id);room()},
+ /* must … 読めなかったら知らせる（演出の声） */
+ load(id,must){if(!raw[id])raw[id]=fetch('a/'+id+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>{raw[id].b=b;if(ac)dec(id)}).catch(()=>{raw[id]=null;if(must)throw 0});return raw[id]},
+ unlock(){if(ac){if(ac.state!=='running')ac.resume();return}const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac=new A();master=ac.createGain();master.gain.value=muted?0:1;master.connect(ac.destination);ac.resume();for(const id in raw)if(raw[id]&&raw[id].b)dec(id);room()},
  mute(m){muted=m;if(master)master.gain.value=m?0:1},pause(h){if(ac)h?ac.suspend():ac.resume()},
  /* 声。始めたら、かならず最後まで言わせる */
- say(id,k){log.push([S.now(),id,k]);if(!ac||!buf[id])return;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=buf[id];g.gain.value=id==='naka'?1:1.05;s.connect(g);g.connect(master);s.start(0,V[id][k][0],V[id][k][1]+.06)},
+ say(id,k){S.play(id,V[id][k][0],V[id][k][1],k)},
+ play(id,at,len,k){log.push([S.now(),id,k||at]);if(!ac||!buf[id])return;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=buf[id];g.gain.value=id==='naka'?1:1.05;s.connect(g);g.connect(master);s.start(0,at,len+.06)},
+ knock(){tone(260,150,.07,.5,'sine');noise(.04,.35,1500)},
+ no(){tone(220,210,.12,.12,'square')},
+ /* 電気が落ちる・もどる */
+ power(on){if(on){tone(60,120,.5,.2,'triangle');tone(1200,1200,.08,.05,'sine',.35)}else{tone(140,38,.9,.35,'triangle');noise(.08,.4,700)}},
  step(v=1){noise(.05,.07*v,500);tone(90,55,.06,.1*v,'sine')},
  /* 手で引くドア。重いガラスがレールをすべる音と、手のひらがキュッと鳴る音 */
  open(){noise(.42,.3,420);noise(.34,.1,2600,.02);tone(980,1500,.11,.045,'triangle',.02);tone(120,70,.12,.22,'sine',.33)},

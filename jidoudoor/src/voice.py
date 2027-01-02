@@ -28,6 +28,7 @@ L={
 'mensetsu':(41,1.14,.01,1,{'a':['面接なので、自動で、お願いします。','緊張して、まっすぐしか、歩けません。'],'g':['いまの間合い、面接で、話します。','これで落ちても、ドアのせいに、できないな。'],'e':['あ、歓迎、されてる。','心のほうが、まだ、開いてません。'],'h':['もう、落ちた気が、します。','いまので、ネクタイ、まっすぐに、なりました。']}),
 }
 K=[(f'{w}_{k}{i}',w,v) for w,v0 in L.items() for k,l in v0[4].items() for i,v in enumerate(l)]
+VV=['/tmp/vv/voicevox_onnxruntime-linux-x64-1.17.3/lib/libvoicevox_onnxruntime.so.1.17.3','/tmp/vv/dict/open_jtalk_dic_utf_8-1.11',[f'/tmp/vv/{f}.vvm' for f in ['vvm/0','vvm/15','dl/3','dl/4','dl/9','dl/10','dl/12','dl/18']]]   # 声を作る道具の場所
 def main(out,part,n):
     from voicevox_core.blocking import Onnxruntime,OpenJtalk,Synthesizer,VoiceModelFile
     s=Synthesizer(Onnxruntime.load_once(filename="/tmp/vv/voicevox_onnxruntime-linux-x64-1.17.3/lib/libvoicevox_onnxruntime.so.1.17.3"),OpenJtalk("/tmp/vv/dict/open_jtalk_dic_utf_8-1.11"),cpu_num_threads=2)
