@@ -1,19 +1,5 @@
 {
- "pending": {
-  "id": "qt:s-35",
-  "slot": "2027-01-03 21:00",
-  "at": "2027-01-03T12:00:00.000Z",
-  "quote": {
-   "of": "s-35",
-   "kind": "ask",
-   "slot": "2027-01-03 21:00",
-   "at": "2027-01-03T12:00:00.000Z",
-   "link": null,
-   "text": "50人の列を、後ろから押して詰めるゲームを作りました。\n\n25メートルの列が、28センチになりました。\n\ntgarashigames.com/tsumete/\n\n#個人開発 #個人開発者と繋がりたい",
-   "media": "img/play/x-tsumete.mp4",
-   "ofText": ""
-  }
- },
+ "pending": null,
  "posts": [
   {
    "id": "k-01d",
@@ -1256,6 +1242,17 @@
    "media": "img/play/koori.mp4",
    "ofText": "",
    "bufferId": "6b3764c75871fb99d54f6296"
+  },
+  {
+   "of": "s-35",
+   "kind": "ask",
+   "slot": "2027-01-03 21:00",
+   "at": "2027-01-03T12:00:00.000Z",
+   "link": null,
+   "text": "50人の列を、後ろから押して詰めるゲームを作りました。\n\n25メートルの列が、28センチになりました。\n\ntgarashigames.com/tsumete/\n\n#個人開発 #個人開発者と繋がりたい",
+   "media": "img/play/x-tsumete.mp4",
+   "ofText": "",
+   "bufferId": "6b3949148cfcedbdef4c2d89"
   }
  ],
  "metricsAt": "2026-12-26T22:59:43.674Z"
