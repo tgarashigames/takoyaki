@@ -37,10 +37,10 @@ const talking=id=>now&&now.who===id&&now.t<now.d-.08&&Math.sin(now.t*23)+.5*Math
 /* i=いま引く人（0はティッシュ） res[k]=k番の人の写真の結果 Q=はなしたあとの流れ cards=飛んでいく写真 bits=舞うティッシュ */
 let T=0,mode='top',i=0,S=null,ph='idle',pt=0,base=0,res=[],PH=[],cards=[],bits=[],Q=null,combo=0,best=0,flash=0,kick=0,glow=9,flip=0,gone=null,cam={z:0,y:0},fx=0,lean=0,sx=0,sy=0,pid=null,raise=0,handIn=0,said=false,rest=0,fit=false,wasOver=false;
 const id=k=>PP[k].id,vo=k=>PP[k].v||PP[k].id,good=j=>j==='just'||j==='good',count=()=>res.slice(0,N).filter(good).length,full=k=>k+1<N?D[id(k+1)].grip+.07-D[id(k)].ank-D[id(k+1)].chin+D[id(k)].chin-base:D[id(k)].chin-D[id(k)].foot+.12-base;
-/* 得点: 正確さ（1人100点まで）＋速さ（1人50点まで）で、10人で1500点満点。速さは、つかんでからはなすまで。きれいに取れた人のぶんだけ入る */
-let pts=[],spd=[],took=0,crew=[],yt=0,seen=false,REC={s:0};try{REC=Object.assign(REC,JSON.parse(localStorage.getItem('tg_tissue2')||'{}'))}catch(e){}
-const point=(j,e)=>{const a=Math.abs(e);return j==='just'?100:j==='good'?Math.round(mix(90,60,ss(.012,OK,a))):j==='over'||j==='under'?Math.round(mix(50,10,cl((a-OK)/.09,0,1))):0},sum=a=>a.reduce((p,b)=>p+(b||0),0),total=()=>sum(pts)+sum(spd),fast=()=>S&&S.nx?Math.round(50*cl(1-(took/S.full*1.5-.8)/3.2,0,1)):0;
-const keep=()=>{const s=total(),n=s>REC.s;if(n){REC.s=s;try{localStorage.setItem('tg_tissue2',JSON.stringify(REC))}catch(e){}}return n};
+/* 得点: 正確さ（1人100点まで）＋速さ（100÷秒。上限なし）。速さは、つかんでからはなすまで。引く長さが人でちがうので、1.5mぶんの秒数にそろえる。きれいに取れた人のぶんだけ入る */
+let pts=[],spd=[],took=0,crew=[],yt=0,seen=false,REC={s:0};try{REC=Object.assign(REC,JSON.parse(localStorage.getItem('tg_tissue3')||'{}'))}catch(e){}
+const point=(j,e)=>{const a=Math.abs(e);return j==='just'?100:j==='good'?Math.round(mix(90,60,ss(.012,OK,a))):j==='over'||j==='under'?Math.round(mix(50,10,cl((a-OK)/.09,0,1))):0},sum=a=>a.reduce((p,b)=>p+(b||0),0),total=()=>sum(pts)+sum(spd),fast=()=>S&&S.nx?Math.round(100/Math.max(.1,took/S.full*1.5)):0;
+const keep=()=>{const s=total(),n=s>REC.s;if(n){REC.s=s;try{localStorage.setItem('tg_tissue3',JSON.stringify(REC))}catch(e){}}return n};
 const board=()=>{$('pt').textContent=total()},besttext=()=>REC.s?`自己ベスト ${REC.s}点`:'';
 const set=p=>{ph=p;pt=0},buzz=a=>{try{if(!muted)navigator.vibrate&&navigator.vibrate(a)}catch(e){}};
 const begin=()=>{$('cap').style.marginBottom='';PP=deck();pts=[];spd=[];took=0;crew=[];i=0;res=[];PH=[];cards=[];bits=[];Q=null;combo=best=0;flip=Math.random()<.5?0:1;gone=null;base=0;mode='play';$('top').classList.add('hide');$('end').classList.add('hide');$('acts').classList.add('hide');$('mute').classList.remove('hide');$('hud').classList.remove('hide');board();S=make(full(0),PP[0],PP[1],slow(0),true);raise=0;handIn=0;set('idle');say('ann','start')};
@@ -85,7 +85,7 @@ const step=dt=>{T+=dt;pt+=dt;voiceStep(dt);if(gone&&(gone.t+=dt)>1.1)gone=null;l
  for(const c of cards){const a=c.t;c.t+=dt;if(a<1.35&&c.t>=1.35&&!c.slow)c.ok?tone(1568,0,.12,.13):tone(300,0,.08,.1)}cards=cards.filter(c=>c.t<(c.slow?9:1.35));
  for(const b of bits){b.t+=dt;b.vx*=1-1.6*dt;b.vy+=(-2.6-b.vy*1.5)*dt;b.x+=(b.vx+.35*Math.sin(b.t*5+b.r))*dt;b.y+=b.vy*dt;b.r+=b.w*dt*(1-Math.min(.8,b.t*.5))}bits=bits.filter(b=>b.t<2.6&&b.y>-1.3);
  if(rubG)rubG.gain.value=S?Math.min(.22,S.v*.12):0;if(rubF&&S)rubF.frequency.value=1500+Math.min(2600,S.v*1300);
- for(const c of crew)c.t+=dt;if(mode==='you'){youStep(dt);return}if(mode!=='play')return;if(ph==='pull')took+=dt;$('tm').textContent=S&&S.nx?'速さ +'+(ph==='idle'&&Q&&Q.t<1.15?(spd[Q.k]||0):fast()):'';if(Q){Q.t+=dt;if(!Q.shot&&Q.t>=.5)snap()}if(i>=N){if(!gone&&!cards.length&&(!Q||Q.shot)&&!now)you();return}if(!S)return;
+ for(const c of crew)c.t+=dt;if(mode==='you'){youStep(dt);return}if(mode!=='play')return;if(ph==='pull')took+=dt;$('tm').textContent=S&&S.nx&&(ph!=='idle'||Q&&Q.t<1.15)?'速さ +'+(ph==='idle'&&Q&&Q.t<1.15?(spd[Q.k]||0):fast()):'';if(Q){Q.t+=dt;if(!Q.shot&&Q.t>=.5)snap()}if(i>=N){if(!gone&&!cards.length&&(!Q||Q.shot)&&!now)you();return}if(!S)return;
  const learn=i<2;
  if(ph==='pull'){raise=Math.min(1,raise+dt/.16);handIn=Math.min(1,handIn+dt/.16);const e=S.e;if(raise>=1&&handIn>=1){S.step(dt);
    if(S.nx&&S.e>-.5&&!S.ear){S.ear=1;pop();if(i===0||(i+flip)%2)say(vo(i+1),'r',1.2)}
