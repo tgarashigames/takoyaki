@@ -68,11 +68,11 @@ const rec=TG.game('hijouguchi',{title:'非常口の人、足が下がってい�
 SND.now=()=>T;const snd=SND.load();
 /* ---- しゃべる順番。1人が言い終わるまで、次の人は待つ。途中では切らない ---- */
 let line=[],busy=0,cur=null,bub=null,bag={};
-const who=k=>/^((g|run|q|ut|back|p|k|x|xh|y|yy|ma|r)\d|v)/.test(k)?'G':/^(w|wl|tw|te)\d/.test(k)?'W':/^(a|tm)\d/.test(k)?'T':/^n\d/.test(k)?'N':'M';
+const who=k=>/^wx/.test(k)?'W':/^tx/.test(k)?'T':/^bx/.test(k)?'N':/^((g|run|q|ut|back|p|k|x|xh|y|yy|ma|r)\d|v)/.test(k)?'G':/^(w|wl|tw|te)\d/.test(k)?'W':/^(a|tm)\d/.test(k)?'T':/^n\d/.test(k)?'N':'M';
 /* 同じ仲間のセリフは、ぜんぶ言い終わるまで同じものを出さない */
 function next(p){let b=bag[p];if(!b||!b.length){const all=Object.keys(VOICE).filter(k=>k.replace(/\d+$/,'')===p&&SND.has(k)),last=b&&b.last;b=all.map(k=>[Math.random()+(k===last?1:0),k]).sort((a,b)=>b[0]-a[0]).map(x=>x[1]);if(b[b.length-1]===last&&b.length>1)b.reverse();bag[p]=b}const k=b.pop();if(k)b.last=k;return k}
 /* pri 小さいほど先。wait 秒たっても言えなければ、言わない。must は点検の結果など、かならず言う */
-function put(k,pri=3,wait=3,must=0){if(!SND.has(k))return;line.push({k,pri,till:T+wait,must});line.sort((a,b)=>a.pri-b.pri)}
+function put(k,pri=3,wait=3,must=0){if(!SND.has(k)||ra==='gyaku'&&!/^.x/.test(k)&&/M|G/.test(who(k))||away&&who(k)==='T'&&!/^tx/.test(k))return;line.push({k,pri,till:T+wait,must});line.sort((a,b)=>a.pri-b.pri)}
 function talk(){if(T<busy)return;line=line.filter(q=>q.must||T<q.till);const room=mode==='play'?s.eta():99;for(const q of line){const d=SND.dur(q.k);if(!q.must&&d+.15>room)continue;line.splice(line.indexOf(q),1);speak(q.k);return}}
 function speak(k){const d=SND.dur(k);SND.say(k,who(k),who(k)==='G'?1:who(k)==='T'||who(k)==='W'?.75:1);busy=T+d+.14;cur={k,w:who(k),t0:T,end:T+d};if(bub)bub.remove();bub=document.createElement('div');bub.className='bub';bub.textContent=J(SND.text(k));$('ov').appendChild(bub)}
 const mouth=w=>cur&&cur.w===w&&T<cur.end?cl(.34+.34*Math.sin(T*23)+.25*Math.sin(T*37+1),0,1):0;
@@ -89,66 +89,82 @@ box.addEventListener('pointerdown',down);box.addEventListener('pointermove',move
 let jobs=[],degs=[],res=null,man={x:0},n={on:false,x:1.2,a:{leg:0,armF:0,armB:0},walk:0,look:0},said={},endT=0,guide=1,stepD=0,slump=0,talkT=0,fb=0,hinted=0;
 const later=(t,f)=>jobs.push([T+t,f]);
 function hint(t){show('hint',!!t);if(t)$('hint').firstChild.textContent=J(t)}
-function start(){shot=-1;rec.start();SND.load2();s=HJ.make(Math.random,hist);line=[];jobs=[];ptr.clear();man={x:0};n={on:false,x:1.2,a:{leg:0,armF:0,armB:0},walk:0,look:0};endT=0;said={};hinted=0;guide=1;mode='play';show('top',0);show('res',0);show('hud',1);show('pop',0);s.start();hint('看板の人の足をつかんで、元の角度へ');put('start1',0,3)}
+/* ---- まれに起きること。1晩に多くて1つ。段ごとの合計が、4分の1、100分の1、1000分の1、1万分の1。起きても、何も知らせない
+   gap come judge after: その回に言うこと。seg 来かた。mid: 暗くなった間に入れかわる。end: 終わりまで続く。pic: シェアの絵に使う所（1 看板、2 看板と廊下）、say: 絵にのせるセリフ ---- */
+const RT=[.0001,.001,.01,.25],RARE={
+ soto:{k:0,mid:1,end:1,gap:['zxsoto1'],after:['zxsoto2'],pic:2,say:'zxsoto1'},kazoku:{k:0,mid:1,gap:['zxkazoku1'],judge:'vxkazoku1',after:['zxkazoku2'],pic:1,say:'zxkazoku1'},
+ gyaku:{k:1,mid:1,come:['vxgyaku1','zxgyaku1'],judge:'vxgyaku2',pic:2,say:'vxgyaku1',seg:(M,L,R)=>[M(1.6,-1.75),L(R(.9,1.2))]},kenshu:{k:1,come:['vxkenshu1'],judge:'vxkenshu2',after:['zxkenshu1'],pic:2,say:'vxkenshu1',seg:(M,L,R)=>[M(1.8,-2),L(R(1,1.4))]},honki:{k:1,pic:2,say:'zxhonki1'},
+ tenjo:{k:2,come:['vxtenjo1'],after:['zxtenjo1'],pic:2,say:'vxtenjo1',seg:(M,L,R)=>[M(1.8,-3),L(R(.8,1.2))]},ookii:{k:2,come:['vxookii1'],after:['zxookii1'],pic:2,say:'vxookii1',seg:(M,L,R)=>[M(1.9,-2.7),L(R(.9,1.3))]},kin:{k:2,mid:1,gap:['zxkin1'],judge:'vxkin1',after:['zxkin2'],pic:1,say:'zxkin1'},
+ ani:{k:3,gap:['bxani1','zxani1'],len:6.3},suberi:{k:3,come:['vxsuberi1'],after:['zxsuberi1'],seg:(M,L,R)=>[M(1.5,-1.75,{quiet:1}),L(R(.7,1.2))]},kyukei:{k:3,gap:['wxkyukei1']},hashiru:{k:3,gap:['txhashiru1'],after:['wxhashiru1','zxhashiru1']}};
+let rare='',ra='',darkT=-9,away=0,run=0,seen='';
+function roll(){let u=Math.random(),k=-1,c=0;for(let i=0;i<4&&k<0;i++)if(u<(c+=RT[i]))k=i;if(k<0)return'';const a=Object.keys(RARE).filter(n=>RARE[n].k===k&&n!==seen);return seen=a[Math.random()*a.length|0]}
+const setRa=id=>{ra=id;gl.rare(id)},flip=f=>{darkT=T;later(.4,f)};
+function rareGap(d){const r=RARE[rare];if(away&&d===away){away=0;put('txkyukei1',1,6);if(ra)setRa('')}
+ if(!r||rare==='honki')return;if(s.rare){const on=()=>{setRa(rare);if(rare==='kyukei')away=d+2};r.mid?flip(on):rare==='ani'?later(.5,()=>{n={on:true,x:1.05,a:{leg:0,armF:0,armB:0},walk:.01,look:0,bro:1}}):on();for(const k of r.gap||[])later(r.mid?.9:.3,()=>put(k,0,9))}
+ else if(ra&&!r.end&&!away)r.mid?flip(()=>setRa('')):setRa('')}
+function start(){const ts=window.HJ_TEST;rare=ts?ts.rare:roll();const rr=RARE[rare];setRa('');away=run=0;darkT=-9;const ri=ts&&!ts.full?0:1+(Math.random()*3|0);shot=-1;rec.start();SND.load2();s=HJ.make(Math.random,hist,rr&&rare!=='honki'?{i:ri,seg:rr.seg,gap:rr.len||(rr.gap?3.9:0)}:null,ts&&!ts.full?1:undefined);line=[];jobs=[];ptr.clear();man={x:0};n={on:false,x:1.2,a:{leg:0,armF:0,armB:0},walk:0,look:0};endT=0;said={};hinted=0;guide=1;mode='play';show('top',0);show('res',0);show('hud',1);show('pop',0);s.start();hint('看板の人の足をつかんで、元の角度へ');put('start1',0,3)}
 const idle=()=>{const r=Math.random();return r<.68?next('m'):r<.85?next('tw'):next('tm')};
 function ev([k,d]){
- if(k==='gap'){hud();if(d===s.N-1)put('g6',1,7);if(d>0)put(idle(),4,3)}
+ if(k==='gap'){hud();rareGap(d);if(!s.rare){if(d===s.N-1)put('g6',1,7);if(d>0)put(idle(),4,3)}}
  if(k==='weak'&&d!=='leg'){put(d==='armF'?'arm1':'arm2',1,6);hint(d==='armF'?'前の手も、元の角度へ':'後ろの手も、元の角度へ');later(5,()=>hint(''))}
- if(k==='come'){try{localStorage.setItem('hijouguchi-pat',JSON.stringify(hist))}catch(e){}if(/^(door|shinobi|run|denchi)/.test(d));else if(Math.random()<.5)put(next('w'),2,1.4);else put(Math.random()<.6&&s.i<s.N-1?'g'+(1+(s.i*2+(Math.random()*2|0))%5):next('a'),2,1.4);put(idle(),5,2.2)}
+ if(k==='come'){try{localStorage.setItem('hijouguchi-pat',JSON.stringify(hist))}catch(e){}const rc=s.rare&&RARE[rare];if(rc){for(const k of rc.come||[])put(k,1,4);return}if(/^(door|shinobi|run|denchi)/.test(d));else if(Math.random()<.5)put(next('w'),2,1.4);else put(Math.random()<.6&&s.i<s.N-1?'g'+(1+(s.i*2+(Math.random()*2|0))%5):next('a'),2,1.4);put(idle(),5,2.2)}
  if(k==='say'){line=line.filter(q=>q.pri<4||q.must);put(next(VOICE[d+'1']?d:'v'+d),1,1.6)}
  if(k==='grab'){if(Math.random()<.45)put(next('h'),3,.5);fb=T+.5;if(guide&&!hinted){hinted=1;hint('元の角度まで、引き上げる')}}
  if(k==='drop'){SND.cloth();if(guide&&hinted&&hinted<3&&s.a[d]>.72){hinted=3;hint('はなしても、しばらくは止まっています');later(2.6,()=>hinted===3&&mode==='play'&&s.ph!=='check'&&hint('下がってきたら、もう一度。明かりの直前に、はなす'))}}
  if(k==='cramp'){SND.thud();line=line.filter(q=>q.must);put(next('c'),0,1.2);for(const[i,p]of ptr)if(p.l===d)ptr.delete(i)}
  if(k==='stop')SND.step(1);
  if(k==='judge')judge(d);
- if(k==='away'){show('pop',0);degs.forEach(x=>x.e.remove());degs=[];const r=s.res[s.res.length-1];line=line.filter(q=>q.must);if(!d&&(s.i<s.N-1||r.twice)){const z=r.twice?'znen':r.pat==='uturn'?'u':'z'+r.pat.replace(/[LR]$/,'');put(next(r.ok&&VOICE[z+'1']&&(r.twice||!said[z])?(said[z]=1,z):r.ok?'o':'f'),1,2)}}
+ if(k==='away'){show('pop',0);degs.forEach(x=>x.e.remove());degs=[];const r=s.res[s.res.length-1];line=line.filter(q=>q.must);if(s.rare&&!d&&!r.twice&&RARE[rare].after){for(const k of RARE[rare].after)put(k,1,4)}else if(!d&&(s.i<s.N-1||r.twice)){const z=r.twice?'znen':r.pat==='uturn'?'u':'z'+r.pat.replace(/[LR]$/,'');put(next(r.ok&&VOICE[z+'1']&&(r.twice||!said[z])?(said[z]=1,z):r.ok?'o':'f'),1,2)}}
  if(k==='end')finish()}
 function judge(r){SND.click();ptr.clear();line=line.filter(q=>q.must);hint('');
- const v=r.hand?next(Math.random()<.5?'y':'yy'):r.q>.93?next('p'):r.q>=.7?next('k'):r.ok?next('ma'):r.err>0?(r.limb==='leg'?'xh1':'xh2'):r.limb==='leg'?(said.x1?next('x').replace('x4','x2'):(said.x1=1,'x1')):'x4';
- put(v,0,9,1);s.hold=Math.max(0,busy-T)+SND.dur(v)+.45;later(Math.max(.05,busy-T),()=>{r.ok?SND.ok():SND.ng()});
- const dg=Math.abs(r.err).toFixed(0);$('pop').firstChild.innerHTML=`<b>${r.pt?'+':''}${J`${r.pt}点`}</b><i>${r.hand?J`指が写っていたので、半分です`:r.q<.7?(r.limb==='leg'?(r.err>0?J`足が ${dg}°、上がりすぎ`:J`足が ${dg}°、下がっています`):r.err>0?J`手が ${dg}°、上がりすぎ`:J`手が ${dg}°、下がっています`):r.just<1?J`ずれ ${r.avg.toFixed(1)}°　はなして ${r.just.toFixed(2)}秒　×${r.mul.toFixed(1)}`:J`ずれ ${r.avg.toFixed(1)}°　早めに、はなした　×1.0`}</i>`;if(r.pt>=shot){shot=r.pt;snap=T+.5};guide=r.hand||s.i<1?1:0;hinted=0;show('pop',1);
+ let v=r.hand?next(Math.random()<.5?'y':'yy'):r.q>.93?next('p'):r.q>=.7?next('k'):r.ok?next('ma'):r.err>0?(r.limb==='leg'?'xh1':'xh2'):r.limb==='leg'?(said.x1?next('x').replace('x4','x2'):(said.x1=1,'x1')):'x4';
+ if(s.rare&&!r.twice&&RARE[rare].judge)v=RARE[rare].judge;put(v,0,9,1);s.hold=Math.max(0,busy-T)+SND.dur(v)+.45;later(Math.max(.05,busy-T),()=>{r.ok?SND.ok():SND.ng()});
+ const dg=Math.abs(r.err).toFixed(0);$('pop').firstChild.innerHTML=`<b>${r.pt?'+':''}${J`${r.pt}点`}</b><i>${r.hand?J`指が写っていたので、半分です`:r.q<.7?(r.limb==='leg'?(r.err>0?J`足が ${dg}°、上がりすぎ`:J`足が ${dg}°、下がっています`):r.err>0?J`手が ${dg}°、上がりすぎ`:J`手が ${dg}°、下がっています`):r.just<1?J`ずれ ${r.avg.toFixed(1)}°　はなして ${r.just.toFixed(2)}秒　×${r.mul.toFixed(1)}`:J`ずれ ${r.avg.toFixed(1)}°　早めに、はなした　×1.0`}</i>`;const rp=s.rare&&RARE[rare].pic;if(rp||r.pt>=shot){shot=rp?1e9:r.pt;tall=rp===2;snap=T+.5};guide=r.hand||s.i<1?1:0;hinted=0;show('pop',1);
  for(const l of s.limbs()){const e=document.createElement('div'),x=s.err(l);e.className='deg'+(s.q(l)>=HJ.PASS?'':' ng');e.textContent=(x>=0?'+':'−')+Math.abs(x).toFixed(1)+'°';$('ov').appendChild(e);degs.push({e,l,a:s.a[l]})}hud()}
 function hud(){$('no').textContent=J`点検 ${Math.min(s.i+1,s.N)}/${s.N}`;$('pt').innerHTML=s.score+'<small>'+J`点`+'</small>'}
 function finish(){mode='end';endT=T;const ok=s.res.filter(r=>r.ok),all=ok.length?ok.reduce((p,r)=>p+r.avg,0)/ok.length:null,rr=rec.finish(s.score||null);
- put(s.score>=HJ.RANK[1][0]?'r1':s.score>=HJ.RANK[3][0]?'r3':'r2',0,9,1);put('bye1',1,9,1);put('te1',2,9,1);put('n1',3,20,1);put('n2',4,20,1);put('n3',5,30,1);for(let i=0;i<4;i++)put(next(i%2?'tm':'tw'),6+i,60);
+ const hk=rare==='honki';if(ra&&!RARE[rare].end){darkT=T;setRa('')}
+ put(s.score>=HJ.RANK[1][0]?'r1':s.score>=HJ.RANK[3][0]?'r3':'r2',0,9,1);put(hk?'zxhonki1':'bye1',1,9,1);put(hk?'wxhonki1':'te1',hk?3:2,20,1);if(hk)put('txhonki1',3,20,1);put('n1',3,20,1);put('n2',4,20,1);put('n3',5,30,1);for(let i=0;i<4;i++)put(next(i%2?'tm':'tw'),6+i,60);
  $('rk').textContent=J(HJ.rank(s.score));$('rs').textContent=J`${s.score}点`;off=all===null?'':J`ずれの平均 ${all.toFixed(1)}°`;$('rd').innerHTML=[off,rr.best==null?'':rr.isNew?J`いままでで、いちばん正しい夜です`:J`いちばん正しい夜 ${rr.best}点`].filter(Boolean).map(x=>'<span>'+x+'</span>').join('　');
- later(1.6,()=>{show('hud',0);show('res',1)})}
+ const fin=()=>{show('hud',0);show('res',1)};if(hk){run=fin;show('hud',0)}else later(1.6,fin)}
 /* シェアの絵。いちばん点のよかった点検の看板を、左に置く */
-let off='';const pic=document.createElement('canvas');pic.width=pic.height=675;
-function shoot(){const c=$('c'),w=c.width,y=c.height*.07;pic.getContext('2d').drawImage(c,0,y,w,w,0,0,675,675)}
+let off='',tall=false;const pic=document.createElement('canvas');pic.width=pic.height=675;
+function shoot(){const c=$('c'),w=c.width,y=c.height*.07;const g=pic.getContext('2d');g.fillStyle='#06110c';g.fillRect(0,0,675,675);if(!tall)return g.drawImage(c,0,y,w,w,0,0,675,675);const y2=w*.14,h=Math.min(c.height-y2,w*1.5),W=675*w/h;g.drawImage(c,0,y2,w,h,(675-W)/2,0,W,675)}
+const rareSay=()=>rare&&RARE[rare].pic&&shot===1e9?J(SND.text(RARE[rare].say)):'';   // まれなことが起きた晩の、そのセリフ
 function card(){const c=document.createElement('canvas'),g=c.getContext('2d');c.width=1200;c.height=675;g.fillStyle='#06110c';g.fillRect(0,0,1200,675);g.drawImage(pic,0,0);g.fillStyle='#00a35a';g.fillRect(675,0,8,675);
  const t=(s,y,px,w,col)=>{let q=px;do g.font=w+' '+q+'px "Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Noto Sans CJK JP","Yu Gothic",sans-serif';while(g.measureText(s).width>452&&--q>20);g.fillStyle=col;g.fillText(s,716,y)};
- t(J`今夜の非常口`,140,36,700,'#bfe9d2');t(J(HJ.rank(s.score)),225,72,800,'#fff');t(J`${s.score}点`,350,92,800,'#fff');t(off,420,34,700,'#c6ddd0');t(J`非常口の人、足が下がっています`,600,32,700,'#a8bcb0');return c}
+ const sy=rareSay();if(sy){/* まれなことが起きた晩は、その時のセリフ */g.font='800 56px "Hiragino Sans","Noto Sans CJK JP",sans-serif';const ls=[''];for(const c of TGL.lang==='ja'?sy.split(/(?<=、)/):TGL.chunks(sy))if(ls[ls.length-1]&&g.measureText(ls[ls.length-1]+c).width>452)ls.push(c.trimStart());else ls[ls.length-1]+=c;ls.forEach((l,i)=>t(l,180+i*78,56,800,'#fff'));t(J(HJ.rank(s.score))+'　'+J`${s.score}点`,500,34,700,'#bfe9d2')}
+ else{t(J`今夜の非常口`,140,36,700,'#bfe9d2');t(J(HJ.rank(s.score)),225,72,800,'#fff');t(J`${s.score}点`,350,92,800,'#fff');t(off,420,34,700,'#c6ddd0')}t(J`非常口の人、足が下がっています`,600,32,700,'#a8bcb0');return c}
 /* 終わったあと: 看板の人が扉から帰り、交代の人が入ってきて、足を上げる */
-let out=0,inn=0;
+let out=0,inn=0,rz=-14;
 function change(dt){const u=T-endT;if(u<.1){out=inn=0}const sp=.33;
- if(!out&&(cur&&cur.k==='bye1'||u>9))out=T+.5;if(out&&T>out&&man.x>-1.1){man.walk=(man.walk||0)+dt*6.2;man.x-=dt*sp}
- if(!inn&&man.x<-.35){inn=1;n.on=true;n.x=.8}if(inn===1){n.walk+=dt*6.2;n.x-=dt*sp;if(n.x<=0){n.x=0;n.walk=0;inn=2}}else if(inn===2&&cur&&/^n[23]/.test(cur.k))inn=3;
+ if(!out&&(cur&&/^(bye1|zxhonki1)$/.test(cur.k)||u>9))out=T+.5;if(out&&T>out&&man.x>-1.1){man.walk=(man.walk||0)+dt*6.2;man.x-=dt*sp}
+ if(run){if(man.x<=-1.05){if(ra!=='honki'){setRa('honki');rz=-.6;stepD=0}rz-=dt*(rz>-2?2.4:3.7);if(rz<-3.4&&shot!==1e9){shot=1e9;tall=true;snap=T-.01}if(rz<-12.7){const f=run;run=0;later(.5,f)}}return}if(!inn&&man.x<-.35){inn=1;n.on=true;n.x=.8}if(inn===1){n.walk+=dt*6.2;n.x-=dt*sp;if(n.x<=0){n.x=0;n.walk=0;inn=2}}else if(inn===2&&cur&&/^n[23]/.test(cur.k))inn=3;
  if(inn===3)for(const[l,t]of[['armB',.9],['armF',1],['leg',1]])n.a[l]+=(1-n.a[l])*Math.min(1,dt*1.5);n.look=cur&&cur.w==='N'&&T<cur.end?Math.min(1,(n.look||0)+dt*3):Math.max(0,(n.look||0)-dt*3)}
 let look=0,nod=0,look2=[0,0],acT=0,acP='';
 function tick(dt){T+=dt;for(const j of jobs.slice())if(T>=j[0]){jobs.splice(jobs.indexOf(j),1);j[1]()}
- if(mode==='play'){s.step(dt);for(const e of s.ev.splice(0))ev(e);
+ if(mode==='end'&&run&&ra==='honki'){stepD+=3.7*dt;if(stepD>1){stepD=0;SND.step(cl((rz+12)/10.3,0,1),1)}}if(mode==='play'){s.step(dt);for(const e of s.ev.splice(0))ev(e);
   const av=Math.abs(s.gv);if(av>.1&&s.gz>HJ.FAR+.1&&!s.quiet&&Math.abs(s.gx)<1.3){stepD+=av*dt;const st=av>4?1.1:.71;if(stepD>st){stepD=0;SND.step(cl((s.gz+12)/10.3,0,1),av>4)}}
   for(const p of ptr.values()){const l=p.l,a=s.a[l];if(!s.held[l])continue;p.t=(p.t||0)+dt;if(guide&&hinted===1&&Math.abs(s.err(l))<9&&p.t>.5){hinted=2;hint('その角度。指を、はなす')}
    if(p.t>.8&&a>.85&&s.ph!=='gap'&&s.gz>-8&&!said['rl'+s.i]&&(guide||Math.random()<dt*.6)){said['rl'+s.i]=1;put(next(s.i>1&&Math.random()<.3?'wl':'rl'),1,.8)}if(s.str[l]>1.55&&!said['s'+s.i+l]){said['s'+s.i+l]=1;put(next('s'),1,.6)}else if(T>fb&&T>busy&&a>.5){fb=T+1.5;const e=s.err(l);put(next(Math.abs(e)<2.4?'in':e<0?'lo':'hi'),2,.3)}}}
- if(s.act2!==acP){acP=s.act2;acT=0;if(acP==='tap')for(let i=0;i<5;i++)later(.5+i*.24,()=>s.act2==='tap'&&SND.thud())}acT+=dt;if(mode==='end')change(dt);talk();if(bub&&(!cur||T>cur.end+.15)){bub.remove();bub=null}
+ if(s.act2!==acP){acP=s.act2;acT=0;if(acP==='tap')for(let i=0;i<5;i++)later(.5+i*.24,()=>s.act2==='tap'&&SND.thud())}acT+=dt;if(mode==='end')change(dt);if(n.bro&&mode==='play'){n.walk+=dt*7.4;n.x-=dt*.38;if(n.x<-1.1)n={on:false,x:1.2,a:n.a,walk:0,look:0}}talk();if(bub&&(!cur||T>cur.end+.15)){bub.remove();bub=null}
  const tk=cur&&T<cur.end?cur.w:'',near=mode==='play'&&(s.ph==='stop'||s.ph==='check'||s.eta()<.9);
  const a=mode==='top'?{leg:.86+.05*Math.sin(T*.7),armF:.95,armB:.96}:mode==='end'&&man.x<0?{leg:0,armF:0,armB:0}:s.a;if(mode==='end'&&man.x===0&&T-endT>.3)for(const l of HJ.LIMBS)s.a[l]=Math.max(0,s.a[l]-dt*1.3);
  const lk=near?0:tk==='M'?1:mode==='play'&&s.ph==='come'&&s.a.leg<.5?.45:0;look+=(lk-look)*Math.min(1,dt*9);nod+=((tk==='M'?.04*Math.sin(T*6):0)-nod)*Math.min(1,dt*8);
  look2[0]+=((tk==='T'?-.5:tk==='M'?-.35:0)-look2[0])*Math.min(1,dt*5);look2[1]+=((tk==='W'?-.5:tk==='T'?-.5:0)-look2[1])*Math.min(1,dt*5);
  const sm=Math.max(...HJ.LIMBS.map(l=>s.held[l]?cl((s.str[l]-.5)/1.6,0,1):s.rel[l]<2&&s.a[l]>.72?cl(s.rel[l]*.5,0,.6):0)),bl=(T%3.7<.13||T%5.9<.12)?1:.16;
- gl.frame({t:T,a,tr:mode==='top'?.25:mode==='play'?sm:0,look,nod,slump:1-cl(a.leg,0,1),mouth:mouth('M'),blink:bl,man,n:{...n,mouth:mouth('N')},tl:look2[0],wl:look2[1],tmouth:mouth('T'),wmouth:mouth('W'),gb:(T%4.3<.12)?1:.08,dawn:mode==='end'?cl((T-endT)/9,0,1):mode==='play'?Math.max(0,s.i-3)*.05:0,flick:mode!=='end'&&T%17<.35,
-  g:{z:mode==='play'?s.gz:-14,v:mode==='play'?s.gv:0,yaw:s.yaw,x:mode==='play'?s.gx:-.2,act:mode==='play'?s.act2:'',at:acT,sty:s.sty,off:s.off,door:mode==='play'?s.door:0,aim:s.aim,raise:s.raise,read:mode==='play'&&s.aim===0&&!(tk==='G')?1:0,mouth:mouth('G')}},dt);if(snap&&T>snap){snap=0;shoot()}   // 描いた直後でないと、絵が取れない
+ const dk=T-darkT<.75?(T-darkT>.12&&T-darkT<.55?.97:.5):0,hr=mode==='end'&&run&&ra==='honki';gl.frame({t:T,a,dark:dk,who:cur&&cur.w==='N'?2:0,tr:mode==='top'?.25:mode==='play'?sm:0,look,nod,slump:1-cl(a.leg,0,1),mouth:mouth('M'),blink:bl,man,n:{...n,mouth:mouth('N')},tl:look2[0],wl:look2[1],tmouth:mouth('T'),wmouth:mouth('W'),gb:(T%4.3<.12)?1:.08,dawn:mode==='end'?cl((T-endT)/9,0,1):mode==='play'?Math.max(0,s.i-3)*.05:0,flick:mode!=='end'&&T%17<.35,
+  g:{z:hr?rz:mode==='play'?s.gz:-14,v:hr?3.7:mode==='play'&&ra!=='suberi'?s.gv:0,bare:hr,yaw:hr?Math.PI:s.yaw,x:hr?0:mode==='play'?s.gx:-.2,act:mode==='play'?s.act2:'',at:acT,sty:s.sty,off:hr||s.off,door:mode==='play'?s.door:0,aim:s.aim,raise:s.raise,read:mode==='play'&&s.aim===0&&!(tk==='G')?1:0,mouth:mouth('G')}},dt);if(snap&&T>snap){snap=0;shoot()}   // 描いた直後でないと、絵が取れない
  lay()}
 const rings={},rels={};
 function lay(){const W=box.clientWidth;for(const l of HJ.LIMBS){const on=mode==='play'&&s.limbs().includes(l)&&!s.held[l]&&s.a[l]<.7&&(s.ph==='gap'||s.ph==='come'||s.ph==='stop');let r=rings[l];if(!r){r=rings[l]=document.createElement('div');r.className='ring';$('ov').appendChild(r)}r.style.display=on?'':'none';if(on){const p=gl.tip(l,s.a[l]);r.style.translate=`${p[0]}px ${p[1]}px`}
   /* 明かりの腕が上がったのに、まだ指がある */const go=mode==='play'&&s.held[l]&&s.ph==='stop'&&s.aim;let q=rels[l];if(!q){q=rels[l]=document.createElement('div');q.className='rel';q.innerHTML='<i></i><b>'+J('はなす')+'</b>';$('ov').appendChild(q)}q.style.display=go?'':'none';if(go){const p=gl.tip(l,s.a[l]);q.style.transform=`translate(${cl(p[0],50,W-50)}px,${p[1]}px)`;q.firstChild.style.transform=`scale(${.75+1.5*cl((s.delay-s.pt)/s.raise,0,1)})`}}
  for(const d of degs){const p=gl.tip(d.l,d.a),w=d.e.offsetWidth;d.e.style.transform=`translate(${cl(p[0]-w/2,8,W-w-8)}px,${p[1]+(d.l==='armF'?-44:16)}px)`}
- if(bub){const h=gl.heads(),w=bub.offsetWidth,bh=bub.offsetHeight,c=cur.w;let p=h[c==='N'?'M':c],y=p[1]-bh-12,up=false;if(c==='G'){y=p[1]-bh-10;if(y<gl.low+4){up=true;y=p[1]+Math.max(74,(box.clientHeight-p[1])*.2);}}else if(c==='T'||c==='W'){up=true;y=gl.toilet+10}else y=Math.max(56,y);if(c==='G'&&!$('pop').classList.contains('hide'))y=Math.min(y,$('pop').offsetTop-bh-8);if(mode==='end'&&!$('res').classList.contains('hide'))y=Math.min(y,$('res').offsetTop-bh-6);
+ if(bub){const h=gl.heads(),w=bub.offsetWidth,bh=bub.offsetHeight,c=cur.w;let p=h[c==='N'?'M':c],y=p[1]-bh-12,up=false;if(c==='G'){y=p[1]-bh-10;if(y<gl.low+4){up=true;y=p[1]+Math.max(74,(box.clientHeight-p[1])*.2);}}else if(c==='T'||c==='W'){up=true;y=gl.toilet+10}else y=Math.max(56,y);if(c==='G'&&ra==='ookii'){up=true;y=gl.low+12}if(c==='G'&&ra==='tenjo'){up=true;y=p[1]+6}if(c==='G'&&!$('pop').classList.contains('hide'))y=Math.min(y,$('pop').offsetTop-bh-8);if(mode==='end'&&!$('res').classList.contains('hide'))y=Math.min(y,$('res').offsetTop-bh-6);
   const x=cl(p[0]-w/2,8,W-w-8);bub.classList.toggle('up',up);bub.style.setProperty('--tip',cl(p[0]-x,20,w-20)+'px');bub.style.transform=`translate(${x}px,${y}px)`}}
 function size(){gl.resize(box.clientWidth,box.clientHeight,window.devicePixelRatio||1);$('pt').style.setProperty('--mw',$('mute').offsetWidth+6+'px')}
 function mute(){const b=$('mute'),m=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',m);b.textContent=m?J`音を出す`:J`音を消す`;SND.mute(m);size()}
-$('share').onclick=()=>rec.share(J`非常口の人の足を、夜通し元の角度に戻しました。${s.score}点、「${J(HJ.rank(s.score))}」。`,{image:card()});$('rank').onclick=()=>TG.ui.ranking(rec);
+$('share').onclick=()=>rec.share(rareSay()?J`非常口の人の足を、元の角度に戻していました。「${rareSay()}」`:J`非常口の人の足を、夜通し元の角度に戻しました。${s.score}点、「${J(HJ.rank(s.score))}」。`,{image:card()});$('rank').onclick=()=>TG.ui.ranking(rec);
 $('mute').onclick=mute;$('go').onclick=$('again').onclick=()=>{SND.unlock();start()};
 addEventListener('contextmenu',e=>e.preventDefault());document.addEventListener('visibilitychange',()=>{for(const p of ptr.values())s.drop(p.l);ptr.clear();SND.pause(document.hidden)});
 try{[gl]=await Promise.all([GL.make($('c')),snd])}catch(e){$('go').textContent=J`この端末では、ひらけませんでした`;console.error(e);return}

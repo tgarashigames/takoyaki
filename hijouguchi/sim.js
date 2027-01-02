@@ -42,9 +42,10 @@ const PAT={
 /* 「異常なし」のあと、もう一度見る。1つの晩に、かならず1回 */
 const AGAIN=[R=>[M(2.6,R(-3.6,-2.8)),W(R(.3,1.4),'','nen',{face:Math.PI}),L(R(.8,1.1))],R=>[M(3.1,R(-7,-6)),W(R(.2,.6)),M(4.4,Z,{say:'nen'}),L(R(.5,.8))],R=>[M(2.6,-4.2),L(.9)],R=>[M(2.4,-3.2),W(.3),M(2.2,-2.3,{back:1,say:'nen'}),L(.85)]];
 /* hist: 来かたの名前→最後に出た番号。呼ぶ側が持っておくと、次の晩も同じものが続かない */
-function make(rnd=Math.random,hist={}){const R=(a,b)=>a+(b-a)*rnd();let cnt=Math.max(0,...Object.values(hist));
+/* rare: まれに起きること。{i 何回目か, gap 来るまでの秒, seg 来かた} */
+function make(rnd=Math.random,hist={},rare=null,n=LIM.length){const R=(a,b)=>a+(b-a)*rnd();let cnt=Math.max(0,...Object.values(hist));
  const choose=i=>{const ok=i<2?[1]:i<4?[1,2]:[2,3],ks=Object.keys(PAT).filter(k=>ok.includes(PAT[k][0]));const old=ks.map(k=>[(hist[k]||0)+rnd()*.9,k]).sort((a,b)=>a[0]-b[0]).slice(0,Math.ceil(ks.length*.45));const k=cnt?old[rnd()*old.length|0][1]:'walk';hist[k]=++cnt;return k};
- const s={t:0,i:-1,ph:'gap',pt:0,gz:FAR,gv:0,yaw:0,aim:0,score:0,res:[],ev:[],over:false,a:{leg:1,armF:1,armB:1},held:{leg:0,armF:0,armB:0},rel:{leg:9,armF:9,armB:9},str:{leg:0,armF:0,armB:0},lock:{leg:0,armF:0,armB:0},act:0,raise:RAISE[0],seg:null,si:0,wait:0,N:LIM.length,gx:-.2,act2:'',off:0,quiet:0,sty:'',door:0,delay:.6,again:2+(rnd()*3|0),twice:0,pat:''};
+ const s={t:0,i:-1,ph:'gap',pt:0,gz:FAR,gv:0,yaw:0,aim:0,score:0,res:[],ev:[],over:false,a:{leg:1,armF:1,armB:1},held:{leg:0,armF:0,armB:0},rel:{leg:9,armF:9,armB:9},str:{leg:0,armF:0,armB:0},lock:{leg:0,armF:0,armB:0},act:0,raise:RAISE[0],seg:null,si:0,wait:0,N:n,gx:-.2,act2:'',off:0,quiet:0,sty:'',door:0,delay:.6,again:2+(rnd()*3|0),twice:0,pat:''};
  const E=(k,d)=>s.ev.push([k,d]);
  s.limbs=()=>LIMBS.slice(0,s.act);
  s.err=l=>(s.a[l]-1)*RANGE[l];
@@ -62,7 +63,7 @@ function make(rnd=Math.random,hist={}){const R=(a,b)=>a+(b-a)*rnd();let cnt=Math
  s.drag=(l,a)=>{if(s.held[l])s.a[l]=Math.max(0,Math.min(1.3,a))};
  s.drop=l=>{if(s.held[l]){s.held[l]=0;s.rel[l]=0;E('drop',l)}};
  s.start=()=>{s.i=-1;next()};
- function next(){s.i++;if(s.i>=s.N){s.ph='end';s.pt=0;E('end');return}const v={l:LIM[s.i]},n=s.act;s.act=v.l;s.raise=RAISE[s.i];s.twice=0;s.gx=-.2;s.door=0;s.ph='gap';s.pt=0;s.gap=s.i===0?3.2:v.l>n?2.4:1.3;if(v.l>n)E('weak',LIMBS[v.l-1]);E('gap',s.i)}
+ function next(){s.i++;if(s.i>=s.N){s.ph='end';s.pt=0;E('end');return}const v={l:LIM[s.i]},n=s.act;s.act=v.l;s.raise=RAISE[s.i];s.twice=0;s.gx=-.2;s.door=0;s.ph='gap';s.pt=0;const ra=rare&&rare.i===s.i;s.rare=ra?1:0;s.gap=ra&&rare.gap?rare.gap:s.i===0?3.2:v.l>n?2.4:1.3;if(v.l>n)E('weak',LIMBS[v.l-1]);E('gap',s.i)}
  function judge(){const L=s.limbs(),h=L.filter(l=>s.held[l]),e=L.map(l=>s.err(l)),worst=e.reduce((p,x,i)=>Math.abs(x)>Math.abs(e[p])?i:p,0);
   const just=Math.min(...L.map(l=>s.rel[l])),hand=h.length>0,q=L.reduce((p,l)=>p+s.q(l)*(s.held[l]?.5:1),0)/L.length,ok=q>=PASS;L.forEach(l=>s.held[l]=0);
   const avg=e.reduce((p,x)=>p+Math.abs(x),0)/e.length,mul=hand?1:1+Math.max(0,1-just),pt=q>0?Math.max(1,Math.round(100*q*mul)):0;s.score+=pt;const r={pat:s.pat,twice:s.twice,ok,hand,q,avg,just,mul,pt,limb:L[worst],err:e[worst]};s.res.push(r);E('judge',r)}
@@ -70,7 +71,7 @@ function make(rnd=Math.random,hist={}){const R=(a,b)=>a+(b-a)*rnd();let cnt=Math
   for(const l of LIMBS){const on=s.limbs().includes(l);s.lock[l]=Math.max(0,s.lock[l]-dt);if(!on){s.a[l]+=(1-s.a[l])*Math.min(1,dt*6);continue}
    if(s.held[l]){if(s.a[l]>.55)s.str[l]+=dt*(s.a[l]>1.08?1.4:1);if(s.str[l]>CRAMP){s.held[l]=0;s.rel[l]=9;s.lock[l]=.8;s.str[l]=.9;s.a[l]*=.8;E('cramp',l)}}
    else{s.str[l]=Math.max(0,s.str[l]-dt*.9);if(s.ph==='check')continue;s.rel[l]+=dt;const r=s.rel[l],v=s.a[l]<.72?.9:.02+.1*Math.min(r,2.2)*(1+s.i*.05);s.a[l]=Math.max(0,s.a[l]-v*dt*(s.lock[l]>0?2.2:1))}}
-  if(s.ph==='gap'){if(s.pt>=s.gap){s.gz=FAR;s.pat=choose(s.i);come(PAT[s.pat][1](R));E('come',s.pat)}}
+  if(s.ph==='gap'){if(s.pt>=s.gap){s.gz=FAR;const q=s.rare&&rare.seg;s.pat=q?'rare':choose(s.i);come(q?q(M,L,R):PAT[s.pat][1](R));E('come',s.pat)}}
   else if(s.ph==='come'){const g=s.seg[s.si];if(g.t==='W'){s.wait-=dt;if(s.wait<=0){s.si++;enter()}}
    else{const x=g.x??s.gx,dx=x-s.gx,dz=g.z-s.gz,d=Math.hypot(dx,dz),m=g.v*dt;s.gv=g.v*(g.back?-1:1);if(d>.01){const y=Math.atan2(dx,dz)+(g.back?Math.PI:0);s.yaw=g.sty==='spin'?s.yaw+dt*4.2:y}
     if(d<=m){s.gx=x;s.gz=g.z;if(s.door&&Math.abs(x)<1)s.door=0;s.si++;enter()}else{s.gx+=dx/d*m;s.gz+=dz/d*m}}}
