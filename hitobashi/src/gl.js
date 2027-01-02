@@ -2,7 +2,7 @@
    人は src/make.py（MakeHuman の CC0 素材）、谷は src/tani.py（Blender）で作ったもの。なおしたら src/build.sh で ../gl.js を作り直す。
    向き: 橋は -z へ渡る。人は x 方向に寝る。y が上 */
 import {WebGLRenderer,Scene,PerspectiveCamera,Color,DirectionalLight,HemisphereLight,Mesh,SkinnedMesh,Skeleton,Bone,Group,MeshStandardMaterial,ShaderMaterial,BoxGeometry,SphereGeometry,CylinderGeometry,TubeGeometry,CatmullRomCurve3,
- BufferGeometry,BufferAttribute,Float32BufferAttribute,Uint16BufferAttribute,CanvasTexture,TextureLoader,SRGBColorSpace,ACESFilmicToneMapping,PCFSoftShadowMap,RepeatWrapping,LinearFilter,Vector3,Matrix4,Quaternion,PMREMGenerator,EquirectangularReflectionMapping,BackSide,DoubleSide,FrontSide} from 'three';
+ BufferGeometry,BufferAttribute,Float32BufferAttribute,Uint16BufferAttribute,CanvasTexture,TextureLoader,SRGBColorSpace,ACESFilmicToneMapping,PCFSoftShadowMap,RepeatWrapping,LinearFilter,Vector3,Matrix4,Quaternion,PMREMGenerator,EquirectangularReflectionMapping,BackSide,DoubleSide,FrontSide,Fog,InstancedMesh,MeshBasicMaterial,PointLight} from 'three';
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 const cl=(x,a,b)=>x<a?a:x>b?b:x,mix=(a,b,t)=>a+(b-a)*t,ss=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)};
@@ -34,10 +34,17 @@ export async function make(cv,base,onp){
  const pm=new PMREMGenerator(R);PT.mapping=EquirectangularReflectionMapping;const env=pm.fromEquirectangular(PT).texture;sc.environment=env;sc.environmentRotation.set(0,Math.PI/2,0);sc.environmentIntensity=.95;PT.mapping=300;
  const sun=new DirectionalLight('#fff0d8',3.3);const SD=new Vector3(-.45,.84,.30).normalize();sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-1.7,right:1.7,top:2.2,bottom:-2.2,near:.5,far:12});sun.shadow.bias=-.0006;sun.shadow.normalBias=.008;sun.shadow.radius=3;sc.add(sun,sun.target);
  /* 谷: 橋の真ん中から見た絵を、同じ形の粗い地形に貼る。歩くと奥行きが出る */
- const U={uT:{value:0},uP:{value:PT},uO:{value:0}},panoM=(sky)=>new ShaderMaterial({uniforms:U,side:sky?BackSide:DoubleSide,depthWrite:!sky,vertexShader:`varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
-  fragmentShader:`uniform sampler2D uP;uniform float uT,uO;varying vec3 vW;float h(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
-  void main(){vec3 p=vW;${sky?'p-=cameraPosition;':`p.z-=uO;float w=smoothstep(-12.35,-12.7,p.y);vec2 q=p.xz*vec2(1.1,2.4);float a=n(q+vec2(uT*2.2,0.))+.5*n(q*2.3+vec2(uT*3.4,uT*.3));float b=n(q+vec2(uT*2.2+40.,9.));p.xz+=w*(vec2(a,b)-.7)*.55;p-=vec3(0.,1.3,0.);`}
-  vec3 d=normalize(p);vec2 u=vec2(atan(d.x,-d.z)/6.2831853+.5,asin(clamp(d.y,-1.,1.))/3.14159265+.5);vec3 c=texture2D(uP,u).rgb;${sky?'':'c+=w*smoothstep(1.16,1.34,a)*vec3(.16,.2,.19);'}gl_FragColor=vec4(c*${'1.12'},1.);
+ const U={uT:{value:0},uP:{value:PT},uR:{value:0},uC:{value:new Vector3(1,1,1)},uM:{value:0},uF:{value:new Vector3()},uN:{value:0},uE:{value:0}},panoM=(sky)=>new ShaderMaterial({uniforms:U,side:sky?BackSide:DoubleSide,depthWrite:!sky,vertexShader:`varying vec3 vW,vP;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vP=position;gl_Position=projectionMatrix*viewMatrix*w;}`,
+  fragmentShader:`uniform sampler2D uP;uniform float uT,uR,uM,uN,uE;uniform vec3 uC,uF;varying vec3 vW,vP;float h(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+  void main(){vec3 p=vP;${sky?'p=vW-cameraPosition;if(uR>.5)p=vec3(-p.z,p.y,p.x);':`float w=smoothstep(-12.35,-12.7,p.y);vec2 q=p.xz*vec2(1.1,2.4);float a=n(q+vec2(uT*2.2,0.))+.5*n(q*2.3+vec2(uT*3.4,uT*.3));float b=n(q+vec2(uT*2.2+40.,9.));p.xz+=w*(vec2(a,b)-.7)*.55;p-=vec3(0.,1.3,0.);`}
+  vec3 d=normalize(p);vec2 u=vec2(atan(d.x,-d.z)/6.2831853+.5,asin(clamp(d.y,-1.,1.))/3.14159265+.5);vec3 c=texture2D(uP,u).rgb;${sky?'':'c+=w*smoothstep(1.16,1.34,a)*vec3(.16,.2,.19);'}c*=1.12;float l=dot(c,vec3(.3,.6,.1)),up=clamp(d.y,0.,1.);
+  /* 絵の中の空のところだけ、空の色を変える。木と崖は、谷の色と霧 */
+  float k=smoothstep(.10,.26,l)*smoothstep(.0,.05,d.y);
+  vec3 so=mix(c,mix(vec3(1.25,.52,.2),vec3(.42,.36,.62),smoothstep(0.,.55,up))*(.45+.8*l),uE);
+  so=mix(so,vec3(.010,.018,.05)+l*vec3(.018,.026,.05)+step(.9975,h(floor(d.xy/abs(d.z+.001*sign(d.z))*90.)))*vec3(.7)*smoothstep(.08,.4,up)*(1.-smoothstep(.35,.6,l)),uN);
+  vec3 e=vW-cameraPosition;float ds=${sky?'70.':'length(e)'},hy=${sky?'70.*d.y':'vW.y'};
+  vec3 gr=mix(c*uC,uF,uM*smoothstep(7.,75.,ds)*(1.-smoothstep(-6.,7.,hy)*.72));
+  c=mix(gr,so,k);c=mix(c,uF,uM*.4*k*(1.-smoothstep(0.,.10,up)));gl_FragColor=vec4(c,1.);
   #include <colorspace_fragment>
   }`});
  {const b=await land,h=new Uint32Array(b,0,2),g=new BufferGeometry();g.setAttribute('position',new BufferAttribute(new Float32Array(b,8,h[0]*3),3));g.setIndex(new BufferAttribute(new Uint16Array(b,8+h[0]*12,h[1]),1));const m=new Mesh(g,panoM(0));m.frustumCulled=false;sc.add(m);sc.userData.tani=m;const s=new Mesh(new SphereGeometry(300,32,20),panoM(1));s.frustumCulled=false;s.renderOrder=-1;sc.add(s);s.onBeforeRender=()=>{};sc.userData.sky=s}
@@ -46,19 +53,26 @@ export async function make(cv,base,onp){
  let sd=7;const rn=()=>{sd=sd*16807%2147483647;return sd/2147483647};
  const woodT=cvx(512,128,(g,w,h)=>{g.fillStyle='#77695a';g.fillRect(0,0,w,h);for(let i=0;i<900;i++){const y=rn()*h,l=60+rn()*420,x=rn()*w-100;g.strokeStyle=`rgba(${rn()<.5?'38,30,24':'168,152,132'},${.05+rn()*.16})`;g.lineWidth=.5+rn()*1.6;g.beginPath();g.moveTo(x,y);g.bezierCurveTo(x+l*.3,y+rn()*4-2,x+l*.6,y+rn()*4-2,x+l,y+rn()*3-1.5);g.stroke()}for(let i=0;i<16;i++){g.strokeStyle='rgba(20,15,11,.6)';g.lineWidth=.8+rn();const y=rn()*h,x=rn()*w;g.beginPath();g.moveTo(x,y);g.lineTo(x+40+rn()*130,y+rn()*3-1.5);g.stroke()}for(let i=0;i<3;i++){const x=rn()*w,y=20+rn()*(h-40);for(let k=6;k>0;k--){g.fillStyle=k%2?'rgba(45,33,24,.35)':'rgba(125,104,82,.35)';g.beginPath();g.ellipse(x,y,k*3.4,k*2,0,0,7);g.fill()}}});
  const ropeT=(rx)=>cvx(64,64,(g)=>{g.fillStyle='#8d7753';g.fillRect(0,0,64,64);for(let i=-2;i<6;i++){const x=i*21.33;g.lineWidth=5;g.strokeStyle='rgba(45,33,18,.75)';g.beginPath();g.moveTo(x,0);g.lineTo(x+42.66,64);g.stroke();for(let k=0;k<7;k++){g.lineWidth=1;g.strokeStyle=`rgba(${k%2?'190,165,120':'85,66,40'},.55)`;g.beginPath();g.moveTo(x+4+k*2.2,0);g.lineTo(x+46.66+k*2.2,64);g.stroke()}}},rx,1);
- const wood=new MeshStandardMaterial({map:woodT,bumpMap:woodT,bumpScale:1.4,roughness:.88}),bri=new Group();sc.add(bri);
+ const wood=new MeshStandardMaterial({map:woodT,bumpMap:woodT,bumpScale:1.4,roughness:.88}),bri=new Group(),kishi=new Group(),naga=new Group();sc.add(bri,kishi,naga);naga.visible=false;
  const ad=(g,m,x,y,z,rx=0,ry=0,rz=0,p=bri)=>{const o=new Mesh(g,m);o.position.set(x,y,z);o.rotation.set(rx,ry,rz);o.castShadow=o.receiveShadow=true;p.add(o);return o};
  const HL=3.0,sagY=z=>-.10*(1-(z/3.9)**2)+.02; // 橋のたるみ
  const rope=(pts,r,len,p=bri)=>{const m=new MeshStandardMaterial({map:ropeT(len/(r*7)),roughness:.95});m.bumpMap=m.map;m.bumpScale=2;const o=new Mesh(new TubeGeometry(new CatmullRomCurve3(pts),Math.max(6,len*14|0),r,7),m);o.castShadow=o.receiveShadow=true;p.add(o);return o};
  const sags=(x,y0,d,n=14)=>{const a=[];for(let i=0;i<=n;i++){const z=mix(4.05,-4.05,i/n);a.push(new Vector3(x,y0-d*(1-(z/4.05)**2)+sagY(z)*.0,z))}return a};
  for(const s of[-1,1]){rope(sags(s*1.0,1.16,.26),.017,8.1);rope(sags(s*1.0,.62,.2),.011,8.1);rope(sags(s*.5,-.045-.0,.1),.026,8.1);rope(sags(s*.92,-.05,.1),.022,8.1);
   for(let i=0;i<=12;i++){const z=3-i*.5,y=1.16-.26*(1-(z/4.05)**2),b=-.05-.1*(1-(z/4.05)**2);rope([new Vector3(s*1.0,y,z),new Vector3(s*(1.0+.004*(i%3)),(y+b)/2,z+.006),new Vector3(s*.92,b,z)],.0075,1.2)}
-  for(const e of[-1,1]){const g=new CylinderGeometry(.085,.1,2.1,14);ad(g,wood,s*1.04,.45,e*4.02,0,s*.4,0);for(const y of[1.16,1.11,.62])ad(new CylinderGeometry(.1,.1,.045,14),new MeshStandardMaterial({map:ropeT(8),roughness:.95}),s*1.04,y,e*4.02)}}
- for(const e of[-1,1])for(let i=0;i<(e<0?26:9);i++){const z=e*(3.14+i*.165);ad(new BoxGeometry(1.95+rn()*.1,.042,.15),wood,rn()*.03-.015,.02+sagY(z)*.3+rn()*.008,z,rn()*.02,rn()*.02-.01,0)}
+  for(const e of[-1,1]){const g=new CylinderGeometry(.085,.1,2.1,14);const pg=e>0?kishi:bri;ad(g,wood,s*1.04,.45,e*4.02,0,s*.4,0,pg);for(const y of[1.16,1.11,.62])ad(new CylinderGeometry(.1,.1,.045,14),new MeshStandardMaterial({map:ropeT(8),roughness:.95}),s*1.04,y,e*4.02,0,0,0,pg)}}
+ for(const e of[-1,1])for(let i=0;i<(e<0?26:9);i++){const z=e*(3.14+i*.165);ad(new BoxGeometry(1.95+rn()*.1,.042,.15),wood,rn()*.03-.015,.02+sagY(z)*.3+rn()*.008,z,rn()*.02,rn()*.02-.01,0,e>0?kishi:bri)}
+ /* 終わらない橋の綱。岸の近くだけ上がっていて、あとは同じ高さ。.5m ごとに同じ形なので、ずらしても分からない */
+ const LAN=new MeshBasicMaterial({color:'#8a8272'}),LZ=-9.5,low=z=>1-(Math.max(0,z)/4.05)**2;
+ {const st=(x,y0,d,rr,per)=>{const a=[];for(let z=4;z>=LZ;z-=.5)a.push(new Vector3(x,y0-d*low(z),z));const o=rope(a,rr,13.5,naga);o.material.map.repeat.x=13.5/per};
+  for(const s of[-1,1]){st(s,1.16,.26,.017,.125);st(s,.62,.2,.011,.0833);st(s*.5,-.045,.1,.026,.1667);st(s*.92,-.05,.1,.022,.1667)}
+  const n=26,hg=new InstancedMesh(new CylinderGeometry(.0075,.0075,1,6),new MeshStandardMaterial({color:'#7d6a4b',roughness:.95}),n*2),la=new InstancedMesh(new SphereGeometry(.045,12,10),LAN,n),M=new Matrix4(),Q=new Quaternion(),a=new Vector3(),b=new Vector3(),Y=new Vector3(0,1,0);let c=0,l=0;
+  for(let i=0;i<n;i++)for(const s of[-1,1]){const z=3-i*.5;a.set(s,1.16-.26*low(z),z);b.set(s*.92,-.05-.1*low(z),z);const d=a.clone().sub(b),L=d.length();Q.setFromUnitVectors(Y,d.normalize());hg.setMatrixAt(c++,M.compose(a.clone().add(b).multiplyScalar(.5),Q,new Vector3(1,L,1)));if(i%2===(s>0?1:0)&&l<n){Q.identity();la.setMatrixAt(l++,M.compose(a.setY(a.y-.07),Q,new Vector3(1,1.25,1)))}}
+  hg.castShadow=true;hg.frustumCulled=la.frustumCulled=false;naga.add(hg,la)}
  /* 渡った先の看板 */
  {const t=cvx(640,800,(g,w,h)=>{g.fillStyle='#ece7d8';g.fillRect(0,0,w,h);for(let i=0;i<500;i++){g.fillStyle=`rgba(90,80,60,${rn()*.06})`;g.fillRect(rn()*w,rn()*h,rn()*60,rn()*3)}g.strokeStyle='#1f5a3c';g.lineWidth=14;g.strokeRect(24,24,w-48,h-48);g.fillStyle='#1f5a3c';g.textAlign='center';const F='"Hiragino Sans","Noto Sans JP","Noto Sans CJK JP","Yu Gothic",sans-serif';g.font='800 200px '+F;g.fillText('橋',w/2,255);g.font='800 118px '+F;g.fillText('募集中',w/2,410);g.fillStyle='#3a3a35';g.font='700 50px '+F;g.fillText('未経験の方、歓迎',w/2,535);g.fillText('寝られる方',w/2,615);g.fillText('空が見えます',w/2,695)});t.repeat.set(1,1);
   const f=new MeshStandardMaterial({map:t,roughness:.8}),b=new BoxGeometry(.72,.9,.03),o=new Mesh(b,[wood,wood,wood,wood,f,wood]);o.scale.set(1.25,1.25,1);o.position.set(.12,1.12,-6.1);o.rotation.set(-.05,-.06,0);o.castShadow=o.receiveShadow=true;bri.add(o);for(const x of[-.28,.28])ad(new BoxGeometry(.06,1.6,.06),wood,.12+x,.75,-6.24)}
- sc.add(new HemisphereLight('#dfe9f5','#8f9c7c',.35));
+ const hemi=new HemisphereLight('#dfe9f5','#8f9c7c',.35),tou=new PointLight('#ffb562',0,6,1.6);sc.add(hemi,tou);sc.fog=new Fog('#dfe8ee',1e4,2e4);
  /* 人 */
  const fx=(m,u,kind)=>{m.onBeforeCompile=s=>{Object.assign(s.uniforms,u);
    s.vertexShader=s.vertexShader.replace('#include <common>',`#include <common>
@@ -74,7 +88,7 @@ vO=position;{vec2 q=position.xz-vec2(${BX.toFixed(3)}+uD.z,uD.x);float up=smooth
   const ad=(n,mt,kind,cast=true)=>{const G=geo[k+'_'+n];if(!G)return;const m=new Mesh(G,fx(mt,u,kind));m.castShadow=cast;m.receiveShadow=true;if(G.morphAttributes.position){m.updateMorphTargets();ms.push(m)}m.frustumCulled=false;g.add(m)};
   ad('cl',P({map:tex['cl_'+w[0]],bumpMap:tex['cl_'+w[0]],bumpScale:1.1,roughness:.86,side:DoubleSide}),'cl');ad('sh',P({map:tex['sh_'+w[1]],roughness:.5}),'sh');ad('skin',P({map:tex['sk_'+w[4]],bumpMap:tex['sk_'+w[4]],bumpScale:.5,roughness:.55,color:'#e6d8cf'}),'sk');
   ad('hair',P({map:tex['ha_'+w[2]],alphaTest:.42,side:DoubleSide,roughness:.48}),'ha');ad('brow',P({map:tex['br_'+w[3]],transparent:true,roughness:.8,depthWrite:false}),'ha',false);ad('lash',P({map:tex.lash,transparent:true,roughness:.8,side:DoubleSide,depthWrite:false}),'ha',false);ad('eye',P({map:tex.eye,roughness:.12}),'ey',false);ad('teeth',P({map:tex.teeth,roughness:.3}),'te',false);
-  return{k,g,u,ms,ex:{blink:0,iya:0,kuru:0,open:0},set(){const e=[this.ex.blink,this.ex.iya,this.ex.kuru,this.ex.open];for(const m of ms)for(let i=0;i<4;i++)m.morphTargetInfluences[i]=e[i]}}}
+  return{k,g,u,ms,far(v){if(v!==this.fv){this.fv=v;g.children.forEach((c,i)=>{if(i>3)c.visible=!v;c.castShadow=!v&&i<4})}},ex:{blink:0,iya:0,kuru:0,open:0},set(){const e=[this.ex.blink,this.ex.iya,this.ex.kuru,this.ex.open];for(const m of ms)for(let i=0;i<4;i++)m.morphTargetInfluences[i]=e[i]}}}
  const top={};for(const k in WHO){const a=geo[k+'_cl'].attributes.position;let h=0,c=0;if(k!=='x'){for(let i=0;i<a.count;i++)if(Math.abs(a.getX(i)-BX)<.05&&Math.abs(a.getZ(i))<.05&&a.getY(i)>0){h+=a.getY(i);c++}top[k]=c?h/c:.12}}
  /* 自分の足 */
  const jm=P({map:tex.cl_jak,bumpMap:tex.cl_jak,bumpScale:1.2,roughness:.9,side:DoubleSide});
@@ -104,15 +118,24 @@ ${hole?'float d=length((vO-vec3(.026,-.045,.176))*vec3(1.,1.,.85))+.0016*sin(ata
  /* 最後に自分を踏む人 */
  const cross=new Group();{const k='x',w=WHO.x,a=(n,m)=>{const o=new Mesh(geo['x_'+n],m);o.castShadow=o.receiveShadow=true;o.frustumCulled=false;cross.add(o);return o};a('cl',P({map:tex.cl_sara,roughness:.85,side:DoubleSide}));const sk=a('skin',P({map:tex['sk_'+w[4]],roughness:.55}));sk.updateMorphTargets();a('hair',P({map:tex['ha_'+w[2]],alphaTest:.42,side:DoubleSide,roughness:.5}));a('brow',P({map:tex.br_1,transparent:true,depthWrite:false}));a('lash',P({map:tex.lash,transparent:true,side:DoubleSide,depthWrite:false}));a('eye',P({map:tex.eye,roughness:.12}));
   ['L','R'].forEach((s,i)=>{const o=new Mesh(i?SGm:SG,sockM(0));o.position.set(...info.cross['foot.'+s]);const r=info.rot[i],M=new Matrix4().set(r[0][0],r[0][1],r[0][2],0,r[1][0],r[1][1],r[1][2],0,r[2][0],r[2][1],r[2][2],0,0,0,0,1);o.quaternion.setFromRotationMatrix(M);o.castShadow=true;cross.add(o)});cross.rotation.y=Math.PI;cross.visible=false;sc.add(cross)}
+ const SDn=SD.clone(),TOD=[ // c:谷の色 f:霧の色 m:霧の濃さ n:夜 e:夕焼け s,i:日の色と強さ v,h:まわりの明るさ l:ちょうちん
+  {c:[1.08,1,.92],f:[.80,.83,.82],m:.95,n:0,e:.12,s:[1,.86,.68],i:3.1,v:.9,h:.35,l:0},
+  {c:[1,1,1],f:[.62,.76,.86],m:.7,n:0,e:0,s:[1,.94,.85],i:3.3,v:.95,h:.35,l:0},
+  {c:[1.05,.62,.42],f:[.78,.42,.26],m:.8,n:0,e:1,s:[1,.52,.25],i:3,v:.55,h:.3,l:.35},
+  {c:[.10,.15,.27],f:[.030,.048,.092],m:.85,n:1,e:0,s:[.5,.65,1],i:.75,v:.13,h:.16,l:1}];
  const api={R,sc,cam,legs,hara,top,people:[],cross,info,SB,BX,sagY,sun,bri,
   /* flat: 先のほうも同じ高さにして、いくらでも続けられるようにする */
-  set(list,flat){for(const p of api.people)if(p)sc.remove(p.g);api.people=list.map((k,i)=>{const p=person(k),f=i%2?-1:1;p.side=f;p.z=slotZ(i,list.length);p.i=i;p.amp=1;p.was='';p.y=sagY(flat?Math.max(0,p.z):p.z)+.085;p.g.position.set(-f*BX,p.y,p.z);p.g.rotation.y=f>0?0:Math.PI;p.ph=Math.random()*6.28;p.per=3.3+Math.random()*1.1;p.fall=0;p.top=top[k];p.dent=p.dv=p.v=p.vv=0;p.want={};p.talk=0;sc.add(p.g);return p})},
+  set(list,flat){for(const p of api.people)if(p)sc.remove(p.g);api.people=list.map((k,i)=>{const p=person(k),f=(flat?i>>1:i)%2?-1:1;p.side=f;p.z=slotZ(i,12);p.i=i;p.amp=1;p.was='';p.y=sagY(flat?Math.max(0,p.z):p.z)+.085;p.g.position.set(-f*BX,p.y,p.z);p.g.rotation.y=f>0?0:Math.PI;p.ph=Math.random()*6.28;p.per=3.3+Math.random()*1.1;p.fall=0;p.top=top[k];p.dent=p.dv=p.v=p.vv=0;p.want={};p.talk=0;sc.add(p.g);return p})},
   /* 渡り終えた人を、いちばん先へ回す */
   roll(p){p.was=p.fall?'f':'o';const n=api.people.length;p.i+=n;p.z-=n*PITCH;p.y=sagY(0)+.085;p.g.position.set(-p.side*BX,p.y,p.z);p.g.rotation.x=0;p.fall=0;p.dent=p.dv=p.v=p.vv=p.fx=0;p.bump=0;p.faceT=0},
-  /* 綱は柱1本ぶんずつ、谷はだんだんゆっくり、目についてくる */
-  follow(z){const k=Math.min(0,z-1.5);bri.position.z=-Math.floor(-k/.5)*.5;const o=k+.6*(1-Math.exp(k/.6));sc.userData.tani.position.z=o;U.uO.value=o;sun.position.copy(sun.target.position).addScaledVector(SD,6)},
+  /* 見え方。1=谷にそって、どこまでも続く橋（遊ぶとき） 0=対岸へ渡す橋（自分が橋になったあと） */
+  view(v){U.uR.value=v;const t=sc.userData.tani;t.rotation.y=v*Math.PI/2;t.position.z=0;bri.visible=!v;naga.visible=!!v;naga.position.z=0;sc.environmentRotation.y=Math.PI/2*(1+v);SDn.set(...(v?[.30,.84,.45]:[-.45,.84,.30])).normalize();if(!v){api.time(12);sc.fog.near=1e4;sc.fog.far=2e4;U.uM.value=0}},
+  follow(z){const k=Math.min(0,z-.2);naga.position.z=-Math.floor(-k/1)*1;const d=3.5-z;sc.userData.tani.position.z=z-(3.5-9*(1-Math.exp(-Math.max(0,d)/16)))},
+  /* 歩くほど、朝、昼、夕方、夜と変わる。48歩で1日 */
+  time(i){const K=TOD,x=(i%48)/12,a=K[x|0],b=K[((x|0)+1)%4],t=x%1,f=t*t*(3-2*t),m=(p,q)=>p+(q-p)*f,c=k=>a[k].map((p,n)=>m(p,b[k][n]));
+   U.uC.value.set(...c('c'));U.uF.value.set(...c('f'));sc.fog.color.setRGB(...c('f'));U.uM.value=m(a.m,b.m);U.uN.value=m(a.n,b.n);U.uE.value=m(a.e,b.e);sun.color.setRGB(...c('s'));sun.intensity=m(a.i,b.i);sc.environmentIntensity=m(a.v,b.v);hemi.intensity=m(a.h,b.h);const n=Math.max(m(a.l,b.l),0);tou.intensity=n*3.2;LAN.color.setRGB(.25+n*1.7,.23+n*.72,.19+n*.12);sc.fog.near=3.2;sc.fog.far=8.6},
   head(p){return new Vector3((info.head[p.k]-.12)*p.side-p.side*BX,p.g.position.y+.1,p.z)},
   screen(v){const q=v.clone().project(cam);return[(q.x+1)/2,(1-q.y)/2,q.z<1]},
   size(w,h,d){R.setPixelRatio(d);R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()},
-  render(T){U.uT.value=T;sc.userData.sky.position.copy(cam.position);R.render(sc,cam)}};
+  render(T){U.uT.value=T;sun.position.copy(sun.target.position).addScaledVector(SDn,6);tou.position.set(cam.position.x,cam.position.y-.1,cam.position.z-1);sc.userData.sky.position.copy(cam.position);R.render(sc,cam)}};
  return api}
