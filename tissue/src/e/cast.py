@@ -45,3 +45,5 @@ FACE=dict(
 FACE['hanasu']=dict(FACE['yada'],JawDrop=.42,LipsKiss=.1,LeftInnerBrowUp=.9,RightInnerBrowUp=.7)
 FACE['gaman']=dict(FACE['naka'],LeftUpperLidClosed=.85,RightUpperLidClosed=.85,lowerLipUp=.5)
 FACE['kushi']=dict(LeftInnerBrowUp=.3,RightInnerBrowUp=.3,RightEyeUp=.5,LeftEyeUp=.5,MouthLeftPullSide=.25,MouthRightPullSide=.25)
+FACE['warau']=dict(mh.preset('laugh01'),LeftInnerBrowUp=.5,RightInnerBrowUp=.5,LeftOuterBrowUp=.5,RightOuterBrowUp=.5,LeftLowerLidUp=.7,RightLowerLidUp=.7,LeftUpperLidClosed=.15,RightUpperLidClosed=.15,LeftBrowDown=0,RightBrowDown=0)
+FACE['mabataki']=dict(FACE['yada'],LeftUpperLidClosed=.8,RightUpperLidClosed=.4,MouthLeftPullSide=.8,JawDrop=.15)

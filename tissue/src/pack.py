@@ -3,7 +3,7 @@ import sys,json,os,glob
 from PIL import Image,ImageFilter
 import numpy as np
 A,B=sys.argv[1:3];O=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..');G=O+'/img/';os.makedirs(G,exist_ok=True);D={};r=lambda v:round(float(v),3)
-SZ={'u':(1,66),'s':(1,66)}
+SZ={'u':(1,66),'s':(1,60),'sy':(1,60),'y':(1,66),'w':(1,68),'b':(1,66)}
 for f in sorted(glob.glob(A+'/*.json')):
     n=os.path.basename(f)[:-5];j=json.load(open(f));u=j['up'];d=dict(chin=r(u['chin']),foot=r(u['foot']),grip=r(u['grip']),ank=r(u['ank']),img={})
     for k,b in j['img'].items():
@@ -21,4 +21,7 @@ l=near.convert('RGBA');al=np.minimum(np.asarray(a).astype(float),m*255);l.putalp
 q=(0,0,w,round(.42*s));l.crop(q).save(G+'lip.webp',quality=74,alpha_quality=80,method=6)
 D['near']=[-1.1,-.72,2.2,.92];D['lip']=[-1.1,r(.2-.42),2.2,.42]
 hd=Image.open(B+'/hand.png').convert('RGBA');W,H=hd.size;e=2.6/H;bb=hd.getchannel('A').point(lambda v:255 if v>6 else 0).getbbox();hd.crop(bb).save(G+'hand.webp',quality=68,alpha_quality=70,method=6);D['hand']=[r(-.65+bb[0]*e),r(-.35+(H-bb[3])*e),r((bb[2]-bb[0])*e),r((bb[3]-bb[1])*e)]
+# 最初の1枚（ふつうのティッシュ）。絵は 幅1.2m 高さ1.5m、下の端が -0.05m
+t=Image.open(B+'/tissue.png').convert('RGBA');W,H=t.size;e=1.5/H;bb=t.getchannel('A').point(lambda v:255 if v>6 else 0).getbbox();t.crop(bb).save(G+'tissue_u.webp',quality=60,alpha_quality=70,method=6)
+D['tissue']=dict(chin=.72,foot=.02,grip=.98,ank=.1,img={'u':[r(-.6+bb[0]*e),r(-.05+(H-bb[3])*e),r((bb[2]-bb[0])*e),r((bb[3]-bb[1])*e)]})
 open(O+'/dims.js','w').write('/* src/pack.py が作る。絵の置き場所 [左, 下, 幅, 高さ] m */\nwindow.DIM='+json.dumps(D)+';\n');print(sum(os.path.getsize(p) for p in glob.glob(G+'*'))//1024,'KB')

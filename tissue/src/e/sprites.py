@@ -14,6 +14,8 @@ for i in a[0].split(','):
         rn.clear(b)
     hd=lambda nm:(lambda ch,ft:[(nm,0,ch-.14,.64,.66,720)])
     wd=lambda nm:(lambda ch,ft:[(nm,0,ch-.14,.92,.72,620)])
+    if len(a)>3 and a[3]=='ok': # うまくいったときの笑顔と、目をつぶった顔
+        info=json.load(open(f'{out}/{n}.json'));go('stand','warau',hd('w'));go('mid','warau',lambda ch,ft:[('y',0,ch-.14,.92,.72,620),('sy',0,ft-.04,.95,2.3,300)]);go('stand','mabataki',hd('b'));json.dump(info,open(f'{out}/{n}.json','w'));continue
     if len(a)>3: # 手を動かす3枚だけ描き直す
         info=json.load(open(f'{out}/{n}.json'));info.pop('mid');info.pop('k1');info.pop('k2');go('mid','kushi',wd('m'));go('k1','kushi',wd('k1'));go('k2','kushi',wd('k2'));json.dump(info,open(f'{out}/{n}.json','w'));continue
     go('up','naka',lambda ch,ft:[('u',0,ft-.04,.84,2.3,420),('uc',0,ch-.14,.64,.66,720)])

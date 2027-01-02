@@ -1,5 +1,6 @@
-/* 10人。出てくる順。base=重さ sh=肩 hip=腰 ear=耳(髪)の引っかかり at=引っかかる所（あごから何m上か）。絵の寸法は src/pack.py が入れる */
+/* 最初の1枚はふつうのティッシュ（引き方はここで分かる）。次から10人。出てくる順。base=重さ sh=肩 hip=腰 ear=耳(髪)の引っかかり at=引っかかる所（あごから何m上か）。絵の寸法は src/pack.py が入れる */
 (function(R){R.PEOPLE=[
+{id:'tissue',base:5,sh:0,hip:0,ear:0,at:.1},
 {id:'kacho',base:10,sh:22,hip:12,ear:20,at:.11},
 {id:'ol',base:8,sh:16,hip:14,ear:18,at:.11},
 {id:'gakusei',base:10,sh:28,hip:10,ear:20,at:.11},
