@@ -16,6 +16,8 @@ P = {
  'watanabe': dict(x=.25, body=dict(gender=0, age=.5, muscle=.45, weight=.42, race=A_(.9)), face=dict(JP, eyeSize=.4), tone=.02, hair=('toigo_inverted_bob_with_bangs', '#3b2619'), brow='eyebrow006', gl=None, wear=[('toigo_wool_pants', pants('#4a4038')), ('toigo_fisherman_sweater', knit('#c9a14a'))], shoes='shoes03', pose='memo'),
  'yoshida': dict(x=.5, body=dict(gender=1, age=.7, muscle=.45, weight=.95, race=A_(.86)), face=dict(JP, headWidth=.6, chinWidth=.5, noseWidth=.4), tone=.08, hair=('short02', '#1a1614'), brow='eyebrow001', gl='spamrakuen_sagerfrogs_glasses_03', wear=[('male_worksuit01', orig('male_worksuit01'))], shoes='shoes01', pose='kn'),
  'kato': dict(x=.74, body=dict(gender=0, age=.88, muscle=.4, weight=.5, race=A_(.86)), face=dict(JP, headLength=.1), tone=.05, hair=('toigo_curled_under_bob', '#8e8a86'), brow='eyebrow001', gl=None, wear=[('toigo_wool_pants', pants('#2c2a33')), ('toigo_fisherman_sweater', knit('#6d5f86'))], shoes='shoes03', pose='paper'),
+ # まれに、上の上の階から沈んでくる人
+ 'ue': dict(x=-.25, body=dict(gender=1, age=.77, muscle=.4, weight=.55, race=A_(.86)), face=dict(JP, headLength=.35, chinWidth=-.1, earSize=.4), tone=.07, hair=('short03', '#4a4541'), brow='eyebrow004', gl='spamrakuen_tbm_glasses_frames_01', wear=[('male_elegantsuit01', suit('#9a9688'))], shoes='shoes01', pose='lap'),
  'bucho': dict(x=0, body=dict(gender=1, age=.83, muscle=.45, weight=.85, race=A_(.86)), face=dict(JP, headWidth=.3, earSize=.3, noseWidth=.4), tone=.05, hair=('short01', '#7d7873'), brow='eyebrow004', gl='spamrakuen_sagerfrogs_glasses_04', wear=[('male_elegantsuit01', suit('#4c3a2c'))], shoes='shoes01', pose='boss'),
 }
 LR = lambda n, w: {n+'Left': w, n+'Right': w}

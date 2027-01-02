@@ -201,13 +201,110 @@ R 오늘은 여러분, 발이 땅에 붙어 있었습니다.|Today, everyone sta
 R 조금, 들떠 있었네요.|We got a little carried away.
 R 천장이 패었습니다.|The ceiling has dents.
 R 천장이, 이제 없습니다.|There is no more ceiling.'''}
+# まれに起きる演出（voice.py の XT と同じ名前）
+X = '''kxsaka0 머리가 아래예요.|My head’s at the bottom.
+kxsaka1 피가 쏠려요.|The blood’s rushing to my head.
+kxsaka2 신발이 먼저 닿겠네요.|My shoes will get there first.
+ixsaka0 거꾸로도 괜찮네요.|Upside down isn’t bad, either.
+ixsaka1 동전이 전부 떨어졌어요.|All my change fell out.
+ixsaka2 찻잔은 무사합니다.|The teacup is safe.
+nxsaka0 가마가 아래예요.|My crown is facing down.
+nxsaka1 안건이 거꾸로 읽혀요.|I can read the agenda backwards.
+nxsaka2 거꾸로지만, 참석 중입니다.|Upside down, but present.
+bxsaka0 방향은 자유입니다.|Any way up is fine.
+sxisu0 앉아 있습니다.|I am seated.
+sxisu1 착석한 그대로입니다.|I have not left my seat.
+sxisu2 좋은 의자네요.|It’s a good chair.
+sxisu3 저는 앉아 있는 거예요.|For the record, I’m sitting.
+bxisu0 앉아 있다면, 괜찮겠죠.|If you’re seated, I’ll allow it.
+yxtukue0 책상이, 올라가네요.|The table’s going up.
+bxtukue0 책상은, 자유롭게 두세요.|Let the table do as it likes.
+bxtukue1 책상도, 앉았습니다.|The table is seated, too.
+txtukue0 쓰기 편한 높이를 지났어요.|It’s past a good writing height.
+bxteiden0 정전입니다. 안 보이지만, 계속하겠습니다.|A power cut. I can’t see, but I’ll go on.
+hxteiden0 전기 요금은 냈습니다.|I did pay the electricity bill.
+kxteiden0 지금, 발, 닿아 있나요?|Are our feet on the floor right now?
+dxteiden0 네, 켜졌습니다.|Right, lights are on.
+bxneru0 그러니까, 방향성이라는 것은.|So, what we call direction is…
+bxneru1 쿨. …쿨.|Zzz. …Zzz.
+bxneru2 라는, 꿈을 꿨습니다.|…is what I dreamed.
+txneru0 부장님, 주무세요.|The boss is asleep.
+kxneru0 쉿. 지금, 다들 내려가고 있어요.|Shh. We’re all coming down.
+bxhimo0 아, 끈이 끊어졌습니다.|Ah. My rope has snapped.
+bxhimo1 이대로, 천장에서 계속하겠습니다.|I’ll carry on from the ceiling.
+bxhimo2 총무팀에 연락해 주세요.|Someone call General Affairs.
+bxhimo3 이상입니다. 저는, 여기 있겠습니다.|That’s all. I’ll be up here.
+txhimo0 부장님, 떠 계세요.|Boss, you’re floating.
+sxhimo0 전임 부장님도 이랬어요.|The last boss went the same way.
+bxissei0 아래층, 인사 부탁드립니다.|Downstairs, please say hello.
+bxissei1 전원, 오셨군요.|Ah, you all came.
+pxsizumu0 실례합니다, 위의 위층에서 왔습니다.|Excuse me. I’m from two floors up.
+pxsizumu1 저희 회의는, 가라앉거든요.|Our meetings sink, you see.
+pxsizumu2 아, 끌어 올려 주네요.|Ah, they’re pulling me back up.
+pxsizumu3 아이고, 밀어 주시고, 감사합니다.|Oh, thank you for the push.
+kxsizumu0 위에서도 오는군요.|They come from above, too.
+bxsizumu0 가라앉는 회의는, 좋지 않네요.|A sinking meeting is no good.
+bxgyaku0 그럼, 회의를 시작하겠습니다. 떨어지지 마세요.|Let’s begin. Please do not fall.
+bxgyaku1 오늘은, 건물이 거꾸로입니다.|The building is upside down today.
+bxgyaku2 이상입니다. 떨어지지 않게, 해산해 주세요.|That’s all. Leave without falling, please.
+txgyaku0 아, 떨어지고 있네요, 저.|Oh, I’m falling.
+kxgyaku0 바닥이 위예요.|The floor’s up there.
+sxgyaku0 떨어지는 건 처음이에요.|This is my first time falling.
+axgyaku0 차는 안 쏟았어요.|The tea hasn’t spilled.
+bxkaisou0 이 회의는, 전 240개 층에서 진행 중입니다.|This meeting is being held on all 240 floors.
+bxkaisou1 전 층, 이상입니다.|All floors, that is all.
+txkai0 그럼, 부장 회의를 시작하겠습니다.|Let’s begin the bosses’ meeting.
+txkai1 부장님이, 많네요.|That’s a lot of bosses.
+txkai2 부장님, 앉아 주세요.|Boss, please sit down.
+txkai3 오늘은, 제가 끈 담당입니다.|I’m on the rope today.
+txkai4 이상입니다. 부장님들은, 해산해 주세요.|That’s all. Bosses, you may leave.
+bxkai0 붕 떠 있네요, 저.|I do seem to be floating.
+bxkai1 방향성은, 위입니다.|The direction is up.
+bxkai2 일단, 앉겠습니다.|I’ll sit, for now.
+bxkai3 좋은 공격이네요.|Bold. I like it, team.
+bxkai4 천장에도, 바람을.|Let’s air out the ceiling, too.
+bxkai5 저도, 그렇게 생각합니다.|I think so too.
+bxkai6 저에게, 찬성입니다.|I agree with me.
+bxkai7 그 건은, 저에게 물어보세요.|Ask me about that one.
+bxkai8 제 말이, 맞습니다.|I’m quite right.
+bxchokki0 이상입니다. 오늘은, 이대로 바로 퇴근해 주세요.|That’s all. Please go straight home from here.
+bxchokki1 그럼, 다음 주에.|Well then, see you next week.
+txchokki0 먼저, 실례하겠습니다.|I’ll be off, then.
+kxchokki0 수고하셨습니다.|Good work today.
+cxchokki0 저희 집, 저쪽이에요.|My place is that way.
+yxchokki0 저녁밥, 안 늦겠네요.|I’ll make it home for dinner.
+sxchokki0 아, 우리 집이 보여요.|Oh, I can see my house.
+axchokki0 빨래 걷어야겠네.|I must bring the washing in.
+bxfutu0 그럼, 평범한 회의를 시작하겠습니다.|Let’s begin an ordinary meeting.
+bxfutu1 오늘은, 평범한 회의였습니다.|Today was an ordinary meeting.
+txfutu0 네, 무슨 일이세요?|Yes? What is it?
+kxfutu0 앉아 있는데요.|I am sitting.
+ixfutu0 깨어 있습니다.|I’m awake.
+nxfutu0 회의 중입니다.|We’re in a meeting.
+sxfutu0 앉아 있어요, 평범하게.|I’m sitting. Normally.
+yxfutu0 자료, 필요하세요?|Do you need a handout?
+hxfutu0 착석해 있습니다.|I am seated, yes.
+oxfutu0 무슨 용건이신가요?|How can I help?
+cxfutu0 저, 앉아 있어요.|I’m sitting down.
+wxfutu0 어, 왜요?|Um, what is it?
+dxfutu0 의자도, 이상 없습니다.|Chair’s fine, too.
+axfutu0 어머, 차?|Oh, tea?
+bxanata0 저기, 그쪽 분도, 떠 있습니다.|Excuse me. You’re floating, too.
+bxanata1 착석해 주셔서, 감사합니다.|Thank you for sitting down.
+bxanata2 천장에, 닿으셨네요.|You’ve hit the ceiling.
+txanata0 그쪽, 천장이 가까워요.|You’re close to the ceiling.
+kxanata0 지금 화면을 누르면, 앉을 수 있어요.|Tap the screen now and you’ll sit.
+sxanata0 처음이세요, 뜨는 거?|First time floating?'''
 W = {}
+for l in X.split('\n')+[f'{c}xissei{i} '+t for c in 'hocwda' for i, t in enumerate(('안녕하십니까.|Good afternoon.', '실례하겠습니다.|Pardon us.'))]: k, r = l.split(' ', 1); W[V[k][2]] = r.split('|')
+XK = {k for k in V if k[1] == 'x'}; assert not [k for k in XK if V[k][2] not in W], [k for k in XK if V[k][2] not in W]
 for w, s in T.items():
     n = {}
     for l in s.split('\n'):
         c, r = l.split(' ', 1); i = n.get(c, 0); n[c] = i+1; ko, en = r.split('|'); W[V[f'{w}{c}{i}'][2]] = [ko, en]
-    for c in {k[1] for k in V if k[0] == w}: assert n.get(c, 0) == sum(k[:2] == w+c for k in V), (w, c, n)
+    for c in {k[1] for k in V if k[0] == w and k[1] != 'x'}: assert n.get(c, 0) == sum(k[:2] == w+c for k in V), (w, c, n)
 UI = {
+ '上の上の階の人': ['위의 위층 사람', 'Two floors up'], '下の階の全員': ['아래층 전원', 'Everyone downstairs'], '全階の部長': ['전 층의 부장', 'The boss, every floor'], 'あいさつ中': ['인사 중', 'Greeting'], 'だれも浮きませんでした。': ['아무도 뜨지 않았습니다.', 'Nobody floated.'], '45秒の会議で、社員12人がだれも浮きませんでした。': ['45초 회의에서, 직원 12명이 아무도 뜨지 않았습니다.', 'In a 45-second meeting, none of the twelve staff floated.'],
  '会議中は': ['회의 중에는', 'Please do not'], '浮かないで': ['떠오르지 ', 'float '], 'ください': ['말아 주세요', 'during meetings'], '会議中は浮かないでください': ['회의 중에는 떠오르지 말아 주세요', 'Please Do Not Float During Meetings'],
  '会議を始める': ['회의 시작', 'Start meeting'], '次の会議へ': ['다음 회의로', 'Next meeting'], '声が出ます': ['소리가 나요 (일본어 음성)', 'Voices on (in Japanese)'],
  '天井につく直前に、タップ。': ['천장에 닿기 직전에, 탭.', 'Tap just before the ceiling.'], 'ぎりぎりほど、点が高い。': ['아슬아슬할수록, 점수가 높다.', 'The closer, the more points.'],
