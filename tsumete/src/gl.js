@@ -31,11 +31,11 @@ async function load(base){
   const g=new BufferGeometry();for(const[k,a,w]of[['position',p,3],['normal',Nn,3],['uv',uv,2],['aK',K,2],['m0',m0,3],['m1',m1,3]])g.setAttribute(k,new BufferAttribute(a,w));g.setIndex(new BufferAttribute(I,1));
   const t=new Texture(await new Promise((ok,ng)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ng;i.src=base+'img/'+c.n+'.webp'}));t.colorSpace=SRGBColorSpace;t.anisotropy=4;t.flipY=false;t.needsUpdate=true;
   return{...c,g,t}}))}
-/* iA: 首の向き、横へ出す量、口、しかめ  iB: つぶれ具合、うなずき */
+/* iA: 首の向き、横へ出す量、口、しかめ  iB: つぶれ具合（マイナスは、うら返しに立っている人）、うなずき */
 const VP='attribute vec2 aK;attribute vec3 m0,m1,iT,iU;attribute vec4 iA;attribute vec2 iB;uniform vec3 uN,uD;',VB=`vec3 transformed=position+m0*iA.z+m1*iA.w;
-{float w=aK.x,a=iA.x*w,c=cos(a),s=sin(a);vec3 nk=uN+uD*iA.z,q=transformed-nk;float e=iB.y*w;q.yz=mat2(cos(e),sin(e),-sin(e),cos(e))*q.yz;q.xz=vec2(c*q.x+s*q.z,-s*q.x+c*q.z);transformed=nk+q;transformed.x+=.31*iA.y*w;transformed.y+=.03*iA.y*w;transformed.z*=mix(1.,1./iB.x,iA.y*w);}`,
+{float w=aK.x,a=iA.x*w,c=cos(a),s=sin(a);vec3 nk=uN+uD*iA.z,q=transformed-nk;float e=iB.y*w;q.yz=mat2(cos(e),sin(e),-sin(e),cos(e))*q.yz;q.xz=vec2(c*q.x+s*q.z,-s*q.x+c*q.z);transformed=nk+q;transformed.x+=.31*iA.y*w*sign(iB.x);transformed.y+=.03*iA.y*w;transformed.z*=mix(1.,1./abs(iB.x),iA.y*w);}`,
  VN=`#include <beginnormal_vertex>
-{float a=iA.x*aK.x,c=cos(a),s=sin(a);objectNormal.xz=vec2(c*objectNormal.x+s*objectNormal.z,-s*objectNormal.x+c*objectNormal.z);objectNormal.z*=mix(1.,iB.x,iA.y*aK.x);}`;
+{float a=iA.x*aK.x,c=cos(a),s=sin(a);objectNormal.xz=vec2(c*objectNormal.x+s*objectNormal.z,-s*objectNormal.x+c*objectNormal.z);objectNormal.z*=mix(1.,abs(iB.x),iA.y*aK.x);}`;
 function bodies(c,cnt,st){
  const un={uN:{value:new Vector3(...c.neck)},uD:{value:new Vector3(...(c.nd||[0,0,0]))},uC:{value:c.rc.map(a=>new Color().setRGB(a[0]/255,a[1]/255,a[2]/255,SRGBColorSpace))}};
  const m=new MeshStandardMaterial({map:c.t,alphaTest:.42,side:DoubleSide,roughness:.8,envMapIntensity:1}),d=new MeshDepthMaterial({depthPacking:RGBADepthPacking,map:c.t,alphaTest:.42,side:DoubleSide});
@@ -52,7 +52,7 @@ if(vZ>4.5)diffuseColor.rgb*=.8;if(vZ<3.5)diffuseColor.rgb+=.004;}`)
 #include <opaque_fragment>`)};
  const g=c.g,I=(k,w)=>{const a=new InstancedBufferAttribute(new Float32Array(cnt*w),w);a.setUsage(DynamicDrawUsage);g.setAttribute(k,a);return a};const o=new InstancedMesh(g,m,cnt);o.instanceMatrix.setUsage(DynamicDrawUsage);o.customDepthMaterial=d;o.castShadow=o.receiveShadow=true;o.frustumCulled=false;o.layers.enable(1);
  return Object.assign(o,{A:I('iA',4),B:I('iB',2),T:I('iT',3),U:I('iU',3),c})}
-function put(o,k,p,lean){o.setMatrixAt(k,p.g.matrix);o.A.setXYZW(k,p.yaw,p.pk||0,lean===undefined?p.op:lean,p.sr||0);o.B.setXY(k,Math.max(p.g.scale.z,.004),p.nod||0)}
+function put(o,k,p,lean){o.setMatrixAt(k,p.g.matrix);o.A.setXYZW(k,p.yaw,p.pk||0,lean===undefined?p.op:lean,p.sr||0);o.B.setXY(k,Math.max(p.g.scale.z,.004)*(p.sg||1),p.nod||0)}
 
 /* ---- 通路。夜の施設の、うす暗い蛍光灯の廊下 ---- */
 const tex=(w,h,f,rep,data)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new CanvasTexture(c);if(!data)t.colorSpace=SRGBColorSpace;t.anisotropy=8;if(rep){t.wrapS=t.wrapT=RepeatWrapping;t.repeat.set(...rep)}return t};
@@ -98,9 +98,11 @@ function place(sc){
  const wm2=lit(new MeshStandardMaterial({map:wt.clone(),roughness:.6}));wm2.map.repeat.set(4.6,1);
  add(new PlaneGeometry(14,CH),wm2,5.1,CH/2,-.92);
  const sh=f=>tex(512,512,g=>{for(let y=0;y<512;y+=20){const a=g.createLinearGradient(0,y,0,y+20);(f?['#fff','#bbb','#000']:['#c3c8c8','#a4aaab','#6a7072']).forEach((c,i)=>a.addColorStop([0,.7,1][i],c));g.fillStyle=a;g.fillRect(0,y,512,20)}if(!f)for(let i=0;i<50;i++){g.fillStyle=`rgba(70,55,40,${R(.02,.07)})`;g.fillRect(rng()*512,rng()*400,R(2,10),R(40,200))}},null,f);
- add(new PlaneGeometry(2.3,2.5),lit(new MeshStandardMaterial({map:sh(0),bumpMap:sh(1),bumpScale:2.5,roughness:.38,metalness:.55,envMapIntensity:1})),-.3,1.25,-.9);for(const x of[-1.48,.88])add(box(.08,2.6,.1),M('#6d7371',.35,{metalness:.6}),x,1.3,-.88,0,0,1);
- add(box(2.5,.26,.2),M('#3d4442',.4,{metalness:.5}),-.3,2.6,-.85,0,0,1);add(box(1.9,.07,.05),M('#7c8382',.35,{metalness:.6}),-.3,.05,-.87);
- const n=add(new PlaneGeometry(.62,.44),T(620,440,g=>{g.fillStyle='#fdfcf5';g.fillRect(0,0,620,440);g.strokeStyle='#c33a2c';g.lineWidth=12;g.strokeRect(18,18,584,404);t(g,'本日は',310,155,80,'#222',700);t(g,'終了しました',310,275,80,'#222',700)}),.38,1.72,-.875);n.rotation.z=-.03;
+ const sm2=lit(new MeshStandardMaterial({map:sh(0),bumpMap:sh(1),bumpScale:2.5,roughness:.38,metalness:.55,envMapIntensity:1})),shut=[add(new PlaneGeometry(2.3,2.5),sm2,-.3,1.25,-.9)];for(const x of[-1.48,.88])add(box(.08,2.6,.1),M('#6d7371',.35,{metalness:.6}),x,1.3,-.88,0,0,1);
+ add(box(2.5,.26,.2),M('#3d4442',.4,{metalness:.5}),-.3,2.6,-.85,0,0,1);shut.push(add(box(1.9,.07,.05),M('#7c8382',.35,{metalness:.6}),-.3,.05,-.87));
+ // シャッターのうしろ: もう1枚のシャッターと、すき間からもれる光
+ const sm3=lit(new MeshStandardMaterial({map:sm2.map,bumpMap:sm2.bumpMap,bumpScale:2.5,roughness:.5,metalness:.3,color:'#8fa79b'})),back=[add(new PlaneGeometry(2.3,2.5),sm3,-.3,1.25,-.913)],glow=add(new PlaneGeometry(2.3,.5),new MeshBasicMaterial({color:new Color(3,3.2,3)}),-.3,.25,-.907);
+ const no=a=>T(620,440,g=>{g.fillStyle='#fdfcf5';g.fillRect(0,0,620,440);g.strokeStyle='#c33a2c';g.lineWidth=12;g.strokeRect(18,18,584,404);t(g,a,310,155,80,'#222',700);t(g,'終了しました',310,275,80,'#222',700)}),n=add(new PlaneGeometry(.62,.44),no('本日は'),.38,1.72,-.875);n.rotation.z=-.03;shut.push(n);{const m=add(n.geometry,no('こちらも'),.5,1.66,-.909);m.rotation.z=.04;back.push(m)}
  // 床の巻き尺
  const tk=tex(128,1024,(g,w,h)=>{const a=g.createLinearGradient(0,0,w,0);a.addColorStop(0,'#e3ab0c');a.addColorStop(.5,'#f8cb2c');a.addColorStop(1,'#dfa60a');g.fillStyle=a;g.fillRect(0,0,w,h);g.fillStyle='#161616';for(let i=0;i<100;i++){const l=i%10?i%5?28:44:78,y=h-i*h/100;g.fillRect(0,y-(i%10?1.5:3),l,i%10?3:6)}},[1,26]);
  add(box(.2,.008,26),lit(new MeshStandardMaterial({color:'#e9b51a',roughness:.35})),.62,.004,13,0,0,1);add(new PlaneGeometry(.2,26),lit(new MeshStandardMaterial({map:tk,roughness:.32,envMapIntensity:.8})),.62,.0095,13,0,-Math.PI/2);
@@ -110,39 +112,50 @@ function place(sc){
  // 点字ブロック
  const tb=(b)=>tex(256,256,g=>{g.fillStyle=b?'#000':'#e0ac22';g.fillRect(0,0,256,256);if(!b){g.strokeStyle='#a57a10';g.lineWidth=4;g.strokeRect(0,0,256,256)}for(let i=0;i<4;i++){const x=32+i*64;const a=g.createLinearGradient(x-15,0,x+15,0);(b?['#333','#fff','#333']:['#eebd35','#f6cb4c','#c08f16']).forEach((c,k)=>a.addColorStop(k/2,c));g.fillStyle=a;g.beginPath();g.roundRect(x-13,18,26,220,13);g.fill()}},[1,110],b);
  add(new PlaneGeometry(.3,33),lit(new MeshStandardMaterial({map:tb(0),bumpMap:tb(1),bumpScale:2,roughness:.5,envMapIntensity:.6})),1.75,.005,15.7,0,-Math.PI/2);
- right.forEach(o=>o.castShadow=false);return right}
+ right.forEach(o=>o.castShadow=false);for(const o of shut)o.userData.y=o.position.y;for(const o of[...back,glow])o.visible=false;return{right,shut,back,glow,tube}}
 
 export function make(cv,base=''){
  const rd=new WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});rd.toneMapping=ACESFilmicToneMapping;rd.toneMappingExposure=1.05;rd.shadowMap.enabled=true;rd.shadowMap.type=PCFSoftShadowMap;
  const sc=new Scene(),dark=new Color('#070b0d');sc.background=dark;sc.fog=new Fog('#070b0d',9,31);{const pm=new PMREMGenerator(rd);sc.environment=pm.fromScene(new RoomEnvironment(),.04).texture;sc.environmentIntensity=.16}
  const cam=new PerspectiveCamera(40,1,.1,70),c2m=new PerspectiveCamera();c2m.layers.set(1);
  const hemi=new HemisphereLight('#9fbdb8','#2f3832',.55),sun=new DirectionalLight('#dcf3ea',1.9);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0005;sun.shadow.normalBias=.02;sun.shadow.radius=4;const fill=new DirectionalLight('#c3dcd6',.95);fill.position.set(6,1.6,5);for(const l of[hemi,sun,fill])l.layers.enable(1);sc.add(hemi,sun,sun.target,fill);
- const right=place(sc),rt=new WebGLRenderTarget(64,64,{type:UnsignedByteType});U.uR.value=rt.texture;
+ const{right,shut,back,glow,tube}=place(sc),tc=tube.color.clone(),rt=new WebGLRenderTarget(64,64,{type:UnsignedByteType});U.uR.value=rt.texture;
  // 50人。同じ人が近くに並ばないように、12種類を1巡ずつ混ぜる
  const ps=[];for(let i=0;i<N;i++){const r=i%12;if(!r){var bag=CAST.map((_,k)=>k),last=ps.slice(-5).map(p=>p.c)}let j=rng()*bag.length|0;for(let k=0;k<30&&(last.includes(bag[j])&&r<5);k++)j=rng()*bag.length|0;const c=bag.splice(j,1)[0],f=c>=FEM,n=ps.filter(p=>p.c===c).length,g=new Object3D();g.rotation.order='YXZ';
-  ps.push({g,c,n,f,h:R(.95,1.035),w:1,thr:rng(),ph:R(0,6.28),side:R(-.035,.035),yaw:0,pk:0,op:0,sr:0,nod:0,st:'q',t:0,top:n?TOP[(i*5+(rng()*3|0))%12]:null,bot:n&&!SKIRT[CAST[c]]?pick(BOT):null})}
+  ps.push({g,c,n,f,f0:f,i,ty:1,sg:1,h:R(.95,1.035),w:1,thr:rng(),ph:R(0,6.28),side:R(-.035,.035),yaw:0,pk:0,op:0,sr:0,nod:0,st:'q',t:0,top:n?TOP[(i*5+(rng()*3|0))%12]:null,bot:n&&!SKIRT[CAST[c]]?pick(BOT):null})}
  const S0={g:new Object3D(),yaw:0,pk:0,op:0,sr:0,nod:0,ln:0};let im=null,sm=null,hz=[-.6,-.73];
- const ready=load(base).then(C=>{const cc=new Color();im=CAST.map((k,i)=>{const c=C.find(x=>x.n===k),mine=ps.filter(p=>p.c===i),o=bodies(c,mine.length);mine.forEach((p,j)=>{p.ht=c.top;for(const[a,v]of[[o.T,p.top],[o.U,p.bot]]){if(v){cc.set(v);a.setXYZ(j,cc.r,cc.g,cc.b)}else a.setXYZ(j,-1,0,0)}});sc.add(o);return o});
-  const k=C.find(x=>x.n==='kakari');hz=k.hz;sm=bodies(k,1,1);sm.T.setXYZ(0,-1,0,0);sm.U.setXYZ(0,-1,0,0);sc.add(sm);api.ok=true});
+ const ready=load(base).then(C=>{const cc=new Color();im=CAST.map((k,i)=>{const c=C.find(x=>x.n===k),mine=ps.filter(p=>p.c===i),o=bodies(c,i===JI?N:mine.length);o.n0=o.count=mine.length;if(i===JI)for(let j=mine.length;j<N;j++){cc.set(TOP[j*5%12]);o.T.setXYZ(j,cc.r,cc.g,cc.b);cc.set(BOT[j%6]);o.U.setXYZ(j,cc.r,cc.g,cc.b)}mine.forEach((p,j)=>{p.ht=c.top;for(const[a,v]of[[o.T,p.top],[o.U,p.bot]]){if(v){cc.set(v);a.setXYZ(j,cc.r,cc.g,cc.b)}else a.setXYZ(j,-1,0,0)}});sc.add(o);return o});
+  const k=C.find(x=>x.n==='kakari');hz=k.hz;sm=bodies(k,N+1,1);sm.count=1;sc.add(sm);sc.traverse(o=>{if(o.isMesh&&o.frustumCulled){o.frustumCulled=false;cull.push(o)}});warm=2;api.ok=true});   // 隠れている物も一度描いて、途中で止まらないようにする
+ /* たまにしか出ない演出。RK はいまの演出の名前。点数には関わらない */
+ const cull=[],JI=2,ZERO=new Matrix4().makeScale(0,0,0),FL=new Matrix4().makeRotationZ(Math.PI).setPosition(0,CH,0),rear=[1,2,3].map(()=>({g:new Object3D(),yaw:0,pk:0,op:0,sr:0,nod:0,sg:1,f:false,ht:1.84}));let warm=0,RK=null,one=null,pusher=null,dk=0,shK=0,wide=0,sv=0,view5=null;
+ const mat=p=>{p.g.updateMatrix();if(RK==='tenjou')p.g.matrix.premultiply(FL);return p.g.matrix};
  let q=ps.slice(),out=[],W=1,H=1,T=0,stz=25.6,cz=null,shake=0,Pw=Array(N).fill(0),dpr0=1,slow=0,lv=0,len=25,fr=0;const v=new Vector3(),la=new Vector3();
  const pickNear=()=>{const n=q.length,m=cl(Math.round(2.3/(len/n)),3,n*.55);return cl(Math.floor(n-1-R(.5,m)),0,n-1)}; // 画面に映っている人から選ぶ（列が長いうちは、うしろの数人）
  const setSize=()=>{rd.setPixelRatio(dpr0*[1,1,.75,.55][lv]);rd.setSize(W,H,false);const k=Math.min(1,560/H);rt.setSize(Math.ceil(W*k),Math.ceil(H*k))};
  // 顔: ex 0ふつう 1うっすら嫌 2苦しい 3限界、o しゃべって口があく
  const face=(p,ex,o,dt)=>{const s=[0,.38,.78,1.1][ex],k=Math.min(1,dt*9);p.sr+=(s-p.sr)*k;p.op+=((o?.62:0)-p.op)*Math.min(1,dt*22)},poke=(p,to,dt)=>{p.pk+=(to-p.pk)*Math.min(1,dt*16);if(p.pk<.004&&!to)p.pk=0};
  function mirror(){ // 床に映る絵を、ひと回り小さく描く
-  c2m.fov=cam.fov;c2m.aspect=cam.aspect;c2m.near=cam.near;c2m.far=30;c2m.updateProjectionMatrix();c2m.position.set(cam.position.x,-cam.position.y,cam.position.z);la.set(cz[3],-cz[4],cz[5]);c2m.up.set(0,-1,0);c2m.lookAt(la);c2m.updateMatrixWorld();
+  c2m.fov=cam.fov;c2m.aspect=cam.aspect;c2m.near=cam.near;c2m.far=30;c2m.updateProjectionMatrix();c2m.position.set(cam.position.x,-cam.position.y,cam.position.z);la.set(view5[3],-view5[4],view5[5]);c2m.up.set(0,-1,0);c2m.lookAt(la);c2m.updateMatrixWorld();
   U.uM.value.set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1).multiply(c2m.projectionMatrix).multiply(c2m.matrixWorldInverse);
   rd.setRenderTarget(rt);rd.render(sc,c2m);rd.setRenderTarget(null)}
- const api={cam,ps,ready,ok:false,talkers:[],quiet:false,info:()=>rd.info.render,level:()=>lv,
+ const api={cam,ps,ready,ok:false,talkers:[],quiet:false,info:()=>({p:rd.info.programs.length,t:rd.info.memory.textures,g:rd.info.memory.geometries}),level:()=>lv,
   size(w,h,dpr){W=w;H=h;dpr0=dpr;setSize();cam.aspect=w/h;cam.updateProjectionMatrix()},
   /* 重い端末では、映りこみ→解像度の順に落とす。ms は1コマにかかった時間 */
   pace(ms){if(ms>200)return;slow=slow*.97+(ms>27?1:0)*.03;if(slow>.6&&lv<3){lv++;slow=0;U.uK.value=0;setSize()}},
-  reset(){q=ps.slice();out=[];ps.forEach(p=>{p.st='q';p.w=1;p.yaw=0;p.g.rotation.set(0,0,0);p.g.position.y=0})},
+  /* 演出を決める。その演出の主役がいれば返す */
+  rare(k){RK=k;const sp=q[k==='gyaku'?N-1:k==='hiban'?N-3:k==='nagai'?N-4:k==='hitori'?N-2:0];
+   if(k==='gyaku'){sp.sg=-1;sp.f=true}else if(k==='hiban'||k==='nagai'){sp.f=false;if(k==='nagai')sp.ty=1.38}else if(k==='onaji'||k==='zenin')ps.forEach(p=>p.f=false);else if(k==='tenjou')ps.forEach(p=>p.sg=-1);else if(k==='kakariren')return rear[0];else return null;return api.sp=sp},
+  rear,dark:0,stare:0,shut:0,
+  /* 50人が、ひとつになる */
+  join(){one=ps.find(p=>p.st==='q'&&!p.f);return one},
+  /* 飛び出した人が、係員のうしろへ回って、いっしょに押す */
+  push(p){pusher=p},
+  reset(){RK=one=pusher=api.sp=null;api.dark=api.stare=api.shut=0;q=ps.slice();out=[];ps.forEach(p=>{p.f=p.f0;p.ty=p.sg=1;p.st='q';p.w=1;p.yaw=0;p.g.rotation.set(0,0,0);p.g.position.y=0})},
   /* 列から1人、横へ飛び出す。who は飛び出す人（しゃべっていた人） */
   pop(who){let k=q.indexOf(who);if(k<0)k=pickNear();const p=q.splice(k,1)[0];p.st='fly';p.t=0;p.z0=p.g.position.z;p.s0=p.g.scale.z;p.x0=p.g.position.x;p.x1=len>3?.8:1.05;p.z1=len>3?len-.05:Math.max(p.z0+.25,.95,len-1.3);out.push(p);shake=1;return p},
   who(k){return q[k===undefined?pickNear():Math.min(k,q.length-1)]},
   /* その人の頭の上の、画面の中の場所（0〜1）と、あごの下の高さ */
-  at(p){v.set((p.pk||0)*.31,(p.ht||1.78)+.07,0);p.g.updateMatrix();v.applyMatrix4(p.g.matrix).project(cam);const x=(v.x+1)/2,y=(1-v.y)/2;v.set(0,(p.ht||1.78)-.34,0).applyMatrix4(p.g.matrix).project(cam);return[x,y,(1-v.y)/2]},
+  at(p){v.set((p.pk||0)*.31*(p.sg||1),(p.ht||1.78)+.07,0);mat(p);v.applyMatrix4(p.g.matrix).project(cam);const x=(v.x+1)/2,y=(1-v.y)/2;v.set(0,(p.ht||1.78)-.34,0).applyMatrix4(p.g.matrix).project(cam);return[x,y,(1-v.y)/2,RK==='tenjou'?1:p.ty>1?2:0]},
   /* L 長さ / P がまん / on 押している / mood 0〜3 / view 0=遊び 1=結果 */
   draw(dt,L,P,on,mood,view=0){
    T+=dt;len=L;shake=Math.max(0,shake-dt*3);const lip=Math.sin(T*23)+Math.sin(T*37)>0?1:0;
@@ -152,26 +165,37 @@ export function make(cv,base=''){
     Pw[i]+=(P-Pw[i])*Math.min(1,dt*(26-16*(1-i/N)));const e=Pw[i],sp=d*p.w;z+=sp/2;
     const br=Math.sin(T*1.7+p.ph)*.5+.5,roomy=ss(.3,.5,d),sz=Math.min(1,sp/.44),sq=1-sz;
     const tr=mood>=2?((mood-1)*.004+.02*ss(.78,1,e))*Math.sin(T*(41+p.thr*17)+p.ph):0;
-    p.g.position.set(p.side*(1+sq)+tr,0,z);p.g.scale.set(p.h*(1+.16*sq*(1-e*.35)+.012*br),p.h*(1+.03*sq+e*.05*sq),sz*p.h*(1-.16*e*(1-roomy)-.05*(1-br)*(1-roomy)));
-    p.g.rotation.x=-.05*e*roomy;
-    const look=p.thr<(mood===0?.05+.12*sq:mood===1?.35:mood===2?.72:1.1),yt=look?-1.45+p.side*6:Math.sin(T*.4+p.ph)*.18;p.yaw+=(yt-p.yaw)*Math.min(1,dt*(5+p.thr*7));const on1=api.talkers.includes(p);if(on1)p.yaw+=(-1.5-p.yaw)*Math.min(1,dt*14);p.nod=mood>=2?-.1:0;poke(p,on1?mix(.45,1,sq):0,dt);
+    p.g.position.set(p.side*(1+sq)+tr,0,z);p.g.scale.set(p.h*(1+.16*sq*(1-e*.35)+.012*br),p.h*p.ty*(1+.03*sq+e*.05*sq),sz*p.h*(1-.16*e*(1-roomy)-.05*(1-br)*(1-roomy)));
+    p.g.rotation.x=-.05*e*roomy;p.g.rotation.y=p.sg<0&&RK==='gyaku'?Math.PI:0;
+    const look=p.thr<(mood===0?.05+.12*sq:mood===1?.35:mood===2?.72:1.1),yt=look||api.stare?(-1.45+p.side*6)*p.sg:Math.sin(T*.4+p.ph)*.18;p.yaw+=(yt-p.yaw)*Math.min(1,dt*(5+p.thr*7));const on1=api.talkers.includes(p);if(on1)p.yaw+=(-1.5*p.sg-p.yaw)*Math.min(1,dt*14);p.nod=mood>=2?-.1:0;poke(p,on1?mix(.45,1,sq):api.stare?.75*sq:0,dt);
     const ex=on1?Math.max(1,mood):mood>=3?3:mood===2?(p.thr<.75?2:1):mood===1?1:sq>.5?1:p.thr<.3?1:0;face(p,ex,on1?lip:0,dt);
     z+=sp/2}
    for(const p of out.slice()){p.t+=dt;const t=p.t,g=p.g,sp=api.talkers.includes(p);
     if(t<.55){const u=t/.55;g.position.set(mix(p.x0,p.x1,u),1.1*u*(1-u)*2.4,mix(p.z0,p.z1,u));const b=1+.45*Math.exp(-u*3)*Math.sin(u*16);g.scale.set(p.h*(2-b),p.h*b,p.h*mix(p.s0,b,Math.min(1,u*5)));g.rotation.set(0,0,-Math.sin(u*3.14)*.35);p.yaw=mix(p.yaw,-1.2,.2)}
+    else if(p===pusher&&t>1.5){const u=ss(0,1,(t-1.5)/1.1),zz=stz+.5;g.scale.set(p.h,p.h,p.h);g.rotation.set(-.1*u,mix(-1.25,0,u),0);g.position.set(mix(p.x1,0,u),Math.abs(Math.sin(t*9))*.04*(1-u),mix(p.z1,zz,Math.min(1,u*1.6)))}
     else if(t<3.1&&(t<1.5||sp||api.hold===p)){const u=Math.min(1,(t-.55)/.8);g.position.set(p.x1,0,p.z1);g.scale.set(p.h,p.h*(1-.12*Math.exp(-u*6)*Math.cos(u*14)),p.h);g.rotation.y=-1.25*ss(0,.3,u);g.rotation.x=-.55*Math.sin(u*3.14);p.yaw=mix(p.yaw,0,.2);p.t2=t}
     else{const u=ss(0,1,(t-p.t2)/.75),e=L+.1;g.rotation.set(0,mix(-1.25,2.6,Math.min(1,u*3))*(u<.8?1:(1-u)*5),Math.sin(t*22)*.05);g.position.set(mix(p.x1,0,ss(.6,1,u)),Math.abs(Math.sin(t*11))*.05,mix(p.z1,e,Math.min(1,u*1.25)));
      if(t-p.t2>.75){p.st='q';p.w=.02;g.rotation.set(0,0,0);out.splice(out.indexOf(p),1);q.push(p)}}
     face(p,1,sp?lip:0,dt);poke(p,0,dt)}
-   const st=L+.03-mix(hz[0],hz[1],S0.ln)*1.02+(on?0:.07)+(view?.5:0);stz+=(st-stz)*Math.min(1,dt*(view?3:14));S0.ln+=((on?.15+P*.85:0)-S0.ln)*Math.min(1,dt*10);S0.g.position.set(on&&P>.5?Math.sin(T*33)*.004*P:0,0,stz);S0.g.scale.setScalar(1.02);S0.yaw+=((view?-1.2:0)-S0.yaw)*Math.min(1,dt*5);
+   const st=L+.03-mix(hz[0],hz[1],S0.ln)*1.02+(on?0:.07)+(view?.5:0);stz+=(st-stz)*Math.min(1,dt*(view?3:14));S0.ln+=((on?.15+P*.85:0)-S0.ln)*Math.min(1,dt*10);S0.g.position.set(on&&P>.5?Math.sin(T*33)*.004*P:0,0,stz);S0.g.scale.setScalar(1.02);S0.yaw+=((view?RK==='tenjou'?1.2:-1.2:0)-S0.yaw)*Math.min(1,dt*5);
+   if(one){one.g.position.set(0,0,L*.5);one.g.scale.set(one.h,one.h,one.h);one.g.rotation.set(0,0,0)}
+   rear.forEach((p,i)=>{p.g.position.set(S0.g.position.x*(i+2),0,stz+.92*(i+1));p.g.scale.setScalar(.99+.02*i);p.sz=1;p.yaw+=((view||api.talkers.includes(p)?-1.2:0)-p.yaw)*Math.min(1,dt*6)});
+   wide+=((pusher||RK==='kakariren'?1:0)-wide)*Math.min(1,dt*2);
    // カメラ: 長いうちは後ろのほうから見通し、短くなるほど真横へ回って寄る
-   const k=1-ss(Math.log(1.3),Math.log(7),Math.log(L)),as=cam.aspect,near=Math.max(3.9,(Math.min(L,3)+1.5)/(2*Math.tan(.349)*as)*(as>.5?1.06:1));
-   const z1=L*.5+.42,tx=mix(-.1,0,k),ty=mix(.95,as>.5?1.34:1.3,k),tz=mix(L-.75,z1,k),cx=mix(2.45,near*.97,k),cy=mix(2.15,1.6,k),c2=mix(L+4.9,z1+near*.16,k);
-   if(!cz)cz=[cx,cy,c2,tx,ty,tz];const f=Math.min(1,dt*5),b=view?k:0;[cx*(1+.2*b),cy+.35*b,c2+.12*b,tx,ty+.42*b,tz+.12*b].forEach((a,i)=>cz[i]+=(a-cz[i])*f);
-   const jt=shake*shake*.05+(on?.03*ss(.82,1,P):0);cam.position.set(cz[0],cz[1]+jt*Math.sin(T*57),cz[2]+jt*Math.sin(T*49));cam.lookAt(cz[3],cz[4],cz[5]);cam.updateMatrixWorld();
-   right.forEach(o=>o.visible=cz[0]<WR-.12);
+   const k=1-ss(Math.log(1.3),Math.log(7),Math.log(L)),as=cam.aspect,near=Math.max(3.9,(Math.min(L,3)+1.5)/(2*Math.tan(.349)*as)*(as>.5?1.06:1))*(1+.3*wide);
+   const z1=L*.5+.42+.55*wide,tx=mix(-.1,0,k),ty=mix(.95,as>.5?1.34:1.3,k),tz=mix(L-.75,z1,k),cx=mix(2.45,near*.97,k),cy=mix(2.15,1.6,k),c2=mix(L+4.9,z1+near*.16,k);
+   if(!cz)cz=[cx,cy,c2,tx,ty,tz];const f=Math.min(1,dt*5),b=view?k:0,up=RK==='tenjou',fy=(y,d)=>up?CH-y+d:y;[cx*(1+.2*b),fy(cy+.35*b,0),c2+.12*b,tx,fy(ty+.42*b,view?.5*k:.25*k),tz+.12*b].forEach((a,i)=>cz[i]+=(a-cz[i])*f);
+   // シャッターが動く間は、列のうしろから、シャッターのほうを見る
+   sv+=((api.shut?1:0)-sv)*Math.min(1,dt*3);const S=sv*sv*(3-2*sv),w=(i,a)=>mix(cz[i],a,S),C=[w(0,2.15),w(1,1.75),w(2,Math.max(L,1)+3.3),w(3,-.1),w(4,1.25),w(5,-.9)];
+   const jt=shake*shake*.05+(on?.03*ss(.82,1,P):0);cam.position.set(C[0],C[1]+jt*Math.sin(T*57),C[2]+jt*Math.sin(T*49));cam.lookAt(C[3],C[4],C[5]);view5=C;cam.updateMatrixWorld();
+   right.forEach(o=>o.visible=warm>0||C[0]<WR-.12);
    sun.position.set(cz[3]+1.9,6.5,cz[5]+1.5);sun.target.position.set(0,.5,cz[5]);const r=mix(7,2.6,k),sh=sun.shadow.camera;if(Math.abs(sh.right-r)>.2){sh.left=-r;sh.right=r;sh.top=r;sh.bottom=-r;sh.near=.5;sh.far=22;sh.updateProjectionMatrix()}
+   // 停電、シャッター
+   dk+=(api.dark-dk)*Math.min(1,dt*(api.dark?40:9));const fk=api.dark?dk:dk>.05&&Math.sin(T*70)>.2?1:dk;rd.toneMappingExposure=1.05*(1-.95*fk);tube.color.copy(tc).multiplyScalar(1-fk);
+   shK+=(api.shut-shK)*Math.min(1,dt*(api.shut>.5?1.6:3));for(const o of shut)o.position.y=o.userData.y+shK*2.4;back.forEach(o=>o.visible=warm>0||api.shut>.5||shK>.15);glow.visible=warm>0||shK>.004&&!back[0].visible;
    U.uL.value=L;if(api.quiet)return;
-   if(im){for(const p of ps){p.g.updateMatrix();put(im[p.c],p.n,p)}S0.g.updateMatrix();put(sm,0,S0,S0.ln);for(const o of[...im,sm])for(const a of[o.instanceMatrix,o.A,o.B])a.needsUpdate=true}
-   fr++;if(U.uK.value>0){rd.shadowMap.autoUpdate=lv<2||fr%2===0;mirror()}rd.shadowMap.autoUpdate=!(U.uK.value>0)&&(lv<2||fr%2===0);rd.render(sc,cam);api.tri=rd.info.render.triangles}};
+   if(im){const same=RK==='onaji',all=RK==='zenin';im.forEach((o,i)=>{o.visible=!all&&(!same||i===JI);o.count=same?N:o.n0});sm.count=all?N+1:RK==='kakariren'?4:RK==='hiban'?2:1;
+    for(const p of ps){mat(p);const st=all||(RK==='hiban'&&p===api.sp);if(one&&p!==one){if(!all)im[p.c].setMatrixAt(p.n,ZERO)}else if(st){put(sm,all?p.i+1:1,p,.1);if(!all)im[p.c].setMatrixAt(p.n,ZERO)}else if(same)put(im[JI],p.i,p);else put(im[p.c],p.n,p)}
+    if(RK==='kakariren')rear.forEach((p,i)=>{mat(p);put(sm,i+1,p,S0.ln)});S0.sg=RK==='tenjou'?-1:1;mat(S0);S0.yaw*=1;put(sm,0,S0,S0.ln);for(const o of[...im,sm])for(const a of[o.instanceMatrix,o.A,o.B])a.needsUpdate=true}
+   fr++;if(U.uK.value>0){rd.shadowMap.autoUpdate=lv<2||fr%2===0;mirror()}rd.shadowMap.autoUpdate=!(U.uK.value>0)&&(lv<2||fr%2===0);rd.render(sc,cam);if(warm&&!--warm)for(const o of cull.splice(0))o.frustumCulled=true;api.tri=rd.info.render.triangles}};
  return api}
