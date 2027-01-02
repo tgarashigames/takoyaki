@@ -58,12 +58,17 @@ def main(out):
     for k,t,_,i,c in ks:
         q=s.create_audio_query(t,i);q.speed_scale,q.pitch_scale,q.intonation_scale=tone(k.split('_')[0],c);q.pre_phoneme_length=.03;q.post_phoneme_length=.06;q.pause_length_scale=.6
         print(k,q.kana);open(f'{out}/{k}.wav','wb').write(s.synthesis(q,i))
+HAJIME=['g_start1','g_ki1','g_shita1','g_sotto1','g_hayai1','g_hayai2','g_mata1','g_mata2','g_dan1'] # はじめに要る声。voice0.mp3 に入れて、先に読む
+SUTE=lambda k:(k[:2] not in('g_','x_') and k.split('_')[1][0] in 'pbc') or k[:-1] in('g_hard','g_stay','g_drop','g_end') # いまは使っていない
 def pack(out,dst):
-    buf,pos,T=[],0,{}
-    for k,_,cap,i,c in A:
-        w=wave.open(f'{out}/{k}.wav');x=np.frombuffer(w.readframes(w.getnframes()),np.int16)/32768
-        r=np.sqrt((x[np.abs(x)>.01]**2).mean());x=np.clip(x*.13/r,-.97,.97);T[k]=[round(pos/24000,3),round(len(x)/24000,3),cap];g=np.zeros(3600);buf+=[x,g];pos+=len(x)+len(g)
-    x=(np.concatenate(buf)*32767).astype(np.int16);w=wave.open(f'{out}/all.wav','wb');w.setnchannels(1);w.setsampwidth(2);w.setframerate(24000);w.writeframes(x.tobytes());w.close()
-    subprocess.run(['ffmpeg','-y','-loglevel','error','-i',f'{out}/all.wav','-b:a','32k',f'{dst}/voice.mp3'],check=True)
-    open(f'{dst}/voice.js','w').write('/* src/voice.py が作る。名前:[始まり秒, 長さ秒, 字幕] */\nwindow.VOICE='+json.dumps(T,ensure_ascii=False,indent=0)+';\n');print(pos/24000,len(T))
+    T={}
+    for n in 0,1:
+        buf,pos=[],0
+        for k,_,cap,i,c in A:
+            if SUTE(k) or (k in HAJIME)!=(n==0):continue
+            w=wave.open(f'{out}/{k}.wav');x=np.frombuffer(w.readframes(w.getnframes()),np.int16)/32768
+            r=np.sqrt((x[np.abs(x)>.01]**2).mean());x=np.clip(x*.13/r,-.97,.97);T[k]=[round(pos/24000,3),round(len(x)/24000,3),cap,n];g=np.zeros(3600);buf+=[x,g];pos+=len(x)+len(g)
+        x=(np.concatenate(buf)*32767).astype(np.int16);w=wave.open(f'{out}/all.wav','wb');w.setnchannels(1);w.setsampwidth(2);w.setframerate(24000);w.writeframes(x.tobytes());w.close()
+        subprocess.run(['ffmpeg','-y','-loglevel','error','-i',f'{out}/all.wav','-b:a','32k',f'{dst}/voice{n}.mp3'],check=True);print(n,pos/24000)
+    open(f'{dst}/voice.js','w').write('/* src/voice.py が作る。名前:[始まり秒, 長さ秒, 字幕, どのファイル] */\nwindow.VOICE='+json.dumps(T,ensure_ascii=False,indent=0)+';\n');print(len(T))
 if __name__=='__main__':pack(sys.argv[1],sys.argv[2]) if len(sys.argv)>2 else main(sys.argv[1])
