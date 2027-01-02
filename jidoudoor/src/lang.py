@@ -160,6 +160,7 @@ UI={
 'いままでで、いちばん近いです。':('지금까지 중 가장 가깝습니다.','Your closest yet.'),'いちばん近いとき {0}':('가장 가까웠을 때 {0}','Your closest: {0}'),'今回は、記録になりません。':('이번에는 기록이 되지 않습니다.','No record this time.'),
 '会社員':('회사원','Office worker'),'紫の人':('보라색 옷','Purple top'),'ももいろの人':('분홍 재킷','Pink jacket'),'ニットの人':('니트 원피스','Knit dress'),'パーカーの人':('후드티','Hoodie'),'ベージュの人':('베이지 옷','Beige knit'),'部長':('부장님','The boss'),'髪を結んだ人':('머리 묶은 사람','Ponytail'),'ジャージの人':('트레이닝복','Track suit'),'ひし形の人':('마름모 무늬','Argyle'),'おじいさん':('할아버지','Old man'),'面接の人':('면접 보는 사람','Interviewee'),
 '自動ドアの中の人になって、客の鼻先まで平均{0}で開けました。「{1}」':('자동문 안의 사람이 되어, 손님 코끝까지 평균 {0}에서 열었습니다. “{1}”','I was the man inside an automatic door. I opened it an average of {0} from each customer’s nose. “{1}”'),
+'更新しています':('업데이트하고 있습니다','Working on updates'),'自動ドアの電源を切らないでください':('자동문의 전원을 끄지 마세요','Don’t turn off your automatic door'),'ロボット':('로봇','Robot'),
 'いちばん近かった鼻先':('가장 가까웠던 코끝','Closest nose'),'平均':('평균','Average'),
 }
 out={}
