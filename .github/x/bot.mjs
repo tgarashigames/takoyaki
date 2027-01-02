@@ -257,7 +257,8 @@ async function fill() {
   const added = [];
   const errors = [];
   room -= await fillQuotes(ch, log, times, room, added, errors);
-  for (const slot of L.nextSlots(t, cfg)) {
+  // introOnly のあいだは、ゲーム紹介だけを予約する。つぶやきと引用は本人が手で出す
+  for (const slot of cfg.introOnly ? [] : L.nextSlots(t, cfg)) {
     if (room <= 0) break;
     if (taken.has(slot.key) || !L.isFree(slot.at, times, cfg)) continue;
     const item = L.pickNext(queue.posts, log, slot, queue.asks || [], cfg);
