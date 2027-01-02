@@ -160,15 +160,27 @@ export async function make(canvas,base=''){
  const crew=()=>CREW.map(([x,z])=>{const t=new Matrix4().makeTranslation(x,0,z),b=copy(gd0,t),k=[cap,torch,board].map(o=>{const c=o.clone();c.traverse(q=>q.castShadow=false);c.matrixAutoUpdate=false;S.add(c);return[o,c]});const f=new Mesh(flare.geometry,flare.material);S.add(f);return{t,b,k,f}});
  const KIN=[[.24,.78,-.045],[-.2,.5,.055],[.1,.36,.085],[-.33,.66,-.05]];
  const fam=()=>KIN.map(([x,k,z])=>{const y=SY+FLY;return copy(man0,new Matrix4().makeTranslation(MX+x,y,.035+z).multiply(new Matrix4().makeScale(k,k,k)).multiply(new Matrix4().makeTranslation(-MX,-y,-.035)))});
- const exit=()=>{const g=new Group(),t=cv(512,560,(g,w,h)=>{const H=h*.52;let q=g.createLinearGradient(0,0,0,H);q.addColorStop(0,'#3f9be6');q.addColorStop(1,'#d9f1ff');g.fillStyle=q;g.fillRect(0,0,w,H);for(const[x,y,r]of[[.2,.2,.1],[.3,.17,.13],[.42,.21,.1],[.74,.33,.07],[.83,.31,.09]]){q=g.createRadialGradient(x*w,y*h,0,x*w,y*h,r*w);q.addColorStop(0,'rgba(255,255,255,.95)');q.addColorStop(.6,'rgba(255,255,255,.6)');q.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=q;g.fillRect(0,0,w,H)}
-   q=g.createLinearGradient(0,H,0,h*.74);q.addColorStop(0,'#2377b4');q.addColorStop(1,'#5fc9cf');g.fillStyle=q;g.fillRect(0,H,w,h);g.fillStyle='rgba(255,255,255,.7)';for(let i=0;i<70;i++){const y=H+rnd()*rnd()*h*.2;g.fillRect(rnd()*w,y,6+rnd()*30,1.5)}
-   g.fillStyle='#ecd9a8';g.beginPath();g.moveTo(0,h*.72);for(let x=0;x<=w;x+=8)g.lineTo(x,h*(.72+.012*Math.sin(x*.03)));g.lineTo(w,h);g.lineTo(0,h);g.fill();g.strokeStyle='rgba(255,255,255,.9)';g.lineWidth=7;g.beginPath();for(let x=0;x<=w;x+=8)g.lineTo(x,h*(.72+.012*Math.sin(x*.03)));g.stroke();g.fillStyle='rgba(150,120,70,.3)';for(let i=0;i<500;i++)g.fillRect(rnd()*w,h*(.75+rnd()*.25),3,2)});
-  const p=new Mesh(new PlaneGeometry(WX*2,CH),new MeshBasicMaterial({map:t,color:new Color(1.02,1.02,1),fog:false}));p.position.set(0,CH/2,-7.4);g.add(p);const hl=new Mesh(new PlaneGeometry(6,5.4),new MeshBasicMaterial({map:fleT,color:new Color('#9fd0ff'),transparent:true,opacity:.16,blending:AdditiveBlending,depthWrite:false,fog:false}));hl.position.set(0,CH/2,-7.3);g.add(hl);S.add(g);return g};
+ /* 廊下の突きあたりの、開いたドア。外は昼で、暗い廊下に目が慣れているので白くとんで見える。遠くの景色は、小さい絵を引きのばしてぼかす */
+ const EZ=-7.2,DW=.72,DH=2.12;
+ const exit=()=>{const g=new Group(),B=(c,o={})=>new MeshBasicMaterial({color:c,fog:false,...o});
+  const t=cv(96,96,(g,w,h)=>{const H=h*.5;let q=g.createLinearGradient(0,0,0,H);q.addColorStop(0,'#cfdbe2');q.addColorStop(1,'#f6f5ee');g.fillStyle=q;g.fillRect(0,0,w,H);
+   g.fillStyle='rgba(150,168,172,.55)';g.beginPath();g.moveTo(0,H);for(const[x,y]of[[0,.4],[.14,.37],[.3,.43],[.44,.475],[.5,.5]])g.lineTo(x*w,y*h);g.fill();
+   q=g.createLinearGradient(0,H,0,h*.66);q.addColorStop(0,'#b9c8cb');q.addColorStop(1,'#8fa6aa');g.fillStyle=q;g.fillRect(0,H,w,h*.16);g.fillStyle='#b5b3a6';g.fillRect(0,h*.64,w,h);g.fillStyle='#8b9479';for(let i=0;i<40;i++)g.fillRect(rnd()*w,h*(.625+rnd()*.03),2+rnd()*4,2)});
+  const view=new Mesh(new PlaneGeometry(4.4,4.4),B(new Color(1.22,1.2,1.15),{map:t}));view.position.set(0,1.28,-12.2);g.add(view);
+  const gr=cv(256,512,(g,w,h)=>{g.fillStyle='#bdbab0';g.fillRect(0,0,w,h);grime(g,w,h,40,.16);speck(g,w,h,26);g.fillStyle='rgba(60,60,55,.5)';for(const y of[.3,.68])g.fillRect(0,h*y,w,3)});
+  const out=new Mesh(new PlaneGeometry(2.56,5),B(new Color(1.15,1.13,1.07),{map:gr}));out.rotation.x=-Math.PI/2;out.position.set(0,.006,EZ-2.5);g.add(out);
+  const W2=(w,h,x,y)=>{const m=new Mesh(box(w,h,.14),wl);m.position.set(x,y,EZ);g.add(m)},wl=std({color:'#8d968c',roughness:.75});W2(WX-DW,CH,-(WX+DW)/2,CH/2);W2(WX-DW,CH,(WX+DW)/2,CH/2);W2(DW*2,CH-DH,0,(CH+DH)/2);
+  const F=(w,h,x,y)=>{const m=new Mesh(box(w,h,.2),fr);m.position.set(x,y,EZ);g.add(m)};F(.05,DH,-DW,DH/2);F(.05,DH,DW,DH/2);F(DW*2+.05,.05,0,DH);F(DW*2,.025,0,.012);
+  for(const s of[-1,1]){const d=new Mesh(box(.045,DH-.05,.68),std({map:doorT,roughness:.5}));d.position.set(s*(DW-.02),DH/2,EZ+.42);d.rotation.y=-s*.2;g.add(d);const b=new Mesh(box(.03,.04,.5),met);b.position.set(s*(DW-.09),1,EZ+.42);b.rotation.y=-s*.2;g.add(b)}
+  /* 床にのびる光と、ドアのまわりのにじみ */
+  const lt=cv(128,256,(g,w,h)=>{for(let y=0;y<h;y+=2){const k=y/h,a=Math.pow(1-k,1.7)*.95,m=w*(.27+.2*k),e=w*(.02+.14*k),q=g.createLinearGradient(w/2-m-e,0,w/2+m+e,0),z=e/(m+e)/2;q.addColorStop(0,'rgba(255,250,236,0)');q.addColorStop(z,`rgba(255,250,236,${a})`);q.addColorStop(1-z,`rgba(255,250,236,${a})`);q.addColorStop(1,'rgba(255,250,236,0)');g.fillStyle=q;g.fillRect(0,y,w,2)}});
+  const ad=(tx,c,o)=>B(c,{map:tx,transparent:true,opacity:o,blending:AdditiveBlending,depthWrite:false});const sl=new Mesh(new PlaneGeometry(2.56,5),ad(lt,'#fff6e4',.62));sl.rotation.x=-Math.PI/2;sl.position.set(0,.009,EZ+2.55);g.add(sl);
+  const gl=new Mesh(new PlaneGeometry(3.6,4.4),ad(fleT,'#f4f1e6',.2));gl.position.set(0,1.2,EZ+.95);g.add(gl);S.add(g);return g};
  function setRare(id){ra=id||'';man=ra==='kin'?use('kin',gold2):ra==='gyaku'?use('sg',inSign):man0;gd=ra==='gyaku'||ra==='honki'?use('gg',walker):gd0;for(const h of[man0,made.kin,made.sg])if(h)h.g.visible=h===man;for(const h of[gd0,made.gg])if(h)h.g.visible=h===gd;
   if(ra==='kenshu')use('crew',crew);if(ra==='kazoku')use('fam',fam);if(ra==='soto')use('exit',exit);made.crew?.forEach(c=>{const v=ra==='kenshu';c.b.visible=c.f.visible=v;c.k.forEach(([,o])=>o.visible=v)});made.fam?.forEach(m=>m.visible=ra==='kazoku');if(made.exit)made.exit.visible=ra==='soto';farL(ra==='soto');
   tm.g.visible=ra!=='kyukei';for(const h of[tm,tw])h.g.rotation.y=ra==='hashiru'?-Math.PI/2:0;gd0.g.scale.setScalar(ra==='ookii'?1.72:1.05);torch.scale.setScalar(ra==='ookii'?1.4:1);board.scale.setScalar(ra==='ookii'?1.4:1)}
  /* 出口の明かりは、奥の蛍光灯の光を借りる（光の数が変わると、全部の絵の作り直しで止まるため） */
- const farL=on=>{far.color.set(on?'#e8f5ff':'#dff2ee');far.intensity=on?9:15;far.distance=on?12:11;far.decay=on?1.4:1.7;far.position.set(0,on?1.7:CH-.35,on?-6.9:-9.2)};
+ const farL=on=>{far.color.set(on?'#fff4e2':'#dff2ee');far.intensity=on?7:15;far.distance=11;far.decay=on?1.5:1.7;far.position.set(0,on?1.25:CH-.35,on?EZ+.75:-9.2)};
  const FLIP=Q().setFromAxisAngle(V(0,0,1),Math.PI);
  let gphi=0,gyaw=0,aimT=0,tpos=V(0,0,-6);const aw={},alt=V(0,0,0);
  function poseGuard(s,dt){const g=s.g,v=g.v,run=ss(2.6,4,Math.abs(v));const k9=1-Math.exp(-dt*9),act=n=>aw[n]=(aw[n]||0)+((g.act===n||g.sty===n?1:0)-(aw[n]||0))*k9;for(const n of['read','look','toilet','floor','ceil','watch','nobi','tap','tie','tel','haa','sneeze','nod','tip','skip','sway'])act(n);const a=aw,tt=s.t;
