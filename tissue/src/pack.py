@@ -1,8 +1,8 @@
-# 描いた絵(png)を img/*.webp にし、寸法を dims.js に書く。 python pack.py <人の絵> <背景などの絵>
+# 描いた絵(png)を img/*.webp にし、寸法を dims.js に書く。 python pack.py <人の絵> <背景などの絵> <人ではないものの絵>
 import sys,json,os,glob
 from PIL import Image,ImageFilter
 import numpy as np
-A,B=sys.argv[1:3];O=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..');G=O+'/img/';os.makedirs(G,exist_ok=True);D={};r=lambda v:round(float(v),3)
+A,B,C=sys.argv[1:4];O=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..');G=O+'/img/';os.makedirs(G,exist_ok=True);D={};r=lambda v:round(float(v),3)
 SZ={'u':(1,66),'s':(1,60),'sy':(1,60),'y':(1,66),'w':(1,68),'b':(1,66)}
 for f in sorted(glob.glob(A+'/*.json')):
     n=os.path.basename(f)[:-5];j=json.load(open(f));u=j['up'];d=dict(chin=r(u['chin']),foot=r(u['foot']),grip=r(u['grip']),ank=r(u['ank']),img={})
@@ -27,4 +27,11 @@ D['tissue']=dict(chin=.72,foot=.02,grip=.98,ank=.1,img={'u':[r(-.6+bb[0]*e),r(-.
 # みかん。絵は .5m 四方、下の端が -0.05m
 t=Image.open(B+'/mikan.png').convert('RGBA');W,H=t.size;e=.5/H;bb=t.getchannel('A').point(lambda v:255 if v>6 else 0).getbbox();t.crop(bb).save(G+'mikan_u.webp',quality=72,alpha_quality=70,method=6)
 D['mikan']=dict(chin=.095,foot=0,grip=.23,ank=.02,img={'u':[r(-.25+bb[0]*e),r(-.05+(H-bb[3])*e),r((bb[2]-bb[0])*e),r((bb[3]-bb[1])*e)]})
+# 人ではないもの。高さの上から .29m を「顔」とみなす
+for f in sorted(glob.glob(C+'/*.json')):
+    n=os.path.basename(f)[:-5];
+    if n=='hako':continue # 中の人を入れる前の箱
+    w,h,y=json.load(open(f));t=Image.open(f[:-5]+'.png').convert('RGBA');e=w/t.size[0];bb=t.getchannel('A').point(lambda v:255 if v>6 else 0).getbbox();q=t.crop(bb);q.save(G+n+'_u.webp',quality=72,alpha_quality=70,method=6);b=[r(-w/2+bb[0]*e),r(y+(t.size[1]-bb[3])*e),r((bb[2]-bb[0])*e),r((bb[3]-bb[1])*e)];top=b[1]+b[3]
+    D[n]=dict(chin=r(max(.09,top-.27)),foot=0,grip=r(top-.075),ank=.02,img={'u':b})
+for n in('yoru','umi','uchu'):Image.open(f'{B}/w_{n}.png').convert('RGB').save(f'{G}w_{n}.webp',quality=70,method=6)
 open(O+'/dims.js','w').write('/* src/pack.py が作る。絵の置き場所 [左, 下, 幅, 高さ] m */\nwindow.DIM='+json.dumps(D)+';\n');print(sum(os.path.getsize(p) for p in glob.glob(G+'*'))//1024,'KB')
