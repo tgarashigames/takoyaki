@@ -9,7 +9,7 @@ const cl=(x,a,b)=>x<a?a:x>b?b:x,mix=(a,b,t)=>a+(b-a)*t,ss=(a,b,x)=>{x=cl((x-a)/(
 const WHO={ // 服 くつ 髪 まゆ 肌
  sara:['sara','03','short01','1','middleage_male'],bob:['bob','05','bob01','9','young_female'],oji:['oji','01','short04','3','old_male'],ol:['ol','03','ponytail01','9','middleage_female'],
  jak:['jak','06','short03','2','young_male'],oba:['oba','01','bob02','9','old_female'],deb:['deb','02','short02','5','middleage_male'],lon:['lon','02','long01','9','young_female'],x:['sara','03','short04','1','young_male']};
-const BX=.215,PITCH=.465; // BX: 体の中心からおなかまで
+const BX=.215,PITCH=.465,HOHABA=.62; // BX: 体の中心からおなかまで
 export function slotZ(i,n){return(n*PITCH)/2-(i+.5)*PITCH}
 export async function make(cv,base,onp){
  const R=new WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});R.toneMapping=ACESFilmicToneMapping;R.toneMappingExposure=1.05;R.shadowMap.enabled=true;R.shadowMap.type=PCFSoftShadowMap;
@@ -81,10 +81,16 @@ uniform vec4 uD;uniform float uB,uV;varying vec3 vO;`).replace('#include <beginn
 vO=position;{vec2 q=position.xz-vec2(${BX.toFixed(3)}+uD.z,uD.x);float up=smoothstep(-.06,.06,position.y),r=q.x*q.x/.0070+q.y*q.y/.0095,w=exp(-r);transformed.y-=uD.y*w*up;transformed.y+=uD.y*.22*exp(-abs(r-3.2)*.7)*up;
  float ch=exp(-pow((position.x-.27)/.17,2.));transformed.y+=uB*ch*up;transformed.z*=1.+uB*.8*ch;
  float a=abs(q.x);transformed.y+=uV*pow(max(a-.12,0.),1.5)*1.6;transformed.x-=sign(q.x)*uV*a*a*.18;}`);
-   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vO;').replace('#include <opaque_fragment>',`{float side=smoothstep(.13,.25,abs(vO.z)),low=smoothstep(.07,-.08,vO.y);outgoingLight*=1.-.62*low-.22*side*low;${kind==='sk'?'float f=pow(1.-saturate(dot(normal,normalize(vViewPosition))),2.5);outgoingLight+=diffuseColor.rgb*vec3(.34,.1,.06)*f;':kind==='cl'?'float f=pow(1.-saturate(dot(normal,normalize(vViewPosition))),3.);outgoingLight+=diffuseColor.rgb*.22*f;':''}}
+   s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
+varying vec3 vO;${kind==='cl'?`uniform vec4 uS;
+float ashi(vec2 q,float k){q/=k;float a=length((q-vec2(.004,.052))*vec2(1.,.80))-.043,b=length(q-vec2(0.,-.082))-.031,m=length(vec2(q.x+.004,max(abs(q.y+.02)-.05,0.)))-.026;float h=clamp(.5+.5*(m-a)/.03,0.,1.);float d=mix(m,a,h)-.03*h*(1.-h);h=clamp(.5+.5*(d-b)/.02,0.,1.);return(mix(d,b,h)-.02*h*(1.-h))*k;}`:''}`).replace('#include <color_fragment>',`#include <color_fragment>
+${kind==='cl'?`/* おなかの札。白地に緑の足あと。uS: 札の横位置, 足の向き, 出すか, 影(0=遠い 1=足の真下) */
+if(uS.z>.5&&vO.y>.02){vec2 q=vec2((vO.x-${BX.toFixed(3)}-uS.x)*uS.y,-vO.z*uS.y);vec2 b=abs(q)-vec2(.125,.14);float bd=length(max(b,0.))+min(max(b.x,b.y),0.)-.012,e=max(fwidth(q.x)+fwidth(q.y),.0008);
+ float on=1.-smoothstep(-e,e,bd);vec3 w=vec3(.80,.79,.74);w=mix(w,vec3(.02,.13,.06),smoothstep(.0,e,bd+.014)*(1.-smoothstep(.0,e,bd+.008)));w=mix(w,vec3(.02,.16,.07),1.-smoothstep(-e,e,ashi(q,1.)));diffuseColor.rgb=mix(diffuseColor.rgb,w,on);}
+if(uS.w>0.&&vO.y>-.02){float f=1.-uS.w;vec2 q=vec2((vO.x-${BX.toFixed(3)}-uS.x)*uS.y,-vO.z*uS.y)-vec2(.05,-.42)*f;float bl=.004+.02*abs(f);diffuseColor.rgb*=1.-.86*(1.-smoothstep(-bl,bl,ashi(q,1.1+.15*abs(f))));}`:''}`).replace('#include <opaque_fragment>',`{float side=smoothstep(.13,.25,abs(vO.z)),low=smoothstep(.07,-.08,vO.y);outgoingLight*=1.-.62*low-.22*side*low;${kind==='sk'?'float f=pow(1.-saturate(dot(normal,normalize(vViewPosition))),2.5);outgoingLight+=diffuseColor.rgb*vec3(.34,.1,.06)*f;':kind==='cl'?'float f=pow(1.-saturate(dot(normal,normalize(vViewPosition))),3.);outgoingLight+=diffuseColor.rgb*.22*f;':''}}
 #include <opaque_fragment>`)};m.customProgramCacheKey=()=>'p'+kind;return m};
  const P=(o)=>new MeshStandardMaterial({envMapIntensity:1,...o});
- function person(k){const w=WHO[k],g=new Group(),u={uD:{value:{x:0,y:0,z:0,w:0,isVector4:true}},uB:{value:0},uV:{value:0}},ms=[];
+ function person(k){const w=WHO[k],g=new Group(),u={uD:{value:{x:0,y:0,z:0,w:0,isVector4:true}},uB:{value:0},uV:{value:0},uS:{value:{x:0,y:1,z:0,w:0,isVector4:true}}},ms=[];
   const ad=(n,mt,kind,cast=true)=>{const G=geo[k+'_'+n];if(!G)return;const m=new Mesh(G,fx(mt,u,kind));m.castShadow=cast;m.receiveShadow=true;if(G.morphAttributes.position){m.updateMorphTargets();ms.push(m)}m.frustumCulled=false;g.add(m)};
   ad('cl',P({map:tex['cl_'+w[0]],bumpMap:tex['cl_'+w[0]],bumpScale:1.1,roughness:.86,side:DoubleSide}),'cl');ad('sh',P({map:tex['sh_'+w[1]],roughness:.5}),'sh');ad('skin',P({map:tex['sk_'+w[4]],bumpMap:tex['sk_'+w[4]],bumpScale:.5,roughness:.55,color:'#e6d8cf'}),'sk');
   ad('hair',P({map:tex['ha_'+w[2]],alphaTest:.42,side:DoubleSide,roughness:.48}),'ha');ad('brow',P({map:tex['br_'+w[3]],transparent:true,roughness:.8,depthWrite:false}),'ha',false);ad('lash',P({map:tex.lash,transparent:true,roughness:.8,side:DoubleSide,depthWrite:false}),'ha',false);ad('eye',P({map:tex.eye,roughness:.12}),'ey',false);ad('teeth',P({map:tex.teeth,roughness:.3}),'te',false);
@@ -103,8 +109,8 @@ ${hole?'float d=length((vO-vec3(.026,-.045,.176))*vec3(1.,1.,.85))+.0016*sin(ata
  const CUT=.02; // 腰の切れ端は、上から見えるので使わない
  function leg(s){const o_=-s,G=(o_>0?geo.me_leg:mirror(geo.me_leg)).clone(),c=G.attributes.color,n=c.count,si=new Uint16Array(n*4),sw=new Float32Array(n*4);for(let i=0;i<n;i++){si.set([0,1,2,0],i*4);const a=c.getX(i),b=c.getY(i),d=c.getZ(i),t=a+b+d||1;sw.set([a/t,b/t,d/t,0],i*4)}G.deleteAttribute('color');G.setAttribute('skinIndex',new BufferAttribute(si,4));G.setAttribute('skinWeight',new BufferAttribute(sw,4));
   {const ps=G.attributes.position,ix=G.index.array,o=[];for(let i=0;i<ix.length;i+=3)if(Math.max(ps.getY(ix[i]),ps.getY(ix[i+1]),ps.getY(ix[i+2]))<JH.y-CUT)o.push(ix[i],ix[i+1],ix[i+2]);G.setIndex(o)}
-  const m=new SkinnedMesh(G,jm),b=[0,1,2].map(()=>new Bone()),f=v=>new Vector3(v.x*o_,v.y,v.z),j=[f(JH),f(JK),f(JA)];b.forEach((x,i)=>{x.position.copy(j[i]);sc.add(x);x.updateMatrixWorld(true)});m.bind(new Skeleton(b),new Matrix4());m.frustumCulled=false;m.castShadow=m.receiveShadow=true;sc.add(m);
-  const k=new Mesh(o_>0?SG:SGm,sockM(s>0?1:0));k.castShadow=k.receiveShadow=true;sc.add(k);
+  const m=new SkinnedMesh(G,jm),b=[0,1,2].map(()=>new Bone()),f=v=>new Vector3(v.x*o_,v.y,v.z),j=[f(JH),f(JK),f(JA)];b.forEach((x,i)=>{x.position.copy(j[i]);sc.add(x);x.updateMatrixWorld(true)});m.bind(new Skeleton(b),new Matrix4());m.frustumCulled=false;m.receiveShadow=true;sc.add(m);
+  const k=new Mesh(o_>0?SG:SGm,sockM(s>0?1:0));k.receiveShadow=true;sc.add(k);
   /* ズボンの切り口から中が見えないように、ももを詰める */
   const mo=new Mesh(hara.geometry,hara.material);mo.scale.set(.088,.15,.088);sc.add(mo);
   const d1=j[1].clone().sub(j[0]).normalize(),d2=j[2].clone().sub(j[1]).normalize(),Y=new Vector3(0,1,0),tv=new Vector3(),turn=new Quaternion().setFromAxisAngle(Y,Math.PI),q=new Quaternion();
@@ -125,9 +131,9 @@ ${hole?'float d=length((vO-vec3(.026,-.045,.176))*vec3(1.,1.,.85))+.0016*sin(ata
   {c:[.10,.15,.27],f:[.030,.048,.092],m:.85,n:1,e:0,s:[.5,.65,1],i:.75,v:.13,h:.16,l:1}];
  const api={R,sc,cam,legs,hara,top,people:[],cross,info,SB,BX,sagY,sun,bri,
   /* flat: 先のほうも同じ高さにして、いくらでも続けられるようにする */
-  set(list,flat){for(const p of api.people)if(p)sc.remove(p.g);api.people=list.map((k,i)=>{const p=person(k),f=(flat?i>>1:i)%2?-1:1;p.side=f;p.z=slotZ(i,12);p.i=i;p.amp=1;p.was='';p.y=sagY(flat?Math.max(0,p.z):p.z)+.085;p.g.position.set(-f*BX,p.y,p.z);p.g.rotation.y=f>0?0:Math.PI;p.ph=Math.random()*6.28;p.per=3.3+Math.random()*1.1;p.fall=0;p.top=top[k];p.dent=p.dv=p.v=p.vv=0;p.want={};p.talk=0;sc.add(p.g);return p})},
+  set(list,flat){for(const p of api.people)if(p)sc.remove(p.g);api.people=list.map((k,i)=>{const p=person(k),f=i%2?-1:1;p.side=f;p.z=flat?slotZ(0,12)-i*HOHABA:slotZ(i,12);p.i=i;p.amp=1;p.was='';p.y=sagY(flat?Math.max(0,p.z):p.z)+.085;p.g.position.set(-f*BX,p.y,p.z);p.g.rotation.y=f>0?0:Math.PI;p.ph=Math.random()*6.28;p.per=3.3+Math.random()*1.1;p.fall=0;p.top=top[k];p.dent=p.dv=p.v=p.vv=0;p.want={};p.talk=0;sc.add(p.g);return p})},
   /* 渡り終えた人を、いちばん先へ回す */
-  roll(p){p.was=p.fall?'f':'o';const n=api.people.length;p.i+=n;p.z-=n*PITCH;p.y=sagY(0)+.085;p.g.position.set(-p.side*BX,p.y,p.z);p.g.rotation.x=0;p.fall=0;p.dent=p.dv=p.v=p.vv=p.fx=0;p.bump=0;p.faceT=0},
+  roll(p){p.was=p.fall?'f':'o';const n=api.people.length;p.i+=n;p.z-=n*HOHABA;p.y=sagY(0)+.085;p.g.position.set(-p.side*BX,p.y,p.z);p.g.rotation.x=0;p.fall=0;p.dent=p.dv=p.v=p.vv=p.fx=0;p.bump=0;p.faceT=0},
   /* 見え方。1=谷にそって、どこまでも続く橋（遊ぶとき） 0=対岸へ渡す橋（自分が橋になったあと） */
   view(v){U.uR.value=v;const t=sc.userData.tani;t.rotation.y=v*Math.PI/2;t.position.z=0;bri.visible=!v;naga.visible=!!v;naga.position.z=0;sc.environmentRotation.y=Math.PI/2*(1+v);SDn.set(...(v?[.30,.84,.45]:[-.45,.84,.30])).normalize();if(!v){api.time(12);sc.fog.near=1e4;sc.fog.far=2e4;U.uM.value=0}},
   follow(z){const k=Math.min(0,z-.2);naga.position.z=-Math.floor(-k/1)*1;const d=3.5-z;sc.userData.tani.position.z=z-(3.5-9*(1-Math.exp(-Math.max(0,d)/16)))},
