@@ -12,9 +12,9 @@ def load(o): a = Image.open(S+o+'.png').convert('RGBA'); return lit(a), max(0, r
 only = sys.argv[1:]
 for n in list(yaku.X)+['bucho']:
     T = []; M[n] = {}; b_ = n == 'bucho'; k = 1883/(4.35 if b_ else 3.4); Q = (1730/5.95 if b_ else 346)/k; cx = 540+yaku.X.get(n, 0)*k
-    for h in ([''] if b_ else ['l', 'h']):
+    for h in ([''] if b_ else ['l'] if n == 'ue' else ['l', 'h']):
         b = n+('_'+h if h else ''); a, x, y = load(b); z = yaku.BZ if b_ else yaku.ZL[h]; fy = 1221-(z-1.5)*k; full = np.asarray(a).copy()
-        fs = [k_ for k_ in 'iabukz' if os.path.exists(S+f'{b}_{k_}.png')]; r = rc[b+'_i']; bx = (r[0]-160-x, max(0, r[1]-y), r[2]-160-x, r[3]-y)
+        fs = [k_ for k_ in 'iabukz' if os.path.exists(S+f'{b}_{k_}.png')]; r = rc[b+('_a' if n == 'ue' else '_i')]; bx = (r[0]-160-x, max(0, r[1]-y), r[2]-160-x, r[3]-y)
         def small(A):   # 重ねてから縮めるので、顔と体の境目がずれない
             p = A.astype(float); p[..., :3] *= p[..., 3:]/255; w, h_ = round(A.shape[1]*Q), round(A.shape[0]*Q); q = np.stack([np.asarray(Image.fromarray(p[..., i].astype(np.float32)).resize((w, h_), Image.LANCZOS)) for i in range(4)], -1)
             q[..., :3] *= 255/np.maximum(q[..., 3:], 1); return np.clip(q, 0, 255).astype(np.uint8)
@@ -34,5 +34,8 @@ for n in list(yaku.X)+['bucho']:
 def rgb(f): a = Image.open(R+f+'.png'); return lit(a.convert('RGBA' if f[-1] == 't' else 'RGB'))
 W = Image.new('RGB', (1080, 2400)); W.paste(rgb('u'), (0, 0)); W.paste(rgb('d'), (0, 1385)); W.paste(W.crop((530, 1085, 535, 1338)), (537, 1085)); W.save(OUT+'heya.webp', quality=80, method=6)
 t, d = rgb('ut'), rgb('dt'); bb = [i.getbbox() for i in (t, d)]; h = [b[3]-b[1] for b in bb]; at = Image.new('RGBA', (1080, sum(h)+2)); at.paste(t.crop((0, bb[0][1], 1080, bb[0][3])), (0, 0)); at.paste(d.crop((0, bb[1][1], 1080, bb[1][3])), (0, h[0]+2)); at.save(OUT+'tsukue.webp', quality=82, method=6)
+# まれに起きる演出で使う、佐藤のいすと、いすのない部屋（その所だけ）
+i = lit(Image.open(R+'isu.png').convert('RGBA')); a = np.asarray(i).copy(); a[a[..., 3] < 6] = 0; b = Image.fromarray(a).getbbox(); Image.fromarray(a).crop(b).save(OUT+'isu.webp', quality=86, method=6); M['isu'] = [b[0], b[1]]
+n = rgb('nuki'); q = (max(0, b[0]-40), b[1]-30, min(1080, b[2]+40), 1338); n.crop(q).save(OUT+'nuki.webp', quality=84, method=6); M['nuki'] = [q[0], q[1]]
 M['tsukue'] = [[0, h[0], bb[0][1]], [h[0]+2, h[1], 1385+bb[1][1]]]
 open(OUT+'../spr.js', 'w').write('/* src/pack.py が作る。人: [絵の中のx, y, 幅, 高さ, 足もとからのx, y] 机: [絵の中のy, 高さ, 部屋の中のy] */\nwindow.SPR='+json.dumps(M)+';\n'); print(sum(os.path.getsize(OUT+f) for f in os.listdir(OUT)))

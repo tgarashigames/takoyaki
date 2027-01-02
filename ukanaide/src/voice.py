@@ -1,5 +1,5 @@
 """声を作る。VOICEVOX core 0.16.4 と音声モデル（/tmp/vv/vvm と /tmp/vv/dl）がいる。
-  python voice.py 出力フォルダ … 1本ずつの wav ／ python voice.py 出力フォルダ 置き場所 … voice.mp3 と voice.js にまとめる
+  python voice.py 出力フォルダ … 1本ずつの wav ／ python voice.py 出力フォルダ 置き場所 … voice.mp3 と voice.js にまとめる（うしろに x を付けると、まれに起きる演出の声だけ）
 名前は「人の頭文字 + 場面 + 番号」。人: t田中 k鈴木 i井上 n中村 s佐藤 y山本（上の階） h高橋 o伊藤 c小林 w渡辺 d吉田 a加藤（下の階） b部長
 場面: s座らされた S天井すれすれで座らされた f浮いている u天井が近い g天井に頭が入った e終わったあと ／ 部長は L軽い話 H重い話 M雑談 A始め Z終わり R講評"""
 import json, sys, wave, subprocess, os
@@ -49,25 +49,54 @@ T = {
       'R': ['今日は、みなさん、地に足が、ついていました。', '少し、浮ついて、いましたね。', '天井が、へこみました。', '天井が、もう、ありません。']}}
 YOMI = {'際どかった': 'きわどかった', '私も、若': 'わたしも、若', '私の、ひ': 'わたしの、ひ', 'この年で': 'この歳で', 'お手数': 'おてすう', '来てます': 'きてます', '今期': 'こんき', '追い追い': 'おいおい', '上、': 'うえ、', '頭、頭': 'あたま、あたま', '下に': 'したに', '途切れる': 'とぎれる', '総務': 'そうむ', '下ります': 'おります', '天井さん': 'てんじょうさん', '床板': 'ゆかいた', '一声': 'ひとこえ', '私の、湯': 'わたしの、ゆ', '足ります': 'たります', '上から': 'うえから', '者です': 'ものです', '今日の': 'きょうの', '私が': 'わたしが', '脱げる': 'ぬげる', '止め方': 'とめかた', '一段': 'いちだん', '視点': 'してん', '下の階': 'したの階', '上の階': 'うえの階'}
 L = {w+k+str(i): t for w, d in T.items() for k, l in d.items() for i, t in enumerate(l)}
+# まれに起きる演出（rare.js）のセリフ。名前は「人の頭文字 + x + 演出 + 番号」。p は、上の上の階の人
+WHO['p'] = (41, 1.0, 0, .95)
+XT = {2: {   # 4回に1回
+ 'saka': {'k': ['頭が、下です。', '血が、のぼります。', '靴が、先に、つきますね。'], 'i': ['逆さも、いいですな。', '小銭が、全部、落ちました。', '湯呑みは、無事です。'], 'n': ['つむじが、下です。', '議題が、逆に、読めます。', '逆ですけど、参加してます。'], 'b': ['向きは、自由です。']},
+ 'isu': {'s': ['座ってます。', '着席の、ままです。', 'いい椅子です。', '私は、座ってますからね。'], 'b': ['座っているなら、いいでしょう。']},
+ 'tukue': {'y': ['机が、上がって、いきます。'], 'b': ['机は、自由に、させてください。', '机も、座りました。'], 't': ['書きやすい高さを、過ぎました。']},
+ 'neru': {'b': ['つまり、方向性と、いうのは。', 'すう。…すう。', 'という、夢を、見ました。'], 't': ['部長、寝てます。'], 'k': ['静かに。いま、みんな、下がってます。']}},
+ 3: {   # 100回に1回
+ 'teiden': {'b': ['停電です。見えませんが、続けます。'], 'h': ['電気代は、払いました。'], 'k': ['いま、足、ついてますか。'], 'd': ['はい、つきました。']},
+ 'himo': {'b': ['あ、ひもが、切れました。', 'このまま、天井から、続けます。', '総務に、連絡、してください。', '以上です。私は、ここに、います。'], 't': ['部長、浮いてます。'], 's': ['前の部長も、こうでした。']},
+ 'issei': {'b': ['下の階、挨拶を、お願いします。', '全員、いらっしゃいましたね。'], **{c: ['お世話になっております。', '失礼いたします。'] for c in 'hocwda'}},
+ 'sizumu': {'p': ['すみません、上の上の階の、者です。', 'うちの会議は、沈むんです。', 'あ、引き上げて、もらえました。', 'いえ、押して、いただいて。'], 'k': ['上からも、来るんですね。'], 'b': ['沈む会議は、よくないですね。']}},
+ 4: {   # 1000回に1回
+ 'gyaku': {'b': ['それでは、会議を、始めます。落ちないで、ください。', '本日は、ビルが、逆です。', '以上です。落ちないように、解散してください。'], 't': ['あ、落ちてますね、私。'], 'k': ['床が、上です。'], 's': ['落ちるのは、初めてです。'], 'a': ['お茶は、こぼれて、ません。']},
+ 'kaisou': {'b': ['この会議は、全、二百四十階で、行っています。', '全階、以上です。']},
+ 'kai': {'t': ['それでは、部長会議を、始めます。', '部長が、多いです。', '部長、座って、ください。', '今日は、私が、ひもの担当です。', '以上です。部長は、解散してください。'],
+   'b': ['ふわっと、してますね、私。', '方向性は、上です。', 'いったん、座ります。', 'いい、攻めですね。', '天井にも、風通しを。', '私も、そう思います。', '私に、賛成です。', 'その件は、私に、聞いてください。', '私の、言う通りです。']}},
+ 5: {   # 10000回に1回
+ 'chokki': {'b': ['以上です。本日は、このまま、直帰で、お願いします。', 'では、また、来週。'], 't': ['お先に、失礼します。'], 'k': ['お疲れさまでした。'], 'c': ['自分の家、あっちです。'], 'y': ['夕飯に、間に合います。'], 's': ['あ、うちが、見えます。'], 'a': ['洗濯物、取り込まなきゃ。']},
+ 'futu': {'b': ['それでは、普通の会議を、始めます。', '今日は、普通の、会議でした。'], 't': ['はい、なんでしょう。'], 'k': ['座ってますけど。'], 'i': ['起きてますよ。'], 'n': ['会議中です。'], 's': ['座ってますよ、普通に。'], 'y': ['資料、要りますか。'], 'h': ['着席、してます。'], 'o': ['御用ですか。'], 'c': ['自分、座ってます。'], 'w': ['え、なにか。'], 'd': ['いすも、異常なしです。'], 'a': ['あら、お茶？']},
+ 'anata': {'b': ['あの、そちらの方も、浮いています。', 'ご着席、ありがとうございます。', '天井に、つきましたね。'], 't': ['そちら、天井、近いです。'], 'k': ['いま、画面を、押すと、座れます。'], 's': ['初めてですか、浮くのは。']}}}
+YOMI.update({'上がって、いき': 'あがって、いき', '払い': 'はらい', '挨拶': 'あいさつ', '上の上の階': 'うえの、うえの階', '二百四十階': 'にひゃくよんじゅっかい', '攻めですね': 'せめですね', '直帰': 'ちょっき', '夕飯': 'ゆうはん', '御用': 'ごよう', 'そちらの方': 'そちらのかた', '通りです': 'とおりです', '初めて': 'はじめて', '方向性は、上': '方向性は、うえ', '頭が、下': 'あたまが、した', 'つむじが、下': 'つむじが、した', '床が、上': 'ゆかが、うえ', '上からも': 'うえからも', '逆に、読': 'ぎゃくに、よ', '私が': 'わたしが', '私に': 'わたしに', 'そう思': 'そうおも', '。…すう': '。すう'})
+XN = {f'{w}x{e}{i}': n for n, E in XT.items() for e, d in E.items() for w, l in d.items() for i, t in enumerate(l)}
+for n, E in XT.items():
+    for e, d in E.items(): L.update({f'{w}x{e}{i}': t for w, l in d.items() for i, t in enumerate(l)})
 def main(out):
     from voicevox_core.blocking import Onnxruntime, OpenJtalk, Synthesizer, VoiceModelFile
-    os.makedirs(out, exist_ok=True); s = Synthesizer(Onnxruntime.load_once(filename='/tmp/vv/voicevox_onnxruntime-linux-x64-1.17.3/lib/libvoicevox_onnxruntime.so.1.17.3'), OpenJtalk('/tmp/vv/dict/open_jtalk_dic_utf_8-1.11')); need = {v[0] for v in WHO.values()}
+    os.makedirs(out, exist_ok=True); s = Synthesizer(Onnxruntime.load_once(filename='/tmp/vv/voicevox_onnxruntime-linux-x64-1.17.3/lib/libvoicevox_onnxruntime.so.1.17.3'), OpenJtalk('/tmp/vv/dict/open_jtalk_dic_utf_8-1.11')); need = {v[0] for v in WHO.values()} | {36}
     for f in ['vvm/0', 'vvm/5', 'vvm/15', 'dl/3', 'dl/4', 'dl/9', 'dl/10', 'dl/18', 'dl/1', 'dl/2', 'dl/12']:
         with VoiceModelFile.open(f'/tmp/vv/{f}.vvm') as m:
             if need & {st.id for c in m.metas for st in c.styles}: s.load_voice_model(m)
     for k, t in L.items():
         if os.path.exists(f'{out}/{k}.wav'): continue
         i, sp, pi, inn = WHO[k[0]]
+        if k == 'kxneru0': i = 36   # ささやき
         for a, b in YOMI.items(): t = t.replace(a, b)
         q = s.create_audio_query(t, i); q.speed_scale = sp*(1.12 if k[1] == 'u' else 1); q.pitch_scale = pi+(.02 if k[1] in 'uS' else 0); q.intonation_scale = inn; q.pause_length_scale = .55; q.pre_phoneme_length = .03; q.post_phoneme_length = .06
         print(k, t, '|', q.kana); open(f'{out}/{k}.wav', 'wb').write(s.synthesis(q, i))
-def pack(out, dst):
-    """voice0.mp3 … 遊び始めにいる声（1人に場面ごと1本ずつと、部長の前半） voice1.mp3 … のこり（あとから読む）"""
-    V = {}
-    for no in (0, 1):
+def pack(out, dst, rare=False):
+    """voice2-5.mp3 … まれに起きる演出の声（その回に使うぶんだけ読む）。rare=True なら、これだけ作りなおす。
+    voice0.mp3 … 遊び始めにいる声（1人に場面ごと1本ずつと、部長の前半） voice1.mp3 … のこり（あとから読む）"""
+    V = {k: v for k, v in json.loads(open(f'{dst}/voice.js').read().split('window.VOICE=')[1].rstrip().rstrip(';')).items() if k not in XN} if rare else {}
+    for no in (2, 3, 4, 5) if rare else (0, 1, 2, 3, 4, 5):
         buf, pos = [], 0
         for k, t in L.items():
-            if (int(k[2:]) > (6 if k[1] == 'L' else 9 if k[1] in 'AZR' else 1 if k[1] in 'Hs' else 0) or k[1] == 'e') != bool(no): continue
+            if k in XN:
+                if XN[k] != no: continue
+            elif no > 1 or (int(k[2:]) > (6 if k[1] == 'L' else 9 if k[1] in 'AZR' else 1 if k[1] in 'Hs' else 0) or k[1] == 'e') != bool(no): continue
             w = wave.open(f'{out}/{k}.wav'); c = np.frombuffer(w.readframes(w.getnframes()), np.int16)/32768; on = np.flatnonzero(np.abs(c) > .006); c = c[max(0, on[0]-500):on[-1]+1200]; r = np.sqrt((c[np.abs(c) > .01]**2).mean()); c = np.clip(c*.13/r, -.97, .97)
             # 口の動き: 50ミリ秒ごとの大きさを 0-9 で持つ
             n = 1200; e = [np.sqrt((c[i:i+n]**2).mean()) for i in range(0, len(c), n)]; m = ''.join(str(min(9, int(x/.2*9))) for x in e)
@@ -75,4 +104,4 @@ def pack(out, dst):
         x = (np.concatenate(buf)*32767).astype(np.int16); w = wave.open(f'{out}/all.wav', 'wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(24000); w.writeframes(x.tobytes()); w.close()
         subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', f'{out}/all.wav', '-ar', '22050', '-b:a', '24k', f'{dst}/voice{no}.mp3'], check=True); print(no, pos/24000, len(V), os.path.getsize(f'{dst}/voice{no}.mp3'))
     open(f'{dst}/voice.js', 'w').write('/* src/voice.py が作る。名前:[始まり秒, 長さ秒, 字幕, 口の大きさ(50ミリ秒ごと), 声のファイル番号] */\nwindow.VOICE='+json.dumps(V, ensure_ascii=False, indent=0)+';\n')
-if __name__ == '__main__': pack(sys.argv[1], sys.argv[2]) if len(sys.argv) > 2 else main(sys.argv[1])
+if __name__ == '__main__': pack(*sys.argv[1:3], len(sys.argv) > 3) if len(sys.argv) > 2 else main(sys.argv[1])

@@ -60,69 +60,94 @@ button:focus-visible{outline:3px solid #1b66c9;outline-offset:2px}
 <div id="hud"><div class="tag game"><small>残り</small><span id="sn"></span></div><div class="tag game"><small>点</small><span id="sc">0</span></div><button id="mute" aria-pressed="false">音を消す</button></div>
 </div>
 <script src="../lib/tg-record.js" data-rank="#top .row" data-home="tl" data-home-mini="10,10"></script><script src="../lib/tg-lang.js"></script><script src="lang.js"></script>
-<script src="spr.js"></script><script src="voice.js"></script><script src="sim.js"></script><script src="snd.js"></script><script src="draw.js"></script>
+<script src="spr.js"></script><script src="voice.js"></script><script src="sim.js"></script><script src="snd.js"></script><script src="draw.js"></script><script src="rare.js"></script>
 <script>
 (()=>{'use strict';
-const J=TGL.t,$=i=>document.getElementById(i),box=$('box'),D=DRAW($('c')),show=(i,v)=>$(i).classList.toggle('hide',!v),W='tkinsyhocwda',NAME={t:'田中',k:'鈴木',i:'井上',n:'中村',s:'佐藤',y:'山本',h:'高橋',o:'伊藤',c:'小林',w:'渡辺',d:'設備の吉田',a:'加藤',b:'部長'};
-let s=UKI.make(),mode='top',T=0,jobs=[],line=[],busy=0,now=null,heard={},hinted=false,bossN=0,bossAt=0,free=null,chat=0;
+const J=TGL.t,$=i=>document.getElementById(i),box=$('box'),D=DRAW($('c')),show=(i,v)=>$(i).classList.toggle('hide',!v),W='tkinsyhocwda',NAME={t:'田中',k:'鈴木',i:'井上',n:'中村',s:'佐藤',y:'山本',h:'高橋',o:'伊藤',c:'小林',w:'渡辺',d:'設備の吉田',a:'加藤',b:'部長',p:'上の上の階の人'};
+let s=UKI.make(),mode='top',T=0,jobs=[],line=[],busy=0,now=null,heard={},hinted=false,bossN=0,bossAt=0,free=null,chat=0,R=null,nx=null,hush=0,pic=null,over=[];
 try{heard=JSON.parse(localStorage.getItem('uki-heard'))||{}}catch(e){}
 const rec=TG.game('ukanaide',{title:'会議中は浮かないでください',tags:TGL.tags('회의중에는떠오르지말아주세요','PleaseDoNotFloat'),format:n=>J`${Math.round(n)}点`});TG.ui.next(rec,$('acts'));
-SND.now=()=>T;SND.load();
+SND.now=()=>T;
 const later=(d,f)=>jobs.push([T+d,f]);
 /* まだ聞いていないセリフから出す。全部聞いたら、いちばん前に聞いたものから */
 function pick(c){const a=Object.keys(VOICE).filter(k=>k.slice(0,2)===c&&SND.has(k)).sort((x,y)=>(heard[x]||0)-(heard[y]||0)),u=a.filter(k=>!heard[k]),q=u.length?u:a.slice(0,Math.max(1,a.length>>1)),k=q[Math.random()*q.length|0];heard[k]=heard.n=(heard.n||0)+1;try{localStorage.setItem('uki-heard',JSON.stringify(heard))}catch(e){}return k}
 /* しゃべる順番。1人が言い終わるまで、次の人は待つ。[急ぎ(小さいほど先), 声の種類, いつまで待つか, まだ言ってよいか, 言ったあと] */
-function say(pri,c,wait=99,ok,f){line.push([pri,c,T+wait,ok,f]);line.sort((a,b)=>a[0]-b[0])}
-function talk(){if(now&&T>now.end){now=null;$('sub').textContent='';s.w=1}if(T<busy)return;
- if(mode==='play'&&staff>=2&&T>bossAt){boss();staff=0}
+function say(pri,c,wait=99,ok,f,who){if(hush&&pri>-2)return;if(R&&R.line&&c.length===2&&c[0]!=='b'){const k=R.line(c[0],c[1]);if(k){if(k[0]==='b')who=W.indexOf(c[0]);c=k}}line.push([pri,c,T+wait,ok,f,who]);line.sort((a,b)=>a[0]-b[0])}
+/* まれに起きる演出（rare.js）。次の会議で使う声と絵を、先に読む */
+function prep(id){let last;try{last=localStorage.getItem('uki-last')}catch(e){}id=id||(nx?nx.id:RARE.roll(undefined,last));if(!id)return Promise.resolve();const n=nx=nx&&nx.id===id?nx:{id};return RARE.load(id,{D,SND}).then(()=>{n.ok=1},()=>{if(nx===n)nx=null})}
+const no=()=>{};SND.get(0).catch(no).then(()=>prep()).then(()=>SND.get(1)).catch(no);
+const G={D,SND,later,react,drop:()=>{line=line.filter(q=>q[1][1]!=='x')},ev:e=>ev(e),get s(){return s},say:(p,k,f,who)=>say(p,k,99,null,f,who),quiet:v=>{hush=v;if(v)line=line.filter(q=>q[0]<-1)},done:d=>later(d,()=>results()),
+ note:(i,h,y)=>{if(h==='あいさつ中'){if(T<(noted[i]||0))return;noted[i]=T+1}pop(i,y??(i<0?box.clientHeight*.4:D.ceil(i)+26),h==='あいさつ中'?J`あいさつ中`:h,'top')},
+ snap:(k,n,sky)=>later(0,()=>{const c=document.createElement('canvas');c.width=560;c.height=675;const[see,oy]=D.see();snapAt=()=>{D.shot(c.getContext('2d'),560,675,sky?oy+see*.05:D.fx.tile?oy+see*.2:D.fx.cam?oy+see*.3:300);pic={c,who:n||NAME[k[0]],k}}}),
+ /* 大ぜいで、いっせいに言う */
+ uni:(a,n)=>{a=a.map((x,i)=>typeof x==='string'?[x,i*.035,i?.45:1]:x);for(const[k,w,v]of a)SND.say(k,false,v,w);const k=a[0][0],d=SND.dur(k);now={k,t:T,end:T+d+.3,uni:a.map(x=>x[0][0])};busy=T+d+.3;tell(n,k)}};let snapAt=null,noted={};
+function tell(n,k){const e=document.createElement('b');e.textContent=J(n);$('sub').replaceChildren(e,J`「${J(SND.text(k)).replace(/[。.]$/,'')}」`)}
+/* 押したときの返事。だれかが話していても、重ねてすぐ言う。2人が返事をしている間と、本人が話している間は、言わない（ためない） */
+function react(k,i){if(k.length===2){if(R&&R.line)k=R.line(k[0],k[1])||k;if(k.length===2)k=pick(k)}if(over.length>1||mouth(i)!==null)return false;
+ SND.say(k,k[1]==='g'&&i<6||k==='bxkai4'&&i<6);over.push({k,i,t:T,end:T+SND.dur(k)+.05});tell(NAME[k[0]],k);return true}
+/* いま話している人の、口の大きさ。話していなければ null */
+function mouth(i){const o=over.find(o=>o.i===i);return o?SND.lip(o.k,T-o.t):speak(i)?SND.lip(now.k,T-now.t):null}
+function talk(){if(over.length){const n=over.length;over=over.filter(o=>T<o.end);if(n!==over.length){const o=over[over.length-1]||now;if(o&&!o.uni)tell(NAME[o.k[0]],o.k);else if(!o)$('sub').textContent=''}}
+ if(now&&T>now.end){now=null;if(!over.length)$('sub').textContent='';s.w=1}if(T<busy)return;
+ if(mode==='play'&&staff>=2&&T>bossAt&&!hush){boss();staff=0}
  for(let i=0;i<line.length;i++){const q=line[i];if(T>q[2]||q[3]&&!q[3]()){line.splice(i--,1);continue}line.splice(i,1);const k=q[1].length>2?q[1]:pick(q[1]),d=SND.dur(k),p=W.indexOf(k[0]);
-  SND.say(k,k[1]==='g'&&W.indexOf(k[0])<6);now={k,t:T,end:T+d+.05};busy=T+d+(mode==='play'?.14:.45);const e=document.createElement('b');e.textContent=J(NAME[k[0]]);$('sub').replaceChildren(e,J`「${J(SND.text(k)).replace(/[。.]$/,'')}」`);if(k[1]==='H')s.w=0;staff=k[0]==='b'?0:staff+1;if(q[4])q[4]();return}
+  SND.say(k,k[1]==='g'&&W.indexOf(k[0])<6||k[0]==='b'&&R&&R.in);now={k,t:T,end:T+d+.05,i:q[5]};busy=T+d+(mode==='play'?.14:.45);tell(NAME[k[0]],k);if(k[1]==='H')s.w=0;staff=k[0]==='b'?0:staff+1;if(q[4])q[4]();return}
  /* だれも話していなければ、部長が話す */
- if(mode==='play'&&T>bossAt)boss()}
+ if(mode==='play'&&T>bossAt&&!hush)boss()}
 /* 部長。2人しゃべったら、かならず部長の番。4回に1回は重い話で、みんなの浮きが止まる */
-let staff=0;function boss(){bossN++;say(-1,bossN%5===4?'bH':bossN%4===2?'bM':'bL');bossAt=T+.5+Math.random()*.7}
-function pop(i,top,txt,cls){const e=document.createElement('div'),[x]=D.pos(i,0);e.className='cm '+(cls||'');e.style.setProperty('--p',`translate(${Math.max(36,Math.min(box.clientWidth-36,x))}px,${top}px)`);e.innerHTML=txt;$('fx').appendChild(e);setTimeout(()=>e.remove(),1500)}
+let staff=0;function boss(){bossN++;const q=R&&R.talk&&R.talk();if(q)say(-1,q[0],99,null,null,q[1]);else say(-1,bossN%5===4?'bH':bossN%4===2?'bM':'bL');bossAt=T+.5+Math.random()*.7}
+function pop(i,top,txt,cls){const e=document.createElement('div'),x=i<0?box.clientWidth/2:D.pos(i,0)[0];e.className='cm '+(cls||'');e.style.setProperty('--p',`translate(${Math.max(36,Math.min(box.clientWidth-36,x))}px,${top}px)`);e.innerHTML=txt;$('fx').appendChild(e);setTimeout(()=>e.remove(),1500)}
 const ups=()=>s.p.filter(p=>p.st==='up');
-function ev(e){const i=e[1],c=W[i];
+function ev(e){const i=e[1],c=W[i];if(R&&R.ev)R.ev(e);
  if(e[0]==='up'){SND.up();if(Math.random()<.35)say(6,c+'f',1.2,()=>s.p[i].st==='up'&&s.gap(s.p[i])>45)}
- if(e[0]==='save'){const g=e[2],[,y]=D.pos(i,s.p[i].z);SND.sit(g);if(g<=8)SND.good();pop(i,Math.max(D.ceil(i)+2,y-50)+(i%2)*13,`<b>${g<10?g.toFixed(1):Math.round(g)}cm</b>+${e[3]}`,g<=8?'top':'');line=line.filter(q=>q[1]!==c+'u'&&q[1]!==c+'f');say(g<=8?1:3,c+(g<=8?'S':'s'),1.5);hint(0)}
- if(e[0]==='bump'){SND.bump();D.bump(i);pop(i,D.ceil(i)+26,'<b>0cm</b>−30','bad');line=line.filter(q=>q[1]!==c+'u'&&q[1]!==c+'f');say(0,c+'g',2.4,()=>s.p[i].st==='stuck')}
+ if(e[0]==='save'){const g=e[2],[,y]=D.pos(i,s.p[i].z);SND.sit(g);if(g<=8)SND.good();pop(i,Math.max(D.ceil(i)+2,y-50)+(i%2)*13,`<b>${g<10?g.toFixed(1):Math.round(g)}cm</b>+${e[3]}`,g<=8?'top':'');line=line.filter(q=>q[1]!==c+'u'&&q[1]!==c+'f'||q[0]<0);react(c+(g<=8?'S':'s'),i);hint(0)}
+ if(e[0]==='bump'){SND.bump();D.bump(i);if(!s.p[i].free)pop(i,D.ceil(i)+26,'<b>0cm</b>−30','bad');line=line.filter(q=>q[1]!==c+'u'&&q[1]!==c+'f'||q[0]<0);if(!s.p[i].free)react(c+'g',i)}
  if(e[0]==='pull')SND.sit(99);
  if(e[0]==='seat')D.seat=T;
  if(e[0]==='end')finish()}
 function hint(v){if(!v)hinted=true;show('hint',v)}
-function start(){s=UKI.make();mode='play';free=null;jobs=[];line=[];busy=Math.max(T,busy);bossN=0;bossAt=T+1;show('top',0);show('res',0);$('sub').classList.remove('end');rec.start();for(const e of document.querySelectorAll('.game'))e.classList.remove('hide');SND.bell();say(0,'bA0');if(!hinted)hint(1)}
-function finish(){mode='end';hint(0);line=line.filter(q=>q[0]<2);SND.bell();const n=s.score,r=rec.finish(s.saves&&n?n:null);   // 1回も座らせなかったときは、記録にしない
+function start(){s=UKI.make();mode='play';free=null;jobs=[];line=[];busy=Math.max(T,busy);bossN=0;bossAt=T+1;hush=0;noted={};pic=snapAt=null;over=[];D.clear();R=null;if(nx&&nx.ok){const id=nx.id;nx=null;try{localStorage.setItem('uki-last',id)}catch(e){}R=RARE.make(id,G)}size();show('top',0);show('res',0);$('sub').classList.remove('end');rec.start();for(const e of document.querySelectorAll('.game'))e.classList.remove('hide');SND.bell();say(0,R&&R.first||'bA0');if(!hinted&&!s.calm)hint(1)}
+let results=()=>{};
+function finish(){mode='end';hint(0);hush=0;if(R&&R.end0)R.end0();prep();for(const e of document.querySelectorAll('.game'))e.classList.add('hide');line=line.filter(q=>q[0]<2);SND.bell();const n=s.score,r=rec.finish(s.saves&&n?n:null);   // 1回も座らせなかったときは、記録にしない
  /* 「解散」と言われると、座っていた全員が、ゆっくり浮いていく */
- say(4,'bR'+(s.bumps===0?0:s.bumps<8?1:s.bumps<22?2:3),99,null,()=>{$('rn').innerHTML=J`${n}点`.replace(n,n+'<small>')+'</small>';$('rk').textContent=J`${s.near}回`;$('rb').textContent=s.best===null?'―':s.best.toFixed(1)+'cm';$('rc').textContent=J`${s.bumps}回`;$('rh').textContent=r.best==null?'':r.isNew?J`いままでで、いちばん高いです。`:J`いままでの最高 ${rec.format(r.best)}`;later(1,()=>{$('sub').classList.add('end');show('res',1);for(const e of document.querySelectorAll('.game'))e.classList.add('hide')})});
- say(5,'bZ0',99,null,()=>later(1.6,()=>{free=s.p.map((p,i)=>({d:(i*7%12)*.42+Math.random()*.5}));chat=0}))}
-function floatAway(dt){if(!free){for(const p of s.p){if(p.st==='sit')continue;p.st='down';p.v=(p.v>0?p.v:0)+dt*6;p.z=Math.max(0,p.z-p.v*dt);if(!p.z){p.st='sit';p.v=0}}return}
+ const F=()=>{results=()=>{};$('rn').innerHTML=J`${n}点`.replace(n,n+'<small>')+'</small>';$('rk').textContent=J`${s.near}回`;$('rb').textContent=s.best===null?'―':s.best.toFixed(1)+'cm';$('rc').textContent=J`${s.bumps}回`;$('rh').textContent=s.calm?J`だれも浮きませんでした。`:r.best==null?'':r.isNew?J`いままでで、いちばん高いです。`:J`いままでの最高 ${rec.format(r.best)}`;$('sub').classList.add('end');show('res',1);for(const e of document.querySelectorAll('.game'))e.classList.add('hide')};
+ results=F;const own=R&&R.tail;   // 終わり方を持つ演出は、見せ終わってから結果を出す
+ say(4,R&&R.verdict||'bR'+(s.bumps===0?0:s.bumps<8?1:s.bumps<22?2:3),99,null,()=>{if(!own)later(1,F)},R&&R.who);
+ say(5,R&&R.last?R.last[0]:'bZ0',99,null,()=>later(1.6,()=>{if(own)R.tail();if(s.calm)return;free=s.p.map((p,i)=>({d:(i*7%12)*.42+Math.random()*.5}));chat=own?99:0}))}
+function floatAway(dt){if(!free){for(const p of s.p){if(p.st==='sit')continue;if(p.st==='stuck'&&R&&R.keep)continue;p.st='down';p.free=0;p.v=(p.v>0?p.v:0)+dt*6;p.z=Math.max(0,p.z-p.v*dt);if(!p.z){p.st='sit';p.v=0}}return}
  s.p.forEach((p,i)=>{const f=free[i];f.d-=dt;if(f.d>0||p.st==='stuck')return;p.st='up';p.v=Math.min(.34,(p.st==='up'?p.v:0)+dt*.25);p.z+=p.v*dt;if(p.z>=p.top){p.z=p.top;p.st='stuck';p.t=0;SND.bump();D.bump(i)}});
  if(!now&&T>=busy&&!line.length&&chat<16){const i=(chat*5+6)%12,p=s.p[i];chat++;say(5,W[i]+(p.st==='stuck'?'g':chat%3?'e':'f'))}}
-function pose(p,i){const me=now&&now.k[0]===W[i],g=s.gap(p);return{z:p.z,st:p.st,top:p.top,hole:p.st==='stuck'&&p.t>.14,lip:me?SND.lip(now.k,T-now.t):0,
- face:p.st==='stuck'?'z':p.st==='down'?'i':p.st==='up'?(g<34?'u':p.z>.18?'i':'n'):(Math.sin(T*.37+i*2)>.55?'i':'n')}}
+const speak=i=>now&&(i===13?now.k[0]==='p':now.uni?now.uni.includes(i===12?'b':W[i]):now.i!=null?now.i===i:D.fx.all?i===12&&now.k[0]==='t':now.k[0]===(i===12?'b':W[i]));
+function pose(p,i){const g=s.gap(p);return{z:p.z,st:p.st,top:p.top,hole:p.st==='stuck'&&p.t>.14,lip:mouth(i)||0,
+ face:R&&R.up?'u':p.st==='stuck'?'z':p.st==='down'?'i':p.st==='up'?(g<34?'u':p.z>.18?'i':'n'):(Math.sin(T*.37+i*2)>.55?'i':'n')}}
 function tick(dt){T+=dt;for(const j of jobs.slice())if(T>=j[0]){jobs.splice(jobs.indexOf(j),1);j[1]()}
+ if(R&&mode!=='top')R.step(dt);
  if(mode==='play'){s.step(dt);for(const e of s.ev.splice(0))ev(e);
   for(const p of ups())if(s.gap(p)<36&&!p.said){p.said=1;if(Math.random()<.55)say(2,W[p.i]+'u',.5,()=>p.st==='up')}for(const p of s.p)if(p.st==='sit')p.said=0;
   $('sn').textContent=J`${Math.max(0,Math.ceil(UKI.TIME-s.t))}秒`;$('sc').textContent=s.score}
  else if(mode==='end')floatAway(dt);
  else{const k=(1-Math.cos(T*.55))/2;const f=(i,z)=>{s.p[i].z=z;s.p[i].st='up'};f(1,.62*k);f(5,.5*(1-Math.cos(T*.43+1))/2);f(8,.3*(1-Math.cos(T*.5+2))/2);f(3,.7*(1-Math.cos(T*.37+2.5))/2)}   // 題名の画面でも、もう浮いている
  for(const p of s.p)if(mode==='end'&&p.st==='stuck')p.t+=dt;
- talk();D.draw(dt,{p:s.p.map(pose),boss:{lip:now&&now.k[0]==='b'?SND.lip(now.k,T-now.t):0,w:s.w}})}
+ talk();if(R&&R.lip)[...'tkinsyhocwdabp'].forEach((c,i)=>R.lip(c,mouth(i)||0));
+ D.draw(dt,{p:s.p.map(pose),boss:{lip:mouth(12)||0,f:R&&R.boss_||0,w:s.w}});if(snapAt){snapAt();snapAt=null}}
 function size(){D.size(box.clientWidth,box.clientHeight,Math.min(3,window.devicePixelRatio||1));box.style.setProperty('--st',D.y(1040)+'px')}
 addEventListener('resize',size);size();for(const e of document.querySelectorAll('.game'))e.classList.add('hide');
 $('go').onclick=$('again').onclick=()=>{SND.unlock();start()};
 /* シェアの絵。押したときの会議室（天井と床から頭が出ている所）を、左に置く */
 function card(){const c=document.createElement('canvas'),g=c.getContext('2d');c.width=1200;c.height=675;g.fillStyle='#f7f6f1';g.fillRect(0,0,1200,675);D.shot(g,560,675,300);
+ if(pic)g.drawImage(pic.c,0,0);
  const t=(x,y,px,w,col)=>{let q=px;do g.font=w+' '+q+'px "Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Noto Sans CJK JP","Yu Gothic",sans-serif';while(g.measureText(x).width>560&&--q>20);g.fillStyle=col;g.fillText(x,604,y)};
- t(J`社員12人が、次々に浮きました。`,140,38,700,'#1b1b1a');t(rec.format(s.score),300,150,800,'#b3160f');t(J`3cm以内`+'　'+J`${s.near}回`,395,38,700,'#1b1b1a');t(J`天井に入った`+'　'+J`${s.bumps}回`,455,38,700,'#1b1b1a');t(J`会議中は浮かないでください`,610,34,700,'#55544f');return c}
-$('share').onclick=()=>rec.share(J`会議中に浮く社員12人を、天井につく直前に座らせました。${rec.format(s.score)}。天井に入ったのは${s.bumps}回です。`,{image:card()});
+ if(pic){ /* まれな演出が起きた回は、その瞬間の写真と、せりふ */
+  const x=J`「${J(SND.text(pic.k)).replace(/[。.]$/,'')}」`;g.font='700 36px "Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Noto Sans CJK JP","Yu Gothic",sans-serif';const L=[''];for(const w of TGL.lang==='ja'?x.match(/[^、]+、?/g):x.split(/(?<= )/)){if(L[L.length-1]&&g.measureText(L[L.length-1]+w).width>556)L.push('');L[L.length-1]+=w}
+  t(J(pic.who),78,26,700,'#55544f');L.slice(0,3).forEach((l,i)=>t(l,124+i*46,36,700,'#1b1b1a'))}else t(J`社員12人が、次々に浮きました。`,140,38,700,'#1b1b1a');if(s.calm){t(J`だれも浮きませんでした。`,330,46,800,'#b3160f');t(J`会議中は浮かないでください`,610,34,700,'#55544f');return c}
+ t(rec.format(s.score),pic?326:300,pic?120:150,800,'#b3160f');t(J`3cm以内`+'　'+J`${s.near}回`,395,38,700,'#1b1b1a');t(J`天井に入った`+'　'+J`${s.bumps}回`,455,38,700,'#1b1b1a');t(J`会議中は浮かないでください`,610,34,700,'#55544f');return c}
+$('share').onclick=()=>rec.share(s.calm?J`45秒の会議で、社員12人がだれも浮きませんでした。`:J`会議中に浮く社員12人を、天井につく直前に座らせました。${rec.format(s.score)}。天井に入ったのは${s.bumps}回です。`,{image:card()});
 $('rank').onclick=()=>TG.ui.ranking(rec);
 $('mute').onclick=()=>{const m=$('mute').getAttribute('aria-pressed')!=='true';$('mute').setAttribute('aria-pressed',m);$('mute').textContent=m?J`音を出す`:J`音を消す`;SND.mute(m)};
-box.addEventListener('pointerdown',e=>{if(e.target.closest('button,a,.kami'))return;SND.unlock();if(mode!=='play')return;const r=box.getBoundingClientRect(),i=D.hit(e.clientX-r.left,e.clientY-r.top,i=>s.p[i].z,i=>s.p[i].st==='up'||s.p[i].st==='stuck');if(i>=0)s.tap(i)});
-addEventListener('keydown',e=>{const i='qwertyasdfgh'.indexOf(e.key);if(i>=0&&e.key&&mode==='play')s.tap(i)});   // パソコンでは qwerty（上の階）と asdfgh（下の階）でも座らせられる
+box.addEventListener('pointerdown',e=>{if(e.target.closest('button,a,.kami'))return;SND.unlock();if(mode!=='play')return;const r=box.getBoundingClientRect();if(R&&R.tap&&R.tap(D.hit(e.clientX-r.left,e.clientY-r.top,i=>s.p[i].z,()=>1),e.clientX-r.left,e.clientY-r.top))return;const i=D.hit(e.clientX-r.left,e.clientY-r.top,i=>s.p[i].z,i=>s.p[i].st==='up'||s.p[i].st==='stuck');if(i>=0)s.tap(i)});
+addEventListener('keydown',e=>{const i='qwertyasdfgh'.indexOf(e.key);if(i>=0&&e.key&&mode==='play'&&!(R&&R.tap&&R.tap(i,-999,0)))s.tap(i)});   // パソコンでは qwerty（上の階）と asdfgh（下の階）でも座らせられる
 addEventListener('contextmenu',e=>e.preventDefault());document.addEventListener('visibilitychange',()=>SND.pause(document.hidden));
-window.__g={rec,card,tick,auto:true,start,D,get s(){return s},get mode(){return mode},get T(){return T},get now(){return now},log:SND.log};
+window.__g={force:id=>{nx=null;return prep(id)},get R(){return R},get pic(){return pic},rec,card,tick,auto:true,start,D,get s(){return s},get mode(){return mode},get T(){return T},get now(){return now},log:SND.log};
 let p0=0;(function loop(t){if(window.__g.auto)tick(Math.min(.05,(t-p0)/1000||.016));p0=t;requestAnimationFrame(loop)})(0);
 })();
 </script></body></html>
