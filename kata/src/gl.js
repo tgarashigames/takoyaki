@@ -1,7 +1,7 @@
 /* 絵。three.js で、肩車の塔と、電球と、逃げる天井を描く。見た目だけで、決まりは sim.js が持つ。なおしたら src/build.sh で ../gl.js を作り直す。
    壁・床・天井は Blender で描いた絵（a/s0〜s6.webp、scene.py）を板に貼ったもの。人と光と動きは jidoudoor のもの（Microsoft Rocketbox、MIT）を使う。
    向き: 人は +z（カメラの側）を向く。x が左右、電球のひもは x=0。1 は 1m */
-import {WebGLRenderer,Scene,PerspectiveCamera,Color,DirectionalLight,Mesh,Group,MeshStandardMaterial,MeshBasicMaterial,ShadowMaterial,PlaneGeometry,BoxGeometry,CylinderGeometry,SphereGeometry,LatheGeometry,Vector2,
+import {WebGLRenderer,Scene,PerspectiveCamera,Color,DirectionalLight,Mesh,Group,MeshStandardMaterial,MeshBasicMaterial,ShadowMaterial,PlaneGeometry,BoxGeometry,CylinderGeometry,SphereGeometry,LatheGeometry,Vector2,PointLight,AdditiveBlending,
  CanvasTexture,TextureLoader,SRGBColorSpace,AgXToneMapping,PCFSoftShadowMap,Vector3,Quaternion,Matrix4,PMREMGenerator,DoubleSide,RepeatWrapping,MirroredRepeatWrapping,Box3,Euler,DataTexture,RGBAFormat,HalfFloatType,LinearFilter,EquirectangularReflectionMapping,LinearSRGBColorSpace} from 'three';
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {RGBELoader} from 'three/examples/jsm/loaders/RGBELoader.js';
@@ -41,10 +41,14 @@ export function make(cv,CAST='../jidoudoor/a/'){
  add(lamp,new LatheGeometry([[.022,-.245],[.04,-.25],[.09,-.275],[.165,-.325],[.17,-.332],[.16,-.326],[.088,-.28],[.04,-.257]].map(p=>new Vector2(...p)),48),std('#dfe6df',.28,0,{side:DoubleSide}));
  const bulbG=new LatheGeometry([[0,0],[.018,.002],[.033,.012],[.039,.028],[.037,.046],[.025,.064],[.016,.078],[.0135,.092]].map(p=>new Vector2(...p)),32);
  const mkBulb=(c,o)=>{const g=new Group();const a=new Mesh(bulbG,new MeshStandardMaterial({color:c,roughness:.12,transparent:true,opacity:o}));g.add(a);const b=new Mesh(new CylinderGeometry(.0135,.0125,.03,20),std('#b9a06a',.3,1));b.position.y=.104;g.add(b);g.traverse(m=>m.castShadow=true);return g};
- {const b=mkBulb('#6d675c',.93);b.position.y=-.405;lamp.add(b)}
+ const dead=mkBulb('#6d675c',.93);dead.position.y=-.405;lamp.add(dead);dead.children[0].material.emissive.set('#ffdf9a');dead.children[0].material.emissiveIntensity=0;
  const HANG=.405,cord=add(lamp,new CylinderGeometry(.0042,.0042,1,8),std('#7a1f16',.7)),knob=add(lamp,new LatheGeometry([[0,0],[.011,.002],[.015,.012],[.012,.03],[.005,.045],[0,.046]].map(p=>new Vector2(...p)),20),std('#c8281c',.3));
  const fresh=mkBulb('#fff6df',.96);fresh.children[0].material.emissive.set('#ffe9b8');fresh.children[0].material.emissiveIntensity=.12;sc.add(fresh);
- const phone=new Group();add(phone,new BoxGeometry(.072,.15,.009),std('#15161a',.25));add(phone,new BoxGeometry(.066,.143,.002),std('#0a0b10',.08),0,0,.005);sc.add(phone);
+ const mkPhone=()=>{const phone=new Group();add(phone,new BoxGeometry(.072,.15,.009),std('#15161a',.25));add(phone,new BoxGeometry(.066,.143,.002),std('#0a0b10',.08),0,0,.005);sc.add(phone);return phone},phones=[mkPhone(),mkPhone()];
+ /* 脚立（レア）。原点は下の人の肩、高さ LAD */
+ const LAD=.9,lad=new Group();{const al=std('#c9ccd0',.3,.85),rod=(a,b,r)=>{const d=b.clone().sub(a),m=add(lad,new CylinderGeometry(r,r,d.length(),12),al);m.position.copy(a).add(b).multiplyScalar(.5);m.quaternion.setFromUnitVectors(Y,d.normalize())};for(const z of[-1,1]){for(const x of[-1,1])rod(V(x*.2,0,z*.2),V(x*.14,LAD,z*.05),.016);for(const k of[.42,.68])rod(V(-.2+.06*k,LAD*k,z*(.2-.15*k)),V(.2-.06*k,LAD*k,z*(.2-.15*k)),.013)}add(lad,new BoxGeometry(.34,.03,.16),al,0,LAD)}sc.add(lad);
+ /* 電球がつく（レア） */
+ const glow=new Mesh(new PlaneGeometry(1.5,1.5),new MeshBasicMaterial({map:cvt(128,128,g=>{const l=g.createRadialGradient(64,64,2,64,64,62);l.addColorStop(0,'rgba(255,240,200,1)');l.addColorStop(.25,'rgba(255,214,130,.45)');l.addColorStop(1,'rgba(255,200,110,0)');g.fillStyle=l;g.fillRect(0,0,128,128)}),transparent:true,opacity:0,depthWrite:false,toneMapped:false,blending:AdditiveBlending}));glow.position.set(0,-.37,.1);lamp.add(glow);const pl=new PointLight('#ffd99a',0,9,1.6);pl.position.set(0,-.42,.15);lamp.add(pl);
  /* 壁の高さの印 */
  const marks={};function mark(m){if(marks[m])return;const t=cvt(160,64,g=>{g.fillStyle='#3a2c1e';g.fillRect(0,30,52,5);g.font='700 44px "Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif';g.textBaseline='middle';g.fillText(m+'m',60,34)}),o=new Mesh(new PlaneGeometry(.25,.1),new MeshBasicMaterial({map:t,transparent:true,toneMapped:false,opacity:.8}));o.position.set(-.52,m,WZ+.004);sc.add(o);marks[m]=o}
  /* ---- 人 ---- */
@@ -95,6 +99,7 @@ export function make(cv,CAST='../jidoudoor/a/'){
    const half=(cz+1)*Math.tan(cf/2*Math.PI/180)+.9,mid=(cy+lk)/2+(lk-cy)*.5,vis=y=>y>mid-half-1&&y<mid+half+.6;
    if(api.skip)return;
    wall(Math.min(60,Math.ceil((Math.max(mid+half,s.ceil)+1)/FLOOR)));walls.forEach((w,i)=>w.visible=Math.abs(FLOOR*(i+.5)-mid)<half+FLOOR);for(let m=Math.max(1,Math.floor(mid-half));m<mid+half&&m<s.ceil;m++)mark(m);for(const m in marks)marks[m].visible=+m<s.ceil-.1;
+   const lt=s.lit||0;glow.material.opacity=lt;pl.intensity=lt*9;dead.children[0].material.emissiveIntensity=lt*3;rd.toneMappingExposure=1.35+.25*lt;for(const k in WT)WT[k].color.setRGB(1+.35*lt,1+.24*lt,1+.02*lt);
    const sy=Math.max(1.2,lk-.2);key.target.position.set(0,sy,0);key.position.set(-2.4,sy+3.2,4);const big=cl(cz/6,1,3);if(key.shadow.camera.top!==2.6*big){Object.assign(key.shadow.camera,{left:-2.2*big,right:2.2*big,top:2.6*big,bottom:-2.6*big,far:12*big});key.shadow.camera.updateProjectionMatrix()}shw.position.set(0,sy,WZ+.003);
    ceilY=s.ceil;ceil.position.y=ceilY;const L=ceilY-HANG-s.string;cord.scale.y=L;cord.position.set(.0,-HANG-L/2+.14,.06);knob.position.set(0,-HANG-L+.1,.06);
    // からだ
@@ -105,16 +110,20 @@ export function make(cv,CAST='../jidoudoor/a/'){
    let cm=null;const C=s.climb;if(C){cm=inst(C.id,C.k);if(cm){const t=tw[tw.length-1],k=C.sit,e=ss(0,1,k),bx=C.x+C.side*.25,by=C.y,px=mix(bx,C.tx,e),py=mix(by,C.ty,e)+Math.sin(e*3.14)*.14,pz=mix(-.34,PZ,ss(.35,1,k));
      place(cm,dt,V(px,py,pz),mix(-C.side*.16,C.tilt,e));legs(cm,...CLIMB);if(k>0)legs(cm,...SIT,ss(.3,.95,k));head(cm,mix(-C.side*.2,0,e),mix(-.05,-.1,e))}}
    // 手（上の人のすねを持つ。いちばん上は電球をかざす）
-   fresh.visible=false;phone.visible=false;const up=i=>A[i+1]||(i===tw.length-1&&cm&&C.sit>.6?cm:null);
+   fresh.visible=false;let ph=0;phones.forEach(p=>p.visible=false);lad.visible=false;const isP=p=>p.key===0||p.ph;
+   const call=c=>{const H=c.B.Bip01_Head,h=wp(H).add(loc(c,-.155,-.055,.1)),phone=phones[ph++];arm(c,'R',h,V(-.8,-.8,.1),1,V(.12,.8,-.1),V(.5,-.1,.9));curl(c,'R',.55);if(!phone)return;phone.visible=true;phone.position.copy(wp(H)).add(loc(c,-.108,.035,.085));phone.rotation.set(-.5,-.95,-.1)},hung=i=>tw[i+1]?tw[i+1].lad:cm&&C.lad&&C.sit>.6;
+   {const li=tw.findIndex(p=>p.lad),b=li>0?A[li-1]:C&&C.lad&&cm?A[tw.length-1]:null;if(b){const at=wp(b.B.Bip01_Neck).add(loc(b,0,.03,-.02)),e=li>0?1:ss(0,1,C.sit);lad.visible=true;lad.position.copy(at);lad.quaternion.copy(b.root.quaternion);if(e<1){const q=cm.B.Bip01_Pelvis.getWorldPosition(v1);lad.position.lerp(v3.set(q.x+.3,q.y-.1,q.z+.1),1-e)}}}
+   const up=i=>A[i+1]||(i===tw.length-1&&cm&&C.sit>.6?cm:null);
    tw.forEach((p,i)=>{const c=A[i];if(!c)return;const u=up(i),top=i===tw.length-1;
-     if(i===0){const H=c.B.Bip01_Head,h=wp(H).add(loc(c,-.155,-.055,.1));arm(c,'R',h,V(-.8,-.8,.1),1,V(.12,.8,-.1),V(.5,-.1,.9));curl(c,'R',.55);phone.visible=true;const hp=wp(c.B.Bip01_R_Finger2);phone.position.copy(wp(H)).add(V(-.108,.035,.085));phone.rotation.set(-.5,-.95,-.1)}
-     if(u){for(const sd of i===0?['L']:['L','R']){const k=sd==='L'?1:-1;arm(c,sd,calf(u,sd,.42).add(loc(c,k*.055,0,.055)),loc(c,k,-.7,-.1),1,loc(c,-k*.75,.25,.1),loc(c,-k*.1,-.9,-.1));curl(c,sd,.5)}}
-     else if(top&&i>0){const r=s.reach||0,h=wp(c.B.Bip01_Head);arm(c,'R',h.clone().add(loc(c,-.1+.02*Math.sin(T*3),.36+.05*Math.sin(T*2.3),.16)),loc(c,-1,0,.2),r,loc(c,.1,1,.1),loc(c,.2,0,1));curl(c,'R',.5*r);
-       if(r>.3){fresh.visible=true;const a=wp(c.B.Bip01_R_Finger2),b=wp(c.B.Bip01_R_Hand),d=a.clone().sub(b).normalize();fresh.position.copy(a).addScaledVector(d,.02).add(V(0,-.02,.03));fresh.quaternion.setFromUnitVectors(Y,d)}
+     if(isP(p))call(c);
+     if(u){for(const sd of isP(p)?['L']:['L','R']){const k=sd==='L'?1:-1;arm(c,sd,hung(i)?wp(c.B.Bip01_Neck).add(loc(c,k*.2,.14,.2)):calf(u,sd,.42).add(loc(c,k*.055,0,.055)),loc(c,k,-.7,-.1),1,loc(c,-k*.75,.25,.1),loc(c,-k*.1,-.9,-.1));curl(c,sd,.5)}}
+     else if(top&&i>0){const r=s.reach||0,h=wp(c.B.Bip01_Head);if(!p.ph){arm(c,'R',h.clone().add(loc(c,-.1+.02*Math.sin(T*3),.36+.05*Math.sin(T*2.3),.16)),loc(c,-1,0,.2),r,loc(c,.1,1,.1),loc(c,.2,0,1));curl(c,'R',.5*r);
+       if(r>.3){fresh.visible=true;const a=wp(c.B.Bip01_R_Finger2),b=wp(c.B.Bip01_R_Hand),d=a.clone().sub(b).normalize();fresh.position.copy(a).addScaledVector(d,.02).add(V(0,-.02,.03));fresh.quaternion.setFromUnitVectors(Y,d)}}
        const kn=wp(c.B.Bip01_L_Calf).add(loc(c,-.01,.085,-.05));arm(c,'L',kn,loc(c,1,-.1,-.5),1,loc(c,-.15,-.35,1),loc(c,1,0,.15))}});
    if(cm){const c=A[tw.length-1],k=C.sit;if(c&&k<1){for(const sd of['L','R']){const q=sd==='L'?1:-1,sh=wp(c.B[`Bip01_${sd}_UpperArm`]).add(V(-q*.03,.075+(C.hand||0)*Math.max(0,Math.sin(T*9+q*1.57)),.02));arm(cm,sd,sh,loc(cm,q,-.5,-.3),1-ss(.3,.9,k),V(-q*.1,-.2,1),V(q,0,0))}}}
+   if(cm&&C.ph&&C.sit<1)call(cm);
    // 落ちる人、寝ている人
-   for(const p of s.fly||[]){const c=inst(p.id,p.k);if(!c||!vis(p.p.y))continue;place(c,dt,p.p,0,p.q);const w=p.land||0;legs(c,[mix(.35,.22,w),-.6-.35*w,mix(.5,.12+p.r*.3,w)],[.05,-1,mix(-.7,-.12-p.r*.5,w)]);
+   for(const p of s.fly||[]){if(p.lad){lad.visible=true;lad.position.copy(p.p);lad.quaternion.copy(p.q);continue}const c=inst(p.id,p.k);if(!c||!vis(p.p.y))continue;place(c,dt,p.p,0,p.q);const w=p.land||0;legs(c,[mix(.35,.22,w),-.6-.35*w,mix(.5,.12+p.r*.3,w)],[.05,-1,mix(-.7,-.12-p.r*.5,w)]);
      for(const sd of['L','R']){const k=sd==='L'?1:-1,a=wp(c.B[`Bip01_${sd}_UpperArm`]);arm(c,sd,a.add(loc(c,k*mix(.28,.36,w),mix(.38+.1*Math.sin(T*11+k+p.r*9),-.2+.3*p.r,w),mix(.15,.1,w))),loc(c,k,0,-.4),1)}c.bl=blink(c,dt);face(c,s.lips[p.key]||0,Math.max(c.bl,p.shut||0),.5,1-w)}
    A.forEach((c,i)=>{const p=tw[i];c.bl=blink(c,dt);face(c,s.lips[p.key]||0,Math.max(c.bl,p.bl||0),p.em??.3,p.rise||0)});if(cm){cm.bl=blink(cm,dt);face(cm,s.lips[C.key]||0,cm.bl,.1,.3)}
    rd.render(sc,cam)}};

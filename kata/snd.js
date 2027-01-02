@@ -18,6 +18,7 @@ const S=window.SND={log,now:()=>0,
  fall(){noise(1.1,.3,600,.1);tone(420,90,1.0,.08,'triangle',.1)},
  thud(v=1){tone(105,48,.18,.55*v,'sine');noise(.12,.32*v,260)},
  chime(){tone(740,740,.35,.1,'sine');tone(587,587,.6,.1,'sine',.3)},
+ rare(){[1047,1319,1568,2093].forEach((f,i)=>tone(f,f,.5,.05,'sine',i*.07))},
  click(){noise(.02,.3,3200);tone(1900,900,.03,.08,'square')}};
 function dec(id){if(buf[id])return;ac.decodeAudioData(raw[id].b.slice(0),b=>{buf[id]=b},()=>{})}
 function tone(a,b,d,v,ty,w=0){if(!ac)return;const t=ac.currentTime+w,o=ac.createOscillator(),g=ac.createGain();o.type=ty;o.frequency.setValueAtTime(a,t);o.frequency.exponentialRampToValueAtTime(b,t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(master);o.start(t);o.stop(t+d+.02)}
